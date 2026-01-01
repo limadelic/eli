@@ -4,10 +4,9 @@ require_relative '../output/finding'
 
 module Eli
   module Cukes
-    class Runs
-      Finding = Output::Finding
-      Error = Output::Error
-      Command = Output::Command
+    class Shell
+      include Output
+
       Missing = Command::Missing
       NoBash = Class.new(Error)
       TEXT = 'is not a command, > runs a command'
