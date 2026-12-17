@@ -22,7 +22,7 @@ Feature: Locals
         """
         # Locals
 
-        - dude rando /tmp/eli_locals/rando.md
+        - dude rando $HOME/.claude/skills/rando.md
         """
       * > eli CLAUDE.local.md
         """

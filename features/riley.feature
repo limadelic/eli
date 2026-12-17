@@ -43,6 +43,16 @@ Feature: Riley
         ```
         # install step
         ```
+
+        ```
+        ~~~
+        ```ruby
+        # fake
+        ```
+
+        ~~~
+        # fake
+        ~~~
         """
       * > eli CLAUDE.local.md
         """
