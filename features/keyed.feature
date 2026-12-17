@@ -24,6 +24,31 @@ Feature: Keyed
         """
         """
 
+    Scenario: a key with a dash, a dot or a capital is clean
+      * > touch CLAUDE.local.md
+        """
+        # Lanes
+
+        - names-dashes: one word with a dash
+        - ci.watch: one word with a dot
+        - Dude: one word with a capital
+        """
+      * > eli CLAUDE.local.md
+        """
+        """
+
+    Scenario: an empty value hits
+      * > touch CLAUDE.local.md
+        """
+        # Lanes
+
+        - error exit:
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
+        """
+
     Scenario: a two-word key is clean in any folder
       * > touch CLAUDE.local.md
         """

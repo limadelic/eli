@@ -18,6 +18,22 @@ Feature: Dupkey
         CLAUDE.local.md:7 local/dupkey repeats key dude
         """
 
+    Scenario: a repeated two-word key hits at the second line
+      * > touch CLAUDE.local.md
+        """
+        # Lanes
+
+        - error exit: no exit-code steps
+
+        ## Notes
+
+        - error exit: again
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:7 local/dupkey repeats key error exit
+        """
+
     Scenario: distinct keys are clean
       * > touch CLAUDE.local.md
         """
