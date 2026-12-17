@@ -46,3 +46,15 @@ Feature: Dupkey
       * > eli CLAUDE.local.md
         """
         """
+
+    Scenario: distinct two-word keys are clean
+      * > touch CLAUDE.local.md
+        """
+        # Lanes
+
+        - error exit: a
+        - error code: b
+        """
+      * > eli CLAUDE.local.md
+        """
+        """
