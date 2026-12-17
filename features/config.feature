@@ -41,8 +41,8 @@ Feature: Config
     * > cd proj
     * > eli --config ../flag.yml mix
       """
-      mix/SKILL.md:12 sections 3 > 2
       mix/SKILL.md:8 steps 2 > 1
+      mix/SKILL.md:12 sections 3 > 2
       """
 
   Rule: invalid value

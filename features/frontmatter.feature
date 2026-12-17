@@ -28,6 +28,6 @@ Feature: Frontmatter
         """
       * > eli wide
         """
-        wide/SKILL.md:1 name missing
         wide/SKILL.md:1 description missing
+        wide/SKILL.md:1 name missing
         """

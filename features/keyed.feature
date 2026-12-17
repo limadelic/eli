@@ -38,6 +38,21 @@ Feature: Keyed
         """
         """
 
+    Scenario: hits from several rules come out in line order
+      * > touch CLAUDE.local.md
+        """
+        # Lanes
+        - dude: Fuck this
+        - dude: shipped 2026-12-08
+        - main lane here
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:2 local/swear has a swear word
+        CLAUDE.local.md:3 local/nodate has a date
+        CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
+        """
+
   Rule: profile
 
     Scenario: a plain path with the local profile hits

@@ -44,8 +44,14 @@ const detail = ({ actual, max }) =>
   [actual, max].filter((part) => part !== undefined).join(" > ");
 
 const profiled = argv.includes("--profile");
-const found =
-  bad.length || usage.length ? [] : targets(names, profiled).flatMap(lint);
+const byfile = (a, b) => a.path.localeCompare(b.path);
+const byline = (a, b) => a.line - b.line;
+const byid = (a, b) => a.id.localeCompare(b.id);
+const order = (a, b) =>
+  [byfile(a, b), byline(a, b), byid(a, b), 0].find((diff) => diff !== 0);
+const found = (
+  bad.length || usage.length ? [] : targets(names, profiled).flatMap(lint)
+).toSorted(order);
 
 usage.forEach((line) => console.log(line));
 bad.forEach(({ path, id, value }) =>
