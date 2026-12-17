@@ -50,12 +50,6 @@ Feature: Keyed
         """
 
     Scenario: a two-word key is clean in any folder
-      * > touch CLAUDE.local.md
-        """
-        # Lanes
-
-        - cuke scope: look at elita cuke test
-        """
       * > touch deep/CLAUDE.local.md
         """
         # Lanes
@@ -68,6 +62,19 @@ Feature: Keyed
       * > cd deep
       * > eli CLAUDE.local.md
         """
+        """
+
+    Scenario: an unkeyed line hits in any folder
+      * > touch deep/CLAUDE.local.md
+        """
+        # Lanes
+
+        - main lane here
+        """
+      * > cd deep
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
         """
 
     Scenario: an unkeyed line hits
