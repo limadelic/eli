@@ -42,6 +42,18 @@ Feature: Keyed
         short/SKILL.md:6 local/keyed must be "- <key>: <words>"
         """
 
+    Scenario: a named file with the local profile hits
+      * > touch notes.md
+        """
+        ## Lanes
+
+        - main lane here
+        """
+      * > eli --profile local notes.md
+        """
+        notes.md:3 local/keyed must be "- <key>: <words>"
+        """
+
     Scenario: an unknown profile is a usage error
       * > eli --profile nope short/SKILL.md
         """

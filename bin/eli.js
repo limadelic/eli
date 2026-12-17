@@ -43,7 +43,9 @@ const lint = (file) =>
 const detail = ({ actual, max }) =>
   [actual, max].filter((part) => part !== undefined).join(" > ");
 
-const found = bad.length || usage.length ? [] : targets(names).flatMap(lint);
+const profiled = argv.includes("--profile");
+const found =
+  bad.length || usage.length ? [] : targets(names, profiled).flatMap(lint);
 
 usage.forEach((line) => console.log(line));
 bad.forEach(({ path, id, value }) =>
