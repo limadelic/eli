@@ -6,6 +6,7 @@ Feature: Rules
       * > eli --rules local
         """
         - Each ruling is one line: "- <key>: <clean words>".
+        - A key is 1 to 3 words.
         - A ruling has no date.
         - A ruling does not say "the human".
         - A ruling has no swearing.
@@ -23,6 +24,7 @@ Feature: Rules
       * > eli --rules local
         """
         - Each ruling is one line: "- <key>: <clean words>".
+        - A key is 1 to 3 words.
         - A ruling has no date.
         - A ruling does not say "the human".
         - A ruling has no swearing.

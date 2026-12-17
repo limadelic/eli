@@ -63,6 +63,7 @@ Rules:
 - `local/nohuman`: a `- ` line that names the human, in any case.
 - `local/swear`: a `- ` line with a swear word.
 - `local/dupkey`: a key that repeats an earlier key. The hit is the repeat.
+- `local/keylen`: a key of more than 3 words. The hit is the ruling line.
 - `local/cap`: a file over 40 lines. The hit is line 41.
 - `local/riley`: `## Riley` is not the last section. The hit is the riley line.
 - `local/index`: a row under `# Locals` that is not `- <fork name>: <abs path>`.
