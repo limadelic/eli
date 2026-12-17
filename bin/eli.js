@@ -49,7 +49,7 @@ const scans = {
 const lint = (file) =>
   scans[choose(argv, file)](fs.readFileSync(file, "utf8")).map((hit) => ({
     ...hit,
-    path: relative(cwd, file),
+    path: file,
   }));
 
 const detail = ({ actual, max }) =>
