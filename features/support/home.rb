@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
+require 'fileutils'
 require 'open3'
+require 'tmpdir'
 
 module Home
   def run(args)
@@ -13,5 +15,10 @@ module Home
 
   def workdir
     @cwd || File.join(home, '.claude', 'skills')
+  end
+
+  def fresh_home
+    @home = Dir.mktmpdir
+    FileUtils.mkdir_p(workdir)
   end
 end

@@ -43,14 +43,13 @@ Feature: Keyed
         """
 
     Scenario: an unknown profile is a usage error
-      * > touch short/SKILL.md
-        """
-        ---
-        name: short
-        description: Fixture.
-        ---
-        """
       * > eli --profile nope short/SKILL.md
         """
         usage: unknown profile "nope", use skill or local
+        """
+
+    Scenario: a profile flag with no value is a usage error
+      * > eli --profile
+        """
+        usage: --profile needs a value, use skill or local
         """
