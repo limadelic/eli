@@ -22,7 +22,7 @@ Feature: Keyed
         """
       * > eli CLAUDE.local.md
         """
-        CLAUDE.local.md:3 keyed must be "- <key>: <words>"
+        CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
         """
 
   Rule: profile
@@ -39,7 +39,7 @@ Feature: Keyed
         """
       * > eli --profile local short/SKILL.md
         """
-        short/SKILL.md:6 keyed must be "- <key>: <words>"
+        short/SKILL.md:6 local/keyed must be "- <key>: <words>"
         """
 
     Scenario: an unknown profile is a usage error
