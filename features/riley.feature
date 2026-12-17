@@ -32,6 +32,22 @@ Feature: Riley
         CLAUDE.local.md:3 local/riley riley is not the last section
         """
 
+    Scenario: a fenced heading after riley is clean
+      * > touch CLAUDE.local.md
+        """
+        # Lanes
+
+        ## Riley
+        - dude: keep the main thing first
+
+        ```
+        # install step
+        ```
+        """
+      * > eli CLAUDE.local.md
+        """
+        """
+
     Scenario: no riley section is clean
       * > touch CLAUDE.local.md
         """

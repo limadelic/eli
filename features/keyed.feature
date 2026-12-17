@@ -25,6 +25,19 @@ Feature: Keyed
         CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
         """
 
+    Scenario: a fenced row under a heading is clean
+      * > touch CLAUDE.local.md
+        """
+        ## Lanes
+
+        ```
+        - not a ruling
+        ```
+        """
+      * > eli CLAUDE.local.md
+        """
+        """
+
   Rule: profile
 
     Scenario: a plain path with the local profile hits
