@@ -8,9 +8,8 @@ end
 
 When(/^> touch (.+)$/) do |path, body|
   file = File.join(home, '.claude', 'skills', path)
-  file = path if File.absolute_path?(path)
   FileUtils.mkdir_p(File.dirname(file))
-  File.write(file, "#{body}\n")
+  File.write(file, "#{body.to_s.gsub('$HOME', home)}\n")
 end
 
 When(/^> cd (.+)$/) do |path|

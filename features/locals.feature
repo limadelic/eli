@@ -3,7 +3,7 @@ Feature: Locals
   Rule: local/index
 
     Scenario: a row with a path that exists is clean
-      * > touch /tmp/eli_locals/rando.md
+      * > touch rando.md
         """
         rando
         """
@@ -11,7 +11,7 @@ Feature: Locals
         """
         # Locals
 
-        - dude ⑂ rando: /tmp/eli_locals/rando.md
+        - dude ⑂ rando: $HOME/.claude/skills/rando.md
         """
       * > eli CLAUDE.local.md
         """
@@ -46,7 +46,7 @@ Feature: Locals
         """
         # Locals
 
-        - dude: /tmp/eli_locals/missing.md
+        - dude: $HOME/.claude/skills/missing.md
         """
       * > eli CLAUDE.local.md
         """
