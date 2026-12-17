@@ -2,11 +2,7 @@ Feature: Locals
 
   Rule: local/index
 
-    Scenario: a row with a path that exists is clean
-      * > touch rando.md
-        """
-        rando
-        """
+    Scenario: a row with an absolute path is clean
       * > touch CLAUDE.local.md
         """
         # Locals
@@ -43,7 +39,7 @@ Feature: Locals
         """
       * exit 1
 
-    Scenario: a path that does not exist hits
+    Scenario: an absolute path that does not exist is clean
       * > touch CLAUDE.local.md
         """
         # Locals
@@ -52,6 +48,4 @@ Feature: Locals
         """
       * > eli CLAUDE.local.md
         """
-        CLAUDE.local.md:3 local/index path does not exist
         """
-      * exit 1

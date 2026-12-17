@@ -64,4 +64,4 @@ Rules:
 - `local/dupkey`: a key that repeats an earlier key. The hit is the repeat.
 - `local/cap`: a file over 40 lines. The hit is line 41.
 - `local/riley`: `## Riley` is not the last section. The hit is the riley line.
-- `local/index`: a row under `# Locals` that is not `- <fork name>: <abs path>`, or whose path does not exist.
+- `local/index`: a row under `# Locals` that is not `- <fork name>: <abs path>`.
