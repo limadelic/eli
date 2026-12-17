@@ -1,0 +1,40 @@
+Feature: Nodate
+
+  Rule: local/nodate
+
+    Scenario: an ISO date hits
+      * > touch CLAUDE.local.md
+        """
+        # Lanes
+
+        - dude: shipped 2026-12-08
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:3 local/nodate has a date
+        """
+
+    Scenario: a month and day hit
+      * > touch CLAUDE.local.md
+        """
+        # Lanes
+
+        - dude: asked Dec 8
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:3 local/nodate has a date
+        """
+
+    Scenario: clean lines are clean
+      * > touch CLAUDE.local.md
+        """
+        # Lanes
+
+        - dude: decide later
+        - dude: march on
+        - dude: release 1.2.3
+        """
+      * > eli CLAUDE.local.md
+        """
+        """
