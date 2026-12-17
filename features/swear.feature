@@ -18,6 +18,7 @@ Feature: Swear
         CLAUDE.local.md:4 local/swear has a swear word
         CLAUDE.local.md:5 local/swear has a swear word
         """
+      * exit 1
 
     Scenario: words inside other words are clean
       * > touch CLAUDE.local.md

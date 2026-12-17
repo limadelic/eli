@@ -21,6 +21,7 @@ Feature: step
         """
         long/SKILL.md:6 step 26 > 20
         """
+      * exit 1
 
     Scenario: a link counts only its label and inline code counts its text
       * > touch .eli.yml
@@ -40,6 +41,7 @@ Feature: step
         """
         link/SKILL.md:6 step 35 > 30
         """
+      * exit 1
 
     Scenario: a hard line break counts as one space
       * > touch .eli.yml
@@ -64,6 +66,7 @@ Feature: step
         break/SKILL.md:6 step 3 > 2
         break/SKILL.md:9 step 3 > 2
         """
+      * exit 1
 
   Rule: bullet
 
@@ -85,6 +88,7 @@ Feature: step
         """
         marker/SKILL.md:6 bullet <marker> > <bullet>
         """
+      * exit 1
 
       Examples:
         | marker | bullet |
@@ -111,3 +115,4 @@ Feature: step
         """
         dash/SKILL.md:7 bullet - > *
         """
+      * exit 1

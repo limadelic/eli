@@ -13,6 +13,7 @@ Feature: Nohuman
         """
         CLAUDE.local.md:3 local/nohuman names the human
         """
+      * exit 1
 
     Scenario: The Human hits
       * > touch CLAUDE.local.md
@@ -25,6 +26,7 @@ Feature: Nohuman
         """
         CLAUDE.local.md:3 local/nohuman names the human
         """
+      * exit 1
 
     Scenario: clean lines are clean
       * > touch CLAUDE.local.md

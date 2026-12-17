@@ -44,6 +44,7 @@ Feature: Config
       mix/SKILL.md:8 steps 2 > 1
       mix/SKILL.md:12 sections 3 > 2
       """
+    * exit 1
 
   Rule: invalid value
 
@@ -62,6 +63,7 @@ Feature: Config
         .eli.yml step: invalid value null
         .eli.yml bullet: invalid value 5
         """
+      * exit 2
 
     Scenario Outline: a bad value is reported
       * > touch .eli.yml
@@ -72,6 +74,7 @@ Feature: Config
         """
         <output>
         """
+      * exit 2
 
       Examples:
         | config              | output                                      |
@@ -96,6 +99,7 @@ Feature: Config
         .eli.yml unknown rule skill
         .eli.yml unknown rule width
         """
+      * exit 2
 
   Rule: readme sample
 
@@ -184,3 +188,4 @@ Feature: Config
         step/SKILL.md:7 step 256 > 255
         steps/SKILL.md:21 steps 8 > 7
         """
+      * exit 1

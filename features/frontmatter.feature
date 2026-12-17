@@ -18,6 +18,7 @@ Feature: Frontmatter
         wide/SKILL.md:2 name 71 > 64
         wide/SKILL.md:3 description 1100 > 1024
         """
+      * exit 1
 
     Scenario: a file with no name and no description fails
       * > touch .eli.yml
@@ -31,3 +32,4 @@ Feature: Frontmatter
         wide/SKILL.md:1 description missing
         wide/SKILL.md:1 name missing
         """
+      * exit 1

@@ -24,6 +24,7 @@ Feature: Keyed
         """
         CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
         """
+      * exit 1
 
     Scenario: a fenced row under a heading is clean
       * > touch CLAUDE.local.md
@@ -52,6 +53,7 @@ Feature: Keyed
         CLAUDE.local.md:3 local/nodate has a date
         CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
         """
+      * exit 1
 
   Rule: profile
 
@@ -69,6 +71,7 @@ Feature: Keyed
         """
         short/SKILL.md:6 local/keyed must be "- <key>: <words>"
         """
+      * exit 1
 
     Scenario: a named file with the local profile hits
       * > touch notes.md
@@ -81,15 +84,18 @@ Feature: Keyed
         """
         notes.md:3 local/keyed must be "- <key>: <words>"
         """
+      * exit 1
 
     Scenario: an unknown profile is a usage error
       * > eli --profile nope short/SKILL.md
         """
         usage: unknown profile "nope", use skill or local
         """
+      * exit 2
 
     Scenario: a profile flag with no value is a usage error
       * > eli --profile
         """
         usage: --profile needs a value, use skill or local
         """
+      * exit 2
