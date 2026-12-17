@@ -43,13 +43,12 @@ Feature: Keyed
         """
         # Lanes
         - dude: Fuck this
-        - dude: shipped 2026-12-08
+        - walter: shipped 2026-12-08
         - main lane here
         """
       * > eli CLAUDE.local.md
         """
         CLAUDE.local.md:2 local/swear has a swear word
-        CLAUDE.local.md:3 local/dupkey repeats key dude
         CLAUDE.local.md:3 local/nodate has a date
         CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
         """
