@@ -5,12 +5,12 @@ import { relative } from "node:path";
 import { configure, invalid, load, unknown } from "../lib/config.js";
 import { blank, frontmatter } from "../lib/frontmatter.js";
 import { choose, misuse } from "../lib/profile.js";
-import { rules as localrules } from "../lib/rules/local/index.js";
+import { lines, rules as localrules } from "../lib/rules/local/index.js";
 import { targets } from "../lib/targets.js";
 
 const argv = process.argv.slice(2);
 const cwd = process.cwd();
-const flags = ["--config", "--profile"];
+const flags = ["--config", "--profile", "--rules"];
 const names = argv.filter(
   (arg, i) => ![arg, argv[i - 1]].some((part) => flags.includes(part)),
 );
@@ -20,6 +20,11 @@ const active = configure(settings);
 const bad = invalid(argv, cwd, home);
 const gone = unknown(argv, cwd, home);
 const usage = misuse(argv);
+
+if (argv.includes("--rules") && usage.length === 0) {
+  lines.forEach((line) => console.log(line));
+  process.exit(0);
+}
 
 const fire =
   (text) =>

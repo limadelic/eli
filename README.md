@@ -54,6 +54,7 @@ Exit codes:
 - Output is `<file>:<line> <rule> <message>`, sorted by file, then line.
 - Exit codes: `0` clean, `1` a finding, `2` a usage error.
 - Lines inside code fences are skipped.
+- `eli --rules local` prints the rules as plain lines.
 
 Rules:
 
