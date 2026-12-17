@@ -49,6 +49,7 @@ Feature: Keyed
       * > eli CLAUDE.local.md
         """
         CLAUDE.local.md:2 local/swear has a swear word
+        CLAUDE.local.md:3 local/dupkey repeats key dude
         CLAUDE.local.md:3 local/nodate has a date
         CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
         """

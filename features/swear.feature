@@ -15,8 +15,11 @@ Feature: Swear
       * > eli CLAUDE.local.md
         """
         CLAUDE.local.md:3 local/swear has a swear word
+        CLAUDE.local.md:4 local/dupkey repeats key dude
         CLAUDE.local.md:4 local/swear has a swear word
+        CLAUDE.local.md:5 local/dupkey repeats key dude
         CLAUDE.local.md:5 local/swear has a swear word
+        CLAUDE.local.md:6 local/dupkey repeats key dude
         """
 
     Scenario: words inside other words are clean
