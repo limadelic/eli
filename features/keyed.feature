@@ -13,6 +13,17 @@ Feature: Keyed
         """
         """
 
+    Scenario: a keyed line with a two-word key is clean
+      * > touch CLAUDE.local.md
+        """
+        # Lanes
+
+        - error exit: no exit-code steps
+        """
+      * > eli CLAUDE.local.md
+        """
+        """
+
     Scenario: an unkeyed line hits
       * > touch CLAUDE.local.md
         """
