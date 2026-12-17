@@ -14,17 +14,24 @@ const flags = ["--config", "--profile", "--rules"];
 const names = argv.filter(
   (arg, i) => ![arg, argv[i - 1]].some((part) => flags.includes(part)),
 );
+const usage = misuse(argv);
+
+if (argv.includes("--rules")) {
+  const files = names.length ? ["usage: --rules takes no files"] : [];
+  const problems = usage.length ? usage : files;
+  if (problems.length) {
+    problems.forEach((line) => console.log(line));
+    process.exit(2);
+  }
+  lines.forEach((line) => console.log(line));
+  process.exit(0);
+}
+
 const home = fs.realpathSync(homedir());
 const settings = load(argv, cwd, home);
 const active = configure(settings);
 const bad = invalid(argv, cwd, home);
 const gone = unknown(argv, cwd, home);
-const usage = misuse(argv);
-
-if (argv.includes("--rules") && usage.length === 0) {
-  lines.forEach((line) => console.log(line));
-  process.exit(0);
-}
 
 const fire =
   (text) =>
