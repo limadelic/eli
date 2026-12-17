@@ -1,0 +1,56 @@
+Feature: Keyed
+
+  Rule: local/keyed
+
+    Scenario: a keyed line is clean
+      * > touch CLAUDE.local.md
+        """
+        # Lanes
+
+        - dude: main lane
+        """
+      * > eli CLAUDE.local.md
+        """
+        """
+
+    Scenario: an unkeyed line hits
+      * > touch CLAUDE.local.md
+        """
+        ## Lanes
+
+        - main lane here
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:3 keyed must be "- <key>: <words>"
+        """
+
+  Rule: profile
+
+    Scenario: a plain path with the local profile hits
+      * > touch short/SKILL.md
+        """
+        ---
+        name: short
+        description: Fixture.
+        ---
+        ## a
+        - no key
+        """
+      * > eli --profile local short/SKILL.md
+        """
+        short/SKILL.md:6 keyed must be "- <key>: <words>"
+        """
+
+    Scenario: an unknown profile is a usage error
+      * > touch short/SKILL.md
+        """
+        ---
+        name: short
+        description: Fixture.
+        ---
+        """
+      * > eli --profile nope short/SKILL.md
+        """
+        usage: unknown profile "nope", use skill or local
+        """
