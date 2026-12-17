@@ -46,3 +46,22 @@ Exit codes:
 - `0`: clean
 - `1`: a finding
 - `2`: an unknown key (for example `width` or `skill`) or an invalid value (for example `[warn, 2]`). With an invalid value, eli checks no files.
+
+## Local profile
+
+- Usage: `eli --profile local <file>...`. A file named `CLAUDE.local*.md` gets the local rules with no flag.
+- With `--profile local`, a named file is checked whatever its name.
+- Output is `<file>:<line> <rule> <message>`, sorted by file, then line.
+- Exit codes: `0` clean, `1` a finding, `2` a usage error.
+- Lines inside code fences are skipped.
+
+Rules:
+
+- `local/keyed`: a `- ` line that is not `- <key>: <words>`.
+- `local/nodate`: a `- ` line with a date, such as `2026-12-08`, `Dec 8` or `8 Dec`.
+- `local/nohuman`: a `- ` line that names the human, in any case.
+- `local/swear`: a `- ` line with a swear word.
+- `local/dupkey`: a key that repeats an earlier key. The hit is the repeat.
+- `local/cap`: a file over 40 lines. The hit is line 41.
+- `local/riley`: `## Riley` is not the last section. The hit is the riley line.
+- `local/index`: a row under `# Locals` that is not `- <fork name>: <abs path>`, or whose path does not exist.
