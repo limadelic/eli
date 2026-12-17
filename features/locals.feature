@@ -1,0 +1,49 @@
+Feature: Locals
+
+  Rule: local/index
+
+    Scenario: a row with an absolute path is clean
+      * > touch CLAUDE.local.md
+        """
+        # Locals
+
+        - dude ⑂ rando: $HOME/.claude/skills/rando.md
+        """
+      * > eli CLAUDE.local.md
+        """
+        """
+
+    Scenario: a row with no colon space hits
+      * > touch CLAUDE.local.md
+        """
+        # Locals
+
+        - dude rando $HOME/.claude/skills/rando.md
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:3 local/index row must be "- <fork name>: <abs path>"
+        """
+
+    Scenario: a value that is not a path hits
+      * > touch CLAUDE.local.md
+        """
+        # Locals
+
+        - pro: Pro work goes to the rec.kent ⑂ pro fork.
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:3 local/index row is not a path
+        """
+
+    Scenario: an absolute path that does not exist is clean
+      * > touch CLAUDE.local.md
+        """
+        # Locals
+
+        - dude: $HOME/.claude/skills/missing.md
+        """
+      * > eli CLAUDE.local.md
+        """
+        """
