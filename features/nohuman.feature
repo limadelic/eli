@@ -32,7 +32,7 @@ Feature: Nohuman
         # Lanes
 
         - dude: the humane way
-        - dude: humans first
+        - walter: humans first
         """
       * > eli CLAUDE.local.md
         """

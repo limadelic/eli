@@ -25,9 +25,9 @@ Feature: Swear
         # Lanes
 
         - dude: shitake
-        - dude: computation
-        - dude: Scunthorpe
-        - dude: disputa
+        - walter: computation
+        - donny: Scunthorpe
+        - frank: disputa
         """
       * > eli CLAUDE.local.md
         """

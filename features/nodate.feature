@@ -42,8 +42,8 @@ Feature: Nodate
         # Lanes
 
         - dude: decide later
-        - dude: march on
-        - dude: release 1.2.3
+        - walter: march on
+        - donny: release 1.2.3
         """
       * > eli CLAUDE.local.md
         """
