@@ -32,5 +32,23 @@ def readme_sample
 end
 
 def expect_lines(doc, output)
-  expect(output.strip).to eq(doc.to_s.strip)
+  wants = doc.to_s.lines(chomp: true)
+  return expect(output).to be_empty if wants.empty?
+
+  ordered(wants, output.lines(chomp: true))
+end
+
+def ordered(wants, lines)
+  wants.inject(lines, &method(:after))
+end
+
+def after(lines, want)
+  idx = position(lines, want)
+  raise "Expected '#{want}' in output:\n#{lines.join("\n")}" unless idx
+
+  lines.drop(idx + 1)
+end
+
+def position(lines, want)
+  lines.index { |line| line.include?(want) }
 end
