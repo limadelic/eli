@@ -24,6 +24,27 @@ Feature: Keyed
         """
         """
 
+    Scenario: a two-word key is clean in any folder
+      * > touch CLAUDE.local.md
+        """
+        # Lanes
+
+        - cuke scope: look at elita cuke test
+        """
+      * > touch deep/CLAUDE.local.md
+        """
+        # Lanes
+
+        - cuke scope: look at elita cuke test
+        """
+      * > eli deep/CLAUDE.local.md
+        """
+        """
+      * > cd deep
+      * > eli CLAUDE.local.md
+        """
+        """
+
     Scenario: an unkeyed line hits
       * > touch CLAUDE.local.md
         """
