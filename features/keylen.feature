@@ -14,3 +14,17 @@ Feature: Keylen
         """
         CLAUDE.local.md:3 local/keylen key has more than 3 words
         """
+
+    Scenario: a riley quote line with a colon is not a key
+      * > touch CLAUDE.local.md
+        """
+        # Lanes
+
+        ## Riley
+
+        - "Keep the main thing first, and the lanes second: it is the riley."
+        - "Keep the main thing first, and the lanes second: it is the riley."
+        """
+      * > eli CLAUDE.local.md
+        """
+        """
