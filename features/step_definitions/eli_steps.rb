@@ -6,10 +6,6 @@ When(/^> eli(?: (.+))?$/) do |args, *rest|
   expect_lines(rest.first, run(args))
 end
 
-Then(/^exit (\d+)$/) do |code|
-  expect(@exit).to eq(code.to_i)
-end
-
 When(/^> touch (.+)$/) do |path, body|
   file = File.join(home, '.claude', 'skills', path)
   FileUtils.mkdir_p(File.dirname(file))

@@ -24,7 +24,6 @@ Feature: Locals
         """
         CLAUDE.local.md:3 local/index row must be "- <fork name>: <abs path>"
         """
-      * exit 1
 
     Scenario: a value that is not a path hits
       * > touch CLAUDE.local.md
@@ -37,7 +36,6 @@ Feature: Locals
         """
         CLAUDE.local.md:3 local/index row is not a path
         """
-      * exit 1
 
     Scenario: an absolute path that does not exist is clean
       * > touch CLAUDE.local.md

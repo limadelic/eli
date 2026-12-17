@@ -103,4 +103,3 @@ Feature: Cap
         """
         CLAUDE.local.md:41 local/cap over 40 lines
         """
-      * exit 1

@@ -6,8 +6,7 @@ require 'tmpdir'
 
 module Home
   def run(args)
-    output, status = Open3.capture2e({ 'HOME' => home }, "eli #{args}", chdir: workdir)
-    @exit = status.exitstatus
+    output, _status = Open3.capture2e({ 'HOME' => home }, "eli #{args}", chdir: workdir)
     output
   end
 

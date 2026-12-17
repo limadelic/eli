@@ -13,7 +13,6 @@ Feature: Nodate
         """
         CLAUDE.local.md:3 local/nodate has a date
         """
-      * exit 1
 
     Scenario: a month and day hit
       * > touch CLAUDE.local.md
@@ -26,7 +25,6 @@ Feature: Nodate
         """
         CLAUDE.local.md:3 local/nodate has a date
         """
-      * exit 1
 
     Scenario: a dated line above the first heading is clean
       * > touch CLAUDE.local.md

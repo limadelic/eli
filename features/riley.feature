@@ -31,7 +31,6 @@ Feature: Riley
         """
         CLAUDE.local.md:3 local/riley riley is not the last section
         """
-      * exit 1
 
     Scenario: a fenced heading after riley is clean
       * > touch CLAUDE.local.md

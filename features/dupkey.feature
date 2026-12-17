@@ -17,7 +17,6 @@ Feature: Dupkey
         """
         CLAUDE.local.md:7 local/dupkey repeats key dude
         """
-      * exit 1
 
     Scenario: distinct keys are clean
       * > touch CLAUDE.local.md

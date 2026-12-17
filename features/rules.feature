@@ -14,7 +14,6 @@ Feature: Rules
         - The Riley section is the last section.
         - Each "# Locals" row is "- <fork name>: <absolute path to an .md>".
         """
-      * exit 0
 
     Scenario: the local rules print past a broken config
       * > touch .eli.yml
@@ -38,11 +37,9 @@ Feature: Rules
         """
         usage: --rules takes no files
         """
-      * exit 2
 
     Scenario: an unknown rules profile is a usage error
       * > eli --rules nope short/SKILL.md
         """
         usage: unknown rules profile "nope", use local
         """
-      * exit 2

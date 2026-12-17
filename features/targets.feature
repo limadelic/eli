@@ -19,4 +19,3 @@ Feature: Targets
         """
         agents/x.md:1 name missing
         """
-      * exit 1

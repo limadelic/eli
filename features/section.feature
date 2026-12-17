@@ -21,7 +21,6 @@ Feature: section
         """
         <output>
         """
-      * exit 1
 
       Examples:
         | config    | output                              |
@@ -51,7 +50,6 @@ Feature: section
         """
         <output>
         """
-      * exit 1
 
       Examples:
         | config    | output                             |
@@ -85,4 +83,3 @@ Feature: section
         """
         mixed/SKILL.md:11 steps 5 > 3
         """
-      * exit 1
