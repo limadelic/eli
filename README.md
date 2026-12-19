@@ -103,4 +103,4 @@ The shared config enforces:
 - no comments, no inline eslint config
 - no negated conditions, debugger, unused expressions or unused vars, self-compare, constant conditions
 - `local/noalias`: a rename is reported, except an import whose name is not one lowercase word
-- `local/noqualified`: a call on a namespace import, or on a `node:` default import, such as `fs.readFileSync()`
+- `local/noqualified`: a call through a namespace import, or a default or `default as` import of a built-in, with or without `node:`, such as `fs.readFileSync()`
