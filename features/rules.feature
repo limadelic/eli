@@ -7,6 +7,7 @@ Feature: Rules
         """
         - Each ruling is one line: "- <key>: <clean words>".
         - A key is 1 to 3 words.
+        - A row in Todo or Rules has 200 characters or fewer.
         - A ruling has no date.
         - A ruling does not say "the human".
         - A ruling has no swearing.

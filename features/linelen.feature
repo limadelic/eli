@@ -1,0 +1,33 @@
+Feature: Linelen
+
+  Rule: local/linelen
+
+    Scenario: a line of 200 characters is clean
+      * > touch CLAUDE.local.md
+        """
+        ## Riley
+
+        - "Get eli local done."
+
+        ## Rules
+
+        - kld: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word abc
+        """
+      * > eli local
+        """
+        """
+
+    Scenario: a long riley line is clean
+      * > touch CLAUDE.local.md
+        """
+        ## Riley
+
+        - "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word abc"
+
+        ## Rules
+
+        - kld: say the result first
+        """
+      * > eli local
+        """
+        """

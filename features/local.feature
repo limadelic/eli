@@ -332,3 +332,19 @@ Feature: Local
         """
         CLAUDE.local.md:57 local/cap over 50 rules
         """
+
+    Scenario: a line of more than 200 characters is reported
+      * > touch CLAUDE.local.md
+        """
+        ## Riley
+
+        - "Get eli local done."
+
+        ## Rules
+
+        - kld: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word abcd
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:7 local/linelen over 200 characters
+        """
