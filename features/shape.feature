@@ -83,3 +83,20 @@ Feature: Shape
         """
         CLAUDE.local.md:5 local/shape "## Rules" must be before "# Locals"
         """
+
+    Scenario: a local with Windows line ends is checked
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - kld: say it clean
+
+        ## Riley
+
+        - "Get eli local done."
+        """
+      * > unix2dos CLAUDE.local.md
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:5 local/shape "## Riley" must be before "## Rules"
+        """

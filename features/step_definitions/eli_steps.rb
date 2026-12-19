@@ -16,6 +16,11 @@ When(/^> touch (.+)$/) do |path, body|
   File.write(file, "#{body.to_s.gsub('$HOME', home)}\n")
 end
 
+When(/^> unix2dos (.+)$/) do |path|
+  file = File.join(workdir, path)
+  File.binwrite(file, File.binread(file).gsub(/\r?\n/, "\r\n"))
+end
+
 When(/^> cd (.+)$/) do |path|
   @cwd = File.join(home, '.claude', 'skills', path)
 end
