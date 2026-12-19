@@ -41,3 +41,15 @@ Feature: Dupkey
       * > eli CLAUDE.local.md
         """
         """
+
+    Scenario: a repeated key under no section hits
+      * > touch CLAUDE.local.md
+        """
+        - kld: say the result first
+        - kld: say it clean
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:1 local/shape row is under no section, use "## Riley", "## Todo" or "## Rules"
+        CLAUDE.local.md:2 local/dupkey repeats key kld
+        """
