@@ -40,3 +40,13 @@ Feature: Exit code
       """
       2
       """
+
+  Scenario: a missing file exits 2
+    * > eli nothere.md
+      """
+      no file nothere.md
+      """
+    * > echo $?
+      """
+      2
+      """

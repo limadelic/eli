@@ -4,10 +4,10 @@ import { homedir } from "node:os";
 import { relative } from "node:path";
 import { configure, invalid, load, unknown } from "../lib/config.js";
 import { blank, frontmatter } from "../lib/frontmatter.js";
-import { local } from "../lib/local.js";
+import { local, quit } from "../lib/local.js";
 import { choose, misuse } from "../lib/profile.js";
 import { lines, localrules } from "../lib/rules/local/index.js";
-import { targets } from "../lib/targets.js";
+import { missing, targets } from "../lib/targets.js";
 
 const argv = process.argv.slice(2);
 const cwd = process.cwd();
@@ -30,6 +30,8 @@ if (argv.includes("--rules")) {
   lines.forEach((line) => console.log(line));
   process.exit(0);
 }
+
+if (!usage.length) quit(missing(names).map((path) => `no file ${path}`));
 
 const home = real(homedir());
 const settings = load(argv, cwd, home);
