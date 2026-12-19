@@ -7,7 +7,7 @@ Feature: Path
         """
         # Locals
 
-        - dude rando $HOME/.claude/skills/rando.md
+        - dude pluto $HOME/.claude/skills/pluto.md
         """
       * > eli $HOME/.claude/skills/CLAUDE.local.md
         """
@@ -19,7 +19,7 @@ Feature: Path
         """
         # Locals
 
-        - dude rando $HOME/.claude/skills/rando.md
+        - dude pluto $HOME/.claude/skills/pluto.md
         """
       * > cd notes
       * > eli ./CLAUDE.local.md

@@ -39,7 +39,7 @@ Feature: Shape
     Scenario: a title is clean
       * > touch CLAUDE.local.md
         """
-        # luna
+        # mars
 
         ## Riley
 
@@ -62,7 +62,7 @@ Feature: Shape
 
         # Locals
 
-        - dude ⑂ rando: $HOME/.claude/skills/rando.md
+        - dude ⑂ pluto: $HOME/.claude/skills/pluto.md
         """
       * > eli CLAUDE.local.md
         """
@@ -73,7 +73,7 @@ Feature: Shape
         """
         # Locals
 
-        - dude ⑂ rando: $HOME/.claude/skills/rando.md
+        - dude ⑂ pluto: $HOME/.claude/skills/pluto.md
 
         ## Rules
 

@@ -15,21 +15,21 @@ Feature: Local
         """
 
     Scenario: the local of a fork is checked by its name
-      * > touch CLAUDE.local.luna.md
+      * > touch CLAUDE.local.mars.md
         """
         ## Rules
 
-        - luna: Fuck this
+        - mars: Fuck this
         """
-      * > eli local fork luna
+      * > eli local fork mars
         """
-        CLAUDE.local.luna.md:3 local/swear has a swear word
+        CLAUDE.local.mars.md:3 local/swear has a swear word
         """
 
     Scenario: a missing local is reported
-      * > eli local fork luna
+      * > eli local fork mars
         """
-        no file $HOME/.claude/skills/CLAUDE.local.luna.md
+        no file $HOME/.claude/skills/CLAUDE.local.mars.md
         """
 
     Scenario: a folder with no local is reported
@@ -177,7 +177,7 @@ Feature: Local
         """
         # Locals
 
-        - luna: skills/luna.md
+        - mars: skills/mars.md
         """
       * > eli local
         """
@@ -261,7 +261,7 @@ Feature: Local
     Scenario: rows under no section is reported
       * > touch CLAUDE.local.md
         """
-        # luna
+        # mars
 
         - dude: first row
         - walter: second row

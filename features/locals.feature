@@ -7,7 +7,7 @@ Feature: Locals
         """
         # Locals
 
-        - dude ⑂ rando: $HOME/.claude/skills/rando.md
+        - dude ⑂ pluto: $HOME/.claude/skills/pluto.md
         """
       * > eli CLAUDE.local.md
         """
@@ -18,7 +18,7 @@ Feature: Locals
         """
         # Locals
 
-        - dude rando $HOME/.claude/skills/rando.md
+        - dude pluto $HOME/.claude/skills/pluto.md
         """
       * > eli CLAUDE.local.md
         """
