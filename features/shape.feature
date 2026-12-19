@@ -111,3 +111,19 @@ Feature: Shape
       * > eli CLAUDE.local.md
         """
         """
+
+    Scenario: a heading with no name hits
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - kld: say it clean
+
+        ## 
+
+        - dude: main lane
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:5 local/shape "##" is not a section, use "## Riley", "## Todo" or "## Rules"
+        """
