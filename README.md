@@ -78,16 +78,21 @@ Install the dev dependencies:
 npm install -D eslint @stylistic/eslint-plugin prettier jscpd github:limadelic/eli
 ```
 
-Set `"type": "module"` in `package.json`, then make `eslint.config.js` one line:
+Add these keys to `package.json`:
+
+```json
+{
+  "type": "module",
+  "scripts": {
+    "lint": "prettier --check . && eslint . && jscpd --threshold 0 --min-lines 3 --min-tokens 20 --format javascript --reporters console --ignore \"**/node_modules/**\" ."
+  }
+}
+```
+
+Then make `eslint.config.js` one line:
 
 ```js
 export { default } from "@elita/eli/eslint";
-```
-
-Add the script to `package.json`:
-
-```json
-"lint": "prettier --check . && eslint . && jscpd --threshold 0 --min-lines 3 --min-tokens 20 --format javascript --reporters console --ignore \"**/node_modules/**\" ."
 ```
 
 The shared config enforces:
