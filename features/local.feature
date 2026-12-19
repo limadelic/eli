@@ -29,7 +29,23 @@ Feature: Local
     Scenario: a missing local is reported
       * > eli local fork luna
         """
-        no file CLAUDE.local.luna.md
+        no file $HOME/.claude/skills/CLAUDE.local.luna.md
+        """
+
+    Scenario: a folder with no local is reported
+      * > eli local
+        """
+        no file $HOME/.claude/skills/CLAUDE.local.md
+        """
+
+    Scenario: a folder with the name of a local is not a local
+      * > touch CLAUDE.local.md/notes.md
+        """
+        - dude: main lane
+        """
+      * > eli local
+        """
+        no file $HOME/.claude/skills/CLAUDE.local.md
         """
 
     Scenario: a fork with no name is refused

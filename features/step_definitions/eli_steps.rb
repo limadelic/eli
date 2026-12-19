@@ -37,7 +37,7 @@ def readme_sample
 end
 
 def expect_lines(doc, output)
-  wants = doc.to_s.lines(chomp: true)
+  wants = doc.to_s.gsub('$HOME', File.realpath(home)).lines(chomp: true)
   return expect(output).to be_empty if wants.empty?
 
   ordered(wants, output.lines(chomp: true))
