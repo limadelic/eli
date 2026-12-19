@@ -43,3 +43,13 @@ Feature: Local
         """
         2
         """
+
+    Scenario: a fork with no name is refused
+      * > eli local fork
+        """
+        usage: eli local [fork <name>]
+        """
+      * > echo $?
+        """
+        2
+        """
