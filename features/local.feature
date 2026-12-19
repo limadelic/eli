@@ -1,0 +1,19 @@
+Feature: Local
+
+  Rule: which local is checked
+
+    Scenario: the local of this folder is checked
+      * > touch CLAUDE.local.md
+        """
+        # Lanes
+
+        - dude: Fuck this
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:3 local/swear has a swear word
+        """
+      * > echo $?
+        """
+        1
+        """
