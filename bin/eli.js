@@ -4,8 +4,9 @@ import { homedir } from "node:os";
 import { relative } from "node:path";
 import { configure, invalid, load, unknown } from "../lib/config.js";
 import { blank, frontmatter } from "../lib/frontmatter.js";
-import { local, quit } from "../lib/local.js";
+import { local } from "../lib/local.js";
 import { choose, misuse } from "../lib/profile.js";
+import { nofile, quit } from "../lib/quit.js";
 import { lines, localrules } from "../lib/rules/local/index.js";
 import { missing, targets } from "../lib/targets.js";
 
@@ -31,7 +32,7 @@ if (argv.includes("--rules")) {
   process.exit(0);
 }
 
-if (!usage.length) quit(missing(names).map((path) => `no file ${path}`));
+if (!usage.length) quit(missing(names).map(nofile));
 
 const home = real(homedir());
 const settings = load(argv, cwd, home);
