@@ -75,7 +75,7 @@ For a new JS project, use the shared lint config.
 Install the dev dependencies:
 
 ```sh
-npm install -D eslint @stylistic/eslint-plugin @elita/eli
+npm install -D eslint @stylistic/eslint-plugin prettier jscpd github:limadelic/eli
 ```
 
 Set `"type": "module"` in `package.json`, then make `eslint.config.js` one line:
@@ -87,7 +87,7 @@ export { default } from "@elita/eli/eslint";
 Add the script to `package.json`:
 
 ```json
-"lint": "eslint ."
+"lint": "prettier --check . && eslint . && jscpd --threshold 0 --min-lines 3 --min-tokens 20 --format javascript --reporters console --ignore \"**/node_modules/**\" ."
 ```
 
 The shared config enforces:
