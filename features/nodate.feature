@@ -5,7 +5,7 @@ Feature: Nodate
     Scenario: a month and day hit
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - dude: asked Dec 8
         """
@@ -27,7 +27,7 @@ Feature: Nodate
     Scenario: clean lines are clean
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - dude: decide later
         - walter: march on

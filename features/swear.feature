@@ -5,7 +5,7 @@ Feature: Swear
     Scenario: each line with a swear word hits
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - dude: Fuck this
         - donny: PINGA
@@ -20,7 +20,7 @@ Feature: Swear
     Scenario: words inside other words are clean
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - dude: shitake
         - walter: computation

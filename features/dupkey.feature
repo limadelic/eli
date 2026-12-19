@@ -21,7 +21,7 @@ Feature: Dupkey
     Scenario: distinct two-word keys are clean
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - error exit: a
         - error code: b

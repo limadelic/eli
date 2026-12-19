@@ -5,7 +5,7 @@ Feature: Nohuman
     Scenario: The Human hits
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - dude: The Human asked
         """
@@ -17,7 +17,7 @@ Feature: Nohuman
     Scenario: clean lines are clean
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - dude: the humane way
         - walter: humans first

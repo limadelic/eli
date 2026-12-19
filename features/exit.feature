@@ -3,7 +3,7 @@ Feature: Exit code
   Scenario: a clean file exits 0
     * > touch CLAUDE.local.md
       """
-      # Lanes
+      ## Rules
 
       - dude: main lane
       """
@@ -18,7 +18,7 @@ Feature: Exit code
   Scenario: a finding exits 1
     * > touch CLAUDE.local.md
       """
-      # Lanes
+      ## Rules
 
       - dude: Fuck this
       """

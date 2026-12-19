@@ -5,7 +5,7 @@ Feature: Local
     Scenario: the local of this folder is checked
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - dude: Fuck this
         """
@@ -17,7 +17,7 @@ Feature: Local
     Scenario: the local of a fork is checked by its name
       * > touch CLAUDE.local.luna.md
         """
-        # Lanes
+        ## Rules
 
         - luna: Fuck this
         """
@@ -43,7 +43,7 @@ Feature: Local
     Scenario: a clean local passes
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - dude: main lane
         """
@@ -54,7 +54,7 @@ Feature: Local
     Scenario: a ruling with no key is reported
       * > touch CLAUDE.local.md
         """
-        ## Lanes
+        ## Rules
 
         - main lane here
         """
@@ -66,7 +66,7 @@ Feature: Local
     Scenario: a ruling with no words is reported
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - error exit:
         """
@@ -78,7 +78,7 @@ Feature: Local
     Scenario: a key of more than 3 words is reported
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - error exit code now: no exit-code steps
         """
@@ -90,7 +90,7 @@ Feature: Local
     Scenario: a ruling with a date is reported
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - dude: shipped 2026-12-08
         """
@@ -102,7 +102,7 @@ Feature: Local
     Scenario: a ruling that names the human is reported
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - dude: the human asked
         """
@@ -114,7 +114,7 @@ Feature: Local
     Scenario: a ruling with a swear word is reported
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - walter: the Shit happens
         """

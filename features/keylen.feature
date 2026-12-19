@@ -5,7 +5,7 @@ Feature: Keylen
     Scenario: a key of three words is clean
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - error exit code: no exit-code steps
         """
