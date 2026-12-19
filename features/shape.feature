@@ -100,3 +100,14 @@ Feature: Shape
         """
         CLAUDE.local.md:5 local/shape "## Riley" must be before "## Rules"
         """
+
+    Scenario: spaces after a heading are clean
+      * > touch CLAUDE.local.md
+        """
+        ## Rules   
+
+        - kld: say it clean
+        """
+      * > eli CLAUDE.local.md
+        """
+        """

@@ -140,3 +140,16 @@ Feature: Keyed
         """
         usage: --profile needs a value, use skill or local
         """
+
+    Scenario: a row with no words is reported
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - kld: say it clean
+        - 
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
+        """
