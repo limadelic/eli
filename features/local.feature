@@ -17,3 +17,19 @@ Feature: Local
         """
         1
         """
+
+    Scenario: the local of a fork is checked by its name
+      * > touch CLAUDE.local.luna.md
+        """
+        # Lanes
+
+        - luna: Fuck this
+        """
+      * > eli local fork luna
+        """
+        CLAUDE.local.luna.md:3 local/swear has a swear word
+        """
+      * > echo $?
+        """
+        1
+        """
