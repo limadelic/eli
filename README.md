@@ -53,6 +53,7 @@ Exit codes:
 - With `--profile local`, a named file is checked whatever its name.
 - Output is `<file>:<line> <rule> <message>`, sorted by file, then line.
 - Exit codes: `0` clean, `1` a finding, `2` a usage error.
+- `eli local` checks the local of this folder and prints its full path, then `<full path> is clean` when it passes.
 - Lines inside code fences are skipped.
 - `eli --rules local` prints the rules as plain lines.
 

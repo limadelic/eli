@@ -26,7 +26,7 @@ Feature: Cap
 
         - kld: say the result first
         """
-      * > eli local
+      * > eli CLAUDE.local.md
         """
         """
 
@@ -90,6 +90,6 @@ Feature: Cap
         - rule 49: keep it small
         - rule 50: keep it small
         """
-      * > eli local
+      * > eli CLAUDE.local.md
         """
         """

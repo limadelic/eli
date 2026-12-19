@@ -92,3 +92,6 @@ process.exitCode = Math.max(
   ...usage.map(() => 2),
   ...found.map(() => 1),
 );
+
+if (argv[0] === "local" && process.exitCode === 0)
+  console.log(`${names[0]} is clean`);

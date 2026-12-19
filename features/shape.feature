@@ -17,7 +17,7 @@ Feature: Shape
         # Lanes
         ```
         """
-      * > eli local
+      * > eli CLAUDE.local.md
         """
         """
 
@@ -32,7 +32,7 @@ Feature: Shape
 
         - kld: say the result first
         """
-      * > eli local
+      * > eli CLAUDE.local.md
         """
         """
 
@@ -49,7 +49,7 @@ Feature: Shape
 
         - kld: say the result first
         """
-      * > eli local
+      * > eli CLAUDE.local.md
         """
         """
 
@@ -64,7 +64,7 @@ Feature: Shape
 
         - dude ⑂ rando: $HOME/.claude/skills/rando.md
         """
-      * > eli local
+      * > eli CLAUDE.local.md
         """
         """
 

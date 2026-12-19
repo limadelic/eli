@@ -11,7 +11,7 @@ Feature: Local
         """
       * > eli local
         """
-        CLAUDE.local.md:3 local/swear has a swear word
+        skills/CLAUDE.local.md:3 local/swear has a swear word
         """
 
     Scenario: the local of a fork is checked by its name
@@ -38,6 +38,25 @@ Feature: Local
         usage: eli local [fork <name>]
         """
 
+    Scenario: the checked file is named
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - dude: Fuck this
+        """
+      * > touch deep/CLAUDE.local.md
+        """
+        ## Rules
+
+        - dude: main lane
+        """
+      * > cd deep
+      * > eli local
+        """
+        skills/deep/CLAUDE.local.md is clean
+        """
+
   Rule: what a local must pass
 
     Scenario: a clean local passes
@@ -49,6 +68,7 @@ Feature: Local
         """
       * > eli local
         """
+        skills/CLAUDE.local.md is clean
         """
 
     Scenario: a ruling with no key is reported
@@ -167,6 +187,7 @@ Feature: Local
         """
       * > eli local
         """
+        skills/CLAUDE.local.md is clean
         """
 
     Scenario: a local with no todo passes
@@ -182,6 +203,7 @@ Feature: Local
         """
       * > eli local
         """
+        skills/CLAUDE.local.md is clean
         """
 
     Scenario: a section in the wrong order is reported

@@ -13,7 +13,7 @@ Feature: Linelen
 
         - kld: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word abc
         """
-      * > eli local
+      * > eli CLAUDE.local.md
         """
         """
 
@@ -28,6 +28,6 @@ Feature: Linelen
 
         - kld: say the result first
         """
-      * > eli local
+      * > eli CLAUDE.local.md
         """
         """
