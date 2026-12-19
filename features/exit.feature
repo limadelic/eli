@@ -30,3 +30,13 @@ Feature: Exit code
       """
       1
       """
+
+  Scenario: a usage error exits 2
+    * > eli local fork
+      """
+      usage: eli local [fork <name>]
+      """
+    * > echo $?
+      """
+      2
+      """

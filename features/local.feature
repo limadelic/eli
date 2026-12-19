@@ -13,10 +13,6 @@ Feature: Local
         """
         CLAUDE.local.md:3 local/swear has a swear word
         """
-      * > echo $?
-        """
-        1
-        """
 
     Scenario: the local of a fork is checked by its name
       * > touch CLAUDE.local.luna.md
@@ -29,29 +25,17 @@ Feature: Local
         """
         CLAUDE.local.luna.md:3 local/swear has a swear word
         """
-      * > echo $?
-        """
-        1
-        """
 
     Scenario: a missing local is reported
       * > eli local fork luna
         """
         no file CLAUDE.local.luna.md
         """
-      * > echo $?
-        """
-        2
-        """
 
     Scenario: a fork with no name is refused
       * > eli local fork
         """
         usage: eli local [fork <name>]
-        """
-      * > echo $?
-        """
-        2
         """
 
   Rule: what a local must pass
@@ -66,10 +50,6 @@ Feature: Local
       * > eli local
         """
         """
-      * > echo $?
-        """
-        0
-        """
 
     Scenario: a ruling with no key is reported
       * > touch CLAUDE.local.md
@@ -81,10 +61,6 @@ Feature: Local
       * > eli local
         """
         CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
-        """
-      * > echo $?
-        """
-        1
         """
 
     Scenario: a ruling with no words is reported
@@ -98,10 +74,6 @@ Feature: Local
         """
         CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
         """
-      * > echo $?
-        """
-        1
-        """
 
     Scenario: a key of more than 3 words is reported
       * > touch CLAUDE.local.md
@@ -113,10 +85,6 @@ Feature: Local
       * > eli local
         """
         CLAUDE.local.md:3 local/keylen key has more than 3 words
-        """
-      * > echo $?
-        """
-        1
         """
 
     Scenario: a ruling with a date is reported
@@ -130,10 +98,6 @@ Feature: Local
         """
         CLAUDE.local.md:3 local/nodate has a date
         """
-      * > echo $?
-        """
-        1
-        """
 
     Scenario: a ruling that names the human is reported
       * > touch CLAUDE.local.md
@@ -146,10 +110,6 @@ Feature: Local
         """
         CLAUDE.local.md:3 local/nohuman names the human
         """
-      * > echo $?
-        """
-        1
-        """
 
     Scenario: a ruling with a swear word is reported
       * > touch CLAUDE.local.md
@@ -161,10 +121,6 @@ Feature: Local
       * > eli local
         """
         CLAUDE.local.md:3 local/swear has a swear word
-        """
-      * > echo $?
-        """
-        1
         """
 
     Scenario: a key used two times is reported
@@ -181,10 +137,6 @@ Feature: Local
       * > eli local
         """
         CLAUDE.local.md:7 local/dupkey repeats key dude
-        """
-      * > echo $?
-        """
-        1
         """
 
     Scenario: a local of more than 40 lines is reported
@@ -240,10 +192,6 @@ Feature: Local
         """
         CLAUDE.local.md:41 local/cap over 40 lines
         """
-      * > echo $?
-        """
-        1
-        """
 
     Scenario: a Riley section that is not last is reported
       * > touch CLAUDE.local.md
@@ -260,10 +208,6 @@ Feature: Local
         """
         CLAUDE.local.md:3 local/riley riley is not the last section
         """
-      * > echo $?
-        """
-        1
-        """
 
     Scenario: a Locals row with no absolute path is reported
       * > touch CLAUDE.local.md
@@ -275,8 +219,4 @@ Feature: Local
       * > eli local
         """
         CLAUDE.local.md:3 local/index row is not a path
-        """
-      * > echo $?
-        """
-        1
         """
