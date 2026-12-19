@@ -14,16 +14,6 @@ Feature: Nodate
         CLAUDE.local.md:3 local/nodate has a date
         """
 
-    Scenario: a dated line above the first heading is clean
-      * > touch CLAUDE.local.md
-        """
-        - dude: shipped 2026-12-08
-        # Lanes
-        """
-      * > eli CLAUDE.local.md
-        """
-        """
-
     Scenario: clean lines are clean
       * > touch CLAUDE.local.md
         """

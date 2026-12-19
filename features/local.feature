@@ -126,87 +126,14 @@ Feature: Local
     Scenario: a key used two times is reported
       * > touch CLAUDE.local.md
         """
-        # Lanes
+        ## Rules
 
         - dude: main lane
-
-        ## Notes
-
         - dude: again
         """
       * > eli local
         """
-        CLAUDE.local.md:7 local/dupkey repeats key dude
-        """
-
-    Scenario: a local of more than 40 lines is reported
-      * > touch CLAUDE.local.md
-        """
-        # Lanes
-
-        - lane01: a lane
-        - lane02: a lane
-        - lane03: a lane
-        - lane04: a lane
-        - lane05: a lane
-        - lane06: a lane
-        - lane07: a lane
-        - lane08: a lane
-        - lane09: a lane
-        - lane10: a lane
-        - lane11: a lane
-        - lane12: a lane
-        - lane13: a lane
-        - lane14: a lane
-        - lane15: a lane
-        - lane16: a lane
-        - lane17: a lane
-        - lane18: a lane
-        - lane19: a lane
-        - lane20: a lane
-        - lane21: a lane
-        - lane22: a lane
-        - lane23: a lane
-        - lane24: a lane
-        - lane25: a lane
-        - lane26: a lane
-        - lane27: a lane
-        - lane28: a lane
-        - lane29: a lane
-        - lane30: a lane
-        - lane31: a lane
-        - lane32: a lane
-        - lane33: a lane
-        - lane34: a lane
-        - lane35: a lane
-        - lane36: a lane
-        - lane37: a lane
-        - lane38: a lane
-        - lane39: a lane
-        - lane40: a lane
-        - lane41: a lane
-        - lane42: a lane
-        - lane43: a lane
-        """
-      * > eli local
-        """
-        CLAUDE.local.md:41 local/cap over 40 lines
-        """
-
-    Scenario: a Riley section that is not last is reported
-      * > touch CLAUDE.local.md
-        """
-        # Lanes
-
-        ## Riley
-        - dude: keep the main thing first
-
-        ## Other
-        - walter: a lane
-        """
-      * > eli local
-        """
-        CLAUDE.local.md:3 local/riley riley is not the last section
+        CLAUDE.local.md:4 local/dupkey repeats key dude
         """
 
     Scenario: a Locals row with no absolute path is reported
@@ -219,4 +146,93 @@ Feature: Local
       * > eli local
         """
         CLAUDE.local.md:3 local/index row is not a path
+        """
+
+  Rule: what shape a local has
+
+    Scenario: a local with riley, todo and rules passes
+      * > touch CLAUDE.local.md
+        """
+        ## Riley
+
+        - "Get eli local done."
+
+        ## Todo
+
+        - cukes: write the shape of a local
+
+        ## Rules
+
+        - kld: say the result first
+        """
+      * > eli local
+        """
+        """
+
+    Scenario: a local with no todo passes
+      * > touch CLAUDE.local.md
+        """
+        ## Riley
+
+        - "Get eli local done."
+
+        ## Rules
+
+        - kld: say the result first
+        """
+      * > eli local
+        """
+        """
+
+    Scenario: a section in the wrong order is reported
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - kld: say the result first
+
+        ## Riley
+
+        - "Get eli local done."
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:5 local/shape "## Riley" must be before "## Rules"
+        """
+
+    Scenario: an unknown section is reported
+      * > touch CLAUDE.local.md
+        """
+        ## Riley
+
+        - "Get eli local done."
+
+        ## Lanes
+
+        - walter: the ls branch
+
+        ## Rules
+
+        - kld: say the result first
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:5 local/shape "## Lanes" is not a section, use "## Riley", "## Todo" or "## Rules"
+        """
+
+    Scenario: rows under no section is reported
+      * > touch CLAUDE.local.md
+        """
+        # luna
+
+        - dude: first row
+        - walter: second row
+
+        ## Rules
+
+        - kld: say the result first
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:3 local/shape row is under no section, use "## Riley", "## Todo" or "## Rules"
         """

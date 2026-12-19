@@ -44,13 +44,13 @@ Feature: Keyed
     Scenario: a riley quote line in the Riley section is clean
       * > touch CLAUDE.local.md
         """
-        ## Lanes
-
-        - dude: main lane
-
         ## Riley
 
         - "Get ready to undust eli. This is your riley."
+
+        ## Rules
+
+        - dude: main lane
         """
       * > eli CLAUDE.local.md
         """
@@ -59,17 +59,17 @@ Feature: Keyed
     Scenario: a riley quote line in another section hits
       * > touch CLAUDE.local.md
         """
-        ## Lanes
+        ## Riley
 
         - "Get ready to undust eli. This is your riley."
 
-        ## Riley
+        ## Rules
 
         - "Get ready to undust eli. This is your riley."
         """
       * > eli CLAUDE.local.md
         """
-        CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
+        CLAUDE.local.md:7 local/keyed must be "- <key>: <words>"
         """
 
     Scenario: a fenced row under a heading is clean

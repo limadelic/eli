@@ -16,12 +16,14 @@ Feature: Keylen
     Scenario: a riley quote line with a colon is not a key
       * > touch CLAUDE.local.md
         """
-        # Lanes
-
         ## Riley
 
         - "Keep the main thing first, and the lanes second: it is the riley."
         - "Keep the main thing first, and the lanes second: it is the riley."
+
+        ## Rules
+
+        - kld: say the result first
         """
       * > eli CLAUDE.local.md
         """

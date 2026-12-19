@@ -65,7 +65,7 @@ Rules:
 - `local/dupkey`: a key that repeats an earlier key. The hit is the repeat.
 - `local/keylen`: a key of more than 3 words. The hit is the ruling line.
 - `local/cap`: a file over 40 lines. The hit is line 41.
-- `local/riley`: `## Riley` is not the last section. The hit is the riley line.
+- `local/shape`: a heading that is not `## Riley`, `## Todo`, `## Rules` or `# Locals`, a section out of order, or a `- ` row under no section. The hit is the heading or the first such row. The sections are `## Riley`, `## Todo` and `## Rules`, in that order, then `# Locals` can be last. A H1 first heading is a title.
 - `local/index`: a row under `# Locals` that is not `- <fork name>: <abs path>`.
 
 ## JS projects

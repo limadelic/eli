@@ -12,7 +12,7 @@ Feature: Rules
         - A ruling has no swearing.
         - A key is used one time. A new ruling with the same key replaces the old line.
         - The file has 40 lines or fewer.
-        - The Riley section is the last section.
+        - The sections are "## Riley", "## Todo" and "## Rules", in that order. "# Locals" can be the last section.
         - Each "# Locals" row is "- <fork name>: <absolute path to an .md>".
         """
 

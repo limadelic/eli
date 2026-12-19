@@ -1,0 +1,85 @@
+Feature: Shape
+
+  Rule: local/shape
+
+    Scenario: a fenced heading is clean
+      * > touch CLAUDE.local.md
+        """
+        ## Riley
+
+        - "Get eli local done."
+
+        ## Rules
+
+        - kld: say the result first
+
+        ```
+        # Lanes
+        ```
+        """
+      * > eli local
+        """
+        """
+
+    Scenario: no riley section is clean
+      * > touch CLAUDE.local.md
+        """
+        ## Todo
+
+        - cukes: write the shape of a local
+
+        ## Rules
+
+        - kld: say the result first
+        """
+      * > eli local
+        """
+        """
+
+    Scenario: a title is clean
+      * > touch CLAUDE.local.md
+        """
+        # luna
+
+        ## Riley
+
+        - "Get eli local done."
+
+        ## Rules
+
+        - kld: say the result first
+        """
+      * > eli local
+        """
+        """
+
+    Scenario: Locals last is clean
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - kld: say the result first
+
+        # Locals
+
+        - dude ⑂ rando: $HOME/.claude/skills/rando.md
+        """
+      * > eli local
+        """
+        """
+
+    Scenario: Locals before Rules hits
+      * > touch CLAUDE.local.md
+        """
+        # Locals
+
+        - dude ⑂ rando: $HOME/.claude/skills/rando.md
+
+        ## Rules
+
+        - kld: say the result first
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:5 local/shape "## Rules" must be before "# Locals"
+        """
