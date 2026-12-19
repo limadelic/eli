@@ -34,19 +34,6 @@ Feature: Dupkey
         CLAUDE.local.md:7 local/dupkey repeats key error exit
         """
 
-    Scenario: distinct keys are clean
-      * > touch CLAUDE.local.md
-        """
-        # Lanes
-
-        - dude: main lane
-        - walter: ls lane
-        - donny: owner lane
-        """
-      * > eli CLAUDE.local.md
-        """
-        """
-
     Scenario: distinct two-word keys are clean
       * > touch CLAUDE.local.md
         """

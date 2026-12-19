@@ -22,10 +22,10 @@ Feature: step
         long/SKILL.md:6 step 26 > 20
         """
 
-    Scenario: a link counts only its label and inline code counts its text
+    Scenario: a link counts only its label
       * > touch .eli.yml
         """
-        step: 30
+        step: 14
         """
       * > touch link/SKILL.md
         """
@@ -34,11 +34,30 @@ Feature: step
         description: Fixture.
         ---
         ## a
-        See [aaaaaaaaaa](https://example.com/a/very/long/address/that/must/not/count/at/all) and `bbbbbbbbbbbbbbb`.
+        See [aaaaaaaaaa](https://example.com/a/very/long/address/that/must/not/count/at/all).
         """
       * > eli link
         """
-        link/SKILL.md:6 step 35 > 30
+        link/SKILL.md:6 step 15 > 14
+        """
+
+    Scenario: inline code counts its text
+      * > touch .eli.yml
+        """
+        step: 19
+        """
+      * > touch code/SKILL.md
+        """
+        ---
+        name: code
+        description: Fixture.
+        ---
+        ## a
+        See `bbbbbbbbbbbbbbb`.
+        """
+      * > eli code
+        """
+        code/SKILL.md:6 step 20 > 19
         """
 
     Scenario: a hard line break counts as one space

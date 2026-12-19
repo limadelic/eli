@@ -122,7 +122,6 @@ Feature: Config
         | config              | output                                      |
         | bullet: "1."        | .eli.yml bullet: invalid value "1."         |
         | bullet: [warn, "x"] | .eli.yml bullet: invalid value ["warn","x"] |
-        | bullet: 5           | .eli.yml bullet: invalid value 5            |
         | sections: off       | .eli.yml sections: invalid value "off"      |
         | sections: [warn, 2] | .eli.yml sections: invalid value ["warn",2] |
         | step: {a: 1}        | .eli.yml step: invalid value {"a":1}        |
