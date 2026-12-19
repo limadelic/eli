@@ -16,3 +16,7 @@ end
 Before do
   fresh_home
 end
+
+After do
+  FileUtils.remove_entry(home)
+end
