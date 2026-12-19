@@ -7,7 +7,7 @@ Feature: Local
         """
         ## Rules
 
-        - dude: Fuck this
+        - moon: Fuck this
         """
       * > eli local
         """
@@ -41,7 +41,7 @@ Feature: Local
     Scenario: a folder with the name of a local is not a local
       * > touch CLAUDE.local.md/notes.md
         """
-        - dude: main lane
+        - moon: main lane
         """
       * > eli local
         """
@@ -59,13 +59,13 @@ Feature: Local
         """
         ## Rules
 
-        - dude: Fuck this
+        - moon: Fuck this
         """
       * > touch deep/CLAUDE.local.md
         """
         ## Rules
 
-        - dude: main lane
+        - moon: main lane
         """
       * > cd deep
       * > eli local
@@ -80,7 +80,7 @@ Feature: Local
         """
         ## Rules
 
-        - dude: main lane
+        - moon: main lane
         """
       * > eli local
         """
@@ -128,7 +128,7 @@ Feature: Local
         """
         ## Rules
 
-        - dude: shipped 2026-12-08
+        - moon: shipped 2026-12-08
         """
       * > eli local
         """
@@ -140,7 +140,7 @@ Feature: Local
         """
         ## Rules
 
-        - dude: the human asked
+        - moon: the human asked
         """
       * > eli local
         """
@@ -152,7 +152,7 @@ Feature: Local
         """
         ## Rules
 
-        - walter: the Shit happens
+        - saturn: the Shit happens
         """
       * > eli local
         """
@@ -164,12 +164,12 @@ Feature: Local
         """
         ## Rules
 
-        - dude: main lane
-        - dude: again
+        - moon: main lane
+        - moon: again
         """
       * > eli local
         """
-        CLAUDE.local.md:4 local/dupkey repeats key dude
+        CLAUDE.local.md:4 local/dupkey repeats key moon
         """
 
     Scenario: a Locals row with no absolute path is reported
@@ -247,7 +247,7 @@ Feature: Local
 
         ## Lanes
 
-        - walter: the ls branch
+        - saturn: the ls branch
 
         ## Rules
 
@@ -263,8 +263,8 @@ Feature: Local
         """
         # mars
 
-        - dude: first row
-        - walter: second row
+        - moon: first row
+        - saturn: second row
 
         ## Rules
 

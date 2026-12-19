@@ -62,7 +62,7 @@ Feature: Shape
 
         # Locals
 
-        - dude ⑂ pluto: $HOME/.claude/skills/pluto.md
+        - moon ⑂ pluto: $HOME/.claude/skills/pluto.md
         """
       * > eli CLAUDE.local.md
         """
@@ -73,7 +73,7 @@ Feature: Shape
         """
         # Locals
 
-        - dude ⑂ pluto: $HOME/.claude/skills/pluto.md
+        - moon ⑂ pluto: $HOME/.claude/skills/pluto.md
 
         ## Rules
 
@@ -121,7 +121,7 @@ Feature: Shape
 
         ## 
 
-        - dude: main lane
+        - moon: main lane
         """
       * > eli CLAUDE.local.md
         """

@@ -20,7 +20,7 @@ Feature: Keyed
 
         - names-dashes: one word with a dash
         - ci.watch: one word with a dot
-        - Dude: one word with a capital
+        - Moon: one word with a capital
         """
       * > eli CLAUDE.local.md
         """
@@ -31,7 +31,7 @@ Feature: Keyed
         """
         ## Rules
 
-        - cuke scope: look at elita cuke test
+        - cuke scope: look at venus cuke test
         """
       * > eli deep/CLAUDE.local.md
         """
@@ -50,7 +50,7 @@ Feature: Keyed
 
         ## Rules
 
-        - dude: main lane
+        - moon: main lane
         """
       * > eli CLAUDE.local.md
         """
@@ -89,8 +89,8 @@ Feature: Keyed
       * > touch CLAUDE.local.md
         """
         ## Rules
-        - dude: Fuck this
-        - walter: shipped 2026-12-08
+        - moon: Fuck this
+        - saturn: shipped 2026-12-08
         - main lane here
         """
       * > eli CLAUDE.local.md
@@ -160,7 +160,7 @@ Feature: Keyed
         ## Rules
 
         - kld: say<U+2028>it clean
-        - dude main lane
+        - moon main lane
         """
       * > eli CLAUDE.local.md
         """

@@ -5,7 +5,7 @@ Feature: Exit code
       """
       ## Rules
 
-      - dude: main lane
+      - moon: main lane
       """
     * > eli CLAUDE.local.md
       """
@@ -20,7 +20,7 @@ Feature: Exit code
       """
       ## Rules
 
-      - dude: Fuck this
+      - moon: Fuck this
       """
     * > eli CLAUDE.local.md
       """

@@ -7,7 +7,7 @@ Feature: Locals
         """
         # Locals
 
-        - dude ⑂ pluto: $HOME/.claude/skills/pluto.md
+        - moon ⑂ pluto: $HOME/.claude/skills/pluto.md
         """
       * > eli CLAUDE.local.md
         """
@@ -18,7 +18,7 @@ Feature: Locals
         """
         # Locals
 
-        - dude pluto $HOME/.claude/skills/pluto.md
+        - moon pluto $HOME/.claude/skills/pluto.md
         """
       * > eli CLAUDE.local.md
         """
@@ -30,7 +30,7 @@ Feature: Locals
         """
         # Locals
 
-        - pro: Pro work goes to the rec.kent ⑂ pro fork.
+        - pro: Pro work goes to the sol.nova ⑂ pro fork.
         """
       * > eli CLAUDE.local.md
         """
@@ -42,7 +42,7 @@ Feature: Locals
         """
         # Locals
 
-        - dude: $HOME/.claude/skills/missing.md
+        - moon: $HOME/.claude/skills/missing.md
         """
       * > eli CLAUDE.local.md
         """

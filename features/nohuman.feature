@@ -7,7 +7,7 @@ Feature: Nohuman
         """
         ## Rules
 
-        - dude: The Human asked
+        - moon: The Human asked
         """
       * > eli CLAUDE.local.md
         """
@@ -19,8 +19,8 @@ Feature: Nohuman
         """
         ## Rules
 
-        - dude: the humane way
-        - walter: humans first
+        - moon: the humane way
+        - saturn: humans first
         """
       * > eli CLAUDE.local.md
         """

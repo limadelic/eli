@@ -7,8 +7,8 @@ Feature: Swear
         """
         ## Rules
 
-        - dude: Fuck this
-        - donny: PINGA
+        - moon: Fuck this
+        - comet: PINGA
         - frank: fine
         """
       * > eli CLAUDE.local.md
@@ -22,9 +22,9 @@ Feature: Swear
         """
         ## Rules
 
-        - dude: shitake
-        - walter: computation
-        - donny: Scunthorpe
+        - moon: shitake
+        - saturn: computation
+        - comet: Scunthorpe
         - frank: disputa
         """
       * > eli CLAUDE.local.md

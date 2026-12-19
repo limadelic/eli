@@ -7,7 +7,7 @@ Feature: Nodate
         """
         ## Rules
 
-        - dude: asked Dec 8
+        - moon: asked Dec 8
         """
       * > eli CLAUDE.local.md
         """
@@ -19,9 +19,9 @@ Feature: Nodate
         """
         ## Rules
 
-        - dude: decide later
-        - walter: march on
-        - donny: release 1.2.3
+        - moon: decide later
+        - saturn: march on
+        - comet: release 1.2.3
         """
       * > eli CLAUDE.local.md
         """
