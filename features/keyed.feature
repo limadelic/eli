@@ -166,3 +166,14 @@ Feature: Keyed
         """
         CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
         """
+
+    Scenario: a riley quote with a Unicode line separator is clean
+      * > touch CLAUDE.local.md
+        """
+        ## Riley
+
+        - "say<U+2028>it clean"
+        """
+      * > eli CLAUDE.local.md
+        """
+        """
