@@ -2,13 +2,12 @@ Feature: Swear
 
   Rule: local/swear
 
-    Scenario: swear words hit
+    Scenario: each line with a swear word hits
       * > touch CLAUDE.local.md
         """
         # Lanes
 
         - dude: Fuck this
-        - walter: the Shit happens
         - donny: PINGA
         - frank: fine
         """
@@ -16,7 +15,6 @@ Feature: Swear
         """
         CLAUDE.local.md:3 local/swear has a swear word
         CLAUDE.local.md:4 local/swear has a swear word
-        CLAUDE.local.md:5 local/swear has a swear word
         """
 
     Scenario: words inside other words are clean

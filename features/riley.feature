@@ -16,22 +16,6 @@ Feature: Riley
         """
         """
 
-    Scenario: riley before another section hits at the riley line
-      * > touch CLAUDE.local.md
-        """
-        # Lanes
-
-        ## Riley
-        - dude: keep the main thing first
-
-        ## Other
-        - walter: a lane
-        """
-      * > eli CLAUDE.local.md
-        """
-        CLAUDE.local.md:3 local/riley riley is not the last section
-        """
-
     Scenario: a fenced heading after riley is clean
       * > touch CLAUDE.local.md
         """

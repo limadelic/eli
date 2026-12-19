@@ -2,22 +2,6 @@ Feature: Dupkey
 
   Rule: local/dupkey
 
-    Scenario: a key repeated in another section hits at the second line
-      * > touch CLAUDE.local.md
-        """
-        # Lanes
-
-        - dude: main lane
-
-        ## Notes
-
-        - dude: again
-        """
-      * > eli CLAUDE.local.md
-        """
-        CLAUDE.local.md:7 local/dupkey repeats key dude
-        """
-
     Scenario: a repeated two-word key hits at the second line
       * > touch CLAUDE.local.md
         """

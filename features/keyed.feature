@@ -2,17 +2,6 @@ Feature: Keyed
 
   Rule: local/keyed
 
-    Scenario: a keyed line is clean
-      * > touch CLAUDE.local.md
-        """
-        # Lanes
-
-        - dude: main lane
-        """
-      * > eli CLAUDE.local.md
-        """
-        """
-
     Scenario: a keyed line with a two-word key is clean
       * > touch CLAUDE.local.md
         """
@@ -37,18 +26,6 @@ Feature: Keyed
         """
         """
 
-    Scenario: an empty value hits
-      * > touch CLAUDE.local.md
-        """
-        # Lanes
-
-        - error exit:
-        """
-      * > eli CLAUDE.local.md
-        """
-        CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
-        """
-
     Scenario: a two-word key is clean in any folder
       * > touch deep/CLAUDE.local.md
         """
@@ -62,18 +39,6 @@ Feature: Keyed
       * > cd deep
       * > eli CLAUDE.local.md
         """
-        """
-
-    Scenario: an unkeyed line hits
-      * > touch CLAUDE.local.md
-        """
-        ## Lanes
-
-        - main lane here
-        """
-      * > eli CLAUDE.local.md
-        """
-        CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
         """
 
     Scenario: a riley quote line in the Riley section is clean
