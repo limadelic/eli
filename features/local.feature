@@ -33,3 +33,13 @@ Feature: Local
         """
         1
         """
+
+    Scenario: a missing local is reported
+      * > eli local fork luna
+        """
+        no file CLAUDE.local.luna.md
+        """
+      * > echo $?
+        """
+        2
+        """
