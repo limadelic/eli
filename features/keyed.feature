@@ -141,6 +141,18 @@ Feature: Keyed
         usage: --profile needs a value, use skill or local
         """
 
+    Scenario: an unknown flag is refused
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon: Fuck this
+        """
+      * > eli --bogus CLAUDE.local.md
+        """
+        usage: unknown flag "--bogus", use --config, --profile or --rules
+        """
+
     Scenario: a row with no words is reported
       * > touch CLAUDE.local.md
         """

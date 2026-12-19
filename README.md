@@ -45,7 +45,7 @@ Exit codes:
 
 - `0`: clean
 - `1`: a finding
-- `2`: an unknown key (for example `width` or `skill`) or an invalid value (for example `[warn, 2]`). With an invalid value, eli checks no files. A `--config` file that is missing or not a file gives `no file <path>`, and a `--config` with no value is a usage error.
+- `2`: an unknown key (for example `width` or `skill`) or an invalid value (for example `[warn, 2]`). With an invalid value, eli checks no files. A `--config` file that is missing or not a file gives `no file <path>`, and a `--config` with no value is a usage error. An unknown flag (for example `--bogus`) is a usage error.
 
 ## Local profile
 
