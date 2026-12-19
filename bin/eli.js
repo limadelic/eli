@@ -3,6 +3,7 @@ import { readFileSync as slurp, realpathSync as real } from "node:fs";
 import { homedir } from "node:os";
 import { relative } from "node:path";
 import { configure, invalid, load, lost, unknown } from "../lib/config.js";
+import { flags } from "../lib/flags.js";
 import { blank, frontmatter } from "../lib/frontmatter.js";
 import { local } from "../lib/local.js";
 import { choose, misuse } from "../lib/profile.js";
@@ -12,7 +13,6 @@ import { missing, targets } from "../lib/targets.js";
 
 const argv = process.argv.slice(2);
 const cwd = process.cwd();
-const flags = ["--config", "--profile", "--rules"];
 const names =
   argv[0] === "local"
     ? local(argv)
