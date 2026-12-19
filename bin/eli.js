@@ -2,7 +2,7 @@
 import { readFileSync as slurp, realpathSync as real } from "node:fs";
 import { homedir } from "node:os";
 import { relative } from "node:path";
-import { configure, invalid, load, unknown } from "../lib/config.js";
+import { configure, invalid, load, lost, unknown } from "../lib/config.js";
 import { blank, frontmatter } from "../lib/frontmatter.js";
 import { local } from "../lib/local.js";
 import { choose, misuse } from "../lib/profile.js";
@@ -20,7 +20,7 @@ const names =
         (arg, i) => ![arg, argv[i - 1]].some((part) => flags.includes(part)),
       );
 const usage = misuse(argv);
-
+if (!usage.length) quit(lost(argv, cwd).map(nofile));
 if (argv.includes("--rules")) {
   const files = names.length ? ["usage: --rules takes no files"] : [];
   const problems = usage.length ? usage : files;

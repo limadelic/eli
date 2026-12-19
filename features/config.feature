@@ -228,3 +228,43 @@ Feature: Config
         step/SKILL.md:7 step 256 > 255
         steps/SKILL.md:21 steps 8 > 7
         """
+
+  Scenario: a missing config file is reported
+    * > touch CLAUDE.local.md
+      """
+      ## Rules
+
+      - moon: Fuck this
+      """
+    * > eli --config nope.yml CLAUDE.local.md
+      """
+      no file nope.yml
+      """
+
+  Scenario: a folder is not a config file
+    * > touch CLAUDE.local.md
+      """
+      ## Rules
+
+      - moon: Fuck this
+      """
+    * > touch sub/notes.md
+      """
+      Fixture.
+      """
+    * > eli --config sub CLAUDE.local.md
+      """
+      no file sub
+      """
+
+  Scenario: a config flag with no value is a usage error
+    * > touch CLAUDE.local.md
+      """
+      ## Rules
+
+      - moon: Fuck this
+      """
+    * > eli CLAUDE.local.md --config
+      """
+      usage: --config needs a value, use a yml file
+      """
