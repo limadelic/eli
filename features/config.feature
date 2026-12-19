@@ -268,3 +268,16 @@ Feature: Config
       """
       usage: --config needs a value, use a yml file
       """
+
+
+  Scenario: an empty device is an empty config
+    * > touch CLAUDE.local.md
+      """
+      ## Rules
+
+      - moon: Fuck this
+      """
+    * > eli --config /dev/null CLAUDE.local.md
+      """
+      CLAUDE.local.md:3 local/swear has a swear word
+      """
