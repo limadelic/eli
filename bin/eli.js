@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-import fs from "node:fs";
+import { readFileSync as slurp, realpathSync as real } from "node:fs";
 import { homedir } from "node:os";
 import { relative } from "node:path";
 import { configure, invalid, load, unknown } from "../lib/config.js";
 import { blank, frontmatter } from "../lib/frontmatter.js";
 import { choose, misuse } from "../lib/profile.js";
-import { lines, rules as localrules } from "../lib/rules/local/index.js";
+import { lines, localrules } from "../lib/rules/local/index.js";
 import { targets } from "../lib/targets.js";
 
 const argv = process.argv.slice(2);
@@ -27,7 +27,7 @@ if (argv.includes("--rules")) {
   process.exit(0);
 }
 
-const home = fs.realpathSync(homedir());
+const home = real(homedir());
 const settings = load(argv, cwd, home);
 const active = configure(settings);
 const bad = invalid(argv, cwd, home);
@@ -47,7 +47,7 @@ const scans = {
 };
 
 const lint = (file) =>
-  scans[choose(argv, file)](fs.readFileSync(file, "utf8")).map((hit) => ({
+  scans[choose(argv, file)](slurp(file, "utf8")).map((hit) => ({
     ...hit,
     path: file,
   }));
