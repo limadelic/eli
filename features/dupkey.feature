@@ -26,3 +26,18 @@ Feature: Dupkey
       * > eli CLAUDE.local.md
         """
         """
+
+    Scenario: the same key in Todo and Rules is clean
+      * > touch CLAUDE.local.md
+        """
+        ## Todo
+
+        - cukes: write the shape of a local
+
+        ## Rules
+
+        - cukes: say the result first
+        """
+      * > eli CLAUDE.local.md
+        """
+        """

@@ -62,7 +62,7 @@ Rules:
 - `local/nodate`: a `- ` line with a date, such as `2026-12-08`, `Dec 8` or `8 Dec`.
 - `local/nohuman`: a `- ` line that names the human, in any case.
 - `local/swear`: a `- ` line with a swear word.
-- `local/dupkey`: a key that repeats an earlier key. The hit is the repeat.
+- `local/dupkey`: a key that repeats an earlier key in its section. The hit is the repeat.
 - `local/keylen`: a key of more than 3 words. The hit is the ruling line.
 - `local/linelen`: a `## Todo` or `## Rules` row of more than 200 characters. The hit is the row.
 - `local/cap`: a `## Todo` section with more than 10 `- ` rows, or a `## Rules` section with more than 50. The hit is the first row over the limit.
