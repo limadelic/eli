@@ -153,3 +153,16 @@ Feature: Keyed
         """
         CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
         """
+
+    Scenario: a row after a Unicode line separator is checked
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - kld: say<U+2028>it clean
+        - dude main lane
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
+        """

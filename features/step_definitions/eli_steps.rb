@@ -13,7 +13,7 @@ end
 When(/^> touch (.+)$/) do |path, body|
   file = File.join(home, '.claude', 'skills', path)
   FileUtils.mkdir_p(File.dirname(file))
-  File.write(file, "#{body.to_s.gsub('$HOME', home)}\n")
+  File.write(file, "#{body.to_s.gsub('$HOME', home).gsub('<U+2028>', "\u2028")}\n")
 end
 
 When(/^> unix2dos (.+)$/) do |path|
