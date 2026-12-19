@@ -67,3 +67,35 @@ Rules:
 - `local/cap`: a file over 40 lines. The hit is line 41.
 - `local/riley`: `## Riley` is not the last section. The hit is the riley line.
 - `local/index`: a row under `# Locals` that is not `- <fork name>: <abs path>`.
+
+## JS projects
+
+For a new JS project, use the shared lint config.
+
+Install the dev dependencies:
+
+```sh
+npm install -D eslint @stylistic/eslint-plugin @elita/eli
+```
+
+Set `"type": "module"` in `package.json`, then make `eslint.config.js` one line:
+
+```js
+export { default } from "@elita/eli/eslint";
+```
+
+Add the script to `package.json`:
+
+```json
+"lint": "eslint ."
+```
+
+The shared config enforces:
+
+- functions of 5 lines or fewer, files of 100 lines or fewer, lines of 80 characters or fewer
+- complexity 1: no `if`, ternary, `&&`, `||` or `??`
+- nesting depth 2, at most 5 parameters, one-word lowercase names
+- no comments, no inline eslint config
+- no negated conditions, debugger, unused expressions or unused vars, self-compare, constant conditions
+- `local/noalias`: a rename is reported, except an import whose name is not one lowercase word
+- `local/noqualified`: a call on a namespace import, or on a `node:` default import, such as `fs.readFileSync()`
