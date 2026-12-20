@@ -61,6 +61,17 @@ Feature: Solo
         . solo/agent has no file .claude/agents/moon.md
         """
 
+    Scenario: a folder name keeps its dollar signs
+      * > touch my$$app/CLAUDE.md
+        """
+        # Moon
+        """
+      * > eli --pattern solo 'my$$app'
+        """
+        my$$app solo/skill has no file .claude/skills/my$$app/SKILL.md
+        my$$app solo/agent has no file .claude/agents/my$$app.md
+        """
+
   Rule: a wrong pattern call is a usage error
 
     Scenario Outline: a wrong pattern call is refused
@@ -80,6 +91,7 @@ Feature: Solo
         | --pattern solo moon/CLAUDE.md       | usage: moon/CLAUDE.md is not a folder          |
         | --pattern solo --profile local moon | usage: --pattern cannot be used with --profile |
         | --pattern solo --rules local        | usage: --pattern cannot be used with --rules   |
+        | --pattern solo /                    | usage: --pattern needs a named folder          |
 
   Rule: a broken config stops a pattern run
 

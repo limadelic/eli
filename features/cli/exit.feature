@@ -181,3 +181,13 @@ Feature: Exit
       """
       2
       """
+
+  Scenario: a pattern run on the root folder exits 2
+    * > eli --pattern solo /
+      """
+      usage: --pattern needs a named folder
+      """
+    * > echo $?
+      """
+      2
+      """
