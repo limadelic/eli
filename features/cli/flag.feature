@@ -64,10 +64,54 @@ Feature: Flag
         usage: unknown flag "-x", use --config, --profile or --rules
         """
 
+    Scenario: a file that starts with a dash is given with ./
+      * > touch -x.md
+        """
+        ## Rules
+
+        * moon: main lane
+        """
+      * > eli --profile local ./-x.md
+        """
+        ./-x.md:3 bullet * > -
+        """
+
     Scenario: a bare dash is a file name
       * > eli -
         """
         no file -
+        """
+
+    Scenario: a usage error comes before the config is read
+      * > touch .eli.yml
+        """
+        width: [
+        """
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon: main lane
+        """
+      * > eli -x CLAUDE.local.md 2>&1 | wc -l
+        """
+        1
+        """
+
+    Scenario: a usage error hides a broken config
+      * > touch .eli.yml
+        """
+        width: [
+        """
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon: main lane
+        """
+      * > eli -x CLAUDE.local.md
+        """
+        usage: unknown flag "-x", use --config, --profile or --rules
         """
 
   Rule: --rules

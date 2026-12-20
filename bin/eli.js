@@ -14,7 +14,7 @@ import {
 import { flags } from "../lib/flags.js";
 import { local } from "../lib/local.js";
 import { choose, misuse } from "../lib/profile.js";
-import { nofile, quit } from "../lib/quit.js";
+import { bail, nofile, quit } from "../lib/quit.js";
 import { lines } from "../lib/rules/local/index.js";
 import { scans } from "../lib/scans.js";
 import { missing, targets } from "../lib/targets.js";
@@ -29,14 +29,11 @@ const names =
       );
 const usage = misuse(argv);
 const stop = argv.includes("--rules") ? [] : missing(names);
-if (!usage.length) quit([...lost(argv, cwd), ...stop].map(nofile));
+if (usage.length) bail(usage);
+quit([...lost(argv, cwd), ...stop].map(nofile));
 if (argv.includes("--rules")) {
   const files = names.length ? ["usage: --rules takes no files"] : [];
-  const problems = usage.length ? usage : files;
-  if (problems.length) {
-    problems.forEach((line) => console.log(line));
-    process.exit(2);
-  }
+  if (files.length) bail(files);
   lines.forEach((line) => console.log(line));
   process.exit(0);
 }
@@ -64,12 +61,11 @@ const byline = (a, b) => a.line - b.line;
 const byid = (a, b) => a.id.localeCompare(b.id);
 const order = (a, b) =>
   [byfile(a, b), byline(a, b), byid(a, b), 0].find((diff) => diff !== 0);
-const halted = bad.length || broken.length || usage.length;
+const halted = bad.length || broken.length;
 const found = (halted ? [] : targets(names, profiled).flatMap(lint)).toSorted(
   order,
 );
 
-usage.forEach((line) => console.log(line));
 broken.forEach(({ path, why }) => console.log(relative(cwd, path), why));
 bad.forEach(({ path, id, value }) =>
   console.log(
@@ -91,7 +87,6 @@ process.exitCode = Math.max(
   ...broken.map(() => 2),
   ...bad.map(() => 2),
   ...gone.map(() => 2),
-  ...usage.map(() => 2),
   ...found.map(() => 1),
 );
 
