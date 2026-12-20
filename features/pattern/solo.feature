@@ -132,6 +132,20 @@ Feature: Solo
         moon/CLAUDE.md:3 bullet * > -
         """
 
+    Scenario: a hit keeps the folder as typed
+      * > touch moon/CLAUDE.md
+        """
+        # Moon
+
+        * moon
+        """
+      * > eli --pattern solo ./moon
+        """
+        ./moon solo/skill has no file .claude/skills/moon/SKILL.md
+        ./moon solo/agent has no file .claude/agents/moon.md
+        ./moon/CLAUDE.md:3 bullet * > -
+        """
+
   Rule: a wrong pattern call is a usage error
 
     Scenario Outline: a wrong pattern call is refused
