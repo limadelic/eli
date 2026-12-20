@@ -39,7 +39,7 @@ wide/SKILL.md:21 sections 8 > 7
 wide/SKILL.md:13 steps 8 > 7
 ```
 
-Frontmatter is checked on every file. `name` is required, max 64 characters. In a `SKILL.md`, `name` is the name of its folder and uses only `a-z`, `0-9` and `-`. `description` is required, max 1024 characters. A missing field is a finding, as `<path>:1 name missing`. Frontmatter that does not parse is a finding, as `<path>:1 frontmatter does not parse`. Config cannot set or turn these off.
+Frontmatter is checked on every file. `name` is required, max 64 characters in a skill and 256 in an agent. In a `SKILL.md`, `name` is the name of its folder and uses only `a-z`, `0-9` and `-`. In an agent, `name` has no colon and does not start with a dash. `description` is required, max 1024 characters. A missing field is a finding, as `<path>:1 name missing`. Frontmatter that does not parse is a finding, as `<path>:1 frontmatter does not parse`. Config cannot set or turn these off.
 
 Exit codes:
 
