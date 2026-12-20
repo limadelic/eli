@@ -26,6 +26,19 @@ Feature: Keyed
         CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
         """
 
+    Scenario: a bare dash row is reported
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - kld: say it clean
+        -
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
+        """
+
   Rule: local/keyed
 
     Scenario: a keyed line with a two-word key is clean
