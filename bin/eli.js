@@ -28,7 +28,8 @@ const names =
         (arg, i) => ![arg, argv[i - 1]].some((part) => flags.includes(part)),
       );
 const usage = misuse(argv);
-if (!usage.length) quit(lost(argv, cwd).map(nofile));
+const stop = argv.includes("--rules") ? [] : missing(names);
+if (!usage.length) quit([...lost(argv, cwd), ...stop].map(nofile));
 if (argv.includes("--rules")) {
   const files = names.length ? ["usage: --rules takes no files"] : [];
   const problems = usage.length ? usage : files;
@@ -39,8 +40,6 @@ if (argv.includes("--rules")) {
   lines.forEach((line) => console.log(line));
   process.exit(0);
 }
-
-if (!usage.length) quit(missing(names).map(nofile));
 
 const stack = await layers(argv, cwd, real(homedir()));
 const active = configure(load(stack));

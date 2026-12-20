@@ -19,3 +19,10 @@ Feature: Target
         """
         no file nothere.md
         """
+
+    Scenario: all missing files are reported in one stop
+      * > eli --config nope.yml nothere.md
+        """
+        no file nope.yml
+        no file nothere.md
+        """
