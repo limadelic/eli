@@ -139,3 +139,18 @@ Feature: Agent
       * > eli mars
         """
         """
+
+    Scenario: a SKILL.md in an agents folder is a skill
+      * > touch moon/.claude/agents/SKILL.md
+        """
+        ---
+        name: agents
+        description: Fixture.
+        skills:
+          - pluto
+        ---
+        """
+      * > cd moon/.claude/agents
+      * > eli SKILL.md
+        """
+        """
