@@ -1,17 +1,8 @@
 #!/usr/bin/env node
 import { realpathSync as real } from "node:fs";
 import { homedir } from "node:os";
-import { complain } from "../lib/complain.js";
-import {
-  configure,
-  invalid,
-  layers,
-  load,
-  lost,
-  torn,
-  unknown,
-} from "../lib/config.js";
-import { faulty } from "../lib/entries.js";
+import { code, complain, halted } from "../lib/complain.js";
+import { configure, layers, load, lost } from "../lib/config.js";
 import { flags } from "../lib/flags.js";
 import { lint, show, sorted } from "../lib/hits.js";
 import { local } from "../lib/local.js";
@@ -38,15 +29,15 @@ quit(usage);
 quit([...lost(argv, cwd), ...stop].map(nofile));
 const stack = await layers(argv, cwd, real(homedir()));
 if (argv.includes("--pattern")) {
-  if (complain(cwd, stack)) process.exit(2);
   const { rows, files } = solo(argv, names, stack);
   const linters = scans(configure(load(stack)));
-  const { good, bad } = await split(files, ({ path }) => path);
+  complain(cwd, stack);
+  const { good, bad: unread } = await split(files, ({ path }) => path);
   const hits = good.flatMap(({ kind, path }) => lint(linters, kind, path));
   rows.forEach((row) => console.log(row));
   show(sorted(hits));
-  report(bad);
-  process.exit(bad.length ? 2 : Math.min(rows.length + hits.length, 1));
+  report(unread);
+  process.exit(code(stack, unread, [...rows, ...hits]));
 }
 if (argv.includes("--rules")) {
   const files = names.length ? ["usage: --rules takes no files"] : [];
@@ -56,16 +47,12 @@ if (argv.includes("--rules")) {
 }
 
 const active = configure(load(stack));
-const bad = invalid(stack);
-const gone = unknown(stack);
-const broken = [...torn(stack), ...faulty(stack)];
 
 const table = scans(active);
 
 const profiled = argv.includes("--profile");
-const halted = bad.length || broken.length;
 const { good, bad: unread } = await split(
-  halted ? [] : targets(names, profiled),
+  halted(stack) ? [] : targets(names, profiled),
   (file) => file,
 );
 const found = sorted(
@@ -76,14 +63,7 @@ complain(cwd, stack);
 show(found);
 report(unread);
 
-process.exitCode = Math.max(
-  0,
-  ...broken.map(() => 2),
-  ...bad.map(() => 2),
-  ...gone.map(() => 2),
-  ...unread.map(() => 2),
-  ...found.map(() => 1),
-);
+process.exitCode = code(stack, unread, found);
 
 if (argv[0] === "local" && process.exitCode === 0)
   console.log(`${names[0]} is clean`);

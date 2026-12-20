@@ -167,7 +167,7 @@ Feature: Solo
         | --pattern solo --rules local        | usage: --pattern cannot be used with --rules   |
         | --pattern solo /                    | usage: --pattern needs a named folder          |
 
-  Rule: a broken config stops a pattern run
+  Rule: a config fault in a pattern run is the same as in a plain run
 
     Scenario: a broken config is reported
       * > touch .eli.yml
@@ -195,3 +195,45 @@ Feature: Solo
       * > eli --pattern solo moon 2>/dev/null
         """
         """
+
+    Scenario Outline: an unknown rule keeps the hits
+      * > touch .eli.yml
+        """
+        bogus: 1
+        """
+      * > touch moon/CLAUDE.md
+        """
+        # Moon
+
+        * moon
+        """
+      * > eli <args> 2>/dev/null
+        """
+        moon/CLAUDE.md:3 bullet * > -
+        """
+
+      Examples:
+        | args                |
+        | moon/CLAUDE.md      |
+        | --pattern solo moon |
+
+    Scenario Outline: an unknown rule is reported on stderr
+      * > touch .eli.yml
+        """
+        bogus: 1
+        """
+      * > touch moon/CLAUDE.md
+        """
+        # Moon
+
+        * moon
+        """
+      * > eli <args> 2>&1 >/dev/null
+        """
+        .eli.yml unknown rule bogus
+        """
+
+      Examples:
+        | args                |
+        | moon/CLAUDE.md      |
+        | --pattern solo moon |

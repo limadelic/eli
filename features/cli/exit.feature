@@ -277,3 +277,23 @@ Feature: Exit
       """
       2
       """
+
+  Scenario: a pattern run with an unknown rule exits 2
+    * > touch .eli.yml
+      """
+      bogus: 1
+      """
+    * > touch moon/CLAUDE.md
+      """
+      # Moon
+
+      * moon
+      """
+    * > eli --pattern solo moon 2>/dev/null
+      """
+      moon/CLAUDE.md:3 bullet * > -
+      """
+    * > echo $?
+      """
+      2
+      """
