@@ -11,7 +11,7 @@ When(/^> echo \$\?$/) do |code|
 end
 
 When(/^> touch (.+)$/) do |path, body|
-  file = File.join(home, '.claude', 'skills', path)
+  file = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
   FileUtils.mkdir_p(File.dirname(file))
   File.write(file, "#{body.to_s.gsub('$HOME', home).gsub('<U+2028>', "\u2028")}\n")
 end
@@ -22,7 +22,7 @@ When(/^> unix2dos (.+)$/) do |path|
 end
 
 When(/^> cd (.+)$/) do |path|
-  @cwd = File.join(home, '.claude', 'skills', path)
+  @cwd = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
 end
 
 When(/^> sample \.eli\.yml from the README$/) do
