@@ -70,3 +70,24 @@ Feature: Exit
       """
       2
       """
+
+  Scenario: an unreadable config exits 2
+    * > touch .eli.yml
+      """
+      steps: 3
+      """
+    * > chmod 000 .eli.yml
+    * > touch CLAUDE.local.md
+      """
+      ## Rules
+
+      - moon: main lane
+      """
+    * > eli CLAUDE.local.md
+      """
+      .eli.yml cannot be read
+      """
+    * > echo $?
+      """
+      2
+      """

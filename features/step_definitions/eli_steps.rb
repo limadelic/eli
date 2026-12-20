@@ -74,3 +74,7 @@ When(/^> lines (\d+) (.+)$/) do |count, path, *top|
   head = (top.first || '# Moon').lines(chomp: true)
   File.write(file, "#{(head + [''] * (count.to_i - head.size)).join("\n")}\n")
 end
+
+When(/^> chmod (\d+) (.+)$/) do |mode, path|
+  File.chmod(Integer(mode.to_s, 8), File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills')))
+end

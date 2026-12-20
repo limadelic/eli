@@ -104,3 +104,14 @@ Feature: File
         """
         1
         """
+
+    Scenario: a config that cannot be read is reported
+      * > touch .eli.yml
+        """
+        steps: 3
+        """
+      * > chmod 000 .eli.yml
+      * > eli short
+        """
+        .eli.yml cannot be read
+        """

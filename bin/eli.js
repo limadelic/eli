@@ -71,7 +71,7 @@ const found = (halted ? [] : targets(names, profiled).flatMap(lint)).toSorted(
 );
 
 usage.forEach((line) => console.log(line));
-broken.forEach((path) => console.log(`${relative(cwd, path)} does not parse`));
+broken.forEach(({ path, why }) => console.log(relative(cwd, path), why));
 bad.forEach(({ path, id, value }) =>
   console.log(
     `${relative(cwd, path)} ${id}: invalid value ${JSON.stringify(value)}`,
