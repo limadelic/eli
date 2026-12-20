@@ -130,3 +130,23 @@ Feature: File
         | config |
         | hello  |
         | - a    |
+
+    Scenario: a config with a constructor key names the unknown rule
+      * > touch .eli.yml
+        """
+        constructor: 1
+        """
+      * > eli short
+        """
+        .eli.yml unknown rule constructor
+        """
+
+    Scenario: a config that is null is not a map
+      * > touch .eli.yml
+        """
+        ~
+        """
+      * > eli short
+        """
+        .eli.yml is not a map
+        """
