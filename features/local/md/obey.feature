@@ -14,3 +14,21 @@ Feature: Obey
         """
         CLAUDE.local.md:3 bullet * > -
         """
+
+    Scenario: the config does not reach a local
+      * > touch .eli.yml
+        """
+        steps: 1
+        step: 10
+        bullet: "*"
+        """
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon: main lane for the moon work
+        - mars: second lane
+        """
+      * > eli CLAUDE.local.md
+        """
+        """
