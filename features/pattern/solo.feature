@@ -208,8 +208,8 @@ Feature: Solo
 
       Examples:
         | args                                | line                                           |
-        | --pattern                           | usage: --pattern needs a value, use idol, solo       |
-        | --pattern nope moon                 | usage: unknown pattern "nope", use idol, solo        |
+        | --pattern                           | usage: --pattern needs a value, use fork, idol, solo       |
+        | --pattern nope moon                 | usage: unknown pattern "nope", use fork, idol, solo        |
         | --pattern solo moon/CLAUDE.md       | usage: moon/CLAUDE.md is not a folder          |
         | --pattern solo --profile local moon | usage: --pattern cannot be used with --profile |
         | --pattern solo --rules local        | usage: --pattern cannot be used with --rules   |

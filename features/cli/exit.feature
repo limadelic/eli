@@ -157,7 +157,7 @@ Feature: Exit
   Scenario: a wrong pattern call exits 2
     * > eli --pattern nope moon
       """
-      usage: unknown pattern "nope", use idol, solo
+      usage: unknown pattern "nope", use fork, idol, solo
       """
     * > echo $?
       """
@@ -241,6 +241,21 @@ Feature: Exit
     * > eli --pattern solo moon
       """
       moon/.claude/skills/moon/SKILL.md:1 description missing
+      """
+    * > echo $?
+      """
+      1
+      """
+
+  Scenario: a fork run with a missing fork local exits 1
+    * > touch moon/CLAUDE.local.md
+      """
+      # Locals
+      - nova: /moon/nova.md
+      """
+    * > eli --pattern fork moon
+      """
+      moon fork/local has no file CLAUDE.local.nova.md
       """
     * > echo $?
       """
