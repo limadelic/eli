@@ -52,7 +52,7 @@ const table = scans(active);
 
 const profiled = argv.includes("--profile");
 const { good, bad: unread } = await split(
-  halted(stack) ? [] : targets(names, profiled),
+  halted(stack) ? [] : await targets(names, profiled),
   (file) => file,
 );
 const found = sorted(

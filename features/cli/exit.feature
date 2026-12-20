@@ -297,3 +297,24 @@ Feature: Exit
       """
       2
       """
+
+  Scenario: a folder that cannot be read exits 2
+    * > touch CLAUDE.md
+      """
+      # Moon
+
+      * moon
+      """
+    * > touch locked/notes.txt
+      """
+      moon
+      """
+    * > chmod 000 locked
+    * > eli .
+      """
+      ./locked cannot be read
+      """
+    * > echo $?
+      """
+      2
+      """

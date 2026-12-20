@@ -39,3 +39,37 @@ Feature: Target
         """
         CLAUDE.local.md cannot be read
         """
+
+    Scenario: a folder that cannot be read is reported on stderr
+      * > touch CLAUDE.md
+        """
+        # Moon
+
+        * moon
+        """
+      * > touch locked/notes.txt
+        """
+        moon
+        """
+      * > chmod 000 locked
+      * > eli . 2>&1 >/dev/null
+        """
+        ./locked cannot be read
+        """
+
+    Scenario: the walk runs past a folder that cannot be read
+      * > touch CLAUDE.md
+        """
+        # Moon
+
+        * moon
+        """
+      * > touch locked/notes.txt
+        """
+        moon
+        """
+      * > chmod 000 locked
+      * > eli . 2>/dev/null
+        """
+        ./CLAUDE.md:3 bullet * > -
+        """
