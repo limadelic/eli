@@ -192,6 +192,16 @@ Feature: Exit
       2
       """
 
+  Scenario: a pattern run on a missing folder exits 2
+    * > eli --pattern idol mars
+      """
+      usage: mars is not a folder
+      """
+    * > echo $?
+      """
+      2
+      """
+
   Scenario: a bad pattern entry exits 2
     * > touch .eli.yml
       """

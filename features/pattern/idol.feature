@@ -39,10 +39,20 @@ Feature: Idol
         """
 
     Scenario: a missing CLAUDE.md is reported
+      * > touch mars/notes.md
+        """
+        # Mars
+        """
       * > eli --pattern idol mars
         """
         mars idol/claude has no file CLAUDE.md
         mars idol/agent has no file ~/dude/silos/mars/.claude/agents/mars.md
+        """
+
+    Scenario: a missing folder is a usage error
+      * > eli --pattern idol mars 2>&1 | paste -s - | grep -x "usage: mars is not a folder"
+        """
+        usage: mars is not a folder
         """
 
     Scenario: a config idol overrides the home path

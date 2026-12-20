@@ -214,6 +214,7 @@ Feature: Solo
         | --pattern solo --profile local moon | usage: --pattern cannot be used with --profile |
         | --pattern solo --rules local        | usage: --pattern cannot be used with --rules   |
         | --pattern solo /                    | usage: --pattern needs a named folder          |
+        | --pattern solo mars                 | usage: mars is not a folder                    |
 
   Rule: a config fault in a pattern run is the same as in a plain run
 
