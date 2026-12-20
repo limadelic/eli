@@ -30,6 +30,21 @@ Feature: Frontmatter
         pluto/SKILL.md:1 frontmatter does not parse
         """
 
+    Scenario: a frontmatter alias bomb does not crash
+      * > touch moon/SKILL.md
+        """
+        ---
+        a: &a [x, x, x, x, x, x, x, x, x, x]
+        b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]
+        c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]
+        name: *c
+        ---
+        """
+      * > eli moon
+        """
+        moon/SKILL.md:1 description missing
+        """
+
     Scenario: frontmatter with windows line ends is read
       * > touch moon/SKILL.md
         """
