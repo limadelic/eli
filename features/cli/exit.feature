@@ -91,3 +91,23 @@ Feature: Exit
       """
       2
       """
+
+  Scenario: a config that is not a map exits 2
+    * > touch .eli.yml
+      """
+      hello
+      """
+    * > touch CLAUDE.local.md
+      """
+      ## Rules
+
+      - moon: main lane
+      """
+    * > eli CLAUDE.local.md
+      """
+      .eli.yml is not a map
+      """
+    * > echo $?
+      """
+      2
+      """

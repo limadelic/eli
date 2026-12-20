@@ -115,3 +115,18 @@ Feature: File
         """
         .eli.yml cannot be read
         """
+
+    Scenario Outline: a config that is not a map is reported
+      * > touch .eli.yml
+        """
+        <config>
+        """
+      * > eli short
+        """
+        .eli.yml is not a map
+        """
+
+      Examples:
+        | config |
+        | hello  |
+        | - a    |
