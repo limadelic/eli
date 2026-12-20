@@ -5,6 +5,7 @@ import { relative } from "node:path";
 import {
   configure,
   invalid,
+  layers,
   load,
   lost,
   torn,
@@ -41,12 +42,11 @@ if (argv.includes("--rules")) {
 
 if (!usage.length) quit(missing(names).map(nofile));
 
-const home = real(homedir());
-const settings = load(argv, cwd, home);
-const active = configure(settings);
-const bad = invalid(argv, cwd, home);
-const gone = unknown(argv, cwd, home);
-const broken = torn(argv, cwd, home);
+const stack = layers(argv, cwd, real(homedir()));
+const active = configure(load(stack));
+const bad = invalid(stack);
+const gone = unknown(stack);
+const broken = torn(stack);
 
 const table = scans(active);
 

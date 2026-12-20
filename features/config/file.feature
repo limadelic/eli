@@ -85,3 +85,22 @@ Feature: File
         | home    | .      | short    |
         | project | proj   | ../short |
 
+    Scenario: a config from stdin is read one time
+      * > touch cfg.yml
+        """
+        width: 80
+        """
+      * > eli --config /dev/stdin short < cfg.yml
+        """
+        unknown rule width
+        """
+
+    Scenario: a config reached by two spellings is read one time
+      * > touch .eli.yml
+        """
+        width: 80
+        """
+      * > eli --config .ELI.yml short | wc -l
+        """
+        1
+        """
