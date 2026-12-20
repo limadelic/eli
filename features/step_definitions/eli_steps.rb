@@ -62,3 +62,8 @@ end
 def position(lines, want)
   lines.index { |line| line.include?(want) }
 end
+
+When(/^> mac (.+)$/) do |path|
+  file = File.join(workdir, path)
+  File.binwrite(file, File.binread(file).gsub("\n", "\r"))
+end

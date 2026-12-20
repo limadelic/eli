@@ -218,3 +218,52 @@ Feature: Shape
         """
         CLAUDE.local.md:5 local/shape "##" is not a section, use "## Riley", "## Todo" or "## Rules"
         """
+
+  Rule: fenced code
+
+    Scenario: a fence with a backtick in its info text does not hide rows
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+        ```a`b
+        - one two three four: words
+        ## Heading
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:3 local/keylen key has more than 3 words
+        CLAUDE.local.md:4 local/shape "## Heading" is not a section
+        """
+
+    Scenario: a fence with CR-only line ends hides no rows
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+        ```
+        - one two three four: words
+        ## Heading
+        ```
+        - mars: b
+        """
+      * > mac CLAUDE.local.md
+      * > eli CLAUDE.local.md
+        """
+        """
+
+    Scenario: a fence in a list item hides no row after it
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+        - item
+
+          ```
+        - one two three four: words
+          ```
+        - five six seven eight: b
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:2 local/keyed must be "- <key>: <words>"
+        CLAUDE.local.md:5 local/keylen key has more than 3 words
+        CLAUDE.local.md:7 local/keylen key has more than 3 words
+        """
