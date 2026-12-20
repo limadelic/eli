@@ -278,6 +278,30 @@ Feature: Exit
       2
       """
 
+  Scenario: a pattern run with a folder that cannot be read exits 2
+    * > touch .eli.yml
+      """
+      patterns:
+        solo:
+          agent: .claude/agents/{name}.md
+      """
+    * > touch moon/.claude/agents/moon.md
+      """
+      ---
+      name: moon
+      description: Fixture.
+      ---
+      """
+    * > chmod 000 moon/.claude
+    * > eli --pattern solo moon
+      """
+      moon/.claude cannot be read
+      """
+    * > echo $?
+      """
+      2
+      """
+
   Scenario: a pattern run with an unknown rule exits 2
     * > touch .eli.yml
       """

@@ -132,6 +132,36 @@ Feature: Solo
         moon/CLAUDE.md:3 bullet * > -
         """
 
+    Scenario Outline: a folder that cannot be read is reported once, with no missing files
+      * > touch moon/CLAUDE.md
+        """
+        # Moon
+        """
+      * > touch moon/.claude/skills/moon/SKILL.md
+        """
+        ---
+        name: moon
+        description: Fixture.
+        ---
+        """
+      * > touch moon/.claude/agents/moon.md
+        """
+        ---
+        name: moon
+        description: Fixture.
+        ---
+        """
+      * > chmod <mode> moon/.claude
+      * > eli --pattern solo moon 2>&1 | paste -s - | grep -x "moon/.claude cannot be read"
+        """
+        moon/.claude cannot be read
+        """
+
+      Examples:
+        | mode |
+        | 644  |
+        | 000  |
+
     Scenario: a hit keeps the folder as typed
       * > touch moon/CLAUDE.md
         """

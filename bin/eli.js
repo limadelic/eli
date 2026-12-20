@@ -13,6 +13,7 @@ import { lines } from "../lib/rules/local/index.js";
 import { scans } from "../lib/scans.js";
 import { missing, targets } from "../lib/targets.js";
 import { report, split } from "../lib/unread.js";
+import { sift } from "../lib/walls.js";
 
 const argv = process.argv.slice(2);
 const cwd = process.cwd();
@@ -29,15 +30,17 @@ quit(usage);
 quit([...lost(argv, cwd), ...stop].map(nofile));
 const stack = await layers(argv, cwd, real(homedir()));
 if (argv.includes("--pattern")) {
-  const { rows, files } = solo(argv, names, stack);
+  const { gaps, files } = solo(argv, names, stack);
   const linters = scans(configure(load(stack)));
   complain(cwd, stack);
   const { good, bad: unread } = await split(files, ({ path }) => path);
+  const { rows, walled } = await sift(gaps);
+  const blocked = [...unread, ...walled];
   const hits = good.flatMap(({ kind, path }) => lint(linters, kind, path));
   rows.forEach((row) => console.log(row));
   show(sorted(hits));
-  report(unread);
-  process.exit(code(stack, unread, [...rows, ...hits]));
+  report(blocked);
+  process.exit(code(stack, blocked, [...rows, ...hits]));
 }
 if (argv.includes("--rules")) {
   const files = names.length ? ["usage: --rules takes no files"] : [];
