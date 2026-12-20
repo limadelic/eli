@@ -68,8 +68,9 @@ When(/^> mac (.+)$/) do |path|
   File.binwrite(file, File.binread(file).gsub("\n", "\r"))
 end
 
-When(/^> lines (\d+) (.+)$/) do |count, path|
+When(/^> lines (\d+) (.+)$/) do |count, path, *top|
   file = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
   FileUtils.mkdir_p(File.dirname(file))
-  File.write(file, "# Moon\n#{"\n" * (count.to_i - 1)}")
+  head = (top.first || '# Moon').lines(chomp: true)
+  File.write(file, "#{(head + [''] * (count.to_i - head.size)).join("\n")}\n")
 end

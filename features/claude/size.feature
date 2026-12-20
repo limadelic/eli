@@ -14,3 +14,14 @@ Feature: Size
       * > eli moon
         """
         """
+
+    Scenario: the lines of a top pair count in the size
+      * > lines 201 mars/CLAUDE.md
+        """
+        ---
+        ---
+        """
+      * > eli mars
+        """
+        mars/CLAUDE.md:201 size 201 > 200
+        """
