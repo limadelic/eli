@@ -2,7 +2,7 @@ Feature: Link
 
   Rule: a link to a file that does not exist is a finding
 
-    Scenario: a link to a missing file fails
+    Scenario: a link to a missing file or folder fails
       * > touch link/notes.md
         """
         """
@@ -26,8 +26,11 @@ Feature: Link
         link/SKILL.md:10 link pluto.md does not exist
         """
 
-    Scenario: a link to a file, a heading, a web page or in code is clean
+    Scenario: a link to a file, a folder, a heading, a web page or in code is clean
       * > touch link/notes.md
+        """
+        """
+      * > touch link/sol/notes.md
         """
         """
       * > touch link/SKILL.md
@@ -37,10 +40,15 @@ Feature: Link
         description: Fixture.
         ---
         ## Use
-        See [notes](notes.md), [part](notes.md#part), [heading](#part) and [web](https://example.com/pluto).
+        See [notes](notes.md), [part](notes.md#part), [heading](#part), [web](https://example.com/pluto) and [s](sol/).
+        Notes[^2][^3][^4].
         ```
         [code](pluto.md)
         ```
+
+        [^2]: [w](https://example.com/x)
+        [^3]: just text
+        [^4]: [d](./sol/) and [u](../)
         """
       * > eli link
         """

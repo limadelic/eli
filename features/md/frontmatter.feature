@@ -16,10 +16,18 @@ Feature: Frontmatter
         description: Fixture.
         ---
         """
-      * > eli mars moon
+      * > touch pluto/SKILL.md
+        """
+        ---
+        name: *mars
+        description: Fixture.
+        ---
+        """
+      * > eli mars moon pluto
         """
         mars/SKILL.md:1 frontmatter does not parse
         moon/SKILL.md:1 name missing
+        pluto/SKILL.md:1 frontmatter does not parse
         """
 
     Scenario: frontmatter with windows line ends is read
