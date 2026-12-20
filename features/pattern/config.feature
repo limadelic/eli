@@ -85,3 +85,14 @@ Feature: Pattern config
         | patterns:\n  duo:\n    x: CLAUDE.md | .eli.yml patterns: duo unknown kind "x", use agent, claude or skill |
         | patterns:\n  duo:\n    claude: 3    | .eli.yml patterns: duo.claude is not a path                         |
         | patterns:\n  duo:\n    claude: ""   | .eli.yml patterns: duo.claude is not a path                         |
+
+    Scenario: a bad pattern entry is not in the hint
+      * > touch .eli.yml
+        """
+        patterns:
+          x: 5
+        """
+      * > eli --pattern bogus . 2>&1 | grep "use solo$"
+        """
+        usage: unknown pattern "bogus", use solo
+        """
