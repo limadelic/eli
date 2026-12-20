@@ -89,6 +89,45 @@ Feature: Frontmatter
         moon/SKILL.md:6 description is not a string
         """
 
+    Scenario: a quoted name key keeps its line
+      * > touch moon/SKILL.md
+        """
+        ---
+        description: Fixture.
+        "name": {}
+        ---
+        """
+      * > eli moon 2>&1 | paste -s - | grep -x "moon/SKILL.md:3 name is not a string"
+        """
+        moon/SKILL.md:3 name is not a string
+        """
+
+    Scenario: a spaced description key keeps its line
+      * > touch moon/SKILL.md
+        """
+        ---
+        name: moon
+        description : [mars]
+        ---
+        """
+      * > eli moon 2>&1 | paste -s - | grep -x "moon/SKILL.md:3 description is not a string"
+        """
+        moon/SKILL.md:3 description is not a string
+        """
+
+    Scenario: a long description with a quoted key keeps its line
+      * > touch moon/SKILL.md
+        """
+        ---
+        name: moon
+        "description": dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+        ---
+        """
+      * > eli moon 2>&1 | paste -s - | grep -x "moon/SKILL.md:3 description 1100 > 1024"
+        """
+        moon/SKILL.md:3 description 1100 > 1024
+        """
+
     Scenario: frontmatter with windows line ends is read
       * > touch moon/SKILL.md
         """
