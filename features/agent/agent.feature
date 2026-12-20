@@ -20,6 +20,19 @@ Feature: Agent
         agents/x.md:1 name missing
         """
 
+    Scenario: an agent is linted from its own folder
+      * > touch agents/mars.md
+        """
+        ---
+        description: Fixture.
+        ---
+        """
+      * > cd agents
+      * > eli mars.md
+        """
+        mars.md:1 name missing
+        """
+
   Rule: the skills of an agent exist
 
     Scenario: a skill that does not exist fails
