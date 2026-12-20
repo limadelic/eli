@@ -109,3 +109,17 @@ Feature: Agent
       * > eli nest
         """
         """
+
+    Scenario: the skills of a skill are not checked
+      * > touch mars/SKILL.md
+        """
+        ---
+        name: mars
+        description: Fixture.
+        skills:
+          - pluto
+        ---
+        """
+      * > eli mars
+        """
+        """
