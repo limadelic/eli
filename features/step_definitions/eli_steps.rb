@@ -16,6 +16,11 @@ When(/^> touch (.+)$/) do |path, body|
   File.write(file, "#{body.to_s.gsub('$HOME', home).gsub('<U+2028>', "\u2028")}\n")
 end
 
+When(/^> bom (.+)$/) do |path|
+  file = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
+  File.binwrite(file, "\uFEFF".b + File.binread(file))
+end
+
 When(/^> unix2dos (.+)$/) do |path|
   file = File.join(workdir, path)
   File.binwrite(file, File.binread(file).gsub(/\r?\n/, "\r\n"))

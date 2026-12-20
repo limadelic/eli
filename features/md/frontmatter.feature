@@ -42,3 +42,22 @@ Feature: Frontmatter
       * > eli moon
         """
         """
+
+    Scenario: a file with a byte order mark is read
+      * > touch sun/SKILL.md
+        """
+        ---
+        name: sun
+        ---
+        ## Steps
+
+        * one
+        * two
+        """
+      * > bom sun/SKILL.md
+      * > eli sun
+        """
+        sun/SKILL.md:1 description missing
+        sun/SKILL.md:6 bullet * > -
+        sun/SKILL.md:7 bullet * > -
+        """
