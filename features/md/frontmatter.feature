@@ -13,14 +13,22 @@ Feature: Frontmatter
         description: Fixture.
         ---
         """
+      * > touch pluto/SKILL.md
+        """
+        ---
+        name: *mars
+        description: Fixture.
+        ---
+        """
       * > touch moon/SKILL.md
         """
         ---
         description: Fixture.
         ---
         """
-      * > eli mars moon
+      * > eli mars moon pluto
         """
         mars/SKILL.md:1 frontmatter does not parse
         moon/SKILL.md:1 name missing
+        pluto/SKILL.md:1 frontmatter does not parse
         """
