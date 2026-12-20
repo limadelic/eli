@@ -33,6 +33,21 @@ Feature: Agent
         mars.md:1 name missing
         """
 
+    Scenario: a folder with an md name is skipped
+      * > touch agents/mars.md
+        """
+        ---
+        description: Fixture.
+        ---
+        """
+      * > touch agents/pluto.md/notes.txt
+        """
+        """
+      * > eli agents
+        """
+        agents/mars.md:1 name missing
+        """
+
   Rule: the skills of an agent exist
 
     Scenario: a skill that does not exist fails
