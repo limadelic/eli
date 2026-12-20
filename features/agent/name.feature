@@ -3,9 +3,6 @@ Feature: Name
   Rule: an agent name has no colon, no dash at the start, and 256 characters at most
 
     Scenario Outline: a bad agent name fails
-      * > touch .eli.yml
-        """
-        """
       * > touch agents/pluto.md
         """
         ---
@@ -25,9 +22,6 @@ Feature: Name
         | more than 256 characters | nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn | 257 > 256 |
 
     Scenario: an agent name with a dot that is not its file name is clean
-      * > touch .eli.yml
-        """
-        """
       * > touch agents/pluto.md
         """
         ---
@@ -35,6 +29,11 @@ Feature: Name
         description: Fixture.
         ---
         """
+      * > eli agents
+        """
+        """
+
+    Scenario: an agent name longer than 64 is clean
       * > touch agents/venus.md
         """
         ---

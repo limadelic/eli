@@ -1,11 +1,8 @@
 Feature: Name
 
-  Rule: name is its folder name, with only a-z, 0-9 and dash
+  Rule: name is its folder name, with only a-z, 0-9 and dash, and 64 characters at most
 
     Scenario Outline: a bad skill name fails
-      * > touch .eli.yml
-        """
-        """
       * > touch <folder>/SKILL.md
         """
         ---

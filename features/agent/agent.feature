@@ -58,7 +58,7 @@ Feature: Agent
         mars/.claude/agents/mars.md:5 skills pluto does not exist
         """
 
-    Scenario: a skill from a folder above or from home is clean
+    Scenario: a skill beside the agent, above it or in home is clean
       * > touch venus/SKILL.md
         """
         ---
