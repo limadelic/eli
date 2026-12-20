@@ -318,3 +318,20 @@ Feature: Exit
       """
       2
       """
+
+  Scenario: a walk on a symlink loop exits 1
+    * > touch CLAUDE.md
+      """
+      # Moon
+
+      * moon
+      """
+    * > ln -s . nova
+    * > eli .
+      """
+      ./CLAUDE.md:3 bullet * > -
+      """
+    * > echo $?
+      """
+      1
+      """

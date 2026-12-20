@@ -73,3 +73,30 @@ Feature: Target
         """
         ./CLAUDE.md:3 bullet * > -
         """
+
+    Scenario: a walk follows a symlinked folder
+      * > touch moon/CLAUDE.md
+        """
+        # Moon
+
+        * moon
+        """
+      * > ln -s moon pluto
+      * > eli .
+        """
+        ./moon/CLAUDE.md:3 bullet * > -
+        ./pluto/CLAUDE.md:3 bullet * > -
+        """
+
+    Scenario: a walk ends on a symlink loop
+      * > touch CLAUDE.md
+        """
+        # Moon
+
+        * moon
+        """
+      * > ln -s . nova
+      * > eli . 2>&1 | wc -l
+        """
+        1
+        """

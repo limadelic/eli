@@ -78,3 +78,7 @@ end
 When(/^> chmod (\d+) (.+)$/) do |mode, path|
   File.chmod(Integer(mode.to_s, 8), File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills')))
 end
+
+When(/^> ln -s (\S+) (\S+)$/) do |target, link|
+  File.symlink(target, File.expand_path(link, File.join(home, '.claude', 'skills')))
+end
