@@ -74,6 +74,27 @@ Feature: Target
         ./CLAUDE.md:3 bullet * > -
         """
 
+    Scenario: a walk reports a folder it cannot enter
+      * > touch CLAUDE.md
+        """
+        # Moon
+
+        * moon
+        """
+      * > touch nox/SKILL.md
+        """
+        ---
+        name: nox
+        description: Fixture.
+        ---
+        """
+      * > chmod 644 nox
+      * > eli . 2>&1 | sort
+        """
+        ./CLAUDE.md:3 bullet * > -
+        ./nox cannot be read
+        """
+
     Scenario: a walk follows a symlinked folder
       * > touch moon/CLAUDE.md
         """

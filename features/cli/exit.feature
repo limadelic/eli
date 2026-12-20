@@ -335,3 +335,21 @@ Feature: Exit
       """
       1
       """
+
+  Scenario: a folder that cannot be entered exits 2
+    * > touch nox/SKILL.md
+      """
+      ---
+      name: nox
+      description: Fixture.
+      ---
+      """
+    * > chmod 644 nox
+    * > eli .
+      """
+      ./nox cannot be read
+      """
+    * > echo $?
+      """
+      2
+      """
