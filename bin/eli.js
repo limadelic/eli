@@ -42,7 +42,7 @@ if (argv.includes("--rules")) {
 
 if (!usage.length) quit(missing(names).map(nofile));
 
-const stack = layers(argv, cwd, real(homedir()));
+const stack = await layers(argv, cwd, real(homedir()));
 const active = configure(load(stack));
 const bad = invalid(stack);
 const gone = unknown(stack);
