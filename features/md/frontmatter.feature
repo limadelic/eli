@@ -32,3 +32,16 @@ Feature: Frontmatter
         moon/SKILL.md:1 name missing
         pluto/SKILL.md:1 frontmatter does not parse
         """
+
+    Scenario: frontmatter with windows line ends is read
+      * > touch moon/SKILL.md
+        """
+        ---
+        name: moon
+        description: Fixture.
+        ---
+        """
+      * > unix2dos moon/SKILL.md
+      * > eli moon
+        """
+        """
