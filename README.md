@@ -43,6 +43,8 @@ Frontmatter is checked on every file. `name` is required, max 64 characters in a
 
 Each name in an agent's `skills` must have a `SKILL.md` in `.claude/skills/<name>` of the agent's folder or of a folder above it, or in `~/.claude/skills`, and a missing one is a finding, as `<path>:<line> skills <name> does not exist`. A skill built into Claude Code is not known to eli, so it is reported too.
 
+A markdown link to a file or folder that does not exist is a finding, as `<path>:<line> link <target> does not exist`. A web link, a `#heading`, a `mailto:` link and an image are not checked.
+
 Exit codes:
 
 - `0`: clean
