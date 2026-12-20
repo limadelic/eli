@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync as slurp, realpathSync as real } from "node:fs";
 import { homedir } from "node:os";
-import { relative } from "node:path";
+import { complain } from "../lib/complain.js";
 import {
   configure,
   invalid,
@@ -34,7 +34,10 @@ const stop = skip ? [] : missing(names);
 quit(usage);
 quit([...lost(argv, cwd), ...stop].map(nofile));
 const stack = await layers(argv, cwd, real(homedir()));
-if (argv.includes("--pattern")) solo(argv, names, stack);
+if (argv.includes("--pattern")) {
+  if (complain(cwd, stack)) process.exit(2);
+  solo(argv, names, stack);
+}
 if (argv.includes("--rules")) {
   const files = names.length ? ["usage: --rules takes no files"] : [];
   quit(files);
@@ -69,15 +72,7 @@ const found = (halted ? [] : targets(names, profiled).flatMap(lint)).toSorted(
   order,
 );
 
-broken.forEach(({ path, why }) => console.error(relative(cwd, path), why));
-bad.forEach(({ path, id, value }) =>
-  console.error(
-    `${relative(cwd, path)} ${id}: invalid value ${JSON.stringify(value)}`,
-  ),
-);
-gone.forEach(({ path, id }) =>
-  console.error(`${relative(cwd, path)} unknown rule ${id}`),
-);
+complain(cwd, stack);
 found.forEach((hit) =>
   console.log(
     `${hit.path}:${hit.line} ${hit.id}`,

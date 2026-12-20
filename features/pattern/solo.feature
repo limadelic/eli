@@ -80,3 +80,32 @@ Feature: Solo
         | --pattern solo moon/CLAUDE.md       | usage: moon/CLAUDE.md is not a folder          |
         | --pattern solo --profile local moon | usage: --pattern cannot be used with --profile |
         | --pattern solo --rules local        | usage: --pattern cannot be used with --rules   |
+
+  Rule: a broken config stops a pattern run
+
+    Scenario: a broken config is reported
+      * > touch .eli.yml
+        """
+        width: [
+        """
+      * > touch moon/CLAUDE.md
+        """
+        # Moon
+        """
+      * > eli --pattern solo moon
+        """
+        .eli.yml does not parse
+        """
+
+    Scenario: a broken config gives no pattern lines
+      * > touch .eli.yml
+        """
+        width: [
+        """
+      * > touch moon/CLAUDE.md
+        """
+        # Moon
+        """
+      * > eli --pattern solo moon 2>/dev/null
+        """
+        """

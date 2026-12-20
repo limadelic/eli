@@ -163,3 +163,21 @@ Feature: Exit
       """
       2
       """
+
+  Scenario: a pattern run with a broken config exits 2
+    * > touch .eli.yml
+      """
+      width: [
+      """
+    * > touch moon/CLAUDE.md
+      """
+      # Moon
+      """
+    * > eli --pattern solo moon
+      """
+      .eli.yml does not parse
+      """
+    * > echo $?
+      """
+      2
+      """
