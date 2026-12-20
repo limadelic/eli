@@ -11,7 +11,7 @@ Feature: Linelen
 
         ## Rules
 
-        - kld: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word abcd
+        - kld: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word abcdef
         """
       * > eli local
         """
@@ -29,7 +29,7 @@ Feature: Linelen
 
         ## Rules
 
-        - kld: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word abc
+        - kld: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word abcde
         """
       * > eli CLAUDE.local.md
         """
@@ -48,4 +48,28 @@ Feature: Linelen
         """
       * > eli CLAUDE.local.md
         """
+        """
+
+    Scenario: a link in a row counts only its label
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - kld: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word wordx [moon notes](https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
+        """
+      * > eli CLAUDE.local.md
+        """
+        """
+
+    Scenario: a row of two lines counts in full
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - kld: word word word word word word word word word word word word word word word word word word word word word word word word word word word word wor
+          word word word word word word word word word word word wor
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:3 local/linelen over 200 characters
         """
