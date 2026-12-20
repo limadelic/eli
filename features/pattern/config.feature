@@ -96,3 +96,14 @@ Feature: Pattern config
         """
         usage: unknown pattern "bogus", use solo
         """
+
+    Scenario: a named bad pattern shows its fault
+      * > touch .eli.yml
+        """
+        patterns:
+          x: 5
+        """
+      * > eli --pattern x . 2>&1
+        """
+        .eli.yml patterns: x is not a map
+        """
