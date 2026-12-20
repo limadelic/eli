@@ -267,3 +267,37 @@ Feature: Shape
         CLAUDE.local.md:5 local/keylen key has more than 3 words
         CLAUDE.local.md:7 local/keylen key has more than 3 words
         """
+
+  Rule: a local is read as md
+
+    Scenario Outline: a local is read as md
+      * > touch CLAUDE.local.md
+        """
+        <heading>
+
+        - moon: main lane
+        <row>
+        """
+      * > eli local
+        """
+        <result>
+        """
+
+      Examples:
+        | case                            | heading    | row                 | result                                          |
+        | a closed heading                | ## Todo ## | - mars: second lane | $HOME/.claude/skills/CLAUDE.local.md is clean   |
+        | an underlined heading           | Todo\n---- | - mars: second lane | $HOME/.claude/skills/CLAUDE.local.md is clean   |
+        | a row with a tab after the dash | ## Todo    | -	moon: again       | CLAUDE.local.md:4 local/dupkey repeats key moon |
+
+    Scenario: a row with a 1 space indent is read as a row
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon: main lane
+         - moon: again
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:4 local/dupkey repeats key moon
+        """
