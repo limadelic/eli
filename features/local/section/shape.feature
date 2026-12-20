@@ -235,7 +235,7 @@ Feature: Shape
         CLAUDE.local.md:4 local/shape "## Heading" is not a section
         """
 
-    Scenario: a fence with CR-only line ends hides no rows
+    Scenario: a fence with CR-only line ends hides its rows
       * > touch CLAUDE.local.md
         """
         ## Rules
