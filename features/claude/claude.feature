@@ -27,3 +27,23 @@ Feature: Claude
         moon/CLAUDE.md:2 bullet * > -
         moon/CLAUDE.md:2 link pluto.md does not exist
         """
+
+    Scenario: the config does not reach a CLAUDE.md
+      * > touch .eli.yml
+        """
+        sections: 1
+        steps: 1
+        bullet: "*"
+        """
+      * > touch moon/CLAUDE.md
+        """
+        ## a
+
+        - one
+        - two
+
+        ## b
+        """
+      * > eli moon
+        """
+        """
