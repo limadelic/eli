@@ -11,6 +11,7 @@ import {
   torn,
   unknown,
 } from "../lib/config.js";
+import { faulty } from "../lib/entries.js";
 import { flags } from "../lib/flags.js";
 import { local } from "../lib/local.js";
 import { solo } from "../lib/pattern.js";
@@ -48,7 +49,7 @@ if (argv.includes("--rules")) {
 const active = configure(load(stack));
 const bad = invalid(stack);
 const gone = unknown(stack);
-const broken = torn(stack);
+const broken = [...torn(stack), ...faulty(stack)];
 
 const table = scans(active);
 

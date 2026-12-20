@@ -27,8 +27,60 @@ Feature: Pattern config
         moon duo/skill has no file .claude/skills/moon/SKILL.md
         """
 
-    Scenario: the unknown pattern hint lists all names
-      * > eli --pattern nope moon
+    Scenario Outline: a pattern hint lists all names in order
+      * > eli <args>
         """
-        usage: unknown pattern "nope", use duo, solo, trio
+        <line>
         """
+
+      Examples:
+        | args                | line                                                |
+        | --pattern           | usage: --pattern needs a value, use duo, solo, trio |
+        | --pattern nope moon | usage: unknown pattern "nope", use duo, solo, trio  |
+
+    Scenario: the nearest pattern wins
+      * > touch .eli.yml
+        """
+        patterns:
+          duo:
+            claude: NOTES.md
+        """
+      * > eli --pattern duo moon
+        """
+        moon duo/claude has no file NOTES.md
+        """
+
+    Scenario: the nearest pattern hides the home one
+      * > touch .eli.yml
+        """
+        patterns:
+          duo:
+            claude: NOTES.md
+        """
+      * > eli --pattern duo moon 2>&1 | wc -l
+        """
+        1
+        """
+
+  Rule: a bad pattern entry is reported
+
+    Scenario Outline: a bad pattern entry is reported
+      * > touch .eli.yml
+        """
+        <config>
+        """
+      * > touch moon/CLAUDE.md
+        """
+        # Moon
+        """
+      * > eli --pattern solo moon
+        """
+        <line>
+        """
+
+      Examples:
+        | config                              | line                                                                |
+        | patterns: duo                       | .eli.yml patterns: is not a map                                     |
+        | patterns:\n  duo:                   | .eli.yml patterns: duo is not a map                                 |
+        | patterns:\n  duo:\n    x: CLAUDE.md | .eli.yml patterns: duo unknown kind "x", use agent, claude or skill |
+        | patterns:\n  duo:\n    claude: 3    | .eli.yml patterns: duo.claude is not a path                         |

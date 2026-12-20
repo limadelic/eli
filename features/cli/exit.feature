@@ -191,3 +191,21 @@ Feature: Exit
       """
       2
       """
+
+  Scenario: a bad pattern entry exits 2
+    * > touch .eli.yml
+      """
+      patterns: duo
+      """
+    * > touch moon/CLAUDE.md
+      """
+      # Moon
+      """
+    * > eli --pattern solo moon
+      """
+      .eli.yml patterns: is not a map
+      """
+    * > echo $?
+      """
+      2
+      """
