@@ -111,3 +111,13 @@ Feature: Exit
       """
       2
       """
+
+  Scenario: an empty config flag exits 2
+    * > eli --config "" CLAUDE.local.md
+      """
+      usage: --config needs a value, use a yml file
+      """
+    * > echo $?
+      """
+      2
+      """

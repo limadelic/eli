@@ -53,3 +53,15 @@ Feature: Flag
         """
         usage: unknown rules profile "nope", use local
         """
+
+    Scenario: a config flag with an empty value is a usage error
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon: main lane
+        """
+      * > eli --config "" CLAUDE.local.md
+        """
+        usage: --config needs a value, use a yml file
+        """
