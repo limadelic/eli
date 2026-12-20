@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync as slurp, realpathSync as real } from "node:fs";
+import { realpathSync as real } from "node:fs";
 import { homedir } from "node:os";
 import { complain } from "../lib/complain.js";
 import {
@@ -13,6 +13,7 @@ import {
 } from "../lib/config.js";
 import { faulty } from "../lib/entries.js";
 import { flags } from "../lib/flags.js";
+import { lint, show, sorted } from "../lib/hits.js";
 import { local } from "../lib/local.js";
 import { solo } from "../lib/pattern.js";
 import { choose, misuse } from "../lib/profile.js";
@@ -37,7 +38,12 @@ quit([...lost(argv, cwd), ...stop].map(nofile));
 const stack = await layers(argv, cwd, real(homedir()));
 if (argv.includes("--pattern")) {
   if (complain(cwd, stack)) process.exit(2);
-  solo(argv, names, stack);
+  const { rows, files } = solo(argv, names, stack);
+  const linters = scans(configure(load(stack)));
+  const hits = files.flatMap(({ kind, path }) => lint(linters, kind, path));
+  rows.forEach((row) => console.log(row));
+  show(sorted(hits));
+  process.exit(Math.min(rows.length + hits.length, 1));
 }
 if (argv.includes("--rules")) {
   const files = names.length ? ["usage: --rules takes no files"] : [];
@@ -53,33 +59,16 @@ const broken = [...torn(stack), ...faulty(stack)];
 
 const table = scans(active);
 
-const lint = (file) =>
-  table[choose(argv, file)](slurp(file, "utf8"), file).map((hit) => ({
-    ...hit,
-    path: file,
-  }));
-
-const detail = ({ actual, max }) =>
-  [actual, max].filter((part) => part !== undefined).join(" > ");
-
 const profiled = argv.includes("--profile");
-const byfile = (a, b) => a.path.localeCompare(b.path);
-const byline = (a, b) => a.line - b.line;
-const byid = (a, b) => a.id.localeCompare(b.id);
-const order = (a, b) =>
-  [byfile(a, b), byline(a, b), byid(a, b), 0].find((diff) => diff !== 0);
 const halted = bad.length || broken.length;
-const found = (halted ? [] : targets(names, profiled).flatMap(lint)).toSorted(
-  order,
+const found = sorted(
+  (halted ? [] : targets(names, profiled)).flatMap((file) =>
+    lint(table, choose(argv, file), file),
+  ),
 );
 
 complain(cwd, stack);
-found.forEach((hit) =>
-  console.log(
-    `${hit.path}:${hit.line} ${hit.id}`,
-    [hit.message, detail(hit)].find(Boolean),
-  ),
-);
+show(found);
 
 process.exitCode = Math.max(
   0,

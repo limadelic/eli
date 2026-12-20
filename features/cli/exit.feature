@@ -209,3 +209,30 @@ Feature: Exit
       """
       2
       """
+
+  Scenario: a solo with a hit exits 1
+    * > touch moon/CLAUDE.md
+      """
+      # Moon
+      """
+    * > touch moon/.claude/skills/moon/SKILL.md
+      """
+      ---
+      name: moon
+      ---
+      """
+    * > touch moon/.claude/agents/moon.md
+      """
+      ---
+      name: moon
+      description: Fixture.
+      ---
+      """
+    * > eli --pattern solo moon
+      """
+      moon/.claude/skills/moon/SKILL.md:1 description missing
+      """
+    * > echo $?
+      """
+      1
+      """

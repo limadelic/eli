@@ -72,6 +72,25 @@ Feature: Solo
         my$$app solo/agent has no file .claude/agents/my$$app.md
         """
 
+  Rule: a present file of a solo is linted by its kind
+
+    Scenario: a hit comes after the missing files
+      * > touch moon/CLAUDE.md
+        """
+        # Moon
+        """
+      * > touch moon/.claude/skills/moon/SKILL.md
+        """
+        ---
+        name: moon
+        ---
+        """
+      * > eli --pattern solo moon
+        """
+        moon solo/agent has no file .claude/agents/moon.md
+        moon/.claude/skills/moon/SKILL.md:1 description missing
+        """
+
   Rule: a wrong pattern call is a usage error
 
     Scenario Outline: a wrong pattern call is refused
