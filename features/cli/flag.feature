@@ -14,6 +14,18 @@ Feature: Flag
       usage: --config needs a value, use a yml file
       """
 
+  Scenario: a config flag with an empty value is a usage error
+    * > touch CLAUDE.local.md
+      """
+      ## Rules
+
+      - moon: main lane
+      """
+    * > eli --config "" CLAUDE.local.md
+      """
+      usage: --config needs a value, use a yml file
+      """
+
   Rule: profile
 
     Scenario: an unknown profile is a usage error
@@ -40,6 +52,24 @@ Feature: Flag
         usage: unknown flag "--bogus", use --config, --profile or --rules
         """
 
+    Scenario: an unknown short flag is refused
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon: main lane
+        """
+      * > eli -x CLAUDE.local.md
+        """
+        usage: unknown flag "-x", use --config, --profile or --rules
+        """
+
+    Scenario: a bare dash is a file name
+      * > eli -
+        """
+        no file -
+        """
+
   Rule: --rules
 
     Scenario: the local rules take no files
@@ -52,16 +82,4 @@ Feature: Flag
       * > eli --rules nope short/SKILL.md
         """
         usage: unknown rules profile "nope", use local
-        """
-
-    Scenario: a config flag with an empty value is a usage error
-      * > touch CLAUDE.local.md
-        """
-        ## Rules
-
-        - moon: main lane
-        """
-      * > eli --config "" CLAUDE.local.md
-        """
-        usage: --config needs a value, use a yml file
         """

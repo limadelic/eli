@@ -121,3 +121,13 @@ Feature: Exit
       """
       2
       """
+
+  Scenario: an unknown short flag exits 2
+    * > eli -x CLAUDE.local.md
+      """
+      usage: unknown flag "-x", use --config, --profile or --rules
+      """
+    * > echo $?
+      """
+      2
+      """
