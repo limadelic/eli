@@ -6,10 +6,19 @@ When(/^> eli(?: (.+))?$/) do |args, *rest|
   expect_lines(rest.first, run(args))
 end
 
+When(/^> echo \$\?$/) do |code|
+  expect(@status.to_s).to eq(code.strip)
+end
+
 When(/^> touch (.+)$/) do |path, body|
   file = File.join(home, '.claude', 'skills', path)
   FileUtils.mkdir_p(File.dirname(file))
-  File.write(file, "#{body}\n")
+  File.write(file, "#{body.to_s.gsub('$HOME', home).gsub('<U+2028>', "\u2028")}\n")
+end
+
+When(/^> unix2dos (.+)$/) do |path|
+  file = File.join(workdir, path)
+  File.binwrite(file, File.binread(file).gsub(/\r?\n/, "\r\n"))
 end
 
 When(/^> cd (.+)$/) do |path|
@@ -28,7 +37,7 @@ def readme_sample
 end
 
 def expect_lines(doc, output)
-  wants = doc.to_s.lines(chomp: true)
+  wants = doc.to_s.gsub('$HOME', File.realpath(home)).lines(chomp: true)
   return expect(output).to be_empty if wants.empty?
 
   ordered(wants, output.lines(chomp: true))

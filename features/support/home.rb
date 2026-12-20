@@ -1,10 +1,14 @@
 # frozen_string_literal: true
 
+require 'fileutils'
 require 'open3'
+require 'tmpdir'
 
 module Home
   def run(args)
-    Open3.capture2e({ 'HOME' => home }, "eli #{args}", chdir: workdir).first
+    output, status = Open3.capture2e({ 'HOME' => home }, "eli #{args}", chdir: workdir)
+    @status = status.exitstatus
+    output
   end
 
   def home
@@ -13,5 +17,10 @@ module Home
 
   def workdir
     @cwd || File.join(home, '.claude', 'skills')
+  end
+
+  def fresh_home
+    @home = Dir.mktmpdir
+    FileUtils.mkdir_p(workdir)
   end
 end

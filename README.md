@@ -45,4 +45,64 @@ Exit codes:
 
 - `0`: clean
 - `1`: a finding
-- `2`: an unknown key (for example `width` or `skill`) or an invalid value (for example `[warn, 2]`). With an invalid value, eli checks no files.
+- `2`: an unknown key (for example `width` or `skill`) or an invalid value (for example `[warn, 2]`). With an invalid value, eli checks no files. A `--config` file that is missing or a folder gives `no file <path>`, and a `--config` with no value is a usage error. An unknown flag (for example `--bogus`) is a usage error.
+
+## Local profile
+
+- Usage: `eli --profile local <file>...`. A file named `CLAUDE.local*.md` gets the local rules with no flag.
+- With `--profile local`, a named file is checked whatever its name.
+- Output is `<file>:<line> <rule> <message>`, sorted by file, then line.
+- Exit codes: `0` clean, `1` a finding, `2` a usage error or no file.
+- `eli local` checks the local of this folder. Each finding starts with the full path of the file, and a clean file gives `<full path> is clean`. With no local there, it gives `no file <full path>`.
+- Lines inside code fences are skipped.
+- `eli --rules local` prints the rules as plain lines.
+
+Rules:
+
+- `local/keyed`: a `- ` line that is not `- <key>: <words>`.
+- `local/nodate`: a `- ` line with a date, such as `2026-12-08`, `Dec 8` or `8 Dec`.
+- `local/nohuman`: a `- ` line that names the human, in any case.
+- `local/swear`: a `- ` line with a swear word.
+- `local/dupkey`: a key that repeats an earlier key in its section. The hit is the repeat.
+- `local/keylen`: a key of more than 3 words. The hit is the ruling line.
+- `local/linelen`: a `## Todo` or `## Rules` row of more than 200 characters. The hit is the row.
+- `local/cap`: a `## Todo` section with more than 10 `- ` rows, or a `## Rules` section with more than 50. The hit is the first row over the limit.
+- `local/shape`: a heading that is not `## Riley`, `## Todo`, `## Rules` or `# Locals`, a section out of order, or a `- ` row under no section. The hit is the heading or the first such row. The sections are `## Riley`, `## Todo` and `## Rules`, in that order, then `# Locals` can be last. A H1 first heading is a title.
+- `local/index`: a row under `# Locals` that is not `- <fork name>: <abs path>`.
+
+## JS projects
+
+For a new JS project, use the shared lint config.
+
+Install the dev dependencies:
+
+```sh
+npm install -D eslint @stylistic/eslint-plugin prettier jscpd github:limadelic/eli
+```
+
+Add these keys to `package.json`:
+
+```json
+{
+  "type": "module",
+  "scripts": {
+    "lint": "prettier --check . && eslint . && jscpd --threshold 0 --min-lines 3 --min-tokens 20 --format javascript --reporters console --ignore \"**/node_modules/**\" ."
+  }
+}
+```
+
+Then make `eslint.config.js` one line:
+
+```js
+export { default } from "@elita/eli/eslint";
+```
+
+The shared config enforces:
+
+- functions of 5 lines or fewer, files of 100 lines or fewer, lines of 80 characters or fewer
+- complexity 1: no `if`, ternary, `&&`, `||` or `??`
+- nesting depth 2, at most 5 parameters, one-word lowercase names
+- no comments, no inline eslint config
+- no negated conditions, debugger, unused expressions or unused vars, self-compare, constant conditions
+- `local/noalias`: a rename is reported, except an import whose name is not one lowercase word
+- `local/noqualified`: a call through a namespace import, or a default or `default as` import of a built-in, with or without `node:`, such as `fs.readFileSync()`

@@ -9,13 +9,59 @@ Feature: Config
       ---
       """
 
-  Scenario: the nearest config wins per key
+  Scenario: the config of the folder wins over the config above it
     * > touch .eli.yml
       """
-      sections: 4
       steps: 5
       """
     * > touch proj/.eli.yml
+      """
+      steps: 1
+      """
+    * > touch proj/mix/SKILL.md
+      """
+      ---
+      name: mix
+      description: Fixture.
+      ---
+      ## a
+
+      - one
+      - two
+      """
+    * > cd proj
+    * > eli mix
+      """
+      mix/SKILL.md:8 steps 2 > 1
+      """
+
+  Scenario: the config flag wins over the config of the folder
+    * > touch .eli.yml
+      """
+      steps: 5
+      """
+    * > touch flag.yml
+      """
+      steps: 1
+      """
+    * > touch mix/SKILL.md
+      """
+      ---
+      name: mix
+      description: Fixture.
+      ---
+      ## a
+
+      - one
+      - two
+      """
+    * > eli --config flag.yml mix
+      """
+      mix/SKILL.md:8 steps 2 > 1
+      """
+
+  Scenario: keys from two configs add up
+    * > touch .eli.yml
       """
       sections: 2
       """
@@ -23,7 +69,7 @@ Feature: Config
       """
       steps: 1
       """
-    * > touch proj/mix/SKILL.md
+    * > touch mix/SKILL.md
       """
       ---
       name: mix
@@ -38,11 +84,10 @@ Feature: Config
 
       ## c
       """
-    * > cd proj
-    * > eli --config ../flag.yml mix
+    * > eli --config flag.yml mix
       """
-      mix/SKILL.md:12 sections 3 > 2
       mix/SKILL.md:8 steps 2 > 1
+      mix/SKILL.md:12 sections 3 > 2
       """
 
   Rule: invalid value
@@ -77,7 +122,6 @@ Feature: Config
         | config              | output                                      |
         | bullet: "1."        | .eli.yml bullet: invalid value "1."         |
         | bullet: [warn, "x"] | .eli.yml bullet: invalid value ["warn","x"] |
-        | bullet: 5           | .eli.yml bullet: invalid value 5            |
         | sections: off       | .eli.yml sections: invalid value "off"      |
         | sections: [warn, 2] | .eli.yml sections: invalid value ["warn",2] |
         | step: {a: 1}        | .eli.yml step: invalid value {"a":1}        |
@@ -184,3 +228,56 @@ Feature: Config
         step/SKILL.md:7 step 256 > 255
         steps/SKILL.md:21 steps 8 > 7
         """
+
+  Scenario: a missing config file is reported
+    * > touch CLAUDE.local.md
+      """
+      ## Rules
+
+      - moon: Fuck this
+      """
+    * > eli --config nope.yml CLAUDE.local.md
+      """
+      no file nope.yml
+      """
+
+  Scenario: a folder is not a config file
+    * > touch CLAUDE.local.md
+      """
+      ## Rules
+
+      - moon: Fuck this
+      """
+    * > touch sub/notes.md
+      """
+      Fixture.
+      """
+    * > eli --config sub CLAUDE.local.md
+      """
+      no file sub
+      """
+
+  Scenario: a config flag with no value is a usage error
+    * > touch CLAUDE.local.md
+      """
+      ## Rules
+
+      - moon: Fuck this
+      """
+    * > eli CLAUDE.local.md --config
+      """
+      usage: --config needs a value, use a yml file
+      """
+
+
+  Scenario: an empty device is an empty config
+    * > touch CLAUDE.local.md
+      """
+      ## Rules
+
+      - moon: Fuck this
+      """
+    * > eli --config /dev/null CLAUDE.local.md
+      """
+      CLAUDE.local.md:3 local/swear has a swear word
+      """

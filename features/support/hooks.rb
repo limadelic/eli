@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'English'
-require 'tmpdir'
 require_relative 'home'
 require_relative 'nest'
 
@@ -15,5 +14,9 @@ BeforeAll do
 end
 
 Before do
-  @home = Dir.mktmpdir
+  fresh_home
+end
+
+After do
+  FileUtils.remove_entry(home)
 end
