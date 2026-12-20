@@ -1,5 +1,19 @@
 Feature: Locals
 
+  Rule: what a local must pass
+
+    Scenario: a Locals row with no absolute path is reported
+      * > touch CLAUDE.local.md
+        """
+        # Locals
+
+        - mars: skills/mars.md
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:3 local/index row is not a path
+        """
+
   Rule: local/index
 
     Scenario: a row with an absolute path is clean

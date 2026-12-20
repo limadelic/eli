@@ -1,5 +1,20 @@
 Feature: Dupkey
 
+  Rule: what a local must pass
+
+    Scenario: a key used two times is reported
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon: main lane
+        - moon: again
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:4 local/dupkey repeats key moon
+        """
+
   Rule: local/dupkey
 
     Scenario: a repeated two-word key hits at the second line

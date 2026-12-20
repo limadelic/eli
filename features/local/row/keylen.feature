@@ -1,5 +1,19 @@
 Feature: Keylen
 
+  Rule: what a local must pass
+
+    Scenario: a key of more than 3 words is reported
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - error exit code now: no exit-code steps
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:3 local/keylen key has more than 3 words
+        """
+
   Rule: local/keylen
 
     Scenario: a key of three words is clean

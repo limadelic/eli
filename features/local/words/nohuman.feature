@@ -1,5 +1,19 @@
 Feature: Nohuman
 
+  Rule: what a local must pass
+
+    Scenario: a ruling that names the human is reported
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon: the human asked
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:3 local/nohuman names the human
+        """
+
   Rule: local/nohuman
 
     Scenario: The Human hits

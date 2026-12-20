@@ -26,15 +26,3 @@ Feature: Rules
         """
         - A key is 1 to 3 words.
         """
-
-    Scenario: the local rules take no files
-      * > eli --rules local x.md
-        """
-        usage: --rules takes no files
-        """
-
-    Scenario: an unknown rules profile is a usage error
-      * > eli --rules nope short/SKILL.md
-        """
-        usage: unknown rules profile "nope", use local
-        """

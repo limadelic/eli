@@ -34,7 +34,6 @@ Feature: Frontmatter
         wide/SKILL.md:3 description 1100 > 1024
         """
 
-
     Scenario: a file with no name and no description fails
       * > touch .eli.yml
         """

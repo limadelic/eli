@@ -1,5 +1,19 @@
 Feature: Nodate
 
+  Rule: what a local must pass
+
+    Scenario: a ruling with a date is reported
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon: shipped 2026-12-08
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:3 local/nodate has a date
+        """
+
   Rule: local/nodate
 
     Scenario: a month and day hit

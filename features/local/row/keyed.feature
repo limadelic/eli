@@ -1,5 +1,31 @@
 Feature: Keyed
 
+  Rule: what a local must pass
+
+    Scenario: a ruling with no key is reported
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - main lane here
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
+        """
+
+    Scenario: a ruling with no words is reported
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - error exit:
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
+        """
+
   Rule: local/keyed
 
     Scenario: a keyed line with a two-word key is clean
@@ -85,73 +111,7 @@ Feature: Keyed
         """
         """
 
-    Scenario: hits from several rules come out in line order
-      * > touch CLAUDE.local.md
-        """
-        ## Rules
-        - moon: Fuck this
-        - saturn: shipped 2026-12-08
-        - main lane here
-        """
-      * > eli CLAUDE.local.md
-        """
-        CLAUDE.local.md:2 local/swear has a swear word
-        CLAUDE.local.md:3 local/nodate has a date
-        CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
-        """
-
   Rule: profile
-
-    Scenario: a plain path with the local profile hits
-      * > touch short/SKILL.md
-        """
-        ---
-        name: short
-        description: Fixture.
-        ---
-        ## Rules
-        - no key
-        """
-      * > eli --profile local short/SKILL.md
-        """
-        short/SKILL.md:6 local/keyed must be "- <key>: <words>"
-        """
-
-    Scenario: a named file with the local profile hits
-      * > touch notes.md
-        """
-        ## Rules
-
-        - main lane here
-        """
-      * > eli --profile local notes.md
-        """
-        notes.md:3 local/keyed must be "- <key>: <words>"
-        """
-
-    Scenario: an unknown profile is a usage error
-      * > eli --profile nope short/SKILL.md
-        """
-        usage: unknown profile "nope", use skill or local
-        """
-
-    Scenario: a profile flag with no value is a usage error
-      * > eli --profile
-        """
-        usage: --profile needs a value, use skill or local
-        """
-
-    Scenario: an unknown flag is refused
-      * > touch CLAUDE.local.md
-        """
-        ## Rules
-
-        - moon: Fuck this
-        """
-      * > eli --bogus CLAUDE.local.md
-        """
-        usage: unknown flag "--bogus", use --config, --profile or --rules
-        """
 
     Scenario: a row with no words is reported
       * > touch CLAUDE.local.md

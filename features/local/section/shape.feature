@@ -1,5 +1,96 @@
 Feature: Shape
 
+  Rule: what shape a local has
+
+    Scenario: a local with riley, todo and rules passes
+      * > touch CLAUDE.local.md
+        """
+        ## Riley
+
+        - "Get eli local done."
+
+        ## Todo
+
+        - cukes: write the shape of a local
+
+        ## Rules
+
+        - kld: say the result first
+        """
+      * > eli local
+        """
+        skills/CLAUDE.local.md is clean
+        """
+
+    Scenario: a local with no todo passes
+      * > touch CLAUDE.local.md
+        """
+        ## Riley
+
+        - "Get eli local done."
+
+        ## Rules
+
+        - kld: say the result first
+        """
+      * > eli local
+        """
+        skills/CLAUDE.local.md is clean
+        """
+
+    Scenario: a section in the wrong order is reported
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - kld: say the result first
+
+        ## Riley
+
+        - "Get eli local done."
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:5 local/shape "## Riley" must be before "## Rules"
+        """
+
+    Scenario: an unknown section is reported
+      * > touch CLAUDE.local.md
+        """
+        ## Riley
+
+        - "Get eli local done."
+
+        ## Lanes
+
+        - saturn: the ls branch
+
+        ## Rules
+
+        - kld: say the result first
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:5 local/shape "## Lanes" is not a section, use "## Riley", "## Todo" or "## Rules"
+        """
+
+    Scenario: rows under no section is reported
+      * > touch CLAUDE.local.md
+        """
+        # mars
+
+        - moon: first row
+        - saturn: second row
+
+        ## Rules
+
+        - kld: say the result first
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:3 local/shape row is under no section, use "## Riley", "## Todo" or "## Rules"
+        """
+
   Rule: local/shape
 
     Scenario: a fenced heading is clean

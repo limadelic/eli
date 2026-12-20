@@ -1,5 +1,19 @@
 Feature: Swear
 
+  Rule: what a local must pass
+
+    Scenario: a ruling with a swear word is reported
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - saturn: the Shit happens
+        """
+      * > eli local
+        """
+        CLAUDE.local.md:3 local/swear has a swear word
+        """
+
   Rule: local/swear
 
     Scenario: each line with a swear word hits

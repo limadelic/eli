@@ -1,4 +1,4 @@
-Feature: Exit code
+Feature: Exit
 
   Scenario: a clean file exits 0
     * > touch CLAUDE.local.md

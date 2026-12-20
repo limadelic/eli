@@ -1,4 +1,21 @@
-Feature: Path
+Feature: Output
+
+  Rule: local/keyed
+
+    Scenario: hits from several rules come out in line order
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+        - moon: Fuck this
+        - saturn: shipped 2026-12-08
+        - main lane here
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:2 local/swear has a swear word
+        CLAUDE.local.md:3 local/nodate has a date
+        CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
+        """
 
   Rule: printed path is the path as given
 
