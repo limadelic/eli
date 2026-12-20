@@ -19,3 +19,65 @@ Feature: Agent
         """
         agents/x.md:1 name missing
         """
+
+  Rule: the skills of an agent exist
+
+    Scenario: a skill that does not exist fails
+      * > touch mars/.claude/skills/sol/SKILL.md
+        """
+        ---
+        name: sol
+        description: Fixture.
+        ---
+        """
+      * > touch mars/.claude/agents/mars.md
+        """
+        ---
+        name: mars
+        description: Fixture.
+        skills:
+          - pluto
+          - sol
+        ---
+        """
+      * > eli mars
+        """
+        mars/.claude/agents/mars.md:5 skills pluto does not exist
+        """
+
+    Scenario: a skill from a folder above or from home is clean
+      * > touch venus/SKILL.md
+        """
+        ---
+        name: venus
+        description: Fixture.
+        ---
+        """
+      * > touch nest/.claude/skills/pluto/SKILL.md
+        """
+        ---
+        name: pluto
+        description: Fixture.
+        ---
+        """
+      * > touch nest/deep/.claude/skills/sol/SKILL.md
+        """
+        ---
+        name: sol
+        description: Fixture.
+        ---
+        """
+      * > touch nest/deep/.claude/agents/mars.md
+        """
+        ---
+        name: mars
+        description: Fixture.
+        skills:
+          - sol
+          - pluto
+          - venus
+        ---
+        """
+      * > eli nest
+        """
+        """

@@ -41,6 +41,8 @@ wide/SKILL.md:13 steps 8 > 7
 
 Frontmatter is checked on every file. `name` is required, max 64 characters in a skill and 256 in an agent. In a `SKILL.md`, `name` is the name of its folder and uses only `a-z`, `0-9` and `-`. In an agent, `name` has no colon and does not start with a dash. `description` is required, max 1024 characters. A missing field is a finding, as `<path>:1 name missing`. Frontmatter that does not parse is a finding, as `<path>:1 frontmatter does not parse`. Config cannot set or turn these off.
 
+Each name in an agent's `skills` must have a `SKILL.md` in `.claude/skills/<name>` of the agent's folder or of a folder above it, or in `~/.claude/skills`, and a missing one is a finding, as `<path>:<line> skills <name> does not exist`. A skill built into Claude Code is not known to eli, so it is reported too.
+
 Exit codes:
 
 - `0`: clean
