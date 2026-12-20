@@ -33,10 +33,13 @@ if (argv.includes("--pattern")) {
   const { gaps, files } = solo(argv, names, stack);
   const linters = scans(configure(load(stack)));
   complain(cwd, stack);
-  const { good, bad: unread } = await split(files, ({ path }) => path);
+  const { good, bad } = await split(files, ({ fs }) => fs);
   const { rows, walled } = await sift(gaps);
+  const unread = bad.map(({ path }) => path);
   const blocked = [...unread, ...walled];
-  const hits = good.flatMap(({ kind, path }) => lint(linters, kind, path));
+  const hits = good.flatMap(({ kind, fs, path }) =>
+    lint(linters, kind, fs, path),
+  );
   rows.forEach((row) => console.log(row));
   show(sorted(hits));
   report(blocked);
@@ -59,7 +62,7 @@ const { good, bad: unread } = await split(
   (file) => file,
 );
 const found = sorted(
-  good.flatMap((file) => lint(table, choose(argv, file), file)),
+  good.flatMap((file) => lint(table, choose(argv, file), file, file)),
 );
 
 complain(cwd, stack);

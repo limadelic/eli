@@ -216,6 +216,16 @@ Feature: Solo
         | --pattern solo /                    | usage: --pattern needs a named folder          |
         | --pattern solo mars                 | usage: mars is not a folder                    |
 
+    Scenario: a folder argument does not expand to the home
+      * > touch ~/notes/CLAUDE.md
+        """
+        # Notes
+        """
+      * > eli --pattern solo "~/notes" 2>&1 | paste -s - | grep -x "usage: ~/notes is not a folder"
+        """
+        usage: ~/notes is not a folder
+        """
+
   Rule: a config fault in a pattern run is the same as in a plain run
 
     Scenario: a broken config is reported
