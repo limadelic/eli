@@ -37,6 +37,7 @@ Feature: Agent
       * > touch agents/mars.md
         """
         ---
+        name: mars
         description: Fixture.
         ---
         """
@@ -45,7 +46,6 @@ Feature: Agent
         """
       * > eli agents
         """
-        agents/mars.md:1 name missing
         """
 
   Rule: the skills of an agent exist
