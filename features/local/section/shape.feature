@@ -219,6 +219,30 @@ Feature: Shape
         CLAUDE.local.md:5 local/shape "##" is not a section, use "## Riley", "## Todo" or "## Rules"
         """
 
+    Scenario: a heading with markup is quoted as written
+      * > touch CLAUDE.local.md
+        """
+        ## *Todo*
+
+        - moon: main lane
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:1 local/shape "## *Todo*" is not a section, use "## Riley", "## Todo" or "## Rules"
+        """
+
+    Scenario: a line separator in a heading shows as a space
+      * > touch CLAUDE.local.md
+        """
+        ## To<U+2028>do
+
+        - moon: main lane
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:1 local/shape "## To do" is not a section, use "## Riley", "## Todo" or "## Rules"
+        """
+
   Rule: fenced code
 
     Scenario: a fence with a backtick in its info text does not hide rows

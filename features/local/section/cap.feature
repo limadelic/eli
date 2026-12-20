@@ -299,3 +299,25 @@ Feature: Cap
       * > eli CLAUDE.local.md
         """
         """
+
+    Scenario: a bare dash row counts in the todos
+      * > touch CLAUDE.local.md
+        """
+        ## Todo
+
+        - todo 1: write a cuke
+        - todo 2: write a cuke
+        - todo 3: write a cuke
+        - todo 4: write a cuke
+        - todo 5: write a cuke
+        - todo 6: write a cuke
+        - todo 7: write a cuke
+        - todo 8: write a cuke
+        - todo 9: write a cuke
+        - todo 10: write a cuke
+        -
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:13 local/cap over 10 todos
+        """
