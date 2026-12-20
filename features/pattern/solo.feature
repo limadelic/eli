@@ -162,6 +162,24 @@ Feature: Solo
         | 644  |
         | 000  |
 
+    Scenario: a folder that can be entered but not listed is checked
+      * > touch moon/CLAUDE.md
+        """
+        # Moon
+        """
+      * > touch moon/.claude/skills/moon/SKILL.md
+        """
+        ---
+        name: moon
+        description: Fixture.
+        ---
+        """
+      * > chmod 311 moon/.claude
+      * > eli --pattern solo moon 2>&1 | paste -s - | grep -x "moon solo/agent has no file .claude/agents/moon.md"
+        """
+        moon solo/agent has no file .claude/agents/moon.md
+        """
+
     Scenario: a hit keeps the folder as typed
       * > touch moon/CLAUDE.md
         """
