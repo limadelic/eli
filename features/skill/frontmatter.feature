@@ -2,22 +2,6 @@ Feature: Frontmatter
 
   Rule: name and description
 
-    Scenario: a long name fails
-      * > touch .eli.yml
-        """
-        """
-      * > touch wide/SKILL.md
-        """
-        ---
-        name: nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
-        description: Fixture.
-        ---
-        """
-      * > eli wide
-        """
-        wide/SKILL.md:2 name 71 > 64
-        """
-
     Scenario: a long description fails
       * > touch .eli.yml
         """

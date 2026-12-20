@@ -4,11 +4,11 @@ import { homedir } from "node:os";
 import { relative } from "node:path";
 import { configure, invalid, load, lost, unknown } from "../lib/config.js";
 import { flags } from "../lib/flags.js";
-import { blank, frontmatter } from "../lib/frontmatter.js";
 import { local } from "../lib/local.js";
 import { choose, misuse } from "../lib/profile.js";
 import { nofile, quit } from "../lib/quit.js";
-import { lines, localrules } from "../lib/rules/local/index.js";
+import { lines } from "../lib/rules/local/index.js";
+import { scans } from "../lib/scans.js";
 import { missing, targets } from "../lib/targets.js";
 
 const argv = process.argv.slice(2);
@@ -40,21 +40,10 @@ const active = configure(settings);
 const bad = invalid(argv, cwd, home);
 const gone = unknown(argv, cwd, home);
 
-const fire =
-  (text) =>
-  ({ id, check, max }) =>
-    check(text, max).map((hit) => ({ id, ...hit }));
-
-const scans = {
-  skill: (text) => [...active.flatMap(fire(blank(text))), ...frontmatter(text)],
-  local: (text) =>
-    Object.entries(localrules).flatMap(([id, rule]) =>
-      fire(text)({ id, ...rule }),
-    ),
-};
+const table = scans(active);
 
 const lint = (file) =>
-  scans[choose(argv, file)](slurp(file, "utf8")).map((hit) => ({
+  table[choose(argv, file)](slurp(file, "utf8"), file).map((hit) => ({
     ...hit,
     path: file,
   }));
