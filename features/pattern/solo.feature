@@ -91,6 +91,47 @@ Feature: Solo
         moon/.claude/skills/moon/SKILL.md:1 description missing
         """
 
+    Scenario: an unreadable file is reported on stderr
+      * > touch moon/CLAUDE.md
+        """
+        # Moon
+
+        * moon
+        """
+      * > touch moon/.claude/skills/moon/SKILL.md
+        """
+        ---
+        name: moon
+        description: Fixture.
+        ---
+        """
+      * > chmod 000 moon/.claude/skills/moon/SKILL.md
+      * > eli --pattern solo moon 2>&1 >/dev/null
+        """
+        moon/.claude/skills/moon/SKILL.md cannot be read
+        """
+
+    Scenario: the other files run past an unreadable file
+      * > touch moon/CLAUDE.md
+        """
+        # Moon
+
+        * moon
+        """
+      * > touch moon/.claude/skills/moon/SKILL.md
+        """
+        ---
+        name: moon
+        description: Fixture.
+        ---
+        """
+      * > chmod 000 moon/.claude/skills/moon/SKILL.md
+      * > eli --pattern solo moon 2>/dev/null
+        """
+        moon solo/agent has no file .claude/agents/moon.md
+        moon/CLAUDE.md:3 bullet * > -
+        """
+
   Rule: a wrong pattern call is a usage error
 
     Scenario Outline: a wrong pattern call is refused

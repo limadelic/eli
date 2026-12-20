@@ -236,3 +236,44 @@ Feature: Exit
       """
       1
       """
+
+  Scenario: an unreadable file exits 2
+    * > touch CLAUDE.local.md
+      """
+      ## Rules
+
+      - moon: main lane
+      """
+    * > chmod 000 CLAUDE.local.md
+    * > eli CLAUDE.local.md
+      """
+      CLAUDE.local.md cannot be read
+      """
+    * > echo $?
+      """
+      2
+      """
+
+  Scenario: a pattern run with an unreadable file exits 2
+    * > touch moon/CLAUDE.md
+      """
+      # Moon
+
+      * moon
+      """
+    * > touch moon/.claude/skills/moon/SKILL.md
+      """
+      ---
+      name: moon
+      description: Fixture.
+      ---
+      """
+    * > chmod 000 moon/.claude/skills/moon/SKILL.md
+    * > eli --pattern solo moon
+      """
+      moon/.claude/skills/moon/SKILL.md cannot be read
+      """
+    * > echo $?
+      """
+      2
+      """

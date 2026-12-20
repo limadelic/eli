@@ -21,6 +21,7 @@ import { nofile, quit } from "../lib/quit.js";
 import { lines } from "../lib/rules/local/index.js";
 import { scans } from "../lib/scans.js";
 import { missing, targets } from "../lib/targets.js";
+import { report, split } from "../lib/unread.js";
 
 const argv = process.argv.slice(2);
 const cwd = process.cwd();
@@ -40,10 +41,12 @@ if (argv.includes("--pattern")) {
   if (complain(cwd, stack)) process.exit(2);
   const { rows, files } = solo(argv, names, stack);
   const linters = scans(configure(load(stack)));
-  const hits = files.flatMap(({ kind, path }) => lint(linters, kind, path));
+  const { good, bad } = await split(files, ({ path }) => path);
+  const hits = good.flatMap(({ kind, path }) => lint(linters, kind, path));
   rows.forEach((row) => console.log(row));
   show(sorted(hits));
-  process.exit(Math.min(rows.length + hits.length, 1));
+  report(bad);
+  process.exit(bad.length ? 2 : Math.min(rows.length + hits.length, 1));
 }
 if (argv.includes("--rules")) {
   const files = names.length ? ["usage: --rules takes no files"] : [];
@@ -61,20 +64,24 @@ const table = scans(active);
 
 const profiled = argv.includes("--profile");
 const halted = bad.length || broken.length;
+const { good, bad: unread } = await split(
+  halted ? [] : targets(names, profiled),
+  (file) => file,
+);
 const found = sorted(
-  (halted ? [] : targets(names, profiled)).flatMap((file) =>
-    lint(table, choose(argv, file), file),
-  ),
+  good.flatMap((file) => lint(table, choose(argv, file), file)),
 );
 
 complain(cwd, stack);
 show(found);
+report(unread);
 
 process.exitCode = Math.max(
   0,
   ...broken.map(() => 2),
   ...bad.map(() => 2),
   ...gone.map(() => 2),
+  ...unread.map(() => 2),
   ...found.map(() => 1),
 );
 
