@@ -38,11 +38,55 @@ Feature: Frontmatter
         b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]
         c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]
         name: *c
+        description: Fixture.
         ---
         """
-      * > eli moon
+      * > eli moon 2>&1 | paste -s - | grep -x "moon/SKILL.md:5 name is not a string"
         """
-        moon/SKILL.md:1 description missing
+        moon/SKILL.md:5 name is not a string
+        """
+
+    Scenario: a map name is not a string
+      * > touch moon/SKILL.md
+        """
+        ---
+        name:
+          first: moon
+        description: Fixture.
+        ---
+        """
+      * > eli moon 2>&1 | paste -s - | grep -x "moon/SKILL.md:2 name is not a string"
+        """
+        moon/SKILL.md:2 name is not a string
+        """
+
+    Scenario: a list description is not a string
+      * > touch moon/SKILL.md
+        """
+        ---
+        name: moon
+        description: [mars, pluto]
+        ---
+        """
+      * > eli moon 2>&1 | paste -s - | grep -x "moon/SKILL.md:3 description is not a string"
+        """
+        moon/SKILL.md:3 description is not a string
+        """
+
+    Scenario: an alias bomb description is not a string
+      * > touch moon/SKILL.md
+        """
+        ---
+        a: &a [x, x, x, x, x, x, x, x, x, x]
+        b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]
+        c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]
+        name: moon
+        description: *c
+        ---
+        """
+      * > eli moon 2>&1 | paste -s - | grep -x "moon/SKILL.md:6 description is not a string"
+        """
+        moon/SKILL.md:6 description is not a string
         """
 
     Scenario: frontmatter with windows line ends is read
