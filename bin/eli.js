@@ -2,7 +2,14 @@
 import { readFileSync as slurp, realpathSync as real } from "node:fs";
 import { homedir } from "node:os";
 import { relative } from "node:path";
-import { configure, invalid, load, lost, unknown } from "../lib/config.js";
+import {
+  configure,
+  invalid,
+  load,
+  lost,
+  torn,
+  unknown,
+} from "../lib/config.js";
 import { flags } from "../lib/flags.js";
 import { local } from "../lib/local.js";
 import { choose, misuse } from "../lib/profile.js";
@@ -39,6 +46,7 @@ const settings = load(argv, cwd, home);
 const active = configure(settings);
 const bad = invalid(argv, cwd, home);
 const gone = unknown(argv, cwd, home);
+const broken = torn(argv, cwd, home);
 
 const table = scans(active);
 
@@ -57,11 +65,13 @@ const byline = (a, b) => a.line - b.line;
 const byid = (a, b) => a.id.localeCompare(b.id);
 const order = (a, b) =>
   [byfile(a, b), byline(a, b), byid(a, b), 0].find((diff) => diff !== 0);
-const found = (
-  bad.length || usage.length ? [] : targets(names, profiled).flatMap(lint)
-).toSorted(order);
+const halted = bad.length || broken.length || usage.length;
+const found = (halted ? [] : targets(names, profiled).flatMap(lint)).toSorted(
+  order,
+);
 
 usage.forEach((line) => console.log(line));
+broken.forEach((path) => console.log(`${relative(cwd, path)} does not parse`));
 bad.forEach(({ path, id, value }) =>
   console.log(
     `${relative(cwd, path)} ${id}: invalid value ${JSON.stringify(value)}`,
@@ -79,6 +89,7 @@ found.forEach((hit) =>
 
 process.exitCode = Math.max(
   0,
+  ...broken.map(() => 2),
   ...bad.map(() => 2),
   ...gone.map(() => 2),
   ...usage.map(() => 2),

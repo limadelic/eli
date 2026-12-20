@@ -50,3 +50,23 @@ Feature: Exit
       """
       2
       """
+
+  Scenario: a config that does not parse exits 2
+    * > touch .eli.yml
+      """
+      a: [unclosed
+      """
+    * > touch CLAUDE.local.md
+      """
+      ## Rules
+
+      - moon: main lane
+      """
+    * > eli CLAUDE.local.md
+      """
+      .eli.yml does not parse
+      """
+    * > echo $?
+      """
+      2
+      """

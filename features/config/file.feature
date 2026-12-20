@@ -50,3 +50,38 @@ Feature: File
       """
       CLAUDE.local.md:3 local/swear has a swear word
       """
+
+  Rule: a config that cannot be read
+
+    Scenario Outline: a config that does not parse is reported
+      * > touch <config>
+        """
+        a: [unclosed
+        """
+      * > cd <folder>
+      * > eli <args>
+        """
+        <output>
+        """
+
+      Examples:
+        | where   | config           | folder | args                   | output                     |
+        | home    | .eli.yml         | .      | short                  | .eli.yml does not parse    |
+        | project | proj/.eli.yml    | proj   | ../short               | .eli.yml does not parse    |
+        | flag    | bad.yml          | .      | --config bad.yml short | bad.yml does not parse     |
+
+    Scenario Outline: a folder named .eli.yml is skipped
+      * > touch <folder>/.eli.yml/notes.md
+        """
+        Fixture.
+        """
+      * > cd <folder>
+      * > eli <args>
+        """
+        """
+
+      Examples:
+        | where   | folder | args     |
+        | home    | .      | short    |
+        | project | proj   | ../short |
+
