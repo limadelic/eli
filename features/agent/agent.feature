@@ -33,6 +33,22 @@ Feature: Agent
         mars.md:1 name missing
         """
 
+    Scenario: an agent checks its skills from its own folder
+      * > touch moon/.claude/agents/mars.md
+        """
+        ---
+        name: mars
+        description: Fixture.
+        skills:
+          - pluto
+        ---
+        """
+      * > cd moon/.claude/agents
+      * > eli mars.md
+        """
+        mars.md:5 skills pluto does not exist
+        """
+
     Scenario: a folder with an md name is skipped
       * > touch agents/mars.md
         """

@@ -47,3 +47,14 @@ Feature: Claude
       * > eli moon
         """
         """
+
+    Scenario: a CLAUDE.md is read as one from its own folder
+      * > touch moon/CLAUDE.md
+        """
+        * one
+        """
+      * > cd moon
+      * > eli CLAUDE.md
+        """
+        CLAUDE.md:1 bullet * > -
+        """

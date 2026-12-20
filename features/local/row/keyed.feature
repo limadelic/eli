@@ -80,6 +80,19 @@ Feature: Keyed
         """
         """
 
+    Scenario: a local is read as one from its own folder
+      * > touch deep/CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon main lane
+        """
+      * > cd deep
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
+        """
+
     Scenario: a riley quote line in the Riley section is clean
       * > touch CLAUDE.local.md
         """
