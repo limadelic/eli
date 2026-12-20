@@ -157,7 +157,7 @@ Feature: Exit
   Scenario: a wrong pattern call exits 2
     * > eli --pattern nope moon
       """
-      usage: unknown pattern "nope", use solo
+      usage: unknown pattern "nope", use idol, solo
       """
     * > echo $?
       """

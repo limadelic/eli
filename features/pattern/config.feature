@@ -35,8 +35,8 @@ Feature: Pattern config
 
       Examples:
         | args                | line                                                |
-        | --pattern           | usage: --pattern needs a value, use duo, solo, trio |
-        | --pattern nope moon | usage: unknown pattern "nope", use duo, solo, trio  |
+        | --pattern           | usage: --pattern needs a value, use duo, idol, solo, trio |
+        | --pattern nope moon | usage: unknown pattern "nope", use duo, idol, solo, trio  |
 
     Scenario: the nearest pattern wins
       * > touch .eli.yml
@@ -92,9 +92,9 @@ Feature: Pattern config
         patterns:
           x: 5
         """
-      * > eli --pattern bogus . 2>&1 | grep "use solo$"
+      * > eli --pattern bogus . 2>&1 | grep "use idol, solo$"
         """
-        usage: unknown pattern "bogus", use solo
+        usage: unknown pattern "bogus", use idol, solo
         """
 
     Scenario: a named bad pattern shows its fault
