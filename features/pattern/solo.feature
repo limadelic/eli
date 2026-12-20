@@ -49,6 +49,18 @@ Feature: Solo
         moon/ solo/skill has no file .claude/skills/moon/SKILL.md
         """
 
+    Scenario: a dot folder takes its name from the real folder
+      * > touch moon/CLAUDE.md
+        """
+        # Moon
+        """
+      * > cd moon
+      * > eli --pattern solo .
+        """
+        . solo/skill has no file .claude/skills/moon/SKILL.md
+        . solo/agent has no file .claude/agents/moon.md
+        """
+
   Rule: a wrong pattern call is a usage error
 
     Scenario Outline: a wrong pattern call is refused
