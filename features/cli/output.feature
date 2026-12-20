@@ -85,3 +85,36 @@ Feature: Output
         | args               |
         | -x CLAUDE.local.md |
         | local -x           |
+
+    Scenario Outline: a config line is not on stdout
+      * > touch .eli.yml
+        """
+        <config>
+        """
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon: main lane
+        """
+      * > eli CLAUDE.local.md 2>/dev/null
+        """
+        """
+
+      Examples:
+        | config        |
+        | width: [      |
+        | sections: off |
+        | width: 80     |
+
+    Scenario: a hit stays on stdout
+      * > touch CLAUDE.local.md
+        """
+        ## Rules
+
+        * moon: main lane
+        """
+      * > eli CLAUDE.local.md 2>/dev/null
+        """
+        CLAUDE.local.md:3 bullet * > -
+        """

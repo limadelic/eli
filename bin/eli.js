@@ -69,14 +69,14 @@ const found = (halted ? [] : targets(names, profiled).flatMap(lint)).toSorted(
   order,
 );
 
-broken.forEach(({ path, why }) => console.log(relative(cwd, path), why));
+broken.forEach(({ path, why }) => console.error(relative(cwd, path), why));
 bad.forEach(({ path, id, value }) =>
-  console.log(
+  console.error(
     `${relative(cwd, path)} ${id}: invalid value ${JSON.stringify(value)}`,
   ),
 );
 gone.forEach(({ path, id }) =>
-  console.log(`${relative(cwd, path)} unknown rule ${id}`),
+  console.error(`${relative(cwd, path)} unknown rule ${id}`),
 );
 found.forEach((hit) =>
   console.log(

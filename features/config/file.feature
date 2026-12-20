@@ -100,7 +100,7 @@ Feature: File
         """
         width: 80
         """
-      * > eli --config .ELI.yml short | wc -l
+      * > eli --config .ELI.yml short 2>&1 | wc -l
         """
         1
         """
