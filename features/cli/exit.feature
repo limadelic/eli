@@ -125,7 +125,39 @@ Feature: Exit
   Scenario: an unknown short flag exits 2
     * > eli -x CLAUDE.local.md
       """
-      usage: unknown flag "-x", use --config, --profile or --rules
+      usage: unknown flag "-x", use --config, --pattern, --profile or --rules
+      """
+    * > echo $?
+      """
+      2
+      """
+
+  Scenario: a solo with a missing file exits 1
+    * > touch .eli.yml
+      """
+      patterns:
+        solo:
+          claude: CLAUDE.md
+          skill: .claude/skills/{name}/SKILL.md
+          agent: .claude/agents/{name}.md
+      """
+    * > touch moon/CLAUDE.md
+      """
+      # Moon
+      """
+    * > eli --pattern solo moon
+      """
+      moon solo/skill has no file .claude/skills/moon/SKILL.md
+      """
+    * > echo $?
+      """
+      1
+      """
+
+  Scenario: a wrong pattern call exits 2
+    * > eli --pattern nope moon
+      """
+      usage: unknown pattern "nope", use solo
       """
     * > echo $?
       """

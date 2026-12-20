@@ -49,7 +49,7 @@ Feature: Flag
         """
       * > eli --bogus CLAUDE.local.md
         """
-        usage: unknown flag "--bogus", use --config, --profile or --rules
+        usage: unknown flag "--bogus", use --config, --pattern, --profile or --rules
         """
 
     Scenario: an unknown short flag is refused
@@ -61,7 +61,7 @@ Feature: Flag
         """
       * > eli -x CLAUDE.local.md
         """
-        usage: unknown flag "-x", use --config, --profile or --rules
+        usage: unknown flag "-x", use --config, --pattern, --profile or --rules
         """
 
     Scenario: a file that starts with a dash is given with ./
@@ -111,7 +111,7 @@ Feature: Flag
         """
       * > eli -x CLAUDE.local.md
         """
-        usage: unknown flag "-x", use --config, --profile or --rules
+        usage: unknown flag "-x", use --config, --pattern, --profile or --rules
         """
 
   Rule: --rules

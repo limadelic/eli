@@ -13,6 +13,7 @@ import {
 } from "../lib/config.js";
 import { flags } from "../lib/flags.js";
 import { local } from "../lib/local.js";
+import { solo } from "../lib/pattern.js";
 import { choose, misuse } from "../lib/profile.js";
 import { bail, nofile, quit } from "../lib/quit.js";
 import { lines } from "../lib/rules/local/index.js";
@@ -28,9 +29,12 @@ const names =
         (arg, i) => ![arg, argv[i - 1]].some((part) => flags.includes(part)),
       );
 const usage = misuse(argv);
-const stop = argv.includes("--rules") ? [] : missing(names);
+const skip = ["--rules", "--pattern"].some((flag) => argv.includes(flag));
+const stop = skip ? [] : missing(names);
 if (usage.length) bail(usage);
 quit([...lost(argv, cwd), ...stop].map(nofile));
+const stack = await layers(argv, cwd, real(homedir()));
+if (argv.includes("--pattern")) solo(argv, names, stack);
 if (argv.includes("--rules")) {
   const files = names.length ? ["usage: --rules takes no files"] : [];
   if (files.length) bail(files);
@@ -38,7 +42,6 @@ if (argv.includes("--rules")) {
   process.exit(0);
 }
 
-const stack = await layers(argv, cwd, real(homedir()));
 const active = configure(load(stack));
 const bad = invalid(stack);
 const gone = unknown(stack);
