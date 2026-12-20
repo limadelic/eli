@@ -84,3 +84,4 @@ Feature: Pattern config
         | patterns:\n  duo:                   | .eli.yml patterns: duo is not a map                                 |
         | patterns:\n  duo:\n    x: CLAUDE.md | .eli.yml patterns: duo unknown kind "x", use agent, claude or skill |
         | patterns:\n  duo:\n    claude: 3    | .eli.yml patterns: duo.claude is not a path                         |
+        | patterns:\n  duo:\n    claude: ""   | .eli.yml patterns: duo.claude is not a path                         |
