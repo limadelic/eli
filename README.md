@@ -10,7 +10,7 @@ The md linter for Claude skills and elita agents.
 
 ## Config
 
-eli lints the files you pass. A dir is searched recursively. `SKILL.md` is a skill. A `.md` file directly in an `agents` dir is an agent, for example `.claude/agents/x.md`. Other `.md` files are skipped.
+eli lints the files you pass. A dir is searched recursively. `SKILL.md` is a skill. A `.md` file directly in an `agents` dir is an agent, for example `.claude/agents/x.md`. `eli <folder>` also reads each `CLAUDE.md`, with only the link check and the bullet marker `-`. Other `.md` files are skipped.
 
 Config is a `.eli.yml` file with four keys:
 
