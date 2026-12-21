@@ -49,3 +49,34 @@ Feature: Twice
         """
         CLAUDE.local.md:4 local/shape "## Locals" is already at line 1
         """
+
+    Scenario: two Locals in a fork are each not for a fork
+      * > touch CLAUDE.local.mars.md
+        """
+        ## Riley
+        - "Get eli local done."
+
+        ## Locals
+        - pluto: $HOME/.claude/skills/pluto.md
+
+        ## Locals
+        - nova: $HOME/.claude/skills/nova.md
+        """
+      * > eli CLAUDE.local.mars.md 2>&1 | paste -sd "|" - | grep -x 'CLAUDE.local.mars.md:4 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"|CLAUDE.local.mars.md:7 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"'
+        """
+        CLAUDE.local.mars.md:4 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"|CLAUDE.local.mars.md:7 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"
+        """
+
+    Scenario: an h1 Locals and an h2 Locals in a core are not a second section
+      * > touch CLAUDE.local.md
+        """
+        # Locals
+        - pluto: $HOME/.claude/skills/pluto.md
+
+        ## Locals
+        - nova: $HOME/.claude/skills/nova.md
+        """
+      * > eli CLAUDE.local.md 2>&1 | paste -s - | grep -x 'CLAUDE.local.md:1 local/shape "# Locals" is not a section, use "## Locals"'
+        """
+        CLAUDE.local.md:1 local/shape "# Locals" is not a section, use "## Locals"
+        """
