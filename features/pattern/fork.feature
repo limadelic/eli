@@ -231,6 +231,85 @@ Feature: Fork
         mars fork/local CLAUDE.local.sol.md has no row
         """
 
+    Scenario: a fork folder that cannot be listed is reported
+      * > touch moon/CLAUDE.local.md
+        """
+        # Locals
+        - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
+        """
+      * > touch moon/CLAUDE.local.nova.md
+        """
+        ## Rules
+        - nova: Fixture.
+        """
+      * > chmod 311 moon
+      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon cannot be read"
+        """
+        moon cannot be read
+        """
+
+    Scenario: a config fork local with no row is reported
+      * > touch .eli.yml
+        """
+        patterns:
+          fork:
+            local: "L-{name}.md"
+        """
+      * > touch moon/CLAUDE.local.md
+        """
+        # Locals
+        - nova: $HOME/.claude/skills/moon/L-nova.md
+        """
+      * > touch moon/L-nova.md
+        """
+        ## Rules
+        - nova: Fixture.
+        """
+      * > touch moon/L-sol.md
+        """
+        ## Rules
+        - sol: Fixture.
+        """
+      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local L-sol.md has no row"
+        """
+        moon fork/local L-sol.md has no row
+        """
+
+    Scenario: a file of another kind is not a fork local
+      * > touch .eli.yml
+        """
+        patterns:
+          fork:
+            claude: CLAUDE.md
+            local: "{name}.md"
+        """
+      * > touch moon/CLAUDE.md
+        """
+        # Moon
+        """
+      * > touch moon/CLAUDE.local.md
+        """
+        # Locals
+        - nova: $HOME/.claude/skills/moon/nova.md
+        """
+      * > touch moon/nova.md
+        """
+        ## Rules
+        - nova: Fixture.
+        """
+      * > eli --pattern fork moon 2>&1
+        """
+        """
+
+    Scenario: a folder is not a fork local
+      * > touch moon/CLAUDE.local.sol.md/notes.md
+        """
+        # Sol
+        """
+      * > eli --pattern fork moon 2>&1
+        """
+        """
+
   Rule: a folder with no forks gives nothing
 
     Scenario: a folder with no local is clean

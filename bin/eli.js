@@ -30,7 +30,7 @@ quit(usage);
 quit([...lost(argv, cwd), ...stop].map(nofile));
 const stack = await layers(argv, cwd, canon(homedir()));
 if (argv.includes("--pattern")) {
-  const locked = await sealed(argv, names);
+  const locked = await sealed(argv, names, stack);
   const { gaps, files } = solo(argv, names, stack, locked);
   const linters = scans(configure(load(stack)));
   complain(cwd, stack);
