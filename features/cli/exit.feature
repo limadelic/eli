@@ -251,7 +251,7 @@ Feature: Exit
     * > touch moon/CLAUDE.local.md
       """
       # Locals
-      - nova: /moon/nova.md
+      - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
       """
     * > eli --pattern fork moon
       """
@@ -273,6 +273,22 @@ Feature: Exit
     * > eli CLAUDE.local.md
       """
       CLAUDE.local.md cannot be read
+      """
+    * > echo $?
+      """
+      2
+      """
+
+  Scenario: a fork run with an unreadable local exits 2
+    * > touch moon/CLAUDE.local.md
+      """
+      # Locals
+      - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
+      """
+    * > chmod 000 moon/CLAUDE.local.md
+    * > eli --pattern fork moon
+      """
+      moon/CLAUDE.local.md cannot be read
       """
     * > echo $?
       """

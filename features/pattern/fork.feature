@@ -9,8 +9,8 @@ Feature: Fork
         - moon: Fixture.
 
         # Locals
-        - nova: /moon/nova.md
-        - sol: /moon/sol.md
+        - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
+        - sol: $HOME/.claude/skills/moon/CLAUDE.local.sol.md
         """
 
     Scenario: a fork with its local is clean
@@ -49,6 +49,152 @@ Feature: Fork
       * > eli --pattern fork moon
         """
         moon/CLAUDE.local.nova.md:2 local/nodate has a date
+        """
+
+  Rule: a fork row points to the fork local
+
+    Scenario: a wrong fork path is reported
+      * > touch moon/CLAUDE.local.md
+        """
+        # Locals
+        - nova: /moon/nova.md
+        """
+      * > touch moon/CLAUDE.local.nova.md
+        """
+        ## Rules
+        - nova: Fixture.
+        """
+      * > eli --pattern fork moon
+        """
+        moon fork/local nova is /moon/nova.md, not $HOME/.claude/skills/moon/CLAUDE.local.nova.md
+        """
+
+    Scenario: a relative fork path is reported
+      * > touch moon/CLAUDE.local.md
+        """
+        # Locals
+        - nova: moon/CLAUDE.local.nova.md
+        """
+      * > touch moon/CLAUDE.local.nova.md
+        """
+        ## Rules
+        - nova: Fixture.
+        """
+      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local nova is moon/CLAUDE.local.nova.md, not $(pwd -P)/moon/CLAUDE.local.nova.md"
+        """
+        moon fork/local nova is moon/CLAUDE.local.nova.md, not $HOME/.claude/skills/moon/CLAUDE.local.nova.md
+        """
+
+    Scenario: a fork named twice is reported once
+      * > touch moon/CLAUDE.local.md
+        """
+        # Locals
+        - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
+        - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
+        """
+      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local has no file CLAUDE.local.nova.md"
+        """
+        moon fork/local has no file CLAUDE.local.nova.md
+        """
+
+    Scenario: a fork path through a linked folder is right
+      * > touch moon/CLAUDE.local.md
+        """
+        # Locals
+        - nova: $HOME/.claude/skills/mond/CLAUDE.local.nova.md
+        """
+      * > touch moon/CLAUDE.local.nova.md
+        """
+        ## Rules
+        - nova: Fixture.
+        """
+      * > ln -s moon mond
+      * > eli --pattern fork moon
+        """
+        """
+
+  Rule: a config can name the fork local
+
+    Scenario: a config fork local is checked
+      * > touch .eli.yml
+        """
+        patterns:
+          fork:
+            local: "L-{name}.md"
+        """
+      * > touch moon/CLAUDE.local.md
+        """
+        # Locals
+        - nova: $HOME/.claude/skills/moon/L-nova.md
+        """
+      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local has no file L-nova.md"
+        """
+        moon fork/local has no file L-nova.md
+        """
+
+    Scenario: a home fork local is checked in the home
+      * > touch .eli.yml
+        """
+        patterns:
+          fork:
+            local: "~/L-{name}.md"
+        """
+      * > touch ~/L-nova.md
+        """
+        ## Rules
+        - nova: Fixture.
+        """
+      * > touch moon/CLAUDE.local.md
+        """
+        # Locals
+        - nova: $HOME/L-nova.md
+        """
+      * > eli --pattern fork moon
+        """
+        """
+
+    Scenario: a wrong row to a home fork local shows the full path
+      * > touch .eli.yml
+        """
+        patterns:
+          fork:
+            local: "~/L-{name}.md"
+        """
+      * > touch ~/L-nova.md
+        """
+        ## Rules
+        - nova: Fixture.
+        """
+      * > touch moon/CLAUDE.local.md
+        """
+        # Locals
+        - nova: /moon/nova.md
+        """
+      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local nova is /moon/nova.md, not $(cd && pwd -P)/L-nova.md"
+        """
+        moon fork/local nova is /moon/nova.md, not $HOME/L-nova.md
+        """
+
+    Scenario: a home row is shown as written
+      * > touch .eli.yml
+        """
+        patterns:
+          fork:
+            local: "~/L-{name}.md"
+        """
+      * > touch ~/L-nova.md
+        """
+        ## Rules
+        - nova: Fixture.
+        """
+      * > touch moon/CLAUDE.local.md
+        """
+        # Locals
+        - nova: ~/L-nova.md
+        """
+      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local nova is ~/L-nova.md, not $(cd && pwd -P)/L-nova.md"
+        """
+        moon fork/local nova is ~/L-nova.md, not $HOME/L-nova.md
         """
 
   Rule: a folder with no forks gives nothing

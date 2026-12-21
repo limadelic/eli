@@ -6,7 +6,7 @@ import { configure, layers, load, lost } from "../lib/config.js";
 import { flags } from "../lib/flags.js";
 import { lint, show, sorted } from "../lib/hits.js";
 import { local } from "../lib/local.js";
-import { solo } from "../lib/pattern.js";
+import { sealed, solo } from "../lib/pattern.js";
 import { choose, misuse } from "../lib/profile.js";
 import { nofile, quit } from "../lib/quit.js";
 import { lines } from "../lib/rules/local/index.js";
@@ -30,13 +30,14 @@ quit(usage);
 quit([...lost(argv, cwd), ...stop].map(nofile));
 const stack = await layers(argv, cwd, real(homedir()));
 if (argv.includes("--pattern")) {
-  const { gaps, files } = solo(argv, names, stack);
+  const locked = await sealed(argv, names);
+  const { gaps, files } = solo(argv, names, stack, locked);
   const linters = scans(configure(load(stack)));
   complain(cwd, stack);
   const { good, bad } = await split(files, ({ fs }) => fs);
   const { rows, walled } = await sift(gaps);
   const unread = bad.map(({ path }) => path);
-  const blocked = [...unread, ...walled];
+  const blocked = [...unread, ...walled, ...locked];
   const hits = good.flatMap(({ kind, fs, path }) =>
     lint(linters, kind, fs, path),
   );
