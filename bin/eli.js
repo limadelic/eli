@@ -14,7 +14,7 @@ import { scans } from "../lib/scans.js";
 import { missing, targets } from "../lib/targets.js";
 import { report, split } from "../lib/unread.js";
 import { sift } from "../lib/walls.js";
-import { label, patterned, worded } from "../lib/words.js";
+import { label, patterned, session, worded } from "../lib/words.js";
 
 const typed = process.argv.slice(2);
 const argv = worded(typed);
@@ -79,5 +79,5 @@ report(unread);
 
 process.exitCode = code(stack, unread, found);
 
-if (argv[0] === "local" && process.exitCode === 0)
+if (session(typed) && process.exitCode === 0)
   console.log(`${names[0]} is clean`);
