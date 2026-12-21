@@ -63,6 +63,28 @@ Feature: Fork
         moon/CLAUDE.local.nova.md:5 local/nodate has a date
         """
 
+    Scenario: a fork local with todo first is linted by the fork rules
+      * > touch moon/CLAUDE.local.nova.md
+        """
+        ## Todo
+        - nova: Fixture.
+
+        ## Riley
+        - "Fixture."
+        """
+      * > touch moon/CLAUDE.local.sol.md
+        """
+        ## Riley
+        - "Fixture."
+
+        ## Rules
+        - sol: Fixture.
+        """
+      * > eli --pattern fork moon
+        """
+        moon/CLAUDE.local.nova.md:4 local/shape "## Riley" must be the first section of a fork
+        """
+
   Rule: a fork row points to the fork local
 
     Scenario: a wrong fork path is reported

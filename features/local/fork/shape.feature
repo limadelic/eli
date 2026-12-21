@@ -46,6 +46,36 @@ Feature: Fork shape
         | ## Locals |
         | # Locals  |
 
+    Scenario: a rejected heading before riley is the only hit
+      * > touch CLAUDE.local.mars.md
+        """
+        ## Locals
+        - pluto: $HOME/.claude/skills/pluto.md
+
+        ## Riley
+        - "Get eli local done."
+        """
+      * > eli CLAUDE.local.mars.md
+        """
+        CLAUDE.local.mars.md:1 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"
+        """
+
+    Scenario: a second riley gets no position hit
+      * > touch CLAUDE.local.mars.md
+        """
+        ## Riley
+        - "Get eli local done."
+
+        ## Todo
+        - cukes: write the fork shape
+
+        ## Riley
+        - "Again."
+        """
+      * > eli CLAUDE.local.mars.md
+        """
+        """
+
     Scenario: a title and a riley are clean
       * > touch CLAUDE.local.mars.md
         """
