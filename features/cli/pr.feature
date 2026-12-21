@@ -127,6 +127,14 @@ Feature: PR
         pr/repo is not a git repo
         """
 
+    Scenario: a PATH with node and no git is reported
+      * > repo main
+      * > no git
+      * > eli pr
+        """
+        pr/repo is not a git repo
+        """
+
     Scenario: a detached HEAD is reported
       * > repo main
       * > branch wip adds 3 files
