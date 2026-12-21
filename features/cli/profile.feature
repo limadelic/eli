@@ -38,5 +38,6 @@ Feature: Profile
         """
       * > eli --profile local CLAUDE.local.nova.md
         """
-        CLAUDE.local.nova.md:3 local/shape "## Locals" is not a section, use "## Riley", "## Todo" or "## Rules"
+        CLAUDE.local.nova.md:1 local/shape a fork has no "## Riley"
+        CLAUDE.local.nova.md:3 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"
         """

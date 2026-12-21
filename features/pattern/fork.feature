@@ -16,11 +16,17 @@ Feature: Fork
     Scenario: a fork with its local is clean
       * > touch moon/CLAUDE.local.nova.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - nova: Fixture.
         """
       * > touch moon/CLAUDE.local.sol.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - sol: Fixture.
         """
@@ -38,17 +44,23 @@ Feature: Fork
     Scenario: a fork local is linted by the local rules
       * > touch moon/CLAUDE.local.nova.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - nova: shipped 2026-12-08
         """
       * > touch moon/CLAUDE.local.sol.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - sol: Fixture.
         """
       * > eli --pattern fork moon
         """
-        moon/CLAUDE.local.nova.md:2 local/nodate has a date
+        moon/CLAUDE.local.nova.md:5 local/nodate has a date
         """
 
   Rule: a fork row points to the fork local
@@ -61,6 +73,9 @@ Feature: Fork
         """
       * > touch moon/CLAUDE.local.nova.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - nova: Fixture.
         """
@@ -77,6 +92,9 @@ Feature: Fork
         """
       * > touch moon/CLAUDE.local.nova.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - nova: Fixture.
         """
@@ -105,6 +123,9 @@ Feature: Fork
         """
       * > touch moon/CLAUDE.local.nova.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - nova: Fixture.
         """
@@ -141,6 +162,9 @@ Feature: Fork
         """
       * > touch ~/L-nova.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - nova: Fixture.
         """
@@ -162,6 +186,9 @@ Feature: Fork
         """
       * > touch ~/L-nova.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - nova: Fixture.
         """
@@ -184,6 +211,9 @@ Feature: Fork
         """
       * > touch ~/L-nova.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - nova: Fixture.
         """
@@ -207,11 +237,17 @@ Feature: Fork
         """
       * > touch moon/CLAUDE.local.nova.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - nova: Fixture.
         """
       * > touch moon/CLAUDE.local.sol.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - sol: Fixture.
         """
@@ -223,6 +259,9 @@ Feature: Fork
     Scenario: a fork local with no locals index is reported
       * > touch mars/CLAUDE.local.sol.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - sol: Fixture.
         """
@@ -239,6 +278,9 @@ Feature: Fork
         """
       * > touch moon/CLAUDE.local.nova.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - nova: Fixture.
         """
@@ -262,11 +304,17 @@ Feature: Fork
         """
       * > touch moon/L-nova.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - nova: Fixture.
         """
       * > touch moon/L-sol.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - sol: Fixture.
         """
@@ -325,6 +373,9 @@ Feature: Fork
         """
       * > touch moon/locals/nova.md
         """
+        ## Riley
+        - "Fixture."
+
         ## Rules
         - nova: Fixture.
         """

@@ -71,7 +71,7 @@ Rules:
 - `local/keylen`: a key of more than 3 words. The hit is the ruling line.
 - `local/linelen`: a `## Todo` or `## Rules` row of more than 200 characters. The hit is the row.
 - `local/cap`: a `## Todo` section with more than 10 `- ` rows, or a `## Rules` section with more than 50. The hit is the first row over the limit.
-- `local/shape`: a heading that is not a section of its kind, a section out of order, or a `- ` row under no section. The hit is the heading or the first such row. A core (`CLAUDE.local.md`) may start with `## Locals`, which must be its first section, then `## Riley`, `## Todo` and `## Rules`, in that order. A fork (`CLAUDE.local.<x>.md`) has no `## Locals`. A H1 first heading is a title.
+- `local/shape`: a heading that is not a section of its kind, a section out of order, or a `- ` row under no section. The hit is the heading or the first such row. A core (`CLAUDE.local.md`) may start with `## Locals`, which must be its first section, then `## Riley`, `## Todo` and `## Rules`, in that order. A fork (`CLAUDE.local.<x>.md`) has no `## Locals`. It starts with `## Riley`, then `## Todo` and `## Rules`, in that order. A H1 first heading is a title.
 - `local/index`: a row under `## Locals` that is not `- <fork name>: <abs path>`.
 
 ## Patterns

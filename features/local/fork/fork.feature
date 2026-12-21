@@ -5,13 +5,17 @@ Feature: Fork
     Scenario: the local of a fork is checked by its name
       * > touch CLAUDE.local.mars.md
         """
+        ## Riley
+
+        - "Get eli local done."
+
         ## Rules
 
         - mars: Fuck this
         """
       * > eli local fork mars
         """
-        CLAUDE.local.mars.md:3 local/swear has a swear word
+        CLAUDE.local.mars.md:7 local/swear has a swear word
         """
 
     Scenario: a missing local is reported
