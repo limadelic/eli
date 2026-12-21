@@ -9,7 +9,7 @@ import { sealed, solo } from "../lib/pattern.js";
 import { nofile, quit } from "../lib/quit.js";
 import { printkind } from "../lib/rules/command.js";
 import { scans } from "../lib/scans.js";
-import { missing, targets } from "../lib/targets.js";
+import { kindof, missing, targets } from "../lib/targets.js";
 import { report, split } from "../lib/unread.js";
 import { sift } from "../lib/walls.js";
 import { parse } from "../lib/words.js";
@@ -18,7 +18,7 @@ const typed = process.argv.slice(2);
 const cwd = process.cwd();
 const early = parse(typed, []);
 quit(early.usage);
-if (early.show) printkind(early.kind);
+if (early.kind) printkind(early.kind);
 const stack = await layers(cwd, hearth());
 const words = parse(typed, known(stack));
 quit(words.usage);
@@ -48,7 +48,7 @@ const active = configure(load(stack));
 const table = scans(active);
 
 const { good, bad: unread } = await split(
-  halted(stack) ? [] : await targets(names, words.profiled),
+  halted(stack) ? [] : await targets(names, words.pick !== kindof),
   (file) => file,
 );
 const found = sorted(
