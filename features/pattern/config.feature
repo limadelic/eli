@@ -22,21 +22,10 @@ Feature: Pattern config
         """
 
     Scenario: a home pattern works next to a project pattern
-      * > eli --pattern duo moon
+      * > eli duo moon
         """
         moon duo/skill has no file .claude/skills/moon/SKILL.md
         """
-
-    Scenario Outline: a pattern hint lists all names in order
-      * > eli <args>
-        """
-        <line>
-        """
-
-      Examples:
-        | args                | line                                                |
-        | --pattern           | usage: --pattern needs a value, use duo, fork, idol, solo, trio |
-        | --pattern nope moon | usage: unknown pattern "nope", use duo, fork, idol, solo, trio  |
 
     Scenario: the nearest pattern wins
       * > touch .eli.yml
@@ -45,7 +34,7 @@ Feature: Pattern config
           duo:
             claude: NOTES.md
         """
-      * > eli --pattern duo moon
+      * > eli duo moon
         """
         moon duo/claude has no file NOTES.md
         """
@@ -57,7 +46,7 @@ Feature: Pattern config
           duo:
             claude: NOTES.md
         """
-      * > eli --pattern duo moon 2>&1 | wc -l
+      * > eli duo moon 2>&1 | wc -l
         """
         1
         """
@@ -73,7 +62,7 @@ Feature: Pattern config
         """
         # Moon
         """
-      * > eli --pattern solo moon
+      * > eli solo moon
         """
         <line>
         """
@@ -91,24 +80,13 @@ Feature: Pattern config
         | patterns:\n  skill:\n    claude: CLAUDE.md | .eli.yml patterns: skill is a command word |
         | patterns:\n  local:\n    claude: CLAUDE.md | .eli.yml patterns: local is a command word |
 
-    Scenario: a bad pattern entry is not in the hint
-      * > touch .eli.yml
-        """
-        patterns:
-          x: 5
-        """
-      * > eli --pattern bogus . 2>&1 | grep "use fork, idol, solo$"
-        """
-        usage: unknown pattern "bogus", use fork, idol, solo
-        """
-
     Scenario: a named bad pattern shows its fault
       * > touch .eli.yml
         """
         patterns:
           x: 5
         """
-      * > eli --pattern x . 2>&1
+      * > eli x . 2>&1
         """
         .eli.yml patterns: x is not a map
         """

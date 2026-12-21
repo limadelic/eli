@@ -1,6 +1,6 @@
 Feature: Profile
 
-  Rule: profile
+  Rule: eli skill and eli local check paths
 
     Scenario: a plain path with the local profile hits
       * > touch short/SKILL.md
@@ -12,7 +12,7 @@ Feature: Profile
         ## Rules
         - no key
         """
-      * > eli --profile local short/SKILL.md
+      * > eli local short/SKILL.md
         """
         short/SKILL.md:6 local/keyed must be "- <key>: <words>"
         """
@@ -24,7 +24,7 @@ Feature: Profile
 
         - main lane here
         """
-      * > eli --profile local notes.md
+      * > eli local notes.md
         """
         notes.md:3 local/keyed must be "- <key>: <words>"
         """
@@ -36,39 +36,10 @@ Feature: Profile
         - cukes: write it
         ## Locals
         """
-      * > eli --profile local CLAUDE.local.nova.md
+      * > eli local CLAUDE.local.nova.md
         """
         CLAUDE.local.nova.md:1 local/shape a fork has no "## Riley"
         CLAUDE.local.nova.md:3 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"
-        """
-
-  Rule: a profile name as the first word runs the profile
-
-    Background:
-      * > touch short/SKILL.md
-        """
-        ---
-        name: short
-        ---
-        ## Rules
-        - no key
-        """
-
-    Scenario Outline: eli <profile> is the same as --profile <profile>
-      * > eli <profile> short/SKILL.md > words.txt 2>&1; eli --profile <profile> short/SKILL.md 2>&1 | cmp words.txt - && echo same
-        """
-        same
-        """
-
-      Examples:
-        | profile |
-        | skill   |
-        | local   |
-
-    Scenario: eli local checks a plain path
-      * > eli local short/SKILL.md
-        """
-        short/SKILL.md:5 local/keyed must be "- <key>: <words>"
         """
 
     Scenario: eli local with no path checks the session local

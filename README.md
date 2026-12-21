@@ -8,6 +8,19 @@
 
 The md linter for Claude skills and elita agents.
 
+## Words
+
+```
+eli [paths]                  lint files and folders
+eli skill <paths>            lint skills
+eli local [paths]            lint locals; with no path, the local of this folder
+eli local fork <name>        lint CLAUDE.local.<name>.md
+eli rules core|fork|local    print the rules of a kind
+eli <pattern> <folder>...    check folders against a pattern
+```
+
+eli takes no flags. An argument that starts with `-` is a usage error. A path that starts with `-` is given with `./`, as `./-x.md`. `fork` is a word only right after `local`. Any other first word is a path, or a pattern name.
+
 ## Config
 
 eli lints the files you pass. A dir is searched recursively. `SKILL.md` is a skill. A `.md` file directly in an `agents` dir is an agent, for example `.claude/agents/x.md`. `eli <folder>` also reads each `CLAUDE.md`, with only the link check, the bullet marker `-` and a size limit of 200 lines. Other `.md` files are skipped.
@@ -30,7 +43,7 @@ bullet: "-"
 
 Each numeric key takes a number N. A count over N is a finding at N. `bullet` takes one marker, `"-"`, `"*"` or `"+"`, and a bullet with another marker is a finding. Any other value is invalid.
 
-Lookup: the first value set wins per key. The order is `--config <file>`, then each `.eli.yml` from the current dir up to the root, nearest first, then `~/.claude/skills/.eli.yml`, then the defaults.
+Lookup: the first value set wins per key. The order is each `.eli.yml` from the current dir up to the root, nearest first, then `~/.claude/skills/.eli.yml`, then the defaults.
 
 Output is `<path>:<line> <id> <actual> > <max>`:
 
@@ -49,19 +62,18 @@ Exit codes:
 
 - `0`: clean
 - `1`: a finding
-- `2`: an unknown key (for example `width` or `skill`) or an invalid value (for example `[warn, 2]`). With an invalid value, eli checks no files. A `--config` file that is missing or a folder gives `no file <path>`, and a `--config` with no value is a usage error. An unknown flag (for example `--bogus`) is a usage error.
+- `2`: an unknown key (for example `width` or `skill`) or an invalid value (for example `[warn, 2]`). With an invalid value, eli checks no files. A flag (for example `--bogus`) is a usage error, as `usage: eli takes no flags, use local, rules, skill or <pattern>`, and it is checked before the config is read.
 
-## Local profile
+## Local
 
-- Usage: `eli --profile local <file>...`. A file named `CLAUDE.local*.md` gets the local rules with no flag.
-- `eli local <paths>` is the same as `eli --profile local <paths>`, and `eli skill <paths>` is the same as `eli --profile skill <paths>`. `eli skill` with no path is a usage error.
-- With `--profile local`, `CLAUDE.local.<x>.md` gets the fork rules and any other file gets the core rules.
+- `eli local <paths>` and `eli skill <paths>` check each file with its kind of rules. `eli skill` with no path is a usage error, as `usage: skill needs a path`.
+- With `local`, `CLAUDE.local.<x>.md` gets the fork rules and any other file gets the core rules. `eli skill` gives every file the skill rules.
 - Output is `<file>:<line> <rule> <message>`, sorted by file, then line.
 - Exit codes: `0` clean, `1` a finding, `2` a usage error or no file.
 - `eli local` checks the local of this folder. Each finding starts with the full path of the file, and a clean file gives `<full path> is clean`. With no local there, it gives `no file <full path>`.
+- `eli local fork <name>` checks `CLAUDE.local.<name>.md` the same way. A missing or bad name is a usage error, as `usage: eli local [fork <name>]`.
 - Lines inside code fences are skipped.
-- `eli rules core|fork|local` prints the rules of that kind as plain lines. `eli --rules local` is the same as `eli rules local`.
-- A first argument of `rules` or `local` is read as a command, so lint a folder with that name as `./rules`.
+- `eli rules core|fork|local` prints the rules of that kind as plain lines.
 
 Rules:
 
@@ -78,7 +90,7 @@ Rules:
 
 ## Patterns
 
-`eli --pattern <name> <folder>...` checks each folder against the files of a pattern. `eli <name> <folder>...` is the same, for a pattern name that is not `local`, `rules` or `skill`. For `solo` and `idol`, `{name}` is the basename of the folder, so `eli --pattern solo moon` checks the folder `moon` as the solo `moon`. For `fork`, `{name}` is each row name under `## Locals`.
+`eli <name> <folder>...` checks each folder against the files of a pattern, for a pattern name that is not `local`, `rules` or `skill`. For `solo` and `idol`, `{name}` is the basename of the folder, so `eli solo moon` checks the folder `moon` as the solo `moon`. For `fork`, `{name}` is each row name under `## Locals`.
 
 The built-in patterns:
 
@@ -108,7 +120,7 @@ A fork `local` path must have `{name}` exactly one time. This is checked when th
 .eli.yml patterns: fork.local must have {name} one time
 ```
 
-A path that starts with `~/` expands to your home dir, in a pattern path only. A folder argument never expands: `eli --pattern solo "~/notes"` is a usage error.
+A path that starts with `~/` expands to your home dir, in a pattern path only. A folder argument never expands: `eli solo "~/notes"` is a usage error.
 
 A fork is a row `- <name>: <path>` under `## Locals` in `<folder>/CLAUDE.local.md`. The path must be absolute. `~/` is not expanded in a row.
 
@@ -129,11 +141,9 @@ moon cannot be read
 Usage errors:
 
 ```
-usage: --pattern needs a value, use fork, idol, solo
-usage: unknown pattern "nope", use fork, idol, solo
 usage: moon/CLAUDE.md is not a folder
-usage: --pattern cannot be used with --profile
-usage: --pattern needs a named folder
+usage: solo needs a folder
+usage: solo needs a named folder
 ```
 
 Exit codes: `1` a finding, `2` a usage error, a config error or a folder that cannot be read.

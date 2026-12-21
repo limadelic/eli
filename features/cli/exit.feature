@@ -112,20 +112,10 @@ Feature: Exit
       2
       """
 
-  Scenario: an empty config flag exits 2
-    * > eli --config "" CLAUDE.local.md
+  Scenario: a flag exits 2
+    * > eli --rules local
       """
-      usage: --config needs a value, use a yml file
-      """
-    * > echo $?
-      """
-      2
-      """
-
-  Scenario: an unknown short flag exits 2
-    * > eli -x CLAUDE.local.md
-      """
-      usage: unknown flag "-x", use --config, --pattern, --profile or --rules
+      usage: eli takes no flags, use local, rules, skill or <pattern>
       """
     * > echo $?
       """
@@ -145,23 +135,13 @@ Feature: Exit
       """
       # Moon
       """
-    * > eli --pattern solo moon
+    * > eli solo moon
       """
       moon solo/skill has no file .claude/skills/moon/SKILL.md
       """
     * > echo $?
       """
       1
-      """
-
-  Scenario: a wrong pattern call exits 2
-    * > eli --pattern nope moon
-      """
-      usage: unknown pattern "nope", use fork, idol, solo
-      """
-    * > echo $?
-      """
-      2
       """
 
   Scenario: a pattern run with a broken config exits 2
@@ -173,7 +153,7 @@ Feature: Exit
       """
       # Moon
       """
-    * > eli --pattern solo moon
+    * > eli solo moon
       """
       .eli.yml does not parse
       """
@@ -183,9 +163,9 @@ Feature: Exit
       """
 
   Scenario: a pattern run on the root folder exits 2
-    * > eli --pattern solo /
+    * > eli solo /
       """
-      usage: --pattern needs a named folder
+      usage: solo needs a named folder
       """
     * > echo $?
       """
@@ -193,7 +173,7 @@ Feature: Exit
       """
 
   Scenario: a pattern run on a missing folder exits 2
-    * > eli --pattern idol mars
+    * > eli idol mars
       """
       usage: mars is not a folder
       """
@@ -211,7 +191,7 @@ Feature: Exit
       """
       # Moon
       """
-    * > eli --pattern solo moon
+    * > eli solo moon
       """
       .eli.yml patterns: is not a map
       """
@@ -238,7 +218,7 @@ Feature: Exit
       description: Fixture.
       ---
       """
-    * > eli --pattern solo moon
+    * > eli solo moon
       """
       moon/.claude/skills/moon/SKILL.md:1 description missing
       """
@@ -253,7 +233,7 @@ Feature: Exit
       ## Locals
       - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
       """
-    * > eli --pattern fork moon
+    * > eli fork moon
       """
       moon fork/local has no file CLAUDE.local.nova.md
       """
@@ -286,7 +266,7 @@ Feature: Exit
       - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
       """
     * > chmod 000 moon/CLAUDE.local.md
-    * > eli --pattern fork moon
+    * > eli fork moon
       """
       moon/CLAUDE.local.md cannot be read
       """
@@ -310,7 +290,7 @@ Feature: Exit
       ---
       """
     * > chmod 000 moon/.claude/skills/moon/SKILL.md
-    * > eli --pattern solo moon
+    * > eli solo moon
       """
       moon/.claude/skills/moon/SKILL.md cannot be read
       """
@@ -334,7 +314,7 @@ Feature: Exit
       ---
       """
     * > chmod 000 moon/.claude
-    * > eli --pattern solo moon
+    * > eli solo moon
       """
       moon/.claude cannot be read
       """
@@ -354,7 +334,7 @@ Feature: Exit
 
       * moon
       """
-    * > eli --pattern solo moon 2>/dev/null
+    * > eli solo moon 2>/dev/null
       """
       moon/CLAUDE.md:3 bullet * > -
       """

@@ -1,9 +1,9 @@
 Feature: Rules
 
-  Rule: --rules
+  Rule: eli rules <kind>
 
     Scenario: the local rules print as plain lines
-      * > eli --rules local
+      * > eli rules local
         """
         - Each ruling is one line: "- <key>: <clean words>".
         - A key is 1 to 3 words.
@@ -18,24 +18,6 @@ Feature: Rules
         - Each section is used one time.
         - Each "## Locals" row is "- <fork name>: <absolute path to an .md>".
         """
-
-    Scenario: the local rules print past a broken config
-      * > touch .eli.yml
-        """
-        a: [unclosed
-        """
-      * > eli --rules local
-        """
-        - A key is 1 to 3 words.
-        """
-
-  Rule: eli rules <kind>
-
-    Scenario: eli rules local is the same as --rules local
-      * > eli rules local > words.txt; eli --rules local | cmp words.txt - && echo same
-          """
-          same
-          """
 
     Scenario: eli rules core prints the local rules with no fork line
       * > eli rules core

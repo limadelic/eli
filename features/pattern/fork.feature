@@ -30,12 +30,12 @@ Feature: Fork
         ## Rules
         - sol: Fixture.
         """
-      * > eli --pattern fork moon
+      * > eli fork moon
         """
         """
 
     Scenario: each missing fork local is reported in row order
-      * > eli --pattern fork moon
+      * > eli fork moon
         """
         moon fork/local has no file CLAUDE.local.nova.md
         moon fork/local has no file CLAUDE.local.sol.md
@@ -58,7 +58,7 @@ Feature: Fork
         ## Rules
         - sol: Fixture.
         """
-      * > eli --pattern fork moon
+      * > eli fork moon
         """
         moon/CLAUDE.local.nova.md:5 local/nodate has a date
         """
@@ -80,7 +80,7 @@ Feature: Fork
         ## Rules
         - sol: Fixture.
         """
-      * > eli --pattern fork moon
+      * > eli fork moon
         """
         moon/CLAUDE.local.nova.md:4 local/shape "## Riley" must be the first section of a fork
         """
@@ -101,7 +101,7 @@ Feature: Fork
         ## Rules
         - nova: Fixture.
         """
-      * > eli --pattern fork moon
+      * > eli fork moon
         """
         moon fork/local nova is /moon/nova.md, not $HOME/.claude/skills/moon/CLAUDE.local.nova.md
         """
@@ -120,7 +120,7 @@ Feature: Fork
         ## Rules
         - nova: Fixture.
         """
-      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local nova is moon/CLAUDE.local.nova.md, not $(pwd -P)/moon/CLAUDE.local.nova.md"
+      * > eli fork moon 2>&1 | paste -s - | grep -x "moon fork/local nova is moon/CLAUDE.local.nova.md, not $(pwd -P)/moon/CLAUDE.local.nova.md"
         """
         moon fork/local nova is moon/CLAUDE.local.nova.md, not $HOME/.claude/skills/moon/CLAUDE.local.nova.md
         """
@@ -132,7 +132,7 @@ Feature: Fork
         - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
         - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
         """
-      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local has no file CLAUDE.local.nova.md"
+      * > eli fork moon 2>&1 | paste -s - | grep -x "moon fork/local has no file CLAUDE.local.nova.md"
         """
         moon fork/local has no file CLAUDE.local.nova.md
         """
@@ -152,7 +152,7 @@ Feature: Fork
         - nova: Fixture.
         """
       * > ln -s moon mond
-      * > eli --pattern fork moon
+      * > eli fork moon
         """
         """
 
@@ -170,7 +170,7 @@ Feature: Fork
         ## Locals
         - nova: $HOME/.claude/skills/moon/L-nova.md
         """
-      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local has no file L-nova.md"
+      * > eli fork moon 2>&1 | paste -s - | grep -x "moon fork/local has no file L-nova.md"
         """
         moon fork/local has no file L-nova.md
         """
@@ -195,7 +195,7 @@ Feature: Fork
         ## Locals
         - nova: $HOME/L-nova.md
         """
-      * > eli --pattern fork moon
+      * > eli fork moon
         """
         """
 
@@ -219,7 +219,7 @@ Feature: Fork
         ## Locals
         - nova: /moon/nova.md
         """
-      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local nova is /moon/nova.md, not $(cd && pwd -P)/L-nova.md"
+      * > eli fork moon 2>&1 | paste -s - | grep -x "moon fork/local nova is /moon/nova.md, not $(cd && pwd -P)/L-nova.md"
         """
         moon fork/local nova is /moon/nova.md, not $HOME/L-nova.md
         """
@@ -244,7 +244,7 @@ Feature: Fork
         ## Locals
         - nova: ~/L-nova.md
         """
-      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local nova is ~/L-nova.md, not $(cd && pwd -P)/L-nova.md"
+      * > eli fork moon 2>&1 | paste -s - | grep -x "moon fork/local nova is ~/L-nova.md, not $(cd && pwd -P)/L-nova.md"
         """
         moon fork/local nova is ~/L-nova.md, not $HOME/L-nova.md
         """
@@ -273,7 +273,7 @@ Feature: Fork
         ## Rules
         - sol: Fixture.
         """
-      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local CLAUDE.local.sol.md has no row"
+      * > eli fork moon 2>&1 | paste -s - | grep -x "moon fork/local CLAUDE.local.sol.md has no row"
         """
         moon fork/local CLAUDE.local.sol.md has no row
         """
@@ -287,7 +287,7 @@ Feature: Fork
         ## Rules
         - sol: Fixture.
         """
-      * > eli --pattern fork mars 2>&1 | paste -s - | grep -x "mars fork/local CLAUDE.local.sol.md has no row"
+      * > eli fork mars 2>&1 | paste -s - | grep -x "mars fork/local CLAUDE.local.sol.md has no row"
         """
         mars fork/local CLAUDE.local.sol.md has no row
         """
@@ -307,7 +307,7 @@ Feature: Fork
         - nova: Fixture.
         """
       * > chmod 311 moon
-      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon cannot be read"
+      * > eli fork moon 2>&1 | paste -s - | grep -x "moon cannot be read"
         """
         moon cannot be read
         """
@@ -340,7 +340,7 @@ Feature: Fork
         ## Rules
         - sol: Fixture.
         """
-      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local L-sol.md has no row"
+      * > eli fork moon 2>&1 | paste -s - | grep -x "moon fork/local L-sol.md has no row"
         """
         moon fork/local L-sol.md has no row
         """
@@ -367,7 +367,7 @@ Feature: Fork
         ## Rules
         - nova: Fixture.
         """
-      * > eli --pattern fork moon 2>&1
+      * > eli fork moon 2>&1
         """
         """
 
@@ -376,7 +376,7 @@ Feature: Fork
         """
         # Sol
         """
-      * > eli --pattern fork moon 2>&1
+      * > eli fork moon 2>&1
         """
         """
 
@@ -402,7 +402,7 @@ Feature: Fork
         - nova: Fixture.
         """
       * > chmod 000 moon/locals
-      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon/locals cannot be read"
+      * > eli fork moon 2>&1 | paste -s - | grep -x "moon/locals cannot be read"
         """
         moon/locals cannot be read
         """
@@ -414,7 +414,7 @@ Feature: Fork
         """
         # Mars
         """
-      * > eli --pattern fork mars
+      * > eli fork mars
         """
         """
 
@@ -424,6 +424,6 @@ Feature: Fork
         ## Rules
         - mars: Fixture.
         """
-      * > eli --pattern fork mars
+      * > eli fork mars
         """
         """

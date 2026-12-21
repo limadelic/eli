@@ -2,42 +2,11 @@ Feature: Pattern word
 
   Rule: a pattern name as the first word runs the pattern
 
-    Background:
-      * > touch .eli.yml
-        """
-        patterns:
-          duo:
-            claude: CLAUDE.md
-            skill: .claude/skills/{name}/SKILL.md
-          fix:
-            claude: CLAUDE.md
-            agent: .claude/agents/{name}.md
-        """
+    Scenario: eli solo checks a folder
       * > touch moon/CLAUDE.md
         """
         # Moon
         """
-      * > touch moon/CLAUDE.local.md
-        """
-        ## Locals
-        - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
-        """
-
-    Scenario Outline: eli <pattern> is the same as --pattern <pattern>
-      * > eli <pattern> moon > words.txt 2>&1; eli --pattern <pattern> moon 2>&1 | cmp words.txt - && echo same
-        """
-        same
-        """
-
-      Examples:
-        | pattern |
-        | solo    |
-        | idol    |
-        | fork    |
-        | duo     |
-        | fix     |
-
-    Scenario: eli solo checks a folder
       * > eli solo moon
         """
         moon solo/skill has no file .claude/skills/moon/SKILL.md

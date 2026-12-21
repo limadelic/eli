@@ -16,7 +16,7 @@ Feature: Idol
         description: Fixture.
         ---
         """
-      * > eli --pattern idol kent
+      * > eli idol kent
         """
         """
 
@@ -27,13 +27,13 @@ Feature: Idol
         name: kent
         ---
         """
-      * > eli --pattern idol kent
+      * > eli idol kent
         """
         ~/dude/silos/kent/.claude/agents/kent.md:1 description missing
         """
 
     Scenario: a missing agent is reported with its home path
-      * > eli --pattern idol kent
+      * > eli idol kent
         """
         kent idol/agent has no file ~/dude/silos/kent/.claude/agents/kent.md
         """
@@ -43,20 +43,20 @@ Feature: Idol
         """
         # Mars
         """
-      * > eli --pattern idol mars
+      * > eli idol mars
         """
         mars idol/claude has no file CLAUDE.md
         mars idol/agent has no file ~/dude/silos/mars/.claude/agents/mars.md
         """
 
     Scenario: a missing folder is a usage error
-      * > eli --pattern idol mars 2>&1 | paste -s - | grep -x "usage: mars is not a folder"
+      * > eli idol mars 2>&1 | paste -s - | grep -x "usage: mars is not a folder"
         """
         usage: mars is not a folder
         """
 
     Scenario: a home that does not exist has no home files
-      * > HOME=~/none eli --pattern idol kent 2>&1 | paste -s - | grep -x "kent idol/agent has no file ~/dude/silos/kent/.claude/agents/kent.md"
+      * > HOME=~/none eli idol kent 2>&1 | paste -s - | grep -x "kent idol/agent has no file ~/dude/silos/kent/.claude/agents/kent.md"
         """
         kent idol/agent has no file ~/dude/silos/kent/.claude/agents/kent.md
         """
@@ -75,7 +75,7 @@ Feature: Idol
         name: kent
         ---
         """
-      * > HOME= eli --pattern idol kent 2>&1 | paste -s - | grep -x "kent idol/agent has no file ~$(cd ../.. && pwd -P)/agents/kent.md"
+      * > HOME= eli idol kent 2>&1 | paste -s - | grep -x "kent idol/agent has no file ~$(cd ../.. && pwd -P)/agents/kent.md"
         """
         kent idol/agent has no file ~$HOME/agents/kent.md
         """
@@ -88,7 +88,7 @@ Feature: Idol
             claude: CLAUDE.md
             agent: ~/agents/{name}.md
         """
-      * > eli --pattern idol kent
+      * > eli idol kent
         """
         kent idol/agent has no file ~/agents/kent.md
         """
@@ -107,6 +107,6 @@ Feature: Idol
         description: Fixture.
         ---
         """
-      * > eli --pattern idol ~/dude/silos/kent
+      * > eli idol ~/dude/silos/kent
         """
         """
