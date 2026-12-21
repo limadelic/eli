@@ -29,3 +29,9 @@ Feature: Fork
         """
         usage: eli local [fork <name>]
         """
+
+    Scenario: a role with no paths is refused
+      * > eli local role
+        """
+        usage: eli local role <paths>
+        """

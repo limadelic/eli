@@ -17,6 +17,7 @@ Feature: Rules
         - A fork starts with "## Riley". Then "## Todo" and "## Rules", in that order.
         - Each section is used one time.
         - Each "## Locals" row is "- <fork name>: <absolute path to an .md>".
+        - Only an idol or core local has a role line, and it must have one (eli local role).
         """
 
     Scenario: eli rules core prints the local rules with no fork line

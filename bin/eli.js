@@ -8,6 +8,7 @@ import { local } from "../lib/local.js";
 import { sealed, solo } from "../lib/pattern.js";
 import { nofile, quit } from "../lib/quit.js";
 import { printkind } from "../lib/rules/command.js";
+import { roled } from "../lib/rules/local/role.js";
 import { scans } from "../lib/scans.js";
 import { kindof, missing, targets } from "../lib/targets.js";
 import { report, split } from "../lib/unread.js";
@@ -45,7 +46,7 @@ if (words.pattern) {
 
 const active = configure(load(stack));
 
-const table = scans(active);
+const table = words.role ? roled : scans(active);
 
 const { good, bad: unread } = await split(
   halted(stack) ? [] : await targets(names, words.pick !== kindof),
