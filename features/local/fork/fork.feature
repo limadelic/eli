@@ -35,3 +35,9 @@ Feature: Fork
         """
         usage: eli local role <paths>
         """
+
+    Scenario: a gig with no paths is refused
+      * > eli local gig
+        """
+        usage: eli local gig <paths>
+        """

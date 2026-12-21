@@ -18,6 +18,7 @@ Feature: Rules
         - Each section is used one time.
         - Each "## Locals" row is "- <fork name>: <absolute path to an .md>".
         - Only an idol or core local has a role line, and it must have one (eli local role).
+        - Only a solo local has a gig line, and it must have one (eli local gig).
         """
 
     Scenario: eli rules core prints the local rules with no fork line
