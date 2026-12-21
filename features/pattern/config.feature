@@ -85,6 +85,8 @@ Feature: Pattern config
         | patterns:\n  duo:\n    x: CLAUDE.md | .eli.yml patterns: duo unknown kind "x", use agent, claude, local or skill |
         | patterns:\n  duo:\n    claude: 3    | .eli.yml patterns: duo.claude is not a path                         |
         | patterns:\n  duo:\n    claude: ""   | .eli.yml patterns: duo.claude is not a path                         |
+        | patterns:\n  fork:\n    local: x.{name}.{name}.md | .eli.yml patterns: fork.local must have {name} one time |
+        | patterns:\n  fork:\n    local: notes.md | .eli.yml patterns: fork.local must have {name} one time |
 
     Scenario: a bad pattern entry is not in the hint
       * > touch .eli.yml

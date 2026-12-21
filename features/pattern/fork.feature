@@ -310,6 +310,30 @@ Feature: Fork
         """
         """
 
+    Scenario: a fork template folder that cannot be read is reported
+      * > touch .eli.yml
+        """
+        patterns:
+          fork:
+            local: "locals/{name}.md"
+        """
+      * > touch moon/CLAUDE.local.md
+        """
+        # Locals
+        - nova: $HOME/.claude/skills/moon/locals/nova.md
+        - sol: $HOME/.claude/skills/moon/locals/sol.md
+        """
+      * > touch moon/locals/nova.md
+        """
+        ## Rules
+        - nova: Fixture.
+        """
+      * > chmod 000 moon/locals
+      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon/locals cannot be read"
+        """
+        moon/locals cannot be read
+        """
+
   Rule: a folder with no forks gives nothing
 
     Scenario: a folder with no local is clean

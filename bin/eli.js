@@ -37,7 +37,7 @@ if (argv.includes("--pattern")) {
   const { good, bad } = await split(files, ({ fs }) => fs);
   const { rows, walled } = await sift(gaps);
   const unread = bad.map(({ path }) => path);
-  const blocked = [...unread, ...walled, ...locked];
+  const blocked = [...new Set([...unread, ...walled, ...locked])];
   const hits = good.flatMap(({ kind, fs, path }) =>
     lint(linters, kind, fs, path),
   );
