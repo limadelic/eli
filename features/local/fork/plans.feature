@@ -3,6 +3,10 @@ Feature: Fork plans
   Rule: a fork local can have "## Plans" right after "## Riley"
 
     Scenario: plans right after the riley are clean
+      * > touch plans/mars/cut.md
+        """
+        # Cut
+        """
       * > touch CLAUDE.local.mars.md
         """
         ## Riley
