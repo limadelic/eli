@@ -141,5 +141,5 @@ Feature: PR
       * > repo main
       * > eli pr extra
         """
-        usage: eli takes no flags, use local, rules, skill or <pattern>
+        usage: pr takes no words
         """
