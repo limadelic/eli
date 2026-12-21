@@ -37,7 +37,6 @@ Feature: PR
 
   Rule: a branch has fewer than 100 files and fewer than 5000 lines against main
 
-    @wip
     Scenario Outline: a wip over the cap with no done is reported
       * > repo main
       * > branch wip adds <size>
@@ -61,7 +60,6 @@ Feature: PR
         """
         """
 
-    @wip
     Scenario Outline: a done over the cap is reported
       * > repo main
       * > branch done adds <size>
