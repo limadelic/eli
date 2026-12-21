@@ -176,6 +176,23 @@ Feature: Fork plans
         CLAUDE.local.mars.md:5 local/plans cut has no file plans/mars/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.md
         """
 
+    Scenario: a dotted fork name keeps its plans folder
+      * > touch plans/a.b/cut.md
+        """
+        # Cut
+        """
+      * > touch CLAUDE.local.a.b.md
+        """
+        ## Riley
+        - "Cut the flags [cut]."
+
+        ## Plans
+        - cut: plans/a.b/cut.md
+        """
+      * > eli CLAUDE.local.a.b.md
+        """
+        """
+
     Scenario: a mark right after the dash of a todo row is a plan mark
       * > touch CLAUDE.local.mars.md
         """
