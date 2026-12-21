@@ -162,6 +162,34 @@ Feature: Fork plans
         CLAUDE.local.mars.md:5 local/plans cut has no file plans/mars/
         """
 
+    Scenario: a plan path the file system cannot stat is reported as no file
+      * > touch CLAUDE.local.mars.md
+        """
+        ## Riley
+        - "Cut the flags [cut]."
+
+        ## Plans
+        - cut: plans/mars/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.md
+        """
+      * > eli CLAUDE.local.mars.md
+        """
+        CLAUDE.local.mars.md:5 local/plans cut has no file plans/mars/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.md
+        """
+
+    Scenario: a mark right after the dash of a todo row is a plan mark
+      * > touch CLAUDE.local.mars.md
+        """
+        ## Riley
+        - "Cut the flags."
+
+        ## Todo
+        - [cut] flags: cut them
+        """
+      * > eli CLAUDE.local.mars.md
+        """
+        CLAUDE.local.mars.md:5 local/plans [cut] has no plan
+        """
+
     Scenario: a checkbox in the todo is not a plan mark
       * > touch CLAUDE.local.mars.md
         """
