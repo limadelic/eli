@@ -55,6 +55,12 @@ Feature: Idol
         usage: mars is not a folder
         """
 
+    Scenario: a home that does not exist has no home files
+      * > HOME=~/none eli --pattern idol kent 2>&1 | paste -s - | grep -x "kent idol/agent has no file ~/dude/silos/kent/.claude/agents/kent.md"
+        """
+        kent idol/agent has no file ~/dude/silos/kent/.claude/agents/kent.md
+        """
+
     Scenario: a config idol overrides the home path
       * > touch .eli.yml
         """
