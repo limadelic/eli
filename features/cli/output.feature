@@ -6,13 +6,13 @@ Feature: Output
       * > touch CLAUDE.local.md
         """
         ## Rules
-        - moon: Fuck this
+        - moon: the human asked
         - saturn: shipped 2026-12-08
         - main lane here
         """
       * > eli CLAUDE.local.md
         """
-        CLAUDE.local.md:2 local/swear has a swear word
+        CLAUDE.local.md:2 local/nohuman names the human
         CLAUDE.local.md:3 local/nodate has a date
         CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
         """

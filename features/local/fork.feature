@@ -7,11 +7,11 @@ Feature: Fork
         """
         ## Rules
 
-        - mars: Fuck this
+        - mars: the human asked
         """
       * > eli local fork mars
         """
-        CLAUDE.local.mars.md:3 local/swear has a swear word
+        CLAUDE.local.mars.md:3 local/nohuman names the human
         """
 
     Scenario: a missing local is reported

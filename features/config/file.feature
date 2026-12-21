@@ -16,7 +16,7 @@ Feature: File
       """
       ## Rules
 
-      - moon: Fuck this
+      - moon: the human asked
       """
     * > eli --config nope.yml CLAUDE.local.md
       """
@@ -28,7 +28,7 @@ Feature: File
       """
       ## Rules
 
-      - moon: Fuck this
+      - moon: the human asked
       """
     * > touch sub/notes.md
       """
@@ -44,11 +44,11 @@ Feature: File
       """
       ## Rules
 
-      - moon: Fuck this
+      - moon: the human asked
       """
     * > eli --config /dev/null CLAUDE.local.md
       """
-      CLAUDE.local.md:3 local/swear has a swear word
+      CLAUDE.local.md:3 local/nohuman names the human
       """
 
   Rule: a config that cannot be read

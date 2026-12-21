@@ -13,7 +13,7 @@ Feature: Target
         """
         ## Rules
 
-        - moon: Fuck this
+        - moon: the human asked
         """
       * > eli CLAUDE.local.md nothere.md
         """

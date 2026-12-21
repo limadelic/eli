@@ -7,7 +7,7 @@ Feature: Flag
       """
       ## Rules
 
-      - moon: Fuck this
+      - moon: the human asked
       """
     * > eli CLAUDE.local.md --config
       """
@@ -45,7 +45,7 @@ Feature: Flag
         """
         ## Rules
 
-        - moon: Fuck this
+        - moon: the human asked
         """
       * > eli --bogus CLAUDE.local.md
         """

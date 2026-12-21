@@ -20,11 +20,11 @@ Feature: Exit
       """
       ## Rules
 
-      - moon: Fuck this
+      - moon: the human asked
       """
     * > eli CLAUDE.local.md
       """
-      CLAUDE.local.md:3 local/swear has a swear word
+      CLAUDE.local.md:3 local/nohuman names the human
       """
     * > echo $?
       """
