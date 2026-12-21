@@ -14,18 +14,18 @@ import { scans } from "../lib/scans.js";
 import { missing, targets } from "../lib/targets.js";
 import { report, split } from "../lib/unread.js";
 import { sift } from "../lib/walls.js";
-import { label, patterned, words } from "../lib/words.js";
+import { label, patterned } from "../lib/words.js";
 
 const argv = process.argv.slice(2);
 const cwd = process.cwd();
-if (words[argv[0]] === "rules") {
+if (argv[0] === "rules") {
   quit(rulesmisuse(argv));
   printkind(argv[1]);
 }
 const stack = await layers(argv, cwd, hearth());
 const args = patterned(argv, known(stack));
 const names =
-  words[argv[0]] === "local"
+  argv[0] === "local"
     ? local(argv)
     : args.filter(
         (arg, i) => ![arg, args[i - 1]].some((part) => flags.includes(part)),
@@ -78,5 +78,5 @@ report(unread);
 
 process.exitCode = code(stack, unread, found);
 
-if (words[argv[0]] === "local" && process.exitCode === 0)
+if (argv[0] === "local" && process.exitCode === 0)
   console.log(`${names[0]} is clean`);
