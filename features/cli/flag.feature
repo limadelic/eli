@@ -22,6 +22,7 @@ Feature: Flag
         | CLAUDE.local.md --config |
         | --bogus CLAUDE.local.md  |
         | -x CLAUDE.local.md       |
+        | -                        |
 
     Scenario: a file that starts with a dash is given with ./
       * > touch -x.md
@@ -33,12 +34,6 @@ Feature: Flag
       * > eli local ./-x.md
         """
         ./-x.md:3 bullet * > -
-        """
-
-    Scenario: a bare dash is a file name
-      * > eli -
-        """
-        no file -
         """
 
     Scenario: a flag error comes before the config is read
