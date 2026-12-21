@@ -68,3 +68,7 @@ end
 When(/^> detach$/) do
   git('checkout', '-q', '--detach')
 end
+
+When(/^> bare copy of main$/) do
+  git('clone', '-q', '--bare', '.', 'bare.git')
+end

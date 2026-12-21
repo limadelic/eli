@@ -97,6 +97,20 @@ Feature: PR
 
   Rule: eli pr needs a git repo, a named branch and no extra words
 
+    Scenario Outline: a cwd that is not a work tree is reported
+      * > repo main
+      * > bare copy of main
+      * > cd <where>
+      * > eli pr
+        """
+        pr/repo is not a git repo
+        """
+
+      Examples:
+        | where                     |
+        | ~/.claude/skills/.git     |
+        | ~/.claude/skills/bare.git |
+
     Scenario: a folder that is not a git repo is reported
       * > eli pr
         """
