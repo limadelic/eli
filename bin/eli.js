@@ -8,7 +8,7 @@ import { local } from "../lib/local.js";
 import { sealed, solo } from "../lib/pattern.js";
 import { choose, misuse } from "../lib/profile.js";
 import { nofile, quit } from "../lib/quit.js";
-import { lines } from "../lib/rules/local/index.js";
+import { printkind, rulesmisuse } from "../lib/rules/words.js";
 import { scans } from "../lib/scans.js";
 import { missing, targets } from "../lib/targets.js";
 import { report, split } from "../lib/unread.js";
@@ -16,6 +16,10 @@ import { sift } from "../lib/walls.js";
 
 const argv = process.argv.slice(2);
 const cwd = process.cwd();
+if (argv[0] === "rules") {
+  quit(rulesmisuse(argv));
+  printkind(argv[1]);
+}
 const names =
   argv[0] === "local"
     ? local(argv)
@@ -48,8 +52,7 @@ if (argv.includes("--pattern")) {
 if (argv.includes("--rules")) {
   const files = names.length ? ["usage: --rules takes no files"] : [];
   quit(files);
-  lines.forEach((line) => console.log(line));
-  process.exit(0);
+  printkind("local");
 }
 
 const active = configure(load(stack));
