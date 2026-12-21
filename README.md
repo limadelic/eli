@@ -54,7 +54,7 @@ Exit codes:
 ## Local profile
 
 - Usage: `eli --profile local <file>...`. A file named `CLAUDE.local*.md` gets the local rules with no flag.
-- With `--profile local`, a named file is checked whatever its name.
+- With `--profile local`, `CLAUDE.local.<x>.md` gets the fork rules and any other file gets the core rules.
 - Output is `<file>:<line> <rule> <message>`, sorted by file, then line.
 - Exit codes: `0` clean, `1` a finding, `2` a usage error or no file.
 - `eli local` checks the local of this folder. Each finding starts with the full path of the file, and a clean file gives `<full path> is clean`. With no local there, it gives `no file <full path>`.
@@ -71,7 +71,7 @@ Rules:
 - `local/keylen`: a key of more than 3 words. The hit is the ruling line.
 - `local/linelen`: a `## Todo` or `## Rules` row of more than 200 characters. The hit is the row.
 - `local/cap`: a `## Todo` section with more than 10 `- ` rows, or a `## Rules` section with more than 50. The hit is the first row over the limit.
-- `local/shape`: a heading that is not `## Locals`, `## Riley`, `## Todo` or `## Rules`, a section out of order, or a `- ` row under no section. The hit is the heading or the first such row. A core starts with `## Locals` when it has forks, then `## Riley`, `## Todo` and `## Rules`, in that order. A H1 first heading is a title.
+- `local/shape`: a heading that is not a section of its kind, a section out of order, or a `- ` row under no section. The hit is the heading or the first such row. A core (`CLAUDE.local.md`) may start with `## Locals`, which must be its first section, then `## Riley`, `## Todo` and `## Rules`, in that order. A fork (`CLAUDE.local.<x>.md`) has no `## Locals`. A H1 first heading is a title.
 - `local/index`: a row under `## Locals` that is not `- <fork name>: <abs path>`.
 
 ## Patterns
