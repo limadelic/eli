@@ -29,3 +29,7 @@ end
 When(/^> checkout (\S+)$/) do |name|
   git('checkout', '-q', name)
 end
+
+When(/^> detach$/) do
+  git('checkout', '-q', '--detach')
+end

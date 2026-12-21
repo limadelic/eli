@@ -74,3 +74,28 @@ Feature: PR
         | size       |
         | 100 files  |
         | 5000 lines |
+
+  Rule: eli pr needs a git repo, a named branch and no extra words
+
+    Scenario: a folder that is not a git repo is reported
+      * > eli pr
+        """
+        pr/repo is not a git repo
+        """
+
+    Scenario: a detached HEAD is reported
+      * > repo main
+      * > branch wip adds 3 files
+      * > checkout wip
+      * > detach
+      * > eli pr
+        """
+        pr/branch is detached, use wip
+        """
+
+    Scenario: a word after pr is a usage error
+      * > repo main
+      * > eli pr extra
+        """
+        usage: eli takes no flags, use local, rules, skill or <pattern>
+        """
