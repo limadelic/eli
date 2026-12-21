@@ -33,6 +33,16 @@ When(/^> branch (\S+) adds (\d+) (files|lines)$/) do |name, count, kind|
   git('checkout', '-q', 'main')
 end
 
+When(/^> branch (\S+) adds (\d+) files of (\d+) lines each$/) do |name, count, lines|
+  git('checkout', '-qb', name, 'main')
+  dir = File.join(workdir, name)
+  FileUtils.mkdir_p(dir)
+  count.to_i.times { |i| File.write(File.join(dir, "#{i}.md"), (1..lines.to_i).map { |n| "#{n}\n" }.join) }
+  git('add', '.')
+  git('commit', '-qm', name)
+  git('checkout', '-q', 'main')
+end
+
 When(/^> remote ahead by (\d+) files$/) do |count|
   remote = File.join(home, 'origin.git')
   git('init', '-q', '--bare', remote)

@@ -51,6 +51,16 @@ Feature: PR
         | 100 files  |
         | 5000 lines |
 
+    Scenario: a wip over both caps with no done reports both
+      * > repo main
+      * > branch wip adds 100 files of 50 lines each
+      * > checkout wip
+      * > eli pr
+        """
+        pr/size wip has 100 files and no done
+        pr/size wip has 5000 lines and no done
+        """
+
     Scenario: a wip over the cap with a done is clean
       * > repo main
       * > branch done adds 3 files
