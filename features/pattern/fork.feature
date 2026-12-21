@@ -401,6 +401,25 @@ Feature: Fork
         moon/nova.md:1 local/shape a fork has no "## Riley"
         """
 
+    Scenario: a config local slot named like a fork is a fork
+      * > touch .eli.yml
+        """
+        patterns:
+          duo:
+            local: "CLAUDE.local.{name}.md"
+        """
+      * > touch moon/CLAUDE.local.moon.md
+        """
+        # moon
+
+        ## Rules
+        - moon: Fixture.
+        """
+      * > eli duo moon
+        """
+        moon/CLAUDE.local.moon.md:1 local/shape a fork has no "## Riley"
+        """
+
     Scenario: a folder is not a fork local
       * > touch moon/CLAUDE.local.sol.md/notes.md
         """
