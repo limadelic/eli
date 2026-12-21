@@ -65,6 +65,6 @@ Feature: Dupkey
         """
       * > eli CLAUDE.local.md
         """
-        CLAUDE.local.md:1 local/shape row is under no section, use "## Riley", "## Todo" or "## Rules"
+        CLAUDE.local.md:1 local/shape row is under no section, use "## Locals", "## Riley", "## Todo" or "## Rules"
         CLAUDE.local.md:2 local/dupkey repeats key kld
         """

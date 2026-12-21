@@ -5,12 +5,12 @@ Feature: Fork
     Background:
       * > touch moon/CLAUDE.local.md
         """
-        ## Rules
-        - moon: Fixture.
-
-        # Locals
+        ## Locals
         - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
         - sol: $HOME/.claude/skills/moon/CLAUDE.local.sol.md
+
+        ## Rules
+        - moon: Fixture.
         """
 
     Scenario: a fork with its local is clean
@@ -56,7 +56,7 @@ Feature: Fork
     Scenario: a wrong fork path is reported
       * > touch moon/CLAUDE.local.md
         """
-        # Locals
+        ## Locals
         - nova: /moon/nova.md
         """
       * > touch moon/CLAUDE.local.nova.md
@@ -72,7 +72,7 @@ Feature: Fork
     Scenario: a relative fork path is reported
       * > touch moon/CLAUDE.local.md
         """
-        # Locals
+        ## Locals
         - nova: moon/CLAUDE.local.nova.md
         """
       * > touch moon/CLAUDE.local.nova.md
@@ -88,7 +88,7 @@ Feature: Fork
     Scenario: a fork named twice is reported once
       * > touch moon/CLAUDE.local.md
         """
-        # Locals
+        ## Locals
         - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
         - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
         """
@@ -100,7 +100,7 @@ Feature: Fork
     Scenario: a fork path through a linked folder is right
       * > touch moon/CLAUDE.local.md
         """
-        # Locals
+        ## Locals
         - nova: $HOME/.claude/skills/mond/CLAUDE.local.nova.md
         """
       * > touch moon/CLAUDE.local.nova.md
@@ -124,7 +124,7 @@ Feature: Fork
         """
       * > touch moon/CLAUDE.local.md
         """
-        # Locals
+        ## Locals
         - nova: $HOME/.claude/skills/moon/L-nova.md
         """
       * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local has no file L-nova.md"
@@ -146,7 +146,7 @@ Feature: Fork
         """
       * > touch moon/CLAUDE.local.md
         """
-        # Locals
+        ## Locals
         - nova: $HOME/L-nova.md
         """
       * > eli --pattern fork moon
@@ -167,7 +167,7 @@ Feature: Fork
         """
       * > touch moon/CLAUDE.local.md
         """
-        # Locals
+        ## Locals
         - nova: /moon/nova.md
         """
       * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local nova is /moon/nova.md, not $(cd && pwd -P)/L-nova.md"
@@ -189,7 +189,7 @@ Feature: Fork
         """
       * > touch moon/CLAUDE.local.md
         """
-        # Locals
+        ## Locals
         - nova: ~/L-nova.md
         """
       * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local nova is ~/L-nova.md, not $(cd && pwd -P)/L-nova.md"
@@ -202,7 +202,7 @@ Feature: Fork
     Scenario: a fork local with no row is reported
       * > touch moon/CLAUDE.local.md
         """
-        # Locals
+        ## Locals
         - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
         """
       * > touch moon/CLAUDE.local.nova.md
@@ -234,7 +234,7 @@ Feature: Fork
     Scenario: a fork folder that cannot be listed is reported
       * > touch moon/CLAUDE.local.md
         """
-        # Locals
+        ## Locals
         - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
         """
       * > touch moon/CLAUDE.local.nova.md
@@ -257,7 +257,7 @@ Feature: Fork
         """
       * > touch moon/CLAUDE.local.md
         """
-        # Locals
+        ## Locals
         - nova: $HOME/.claude/skills/moon/L-nova.md
         """
       * > touch moon/L-nova.md
@@ -289,7 +289,7 @@ Feature: Fork
         """
       * > touch moon/CLAUDE.local.md
         """
-        # Locals
+        ## Locals
         - nova: $HOME/.claude/skills/moon/nova.md
         """
       * > touch moon/nova.md
@@ -319,7 +319,7 @@ Feature: Fork
         """
       * > touch moon/CLAUDE.local.md
         """
-        # Locals
+        ## Locals
         - nova: $HOME/.claude/skills/moon/locals/nova.md
         - sol: $HOME/.claude/skills/moon/locals/sol.md
         """

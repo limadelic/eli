@@ -250,7 +250,7 @@ Feature: Exit
   Scenario: a fork run with a missing fork local exits 1
     * > touch moon/CLAUDE.local.md
       """
-      # Locals
+      ## Locals
       - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
       """
     * > eli --pattern fork moon
@@ -282,7 +282,7 @@ Feature: Exit
   Scenario: a fork run with an unreadable local exits 2
     * > touch moon/CLAUDE.local.md
       """
-      # Locals
+      ## Locals
       - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
       """
     * > chmod 000 moon/CLAUDE.local.md

@@ -5,7 +5,7 @@ Feature: Locals
     Scenario: a Locals row with no absolute path is reported
       * > touch CLAUDE.local.md
         """
-        # Locals
+        ## Locals
 
         - mars: skills/mars.md
         """
@@ -31,7 +31,7 @@ Feature: Locals
     Scenario: a row with an absolute path is clean
       * > touch CLAUDE.local.md
         """
-        # Locals
+        ## Locals
 
         - moon ⑂ pluto: $HOME/.claude/skills/pluto.md
         """
@@ -42,7 +42,7 @@ Feature: Locals
     Scenario: a row with no colon space hits
       * > touch CLAUDE.local.md
         """
-        # Locals
+        ## Locals
 
         - moon pluto $HOME/.claude/skills/pluto.md
         """
@@ -54,7 +54,7 @@ Feature: Locals
     Scenario: a value that is not a path hits
       * > touch CLAUDE.local.md
         """
-        # Locals
+        ## Locals
 
         - pro: Pro work goes to the sol.nova ⑂ pro fork.
         """
@@ -66,7 +66,7 @@ Feature: Locals
     Scenario: an absolute path that does not exist is clean
       * > touch CLAUDE.local.md
         """
-        # Locals
+        ## Locals
 
         - moon: $HOME/.claude/skills/missing.md
         """
