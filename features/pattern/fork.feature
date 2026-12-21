@@ -420,6 +420,24 @@ Feature: Fork
         moon/CLAUDE.local.moon.md:1 local/shape a fork has no "## Riley"
         """
 
+    Scenario: a config local slot named like a core is a core
+      * > touch .eli.yml
+        """
+        patterns:
+          duo:
+            local: "L-{name}.md"
+        """
+      * > touch moon/L-moon.md
+        """
+        # moon
+
+        ## Rules
+        - moon: Fixture.
+        """
+      * > eli duo moon
+        """
+        """
+
     Scenario: a folder is not a fork local
       * > touch moon/CLAUDE.local.sol.md/notes.md
         """
