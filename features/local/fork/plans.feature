@@ -125,3 +125,65 @@ Feature: Fork plans
         """
         CLAUDE.local.mars.md:5 local/plans cut is not in plans/mars/
         """
+
+    Scenario: a plan path that climbs out of the plans folder is reported
+      * > touch plans/sol/cut.md
+        """
+        # Cut
+        """
+      * > touch CLAUDE.local.mars.md
+        """
+        ## Riley
+        - "Cut the flags [cut]."
+
+        ## Plans
+        - cut: plans/mars/../sol/cut.md
+        """
+      * > eli CLAUDE.local.mars.md
+        """
+        CLAUDE.local.mars.md:5 local/plans cut is not in plans/mars/
+        """
+
+    Scenario: a plan path that is a folder is reported
+      * > touch plans/mars/cut.md
+        """
+        # Cut
+        """
+      * > touch CLAUDE.local.mars.md
+        """
+        ## Riley
+        - "Cut the flags [cut]."
+
+        ## Plans
+        - cut: plans/mars/
+        """
+      * > eli CLAUDE.local.mars.md
+        """
+        CLAUDE.local.mars.md:5 local/plans cut has no file plans/mars/
+        """
+
+    Scenario: a checkbox in the todo is not a plan mark
+      * > touch CLAUDE.local.mars.md
+        """
+        ## Riley
+        - "Cut the flags."
+
+        ## Todo
+        - [x] ship: it
+        """
+      * > eli CLAUDE.local.mars.md
+        """
+        """
+
+    Scenario: a link in the todo is not a plan mark
+      * > touch CLAUDE.local.mars.md
+        """
+        ## Riley
+        - "Cut the flags."
+
+        ## Todo
+        - read: [cut](https://x.y/cut)
+        """
+      * > eli CLAUDE.local.mars.md
+        """
+        """
