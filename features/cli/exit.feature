@@ -122,6 +122,23 @@ Feature: Exit
       2
       """
 
+  Scenario: a named local with hits exits 1
+    * > touch notes.md
+      """
+      Fixture.
+
+      - main lane here
+      """
+    * > eli local notes.md
+      """
+      notes.md:3 local/keyed must be "- <key>: <words>"
+      notes.md:3 local/shape row is under no section, use "## Locals", "## Riley", "## Todo" or "## Rules"
+      """
+    * > echo $?
+      """
+      1
+      """
+
   Scenario: a solo with a missing file exits 1
     * > touch .eli.yml
       """

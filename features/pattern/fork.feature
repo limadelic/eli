@@ -175,6 +175,35 @@ Feature: Fork
         moon fork/local has no file L-nova.md
         """
 
+    Scenario: a config fork local is linted by the fork rules
+      * > touch .eli.yml
+        """
+        patterns:
+          fork:
+            local: "L-{name}.md"
+        """
+      * > touch moon/CLAUDE.local.md
+        """
+        ## Locals
+        - nova: $HOME/.claude/skills/moon/L-nova.md
+        """
+      * > touch moon/L-nova.md
+        """
+        # nova
+
+        ## Locals
+        - nova: $HOME/.claude/skills/moon/L-nova.md
+        """
+      * > eli fork moon
+        """
+        moon/L-nova.md:1 local/shape a fork has no "## Riley"
+        moon/L-nova.md:3 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"
+        """
+      * > eli fork moon 2>&1 | wc -l
+        """
+        2
+        """
+
     Scenario: a home fork local is checked in the home
       * > touch .eli.yml
         """
@@ -345,7 +374,7 @@ Feature: Fork
         moon fork/local L-sol.md has no row
         """
 
-    Scenario: a file of another kind is not a fork local
+    Scenario: a fork slot file is a fork, whatever its name
       * > touch .eli.yml
         """
         patterns:
@@ -369,6 +398,7 @@ Feature: Fork
         """
       * > eli fork moon 2>&1
         """
+        moon/nova.md:1 local/shape a fork has no "## Riley"
         """
 
     Scenario: a folder is not a fork local
