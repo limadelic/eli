@@ -8,7 +8,7 @@ import { local } from "../lib/local.js";
 import { sealed, solo } from "../lib/pattern.js";
 import { nofile, quit } from "../lib/quit.js";
 import { printkind } from "../lib/rules/command.js";
-import { roled } from "../lib/rules/local/role.js";
+import { localrules, rolerules } from "../lib/rules/local/index.js";
 import { scans } from "../lib/scans.js";
 import { kindof, missing, targets } from "../lib/targets.js";
 import { report, split } from "../lib/unread.js";
@@ -29,7 +29,7 @@ quit(stop.map(nofile));
 if (words.pattern) {
   const locked = await sealed(words.name, names, stack);
   const { gaps, files } = solo(words.name, names, stack, locked);
-  const linters = scans(configure(load(stack)));
+  const linters = scans(configure(load(stack)), localrules);
   complain(cwd, stack);
   const { good, bad } = await split(files, ({ fs }) => fs);
   const { rows, walled } = await sift(gaps);
@@ -46,7 +46,7 @@ if (words.pattern) {
 
 const active = configure(load(stack));
 
-const table = words.role ? roled : scans(active);
+const table = scans(active, words.role ? rolerules : localrules);
 
 const { good, bad: unread } = await split(
   halted(stack) ? [] : await targets(names, words.pick !== kindof),
