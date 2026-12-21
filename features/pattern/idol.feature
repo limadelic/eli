@@ -61,6 +61,25 @@ Feature: Idol
         kent idol/agent has no file ~/dude/silos/kent/.claude/agents/kent.md
         """
 
+    Scenario: an empty home has no home files
+      * > touch .eli.yml
+        """
+        patterns:
+          idol:
+            claude: CLAUDE.md
+            agent: "~$HOME/agents/{name}.md"
+        """
+      * > touch ~/agents/kent.md
+        """
+        ---
+        name: kent
+        ---
+        """
+      * > HOME= eli --pattern idol kent 2>&1 | paste -s - | grep -x "kent idol/agent has no file ~$(cd ../.. && pwd -P)/agents/kent.md"
+        """
+        kent idol/agent has no file ~$HOME/agents/kent.md
+        """
+
     Scenario: a config idol overrides the home path
       * > touch .eli.yml
         """

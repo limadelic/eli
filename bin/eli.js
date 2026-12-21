@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-import { homedir } from "node:os";
 import { code, complain, halted } from "../lib/complain.js";
 import { configure, layers, load, lost } from "../lib/config.js";
-import { canon } from "../lib/files.js";
+import { hearth } from "../lib/files.js";
 import { flags } from "../lib/flags.js";
 import { lint, show, sorted } from "../lib/hits.js";
 import { local } from "../lib/local.js";
@@ -28,7 +27,7 @@ const skip = ["--rules", "--pattern"].some((flag) => argv.includes(flag));
 const stop = skip ? [] : missing(names);
 quit(usage);
 quit([...lost(argv, cwd), ...stop].map(nofile));
-const stack = await layers(argv, cwd, canon(homedir()));
+const stack = await layers(argv, cwd, hearth());
 if (argv.includes("--pattern")) {
   const locked = await sealed(argv, names, stack);
   const { gaps, files } = solo(argv, names, stack, locked);

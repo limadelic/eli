@@ -6,7 +6,7 @@ When(/^> eli(?: (.+))?$/) do |args, *rest|
   expect_lines(rest.first, run(args))
 end
 
-When(/^> HOME=(\S+) eli(?: (.+))?$/) do |path, args, doc|
+When(/^> HOME=(\S*) eli(?: (.+))?$/) do |path, args, doc|
   @home_env = path.sub(/^~/, home)
   expect_lines(doc, run(args))
 end
