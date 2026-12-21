@@ -59,7 +59,8 @@ Exit codes:
 - Exit codes: `0` clean, `1` a finding, `2` a usage error or no file.
 - `eli local` checks the local of this folder. Each finding starts with the full path of the file, and a clean file gives `<full path> is clean`. With no local there, it gives `no file <full path>`.
 - Lines inside code fences are skipped.
-- `eli --rules local` prints the rules as plain lines.
+- `eli rules core|fork|local` prints the rules of that kind as plain lines. `eli --rules local` is the same as `eli rules local`.
+- A folder named `rules` or `local` is read as a command, so lint it as `./rules`.
 
 Rules:
 

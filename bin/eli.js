@@ -8,7 +8,7 @@ import { local } from "../lib/local.js";
 import { sealed, solo } from "../lib/pattern.js";
 import { choose, misuse } from "../lib/profile.js";
 import { nofile, quit } from "../lib/quit.js";
-import { printkind, rulesmisuse } from "../lib/rules/words.js";
+import { printkind, rulesmisuse } from "../lib/rules/command.js";
 import { scans } from "../lib/scans.js";
 import { missing, targets } from "../lib/targets.js";
 import { report, split } from "../lib/unread.js";
