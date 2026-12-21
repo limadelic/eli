@@ -10,7 +10,7 @@ The md linter for Claude skills and elita agents.
 
 ## Config
 
-eli lints the files you pass. A dir is searched recursively. `SKILL.md` is a skill. A `.md` file directly in an `agents` dir is an agent, for example `.claude/agents/x.md`. Other `.md` files are skipped.
+eli lints the files you pass. A dir is searched recursively. `SKILL.md` is a skill. A `.md` file directly in an `agents` dir is an agent, for example `.claude/agents/x.md`. `eli <folder>` also reads each `CLAUDE.md`, with only the link check, the bullet marker `-` and a size limit of 200 lines. Other `.md` files are skipped.
 
 Config is a `.eli.yml` file with four keys:
 
@@ -39,7 +39,11 @@ wide/SKILL.md:21 sections 8 > 7
 wide/SKILL.md:13 steps 8 > 7
 ```
 
-Frontmatter is checked on every file. `name` is required, max 64 characters. `description` is required, max 1024 characters. A missing field is a finding, as `<path>:1 name missing`. Config cannot set or turn these off.
+Frontmatter is checked on every skill and agent. `name` is required, max 64 characters in a skill and 256 in an agent. In a `SKILL.md`, `name` is the name of its folder and uses only `a-z`, `0-9` and `-`. In an agent, `name` has no colon and does not start with a dash. `description` is required, max 1024 characters. A missing field is a finding, as `<path>:1 name missing`. Frontmatter that does not parse is a finding, as `<path>:1 frontmatter does not parse`. Config cannot set or turn these off.
+
+Each name in an agent's `skills` must have a `SKILL.md` in `.claude/skills/<name>` of the agent's folder or of a folder above it, or in `~/.claude/skills`, and a missing one is a finding, as `<path>:<line> skills <name> does not exist`. A skill built into Claude Code is not known to eli, so it is reported too.
+
+A markdown link to a file or folder that does not exist is a finding, as `<path>:<line> link <target> does not exist`. A reference definition is checked the same way, and so is a link in a footnote definition. A target that ends in `/` must be a folder. A web link, a `#heading`, a `mailto:` link and an image are not checked.
 
 Exit codes:
 

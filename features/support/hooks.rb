@@ -18,5 +18,6 @@ Before do
 end
 
 After do
+  FileUtils.chmod_R('u+rwx', home)
   FileUtils.remove_entry(home)
 end

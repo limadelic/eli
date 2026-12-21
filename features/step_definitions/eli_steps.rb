@@ -11,9 +11,14 @@ When(/^> echo \$\?$/) do |code|
 end
 
 When(/^> touch (.+)$/) do |path, body|
-  file = File.join(home, '.claude', 'skills', path)
+  file = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
   FileUtils.mkdir_p(File.dirname(file))
-  File.write(file, "#{body.to_s.gsub('$HOME', home).gsub('<U+2028>', "\u2028")}\n")
+  File.write(file, "#{body.to_s.gsub('$HOME', File.realpath(home)).gsub('<U+2028>', "\u2028")}\n")
+end
+
+When(/^> bom (.+)$/) do |path|
+  file = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
+  File.binwrite(file, "\uFEFF".b + File.binread(file))
 end
 
 When(/^> unix2dos (.+)$/) do |path|
@@ -22,7 +27,7 @@ When(/^> unix2dos (.+)$/) do |path|
 end
 
 When(/^> cd (.+)$/) do |path|
-  @cwd = File.join(home, '.claude', 'skills', path)
+  @cwd = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
 end
 
 When(/^> sample \.eli\.yml from the README$/) do
@@ -56,4 +61,24 @@ end
 
 def position(lines, want)
   lines.index { |line| line.include?(want) }
+end
+
+When(/^> mac (.+)$/) do |path|
+  file = File.join(workdir, path)
+  File.binwrite(file, File.binread(file).gsub("\n", "\r"))
+end
+
+When(/^> lines (\d+) (.+)$/) do |count, path, *top|
+  file = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
+  FileUtils.mkdir_p(File.dirname(file))
+  head = (top.first || '# Moon').lines(chomp: true)
+  File.write(file, "#{(head + [''] * (count.to_i - head.size)).join("\n")}\n")
+end
+
+When(/^> chmod (\d+) (.+)$/) do |mode, path|
+  File.chmod(Integer(mode.to_s, 8), File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills')))
+end
+
+When(/^> ln -s (\S+) (\S+)$/) do |target, link|
+  File.symlink(target, File.expand_path(link, File.join(home, '.claude', 'skills')))
 end
