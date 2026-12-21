@@ -6,7 +6,6 @@ import { lint, show, sorted } from "../lib/hits.js";
 import { known } from "../lib/kinds.js";
 import { local } from "../lib/local.js";
 import { sealed, solo } from "../lib/pattern.js";
-import { choose } from "../lib/profile.js";
 import { nofile, quit } from "../lib/quit.js";
 import { printkind } from "../lib/rules/command.js";
 import { scans } from "../lib/scans.js";
@@ -19,15 +18,14 @@ const typed = process.argv.slice(2);
 const cwd = process.cwd();
 const early = parse(typed, []);
 quit(early.usage);
-if (early.command === "rules") printkind(early.kind);
+if (early.show) printkind(early.kind);
 const stack = await layers(cwd, hearth());
 const words = parse(typed, known(stack));
 quit(words.usage);
-const bare = words.command === "local" && words.paths.length === 0;
-const names = bare ? local(words) : words.paths;
-const stop = words.command === "pattern" ? [] : missing(names);
+const names = words.bare ? local(words) : words.paths;
+const stop = words.pattern ? [] : missing(names);
 quit(stop.map(nofile));
-if (words.command === "pattern") {
+if (words.pattern) {
   const locked = await sealed(words.name, names, stack);
   const { gaps, files } = solo(words.name, names, stack, locked);
   const linters = scans(configure(load(stack)));
@@ -49,13 +47,12 @@ const active = configure(load(stack));
 
 const table = scans(active);
 
-const profiled = ["local", "skill"].includes(words.command);
 const { good, bad: unread } = await split(
-  halted(stack) ? [] : await targets(names, profiled),
+  halted(stack) ? [] : await targets(names, words.profiled),
   (file) => file,
 );
 const found = sorted(
-  good.flatMap((file) => lint(table, choose(words.command, file), file, file)),
+  good.flatMap((file) => lint(table, words.pick(file), file, file)),
 );
 
 complain(cwd, stack);
@@ -64,4 +61,4 @@ report(unread);
 
 process.exitCode = code(stack, unread, found);
 
-if (bare && process.exitCode === 0) console.log(`${names[0]} is clean`);
+if (words.bare && process.exitCode === 0) console.log(`${names[0]} is clean`);
