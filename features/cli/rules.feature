@@ -53,11 +53,12 @@ Feature: Rules
           - A key is used one time in its section. A new ruling with the same key replaces the old line.
           - Todo has 10 rows or fewer. Rules has 50 rows or fewer.
           - A fork starts with "## Riley". Then "## Todo" and "## Rules", in that order.
+          - Each [key] in the riley or todo needs a Plans row, and each row's file is under plans/<fork>/.
           - Each section is used one time.
           """
       * > eli rules fork | wc -l
           """
-          10
+          11
           """
 
     Scenario: eli rules prints past a broken config
