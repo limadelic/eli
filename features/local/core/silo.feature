@@ -7,11 +7,11 @@ Feature: Silo
         """
         ## Rules
 
-        - moon: Fuck this
+        - moon: the human asked
         """
       * > eli local
         """
-        skills/CLAUDE.local.md:3 local/swear has a swear word
+        skills/CLAUDE.local.md:3 local/nohuman names the human
         """
 
     Scenario: a folder with no local is reported
@@ -46,7 +46,7 @@ Feature: Silo
         """
         ## Rules
 
-        - moon: Fuck this
+        - moon: the human asked
         """
       * > touch deep/CLAUDE.local.md
         """

@@ -7,7 +7,7 @@ Feature: Swear
         """
         ## Rules
 
-        - saturn: the Shit happens
+        - moon: fuck this
         """
       * > eli local
         """
@@ -22,7 +22,7 @@ Feature: Swear
         ## Rules
 
         - moon: Fuck this
-        - comet: PINGA
+        - comet: FUCK
         - frank: fine
         """
       * > eli CLAUDE.local.md
