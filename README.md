@@ -77,7 +77,7 @@ Rules:
 
 ## Patterns
 
-`eli --pattern <name> <folder>...` checks each folder against the files of a pattern. For `solo` and `idol`, `{name}` is the basename of the folder, so `eli --pattern solo moon` checks the folder `moon` as the solo `moon`. For `fork`, `{name}` is each row name under `## Locals`.
+`eli --pattern <name> <folder>...` checks each folder against the files of a pattern. `eli <name> <folder>...` is the same, for a pattern name that is not `local`, `rules` or `skill`. For `solo` and `idol`, `{name}` is the basename of the folder, so `eli --pattern solo moon` checks the folder `moon` as the solo `moon`. For `fork`, `{name}` is each row name under `## Locals`.
 
 The built-in patterns:
 

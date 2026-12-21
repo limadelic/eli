@@ -87,6 +87,9 @@ Feature: Pattern config
         | patterns:\n  duo:\n    claude: ""   | .eli.yml patterns: duo.claude is not a path                         |
         | patterns:\n  fork:\n    local: x.{name}.{name}.md | .eli.yml patterns: fork.local must have {name} one time |
         | patterns:\n  fork:\n    local: notes.md | .eli.yml patterns: fork.local must have {name} one time |
+        | patterns:\n  rules:\n    claude: CLAUDE.md | .eli.yml patterns: rules is a command word |
+        | patterns:\n  skill:\n    claude: CLAUDE.md | .eli.yml patterns: skill is a command word |
+        | patterns:\n  local:\n    claude: CLAUDE.md | .eli.yml patterns: local is a command word |
 
     Scenario: a bad pattern entry is not in the hint
       * > touch .eli.yml

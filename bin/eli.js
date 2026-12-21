@@ -5,6 +5,7 @@ import { hearth } from "../lib/files.js";
 import { flags } from "../lib/flags.js";
 import { lint, show, sorted } from "../lib/hits.js";
 import { local } from "../lib/local.js";
+import { known } from "../lib/kinds.js";
 import { sealed, solo } from "../lib/pattern.js";
 import { choose, misuse } from "../lib/profile.js";
 import { nofile, quit } from "../lib/quit.js";
@@ -13,6 +14,7 @@ import { scans } from "../lib/scans.js";
 import { missing, targets } from "../lib/targets.js";
 import { report, split } from "../lib/unread.js";
 import { sift } from "../lib/walls.js";
+import { flagged, label } from "../lib/words.js";
 
 const argv = process.argv.slice(2);
 const cwd = process.cwd();
@@ -20,21 +22,23 @@ if (argv[0] === "rules") {
   quit(rulesmisuse(argv));
   printkind(argv[1]);
 }
+const stack = await layers(argv, cwd, hearth());
+const args = flagged(argv, known(stack));
 const names =
   argv[0] === "local"
     ? local(argv)
-    : argv.filter(
-        (arg, i) => ![arg, argv[i - 1]].some((part) => flags.includes(part)),
+    : args.filter(
+        (arg, i) => ![arg, args[i - 1]].some((part) => flags.includes(part)),
       );
-const usage = misuse(argv);
-const skip = ["--rules", "--pattern"].some((flag) => argv.includes(flag));
+const usage = misuse(args);
+const skip = ["--rules", "--pattern"].some((flag) => args.includes(flag));
 const stop = skip ? [] : missing(names);
 quit(usage);
 quit([...lost(argv, cwd), ...stop].map(nofile));
-const stack = await layers(argv, cwd, hearth());
-if (argv.includes("--pattern")) {
-  const locked = await sealed(argv, names, stack);
-  const { gaps, files } = solo(argv, names, stack, locked);
+if (args.includes("--pattern")) {
+  const locked = await sealed(args, names, stack);
+  const word = label(argv, known(stack));
+  const { gaps, files } = solo(args, names, stack, locked, word);
   const linters = scans(configure(load(stack)));
   complain(cwd, stack);
   const { good, bad } = await split(files, ({ fs }) => fs);
@@ -49,7 +53,7 @@ if (argv.includes("--pattern")) {
   report(blocked);
   process.exit(code(stack, blocked, [...rows, ...hits]));
 }
-if (argv.includes("--rules")) {
+if (args.includes("--rules")) {
   const files = names.length ? ["usage: --rules takes no files"] : [];
   quit(files);
   printkind("local");
@@ -59,13 +63,13 @@ const active = configure(load(stack));
 
 const table = scans(active);
 
-const profiled = argv.includes("--profile");
+const profiled = args.includes("--profile");
 const { good, bad: unread } = await split(
   halted(stack) ? [] : await targets(names, profiled),
   (file) => file,
 );
 const found = sorted(
-  good.flatMap((file) => lint(table, choose(argv, file), file, file)),
+  good.flatMap((file) => lint(table, choose(args, file), file, file)),
 );
 
 complain(cwd, stack);
