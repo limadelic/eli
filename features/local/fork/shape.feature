@@ -60,7 +60,7 @@ Feature: Fork shape
         CLAUDE.local.mars.md:1 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"
         """
 
-    Scenario: a second riley gets no position hit
+    Scenario: a second riley is already at line
       * > touch CLAUDE.local.mars.md
         """
         ## Riley
@@ -72,8 +72,9 @@ Feature: Fork shape
         ## Riley
         - "Again."
         """
-      * > eli CLAUDE.local.mars.md
+      * > eli CLAUDE.local.mars.md 2>&1 | paste -s - | grep -x "CLAUDE.local.mars.md:7 local/shape \"## Riley\" is already at line 1"
         """
+        CLAUDE.local.mars.md:7 local/shape "## Riley" is already at line 1
         """
 
     Scenario: a title and a riley are clean

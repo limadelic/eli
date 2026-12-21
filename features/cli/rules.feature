@@ -15,6 +15,7 @@ Feature: Rules
         - Todo has 10 rows or fewer. Rules has 50 rows or fewer.
         - A core starts with "## Locals" when it has forks. Then "## Riley", "## Todo" and "## Rules", in that order.
         - A fork starts with "## Riley". Then "## Todo" and "## Rules", in that order.
+        - Each section is used one time.
         - Each "## Locals" row is "- <fork name>: <absolute path to an .md>".
         """
 
@@ -48,11 +49,12 @@ Feature: Rules
           - A key is used one time in its section. A new ruling with the same key replaces the old line.
           - Todo has 10 rows or fewer. Rules has 50 rows or fewer.
           - A core starts with "## Locals" when it has forks. Then "## Riley", "## Todo" and "## Rules", in that order.
+          - Each section is used one time.
           - Each "## Locals" row is "- <fork name>: <absolute path to an .md>".
           """
       * > eli rules core | wc -l
           """
-          10
+          11
           """
 
     Scenario: eli rules fork prints the shared rules and the fork line
@@ -67,10 +69,11 @@ Feature: Rules
           - A key is used one time in its section. A new ruling with the same key replaces the old line.
           - Todo has 10 rows or fewer. Rules has 50 rows or fewer.
           - A fork starts with "## Riley". Then "## Todo" and "## Rules", in that order.
+          - Each section is used one time.
           """
       * > eli rules fork | wc -l
           """
-          9
+          10
           """
 
     Scenario: eli rules prints past a broken config
