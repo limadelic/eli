@@ -60,7 +60,7 @@ Exit codes:
 - `eli local` checks the local of this folder. Each finding starts with the full path of the file, and a clean file gives `<full path> is clean`. With no local there, it gives `no file <full path>`.
 - Lines inside code fences are skipped.
 - `eli rules core|fork|local` prints the rules of that kind as plain lines. `eli --rules local` is the same as `eli rules local`.
-- A folder named `rules` or `local` is read as a command, so lint it as `./rules`.
+- A first argument of `rules` or `local` is read as a command, so lint a folder with that name as `./rules`.
 
 Rules:
 
