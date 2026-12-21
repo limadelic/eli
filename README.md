@@ -76,7 +76,7 @@ Rules:
 
 ## Patterns
 
-`eli --pattern <name> <folder>...` checks each folder against the files of a pattern. `{name}` is the basename of the folder, so `eli --pattern solo moon` checks the folder `moon` as the solo `moon`.
+`eli --pattern <name> <folder>...` checks each folder against the files of a pattern. For `solo` and `idol`, `{name}` is the basename of the folder, so `eli --pattern solo moon` checks the folder `moon` as the solo `moon`. For `fork`, `{name}` is each row name under `# Locals`.
 
 The built-in patterns:
 
@@ -100,15 +100,21 @@ patterns:
     claude: NOTES.md
 ```
 
+A fork `local` path must have `{name}` exactly one time. This is checked when the config loads:
+
+```
+.eli.yml patterns: fork.local must have {name} one time
+```
+
 A path that starts with `~/` expands to your home dir, in a pattern path only. A folder argument never expands: `eli --pattern solo "~/notes"` is a usage error.
 
-A fork is a row `- <name>: <path>` under `# Locals` in `<folder>/CLAUDE.local.md`. The path must be absolute. `~/` is not expanded in a row. A fork `local` path must have `{name}` exactly one time.
+A fork is a row `- <name>: <path>` under `# Locals` in `<folder>/CLAUDE.local.md`. The path must be absolute. `~/` is not expanded in a row.
 
-Output kinds, one sample each:
+Output kinds, one sample each. The samples run in `/work`:
 
 ```
 moon solo/skill has no file .claude/skills/moon/SKILL.md
-moon fork/local nova is /moon/nova.md, not $HOME/.claude/skills/moon/CLAUDE.local.nova.md
+moon fork/local nova is /moon/nova.md, not /work/moon/CLAUDE.local.nova.md
 moon fork/local CLAUDE.local.sol.md has no row
 moon cannot be read
 ```
@@ -128,7 +134,7 @@ usage: --pattern cannot be used with --profile
 usage: --pattern needs a named folder
 ```
 
-Exit codes: `1` a finding, `2` a usage error or a folder that cannot be read.
+Exit codes: `1` a finding, `2` a usage error, a config error or a folder that cannot be read.
 
 ## JS projects
 
