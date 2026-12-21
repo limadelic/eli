@@ -1,0 +1,78 @@
+Feature: PR
+
+  Rule: eli pr runs on wip, with main, wip and done only
+
+    Scenario Outline: a wip under the cap is clean
+      * > repo main
+      * > branch wip adds <size>
+      * > checkout wip
+      * > eli pr
+        """
+        """
+
+      Examples:
+        | size       |
+        | 99 files   |
+        | 4999 lines |
+
+    Scenario: a branch that is not wip is reported
+      * > repo main
+      * > branch moon adds 3 files
+      * > checkout moon
+      * > eli pr
+        """
+        pr/branch is moon, use wip
+        """
+
+    Scenario: a fourth branch is reported
+      * > repo main
+      * > branch done adds 3 files
+      * > branch moon adds 3 files
+      * > branch wip adds 3 files
+      * > checkout wip
+      * > eli pr
+        """
+        pr/branches moon is not main, wip or done
+        """
+
+  Rule: a branch has fewer than 100 files and fewer than 5000 lines against main
+
+    @wip
+    Scenario Outline: a wip over the cap with no done is reported
+      * > repo main
+      * > branch wip adds <size>
+      * > checkout wip
+      * > eli pr
+        """
+        pr/size wip has <size> and no done
+        """
+
+      Examples:
+        | size       |
+        | 100 files  |
+        | 5000 lines |
+
+    Scenario: a wip over the cap with a done is clean
+      * > repo main
+      * > branch done adds 3 files
+      * > branch wip adds 100 files
+      * > checkout wip
+      * > eli pr
+        """
+        """
+
+    @wip
+    Scenario Outline: a done over the cap is reported
+      * > repo main
+      * > branch done adds <size>
+      * > branch wip adds 3 files
+      * > checkout wip
+      * > eli pr
+        """
+        pr/size done has <size>
+        """
+
+      Examples:
+        | size       |
+        | 100 files  |
+        | 5000 lines |
