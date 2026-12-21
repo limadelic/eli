@@ -75,6 +75,15 @@ Feature: PR
         | 100 files  |
         | 5000 lines |
 
+  Rule: eli pr needs a main branch to size against
+
+    Scenario: a repo with only wip is reported
+      * > repo only wip
+      * > eli pr
+        """
+        pr/main is missing
+        """
+
   Rule: eli pr needs a git repo, a named branch and no extra words
 
     Scenario: a folder that is not a git repo is reported

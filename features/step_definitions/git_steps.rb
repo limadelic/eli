@@ -12,6 +12,13 @@ When(/^> repo main$/) do
   git('commit', '-qm', 'main')
 end
 
+When(/^> repo only wip$/) do
+  git('init', '-q', '-b', 'wip')
+  File.write(File.join(workdir, 'README.md'), "# Fixture\n")
+  git('add', '.')
+  git('commit', '-qm', 'wip')
+end
+
 When(/^> branch (\S+) adds (\d+) (files|lines)$/) do |name, count, kind|
   git('checkout', '-qb', name, 'main')
   dir = File.join(workdir, name)
