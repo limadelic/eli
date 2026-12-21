@@ -197,6 +197,40 @@ Feature: Fork
         moon fork/local nova is ~/L-nova.md, not $HOME/L-nova.md
         """
 
+  Rule: each fork local has a row
+
+    Scenario: a fork local with no row is reported
+      * > touch moon/CLAUDE.local.md
+        """
+        # Locals
+        - nova: $HOME/.claude/skills/moon/CLAUDE.local.nova.md
+        """
+      * > touch moon/CLAUDE.local.nova.md
+        """
+        ## Rules
+        - nova: Fixture.
+        """
+      * > touch moon/CLAUDE.local.sol.md
+        """
+        ## Rules
+        - sol: Fixture.
+        """
+      * > eli --pattern fork moon 2>&1 | paste -s - | grep -x "moon fork/local CLAUDE.local.sol.md has no row"
+        """
+        moon fork/local CLAUDE.local.sol.md has no row
+        """
+
+    Scenario: a fork local with no locals index is reported
+      * > touch mars/CLAUDE.local.sol.md
+        """
+        ## Rules
+        - sol: Fixture.
+        """
+      * > eli --pattern fork mars 2>&1 | paste -s - | grep -x "mars fork/local CLAUDE.local.sol.md has no row"
+        """
+        mars fork/local CLAUDE.local.sol.md has no row
+        """
+
   Rule: a folder with no forks gives nothing
 
     Scenario: a folder with no local is clean
