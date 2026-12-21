@@ -28,3 +28,15 @@ Feature: Profile
         """
         notes.md:3 local/keyed must be "- <key>: <words>"
         """
+
+    Scenario: a fork file with the local profile is judged as a fork
+      * > touch CLAUDE.local.nova.md
+        """
+        ## Rules
+        - cukes: write it
+        ## Locals
+        """
+      * > eli --profile local CLAUDE.local.nova.md
+        """
+        CLAUDE.local.nova.md:3 local/shape "## Locals" is not a section, use "## Riley", "## Todo" or "## Rules"
+        """

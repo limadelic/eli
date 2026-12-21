@@ -71,12 +71,12 @@ Rules:
 - `local/keylen`: a key of more than 3 words. The hit is the ruling line.
 - `local/linelen`: a `## Todo` or `## Rules` row of more than 200 characters. The hit is the row.
 - `local/cap`: a `## Todo` section with more than 10 `- ` rows, or a `## Rules` section with more than 50. The hit is the first row over the limit.
-- `local/shape`: a heading that is not `## Riley`, `## Todo`, `## Rules` or `# Locals`, a section out of order, or a `- ` row under no section. The hit is the heading or the first such row. The sections are `## Riley`, `## Todo` and `## Rules`, in that order, then `# Locals` can be last. A H1 first heading is a title.
-- `local/index`: a row under `# Locals` that is not `- <fork name>: <abs path>`.
+- `local/shape`: a heading that is not `## Locals`, `## Riley`, `## Todo` or `## Rules`, a section out of order, or a `- ` row under no section. The hit is the heading or the first such row. A core starts with `## Locals` when it has forks, then `## Riley`, `## Todo` and `## Rules`, in that order. A H1 first heading is a title.
+- `local/index`: a row under `## Locals` that is not `- <fork name>: <abs path>`.
 
 ## Patterns
 
-`eli --pattern <name> <folder>...` checks each folder against the files of a pattern. For `solo` and `idol`, `{name}` is the basename of the folder, so `eli --pattern solo moon` checks the folder `moon` as the solo `moon`. For `fork`, `{name}` is each row name under `# Locals`.
+`eli --pattern <name> <folder>...` checks each folder against the files of a pattern. For `solo` and `idol`, `{name}` is the basename of the folder, so `eli --pattern solo moon` checks the folder `moon` as the solo `moon`. For `fork`, `{name}` is each row name under `## Locals`.
 
 The built-in patterns:
 
@@ -108,7 +108,7 @@ A fork `local` path must have `{name}` exactly one time. This is checked when th
 
 A path that starts with `~/` expands to your home dir, in a pattern path only. A folder argument never expands: `eli --pattern solo "~/notes"` is a usage error.
 
-A fork is a row `- <name>: <path>` under `# Locals` in `<folder>/CLAUDE.local.md`. The path must be absolute. `~/` is not expanded in a row.
+A fork is a row `- <name>: <path>` under `## Locals` in `<folder>/CLAUDE.local.md`. The path must be absolute. `~/` is not expanded in a row.
 
 Output kinds, one sample each. The samples run in `/work`:
 
@@ -121,7 +121,7 @@ moon cannot be read
 
 - `has no file`: a pattern path that is missing.
 - `is <path>, not <expected>`: a fork row that does not point to its fork local.
-- `has no row`: a fork local with no row under `# Locals`.
+- `has no row`: a fork local with no row under `## Locals`.
 - `cannot be read`: a folder that cannot be listed.
 
 Usage errors:
