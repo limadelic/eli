@@ -75,6 +75,17 @@ Feature: PR
         | 100 files  |
         | 5000 lines |
 
+  Rule: eli pr sizes against origin main when it exists
+
+    Scenario: a stale local main is not the base when origin main is ahead
+      * > repo main
+      * > remote ahead by 60 files
+      * > branch wip adds 60 files on origin main
+      * > checkout wip
+      * > eli pr
+        """
+        """
+
   Rule: eli pr needs a main branch to size against
 
     Scenario: a repo with only wip is reported

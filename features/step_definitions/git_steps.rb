@@ -33,6 +33,34 @@ When(/^> branch (\S+) adds (\d+) (files|lines)$/) do |name, count, kind|
   git('checkout', '-q', 'main')
 end
 
+When(/^> remote ahead by (\d+) files$/) do |count|
+  remote = File.join(home, 'origin.git')
+  git('init', '-q', '--bare', remote)
+  git('remote', 'add', 'origin', remote)
+  git('push', '-q', 'origin', 'main')
+  git('checkout', '-qb', 'ahead', 'main')
+  add_files('ahead', count.to_i)
+  git('commit', '-qm', 'ahead')
+  git('push', '-q', 'origin', 'ahead:main')
+  git('fetch', '-q', 'origin')
+  git('checkout', '-q', 'main')
+  git('branch', '-qD', 'ahead')
+end
+
+When(/^> branch (\S+) adds (\d+) files on origin main$/) do |name, count|
+  git('checkout', '-qb', name, 'origin/main')
+  add_files(name, count.to_i)
+  git('commit', '-qm', name)
+  git('checkout', '-q', 'main')
+end
+
+def add_files(name, count)
+  dir = File.join(workdir, name)
+  FileUtils.mkdir_p(dir)
+  count.times { |i| File.write(File.join(dir, "#{i}.md"), "#{i}\n") }
+  git('add', '.')
+end
+
 When(/^> checkout (\S+)$/) do |name|
   git('checkout', '-q', name)
 end
