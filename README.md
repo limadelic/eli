@@ -74,6 +74,62 @@ Rules:
 - `local/shape`: a heading that is not `## Riley`, `## Todo`, `## Rules` or `# Locals`, a section out of order, or a `- ` row under no section. The hit is the heading or the first such row. The sections are `## Riley`, `## Todo` and `## Rules`, in that order, then `# Locals` can be last. A H1 first heading is a title.
 - `local/index`: a row under `# Locals` that is not `- <fork name>: <abs path>`.
 
+## Patterns
+
+`eli --pattern <name> <folder>...` checks each folder against the files of a pattern. `{name}` is the basename of the folder, so `eli --pattern solo moon` checks the folder `moon` as the solo `moon`.
+
+The built-in patterns:
+
+```yaml
+idol:
+  claude: CLAUDE.md
+  agent: ~/dude/silos/{name}/.claude/agents/{name}.md
+fork:
+  local: CLAUDE.local.{name}.md
+solo:
+  claude: CLAUDE.md
+  skill: .claude/skills/{name}/SKILL.md
+  agent: .claude/agents/{name}.md
+```
+
+A `patterns:` key in a `.eli.yml` adds a pattern, or replaces the pattern of the same name as a whole. The nearest config wins, in the same order as the config lookup:
+
+```yaml
+patterns:
+  duo:
+    claude: NOTES.md
+```
+
+A path that starts with `~/` expands to your home dir, in a pattern path only. A folder argument never expands: `eli --pattern solo "~/notes"` is a usage error.
+
+A fork is a row `- <name>: <path>` under `# Locals` in `<folder>/CLAUDE.local.md`. The path must be absolute. `~/` is not expanded in a row. A fork `local` path must have `{name}` exactly one time.
+
+Output kinds, one sample each:
+
+```
+moon solo/skill has no file .claude/skills/moon/SKILL.md
+moon fork/local nova is /moon/nova.md, not $HOME/.claude/skills/moon/CLAUDE.local.nova.md
+moon fork/local CLAUDE.local.sol.md has no row
+moon cannot be read
+```
+
+- `has no file`: a pattern path that is missing.
+- `is <path>, not <expected>`: a fork row that does not point to its fork local.
+- `has no row`: a fork local with no row under `# Locals`.
+- `cannot be read`: a folder that cannot be listed.
+
+Usage errors:
+
+```
+usage: --pattern needs a value, use fork, idol, solo
+usage: unknown pattern "nope", use fork, idol, solo
+usage: moon/CLAUDE.md is not a folder
+usage: --pattern cannot be used with --profile
+usage: --pattern needs a named folder
+```
+
+Exit codes: `1` a finding, `2` a usage error or a folder that cannot be read.
+
 ## JS projects
 
 For a new JS project, use the shared lint config.
