@@ -54,6 +54,7 @@ Exit codes:
 ## Local profile
 
 - Usage: `eli --profile local <file>...`. A file named `CLAUDE.local*.md` gets the local rules with no flag.
+- `eli local <paths>` is the same as `eli --profile local <paths>`, and `eli skill <paths>` is the same as `eli --profile skill <paths>`. `eli skill` with no path is a usage error.
 - With `--profile local`, `CLAUDE.local.<x>.md` gets the fork rules and any other file gets the core rules.
 - Output is `<file>:<line> <rule> <message>`, sorted by file, then line.
 - Exit codes: `0` clean, `1` a finding, `2` a usage error or no file.

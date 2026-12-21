@@ -7,16 +7,17 @@ import { lint, show, sorted } from "../lib/hits.js";
 import { local } from "../lib/local.js";
 import { known } from "../lib/kinds.js";
 import { sealed, solo } from "../lib/pattern.js";
-import { choose, misuse } from "../lib/profile.js";
+import { choose, misuse, pathless } from "../lib/profile.js";
 import { nofile, quit } from "../lib/quit.js";
 import { printkind, rulesmisuse } from "../lib/rules/command.js";
 import { scans } from "../lib/scans.js";
 import { missing, targets } from "../lib/targets.js";
 import { report, split } from "../lib/unread.js";
 import { sift } from "../lib/walls.js";
-import { label, patterned } from "../lib/words.js";
+import { label, patterned, worded } from "../lib/words.js";
 
-const argv = process.argv.slice(2);
+const typed = process.argv.slice(2);
+const argv = worded(typed);
 const cwd = process.cwd();
 if (argv[0] === "rules") {
   quit(rulesmisuse(argv));
@@ -30,7 +31,7 @@ const names =
     : args.filter(
         (arg, i) => ![arg, args[i - 1]].some((part) => flags.includes(part)),
       );
-const usage = misuse(args);
+const usage = [...misuse(args), ...pathless(typed, names)];
 const skip = ["--rules", "--pattern"].some((flag) => args.includes(flag));
 const stop = skip ? [] : missing(names);
 quit(usage);
