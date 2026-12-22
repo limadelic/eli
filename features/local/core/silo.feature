@@ -30,6 +30,17 @@ Feature: Silo
         no file $HOME/.claude/skills/CLAUDE.local.md
         """
 
+    Scenario: a file that only ends in CLAUDE.local.md is not a local
+      * > touch xCLAUDE.local.md
+        """
+        ## Rules
+
+        - main lane here
+        """
+      * > eli xCLAUDE.local.md
+        """
+        """
+
     Scenario: the checked file is named
       * > touch CLAUDE.local.md
         """

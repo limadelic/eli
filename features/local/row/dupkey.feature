@@ -57,6 +57,34 @@ Feature: Dupkey
         """
         """
 
+    Scenario: a repeated key under Locals in a core hits at the second line
+      * > touch CLAUDE.local.md
+        """
+        ## Locals
+
+        - foo: $HOME/.claude/skills/foo.md
+        - foo: $HOME/.claude/skills/bar.md
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:4 local/dupkey repeats key foo
+        """
+
+    Scenario: a repeated key under Locals in a fork hits at the second line
+      * > touch CLAUDE.local.mars.md
+        """
+        ## Riley
+        - "Get eli local done."
+
+        ## Locals
+        - foo: $HOME/.claude/skills/foo.md
+        - foo: $HOME/.claude/skills/bar.md
+        """
+      * > eli CLAUDE.local.mars.md
+        """
+        CLAUDE.local.mars.md:6 local/dupkey repeats key foo
+        """
+
     Scenario: a repeated key under no section hits
       * > touch CLAUDE.local.md
         """
@@ -65,6 +93,6 @@ Feature: Dupkey
         """
       * > eli CLAUDE.local.md
         """
-        CLAUDE.local.md:1 local/shape row is under no section, use "## Riley", "## Todo" or "## Rules"
+        CLAUDE.local.md:1 local/shape row is under no section, use "## Locals", "## Riley", "## Todo" or "## Rules"
         CLAUDE.local.md:2 local/dupkey repeats key kld
         """

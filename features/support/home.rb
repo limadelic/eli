@@ -6,9 +6,18 @@ require 'tmpdir'
 
 module Home
   def run(args)
-    output, status = Open3.capture2e({ 'HOME' => home }, "eli #{args}", chdir: workdir)
+    output, status = Open3.capture2e(run_env, "eli #{args}", chdir: workdir)
     @status = status.exitstatus
+    @path = nil
     output
+  end
+
+  def run_env
+    { 'HOME' => @home_env || home, 'PATH' => search_path }
+  end
+
+  def search_path
+    @path || ENV.fetch('PATH')
   end
 
   def home

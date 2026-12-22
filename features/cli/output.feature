@@ -22,7 +22,7 @@ Feature: Output
     Scenario: an absolute path prints absolute
       * > touch CLAUDE.local.md
         """
-        # Locals
+        ## Locals
 
         - moon pluto $HOME/.claude/skills/pluto.md
         """
@@ -34,7 +34,7 @@ Feature: Output
     Scenario: a relative path prints as typed
       * > touch notes/CLAUDE.local.md
         """
-        # Locals
+        ## Locals
 
         - moon pluto $HOME/.claude/skills/pluto.md
         """

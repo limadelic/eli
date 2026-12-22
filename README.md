@@ -8,6 +8,19 @@
 
 The md linter for Claude skills and elita agents.
 
+## Words
+
+```
+eli [paths]                  lint files and folders
+eli skill <paths>            lint skills
+eli local [paths]            lint locals; with no path, the local of this folder
+eli local fork <name>        lint CLAUDE.local.<name>.md
+eli rules core|fork|local    print the rules of a kind
+eli <pattern> <folder>...    check folders against a pattern
+```
+
+eli takes no flags. An argument that starts with `-` is a usage error. A path that starts with `-` is given with `./`, as `./-x.md`. `fork` is a word only right after `local`. Any other first word is a path, or a pattern name.
+
 ## Config
 
 eli lints the files you pass. A dir is searched recursively. `SKILL.md` is a skill. A `.md` file directly in an `agents` dir is an agent, for example `.claude/agents/x.md`. `eli <folder>` also reads each `CLAUDE.md`, with only the link check, the bullet marker `-` and a size limit of 200 lines. Other `.md` files are skipped.
@@ -30,7 +43,7 @@ bullet: "-"
 
 Each numeric key takes a number N. A count over N is a finding at N. `bullet` takes one marker, `"-"`, `"*"` or `"+"`, and a bullet with another marker is a finding. Any other value is invalid.
 
-Lookup: the first value set wins per key. The order is `--config <file>`, then each `.eli.yml` from the current dir up to the root, nearest first, then `~/.claude/skills/.eli.yml`, then the defaults.
+Lookup: the first value set wins per key. The order is each `.eli.yml` from the current dir up to the root, nearest first, then `~/.claude/skills/.eli.yml`, then the defaults.
 
 Output is `<path>:<line> <id> <actual> > <max>`:
 
@@ -49,17 +62,18 @@ Exit codes:
 
 - `0`: clean
 - `1`: a finding
-- `2`: an unknown key (for example `width` or `skill`) or an invalid value (for example `[warn, 2]`). With an invalid value, eli checks no files. A `--config` file that is missing or a folder gives `no file <path>`, and a `--config` with no value is a usage error. An unknown flag (for example `--bogus`) is a usage error.
+- `2`: an unknown key (for example `width` or `skill`) or an invalid value (for example `[warn, 2]`). With an invalid value, eli checks no files. A flag (for example `--bogus`) is a usage error, as `usage: eli takes no flags, use local, rules, skill or <pattern>`, and it is checked before the config is read.
 
-## Local profile
+## Local
 
-- Usage: `eli --profile local <file>...`. A file named `CLAUDE.local*.md` gets the local rules with no flag.
-- With `--profile local`, a named file is checked whatever its name.
+- `eli local <paths>` and `eli skill <paths>` check each file with its kind of rules. `eli skill` with no path is a usage error, as `usage: skill needs a path`.
+- With `local`, `CLAUDE.local.<x>.md` gets the fork rules and any other file gets the core rules. `eli skill` gives every file the skill rules.
 - Output is `<file>:<line> <rule> <message>`, sorted by file, then line.
 - Exit codes: `0` clean, `1` a finding, `2` a usage error or no file.
 - `eli local` checks the local of this folder. Each finding starts with the full path of the file, and a clean file gives `<full path> is clean`. With no local there, it gives `no file <full path>`.
+- `eli local fork <name>` checks `CLAUDE.local.<name>.md` the same way. A missing or bad name is a usage error, as `usage: eli local [fork <name>]`.
 - Lines inside code fences are skipped.
-- `eli --rules local` prints the rules as plain lines.
+- `eli rules core|fork|local` prints the rules of that kind as plain lines.
 
 Rules:
 
@@ -71,8 +85,68 @@ Rules:
 - `local/keylen`: a key of more than 3 words. The hit is the ruling line.
 - `local/linelen`: a `## Todo` or `## Rules` row of more than 200 characters. The hit is the row.
 - `local/cap`: a `## Todo` section with more than 10 `- ` rows, or a `## Rules` section with more than 50. The hit is the first row over the limit.
-- `local/shape`: a heading that is not `## Riley`, `## Todo`, `## Rules` or `# Locals`, a section out of order, or a `- ` row under no section. The hit is the heading or the first such row. The sections are `## Riley`, `## Todo` and `## Rules`, in that order, then `# Locals` can be last. A H1 first heading is a title.
-- `local/index`: a row under `# Locals` that is not `- <fork name>: <abs path>`.
+- `local/shape`: a heading that is not a section of its kind, a section out of order, or a `- ` row under no section. The hit is the heading or the first such row. A core (`CLAUDE.local.md`) may start with `## Locals`, which must be its first section, then `## Riley`, `## Todo` and `## Rules`, in that order. A fork (`CLAUDE.local.<x>.md`) has no `## Locals`. It starts with `## Riley`, then `## Todo` and `## Rules`, in that order. Each section is used one time: a second heading of a known section is a hit, `"## Riley" is already at line <n>`. A H1 first heading is a title.
+- `local/index`: a row under `## Locals` that is not `- <fork name>: <abs path>`.
+
+## Patterns
+
+`eli <name> <folder>...` checks each folder against the files of a pattern, for a pattern name that is not `local`, `rules` or `skill`. For `solo` and `idol`, `{name}` is the basename of the folder, so `eli solo moon` checks the folder `moon` as the solo `moon`. For `fork`, `{name}` is each row name under `## Locals`.
+
+The built-in patterns:
+
+```yaml
+idol:
+  claude: CLAUDE.md
+  agent: ~/dude/silos/{name}/.claude/agents/{name}.md
+fork:
+  local: CLAUDE.local.{name}.md
+solo:
+  claude: CLAUDE.md
+  skill: .claude/skills/{name}/SKILL.md
+  agent: .claude/agents/{name}.md
+```
+
+A `patterns:` key in a `.eli.yml` adds a pattern, or replaces the pattern of the same name as a whole. The nearest config wins, in the same order as the config lookup:
+
+```yaml
+patterns:
+  duo:
+    claude: NOTES.md
+```
+
+A fork `local` path must have `{name}` exactly one time. This is checked when the config loads:
+
+```
+.eli.yml patterns: fork.local must have {name} one time
+```
+
+A path that starts with `~/` expands to your home dir, in a pattern path only. A folder argument never expands: `eli solo "~/notes"` is a usage error.
+
+A fork is a row `- <name>: <path>` under `## Locals` in `<folder>/CLAUDE.local.md`. The path must be absolute. `~/` is not expanded in a row.
+
+Output kinds, one sample each. The samples run in `/work`:
+
+```
+moon solo/skill has no file .claude/skills/moon/SKILL.md
+moon fork/local nova is /moon/nova.md, not /work/moon/CLAUDE.local.nova.md
+moon fork/local CLAUDE.local.sol.md has no row
+moon cannot be read
+```
+
+- `has no file`: a pattern path that is missing.
+- `is <path>, not <expected>`: a fork row that does not point to its fork local.
+- `has no row`: a fork local with no row under `## Locals`.
+- `cannot be read`: a folder that cannot be listed.
+
+Usage errors:
+
+```
+usage: moon/CLAUDE.md is not a folder
+usage: solo needs a folder
+usage: solo needs a named folder
+```
+
+Exit codes: `1` a finding, `2` a usage error, a config error or a folder that cannot be read.
 
 ## JS projects
 

@@ -6,6 +6,22 @@ When(/^> eli(?: (.+))?$/) do |args, *rest|
   expect_lines(rest.first, run(args))
 end
 
+When(/^> HOME=(\S*) eli(?: (.+))?$/) do |path, args, doc|
+  @home_env = path.sub(/^~/, home)
+  expect_lines(doc, run(args))
+end
+
+When(/^> no git$/) do
+  dir = File.join(home, 'nodeonly')
+  FileUtils.mkdir_p(dir)
+  File.symlink(node_bin, File.join(dir, 'node'))
+  @path = [File.join(Nest::PREFIX, 'bin'), dir].join(':')
+end
+
+def node_bin
+  `which node`.strip
+end
+
 When(/^> echo \$\?$/) do |code|
   expect(@status.to_s).to eq(code.strip)
 end

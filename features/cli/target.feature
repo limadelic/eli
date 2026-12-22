@@ -21,9 +21,9 @@ Feature: Target
         """
 
     Scenario: all missing files are reported in one stop
-      * > eli --config nope.yml nothere.md
+      * > eli nope.md nothere.md
         """
-        no file nope.yml
+        no file nope.md
         no file nothere.md
         """
 

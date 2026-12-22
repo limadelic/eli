@@ -5,13 +5,17 @@ Feature: Fork
     Scenario: the local of a fork is checked by its name
       * > touch CLAUDE.local.mars.md
         """
+        ## Riley
+
+        - "Get eli local done."
+
         ## Rules
 
         - mars: the human asked
         """
       * > eli local fork mars
         """
-        CLAUDE.local.mars.md:3 local/nohuman names the human
+        CLAUDE.local.mars.md:7 local/nohuman names the human
         """
 
     Scenario: a missing local is reported
@@ -24,4 +28,16 @@ Feature: Fork
       * > eli local fork
         """
         usage: eli local [fork <name>]
+        """
+
+    Scenario: a role with no paths is refused
+      * > eli local role
+        """
+        usage: eli local role <paths>
+        """
+
+    Scenario: a gig with no paths is refused
+      * > eli local gig
+        """
+        usage: eli local gig <paths>
         """

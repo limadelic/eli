@@ -71,7 +71,7 @@ Feature: Shape
         """
       * > eli local
         """
-        CLAUDE.local.md:5 local/shape "## Lanes" is not a section, use "## Riley", "## Todo" or "## Rules"
+        CLAUDE.local.md:5 local/shape "## Lanes" is not a section, use "## Locals", "## Riley", "## Todo" or "## Rules"
         """
 
     Scenario: rows under no section is reported
@@ -88,7 +88,7 @@ Feature: Shape
         """
       * > eli local
         """
-        CLAUDE.local.md:3 local/shape row is under no section, use "## Riley", "## Todo" or "## Rules"
+        CLAUDE.local.md:3 local/shape row is under no section, use "## Locals", "## Riley", "## Todo" or "## Rules"
         """
 
   Rule: local/shape
@@ -144,37 +144,6 @@ Feature: Shape
         """
         """
 
-    Scenario: Locals last is clean
-      * > touch CLAUDE.local.md
-        """
-        ## Rules
-
-        - kld: say the result first
-
-        # Locals
-
-        - moon ⑂ pluto: $HOME/.claude/skills/pluto.md
-        """
-      * > eli CLAUDE.local.md
-        """
-        """
-
-    Scenario: Locals before Rules hits
-      * > touch CLAUDE.local.md
-        """
-        # Locals
-
-        - moon ⑂ pluto: $HOME/.claude/skills/pluto.md
-
-        ## Rules
-
-        - kld: say the result first
-        """
-      * > eli local
-        """
-        CLAUDE.local.md:5 local/shape "## Rules" must be before "# Locals"
-        """
-
     Scenario: a local with Windows line ends is checked
       * > touch CLAUDE.local.md
         """
@@ -216,7 +185,7 @@ Feature: Shape
         """
       * > eli CLAUDE.local.md
         """
-        CLAUDE.local.md:5 local/shape "##" is not a section, use "## Riley", "## Todo" or "## Rules"
+        CLAUDE.local.md:5 local/shape "##" is not a section, use "## Locals", "## Riley", "## Todo" or "## Rules"
         """
 
     Scenario: a heading with markup is quoted as written
@@ -228,7 +197,7 @@ Feature: Shape
         """
       * > eli CLAUDE.local.md
         """
-        CLAUDE.local.md:1 local/shape "## *Todo*" is not a section, use "## Riley", "## Todo" or "## Rules"
+        CLAUDE.local.md:1 local/shape "## *Todo*" is not a section, use "## Locals", "## Riley", "## Todo" or "## Rules"
         """
 
     Scenario: a line separator in a heading shows as a space
@@ -240,7 +209,7 @@ Feature: Shape
         """
       * > eli CLAUDE.local.md
         """
-        CLAUDE.local.md:1 local/shape "## To do" is not a section, use "## Riley", "## Todo" or "## Rules"
+        CLAUDE.local.md:1 local/shape "## To do" is not a section, use "## Locals", "## Riley", "## Todo" or "## Rules"
         """
 
   Rule: fenced code

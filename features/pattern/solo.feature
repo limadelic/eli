@@ -31,7 +31,7 @@ Feature: Solo
         description: Fixture.
         ---
         """
-      * > eli --pattern solo moon
+      * > eli solo moon
         """
         """
 
@@ -43,7 +43,7 @@ Feature: Solo
         description: Fixture.
         ---
         """
-      * > eli --pattern solo moon/
+      * > eli solo moon/
         """
         moon/ solo/claude has no file CLAUDE.md
         moon/ solo/skill has no file .claude/skills/moon/SKILL.md
@@ -55,7 +55,7 @@ Feature: Solo
         # Moon
         """
       * > cd moon
-      * > eli --pattern solo .
+      * > eli solo .
         """
         . solo/skill has no file .claude/skills/moon/SKILL.md
         . solo/agent has no file .claude/agents/moon.md
@@ -66,7 +66,7 @@ Feature: Solo
         """
         # Moon
         """
-      * > eli --pattern solo 'my$$app'
+      * > eli solo 'my$$app'
         """
         my$$app solo/skill has no file .claude/skills/my$$app/SKILL.md
         my$$app solo/agent has no file .claude/agents/my$$app.md
@@ -85,7 +85,7 @@ Feature: Solo
         name: moon
         ---
         """
-      * > eli --pattern solo moon
+      * > eli solo moon
         """
         moon solo/agent has no file .claude/agents/moon.md
         moon/.claude/skills/moon/SKILL.md:1 description missing
@@ -106,7 +106,7 @@ Feature: Solo
         ---
         """
       * > chmod 000 moon/.claude/skills/moon/SKILL.md
-      * > eli --pattern solo moon 2>&1 >/dev/null
+      * > eli solo moon 2>&1 >/dev/null
         """
         moon/.claude/skills/moon/SKILL.md cannot be read
         """
@@ -126,7 +126,7 @@ Feature: Solo
         ---
         """
       * > chmod 000 moon/.claude/skills/moon/SKILL.md
-      * > eli --pattern solo moon 2>/dev/null
+      * > eli solo moon 2>/dev/null
         """
         moon solo/agent has no file .claude/agents/moon.md
         moon/CLAUDE.md:3 bullet * > -
@@ -152,7 +152,7 @@ Feature: Solo
         ---
         """
       * > chmod <mode> moon/.claude
-      * > eli --pattern solo moon 2>&1 | paste -s - | grep -x "moon/.claude cannot be read"
+      * > eli solo moon 2>&1 | paste -s - | grep -x "moon/.claude cannot be read"
         """
         moon/.claude cannot be read
         """
@@ -175,7 +175,7 @@ Feature: Solo
         ---
         """
       * > chmod 311 moon/.claude
-      * > eli --pattern solo moon 2>&1 | paste -s - | grep -x "moon solo/agent has no file .claude/agents/moon.md"
+      * > eli solo moon 2>&1 | paste -s - | grep -x "moon solo/agent has no file .claude/agents/moon.md"
         """
         moon solo/agent has no file .claude/agents/moon.md
         """
@@ -187,7 +187,7 @@ Feature: Solo
 
         * moon
         """
-      * > eli --pattern solo ./moon
+      * > eli solo ./moon
         """
         ./moon solo/skill has no file .claude/skills/moon/SKILL.md
         ./moon solo/agent has no file .claude/agents/moon.md
@@ -207,21 +207,17 @@ Feature: Solo
         """
 
       Examples:
-        | args                                | line                                           |
-        | --pattern                           | usage: --pattern needs a value, use fork, idol, solo       |
-        | --pattern nope moon                 | usage: unknown pattern "nope", use fork, idol, solo        |
-        | --pattern solo moon/CLAUDE.md       | usage: moon/CLAUDE.md is not a folder          |
-        | --pattern solo --profile local moon | usage: --pattern cannot be used with --profile |
-        | --pattern solo --rules local        | usage: --pattern cannot be used with --rules   |
-        | --pattern solo /                    | usage: --pattern needs a named folder          |
-        | --pattern solo mars                 | usage: mars is not a folder                    |
+        | args                | line                                  |
+        | solo moon/CLAUDE.md | usage: moon/CLAUDE.md is not a folder |
+        | solo /              | usage: solo needs a named folder      |
+        | solo mars           | usage: mars is not a folder           |
 
     Scenario: a folder argument does not expand to the home
       * > touch ~/notes/CLAUDE.md
         """
         # Notes
         """
-      * > eli --pattern solo "~/notes" 2>&1 | paste -s - | grep -x "usage: ~/notes is not a folder"
+      * > eli solo "~/notes" 2>&1 | paste -s - | grep -x "usage: ~/notes is not a folder"
         """
         usage: ~/notes is not a folder
         """
@@ -237,7 +233,7 @@ Feature: Solo
         """
         # Moon
         """
-      * > eli --pattern solo moon
+      * > eli solo moon
         """
         .eli.yml does not parse
         """
@@ -251,7 +247,7 @@ Feature: Solo
         """
         # Moon
         """
-      * > eli --pattern solo moon 2>/dev/null
+      * > eli solo moon 2>/dev/null
         """
         """
 
@@ -274,7 +270,7 @@ Feature: Solo
       Examples:
         | args                |
         | moon/CLAUDE.md      |
-        | --pattern solo moon |
+        | solo moon |
 
     Scenario Outline: an unknown rule is reported on stderr
       * > touch .eli.yml
@@ -295,4 +291,4 @@ Feature: Solo
       Examples:
         | args                |
         | moon/CLAUDE.md      |
-        | --pattern solo moon |
+        | solo moon |
