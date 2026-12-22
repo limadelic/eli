@@ -19,7 +19,7 @@ eli rules core|fork|local    print the rules of a kind
 eli <pattern> <folder>...    check folders against a pattern
 ```
 
-`fork` is a word only right after `local`. Any other first word is a path, or a pattern name.
+eli takes no flags. A path that starts with `-` is given with `./`, as `./-x.md`. `fork` is a word only right after `local`. Any other first word is a path, or a pattern name.
 
 ## Config
 
@@ -69,7 +69,7 @@ Exit codes:
 - `eli local <paths>` and `eli skill <paths>` check each file with its kind of rules.
 - With `local`, `CLAUDE.local.<x>.md` gets the fork rules and any other file gets the core rules. `eli skill` gives every file the skill rules.
 - Output is `<file>:<line> <rule> <message>`, sorted by file, then line.
-- Exit codes: `0` clean, `1` a finding, `2` a usage error or no file.
+- Exit codes: `0` clean, `1` a finding, `2` no file.
 - `eli local` checks the local of this folder. Each finding starts with the full path of the file, and a clean file gives `<full path> is clean`. With no local there, it gives `no file <full path>`.
 - `eli local fork <name>` checks `CLAUDE.local.<name>.md` the same way.
 - Lines inside code fences are skipped.
