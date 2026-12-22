@@ -40,16 +40,35 @@ Feature: Gig
         CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
         """
 
-  Rule: a gig line needs the gig check
+  Rule: a core or plain local may have a gig line
 
-    Scenario: a gig line is reported without the gig check
+    Scenario: a core local with a gig line is clean
       * > touch CLAUDE.local.md
         """
-        ## Rules
+        ## Locals
 
-        - gig: solo
+        - sol: /x/CLAUDE.local.sol.md
+
+        ## Riley
+
+        ## Rules
+        - gig: owns the moon base.
         """
       * > eli local CLAUDE.local.md
         """
-        CLAUDE.local.md:3 local/gig only a solo has a gig
+        """
+
+  Rule: a fork has no gig line
+
+    Scenario: a fork local with a gig line is reported
+      * > touch CLAUDE.local.mars.md
+        """
+        ## Riley
+
+        ## Rules
+        - gig: solo
+        """
+      * > eli local CLAUDE.local.mars.md
+        """
+        CLAUDE.local.mars.md:4 local/gig a fork has no gig
         """
