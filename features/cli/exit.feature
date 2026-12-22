@@ -112,16 +112,6 @@ Feature: Exit
       2
       """
 
-  Scenario: a flag exits 2
-    * > eli --rules local
-      """
-      usage: eli takes no flags, use local, rules, skill or <pattern>
-      """
-    * > echo $?
-      """
-      2
-      """
-
   Scenario: a named local with hits exits 1
     * > touch notes.md
       """

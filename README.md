@@ -19,7 +19,7 @@ eli rules core|fork|local    print the rules of a kind
 eli <pattern> <folder>...    check folders against a pattern
 ```
 
-eli takes no flags. An argument that starts with `-` is a usage error. A path that starts with `-` is given with `./`, as `./-x.md`. `fork` is a word only right after `local`. Any other first word is a path, or a pattern name.
+`fork` is a word only right after `local`. Any other first word is a path, or a pattern name.
 
 ## Config
 
@@ -62,7 +62,7 @@ Exit codes:
 
 - `0`: clean
 - `1`: a finding
-- `2`: an unknown key (for example `width` or `skill`) or an invalid value (for example `[warn, 2]`). With an invalid value, eli checks no files. A flag (for example `--bogus`) is a usage error, as `usage: eli takes no flags, use local, rules, skill or <pattern>`, and it is checked before the config is read.
+- `2`: an unknown key (for example `width` or `skill`) or an invalid value (for example `[warn, 2]`). With an invalid value, eli checks no files.
 
 ## Local
 
