@@ -35,10 +35,11 @@ Feature: Rules
           - A core starts with "## Locals" when it has forks. Then "## Riley", "## Todo" and "## Rules", in that order.
           - Each section is used one time.
           - Each "## Locals" row is "- <fork name>: <absolute path to an .md>".
+          - An idol, core or solo local may have a gig line, a fork never (eli local gig needs one).
           """
       * > eli rules core | wc -l
           """
-          11
+          12
           """
 
     Scenario: eli rules fork prints the shared rules and the fork line

@@ -72,3 +72,15 @@ Feature: Gig
         """
         CLAUDE.local.mars.md:4 local/gig a fork has no gig
         """
+
+    Scenario: a fork local with no gig line is clean
+      * > touch CLAUDE.local.mars.md
+        """
+        ## Riley
+
+        ## Rules
+        - moon: main lane
+        """
+      * > eli local CLAUDE.local.mars.md
+        """
+        """
