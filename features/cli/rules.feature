@@ -18,7 +18,7 @@ Feature: Rules
         - Each section is used one time.
         - Each "## Locals" row is "- <fork name>: <absolute path to an .md>".
         - Only an idol or core local has a role line, and it must have one (eli local role).
-        - An idol, core or solo local may have a gig line, a fork never (eli local gig needs one).
+        - An idol or core local has a gig line, a solo may, a fork never (eli local gig needs one).
         """
 
     Scenario: eli rules core prints the local rules with no fork line
@@ -35,7 +35,7 @@ Feature: Rules
           - A core starts with "## Locals" when it has forks. Then "## Riley", "## Todo" and "## Rules", in that order.
           - Each section is used one time.
           - Each "## Locals" row is "- <fork name>: <absolute path to an .md>".
-          - An idol, core or solo local may have a gig line, a fork never (eli local gig needs one).
+          - An idol or core local has a gig line, a solo may, a fork never (eli local gig needs one).
           """
       * > eli rules core | wc -l
           """
@@ -56,7 +56,7 @@ Feature: Rules
           - A fork starts with "## Riley". Then "## Todo" and "## Rules", in that order.
           - Each [key] in the riley or todo needs a Plans row, and each row's file is under plans/<fork>/.
           - Each section is used one time.
-          - An idol, core or solo local may have a gig line, a fork never (eli local gig needs one).
+          - An idol or core local has a gig line, a solo may, a fork never (eli local gig needs one).
           """
       * > eli rules fork | wc -l
           """
