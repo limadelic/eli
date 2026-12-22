@@ -84,3 +84,28 @@ Feature: Gig
       * > eli local CLAUDE.local.mars.md
         """
         """
+
+    Scenario: a fork local with a gig line is reported under gig mode
+      * > touch CLAUDE.local.mars.md
+        """
+        ## Riley
+
+        ## Rules
+        - gig: solo
+        """
+      * > eli local gig CLAUDE.local.mars.md
+        """
+        CLAUDE.local.mars.md:4 local/gig a fork has no gig
+        """
+
+    Scenario: a fork local with no gig line is clean under gig mode
+      * > touch CLAUDE.local.mars.md
+        """
+        ## Riley
+
+        ## Rules
+        - moon: main lane
+        """
+      * > eli local gig CLAUDE.local.mars.md
+        """
+        """
