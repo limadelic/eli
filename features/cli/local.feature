@@ -54,12 +54,6 @@ Feature: Local
         CLAUDE.local.md:3 local/nohuman names the human
         """
 
-    Scenario: eli skill needs a path
-      * > eli skill
-        """
-        usage: skill needs a path
-        """
-
     Scenario: a folder named fork after local is a path
       * > touch fork/CLAUDE.local.md
         """

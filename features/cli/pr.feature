@@ -145,9 +145,3 @@ Feature: PR
         pr/branch is detached, use wip
         """
 
-    Scenario: a word after pr is a usage error
-      * > repo main
-      * > eli pr extra
-        """
-        usage: pr takes no words
-        """

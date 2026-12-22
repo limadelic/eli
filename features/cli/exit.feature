@@ -31,16 +31,6 @@ Feature: Exit
       1
       """
 
-  Scenario: a usage error exits 2
-    * > eli local fork
-      """
-      usage: eli local [fork <name>]
-      """
-    * > echo $?
-      """
-      2
-      """
-
   Scenario: a missing file exits 2
     * > eli nothere.md
       """

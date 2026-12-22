@@ -66,12 +66,12 @@ Exit codes:
 
 ## Local
 
-- `eli local <paths>` and `eli skill <paths>` check each file with its kind of rules. `eli skill` with no path is a usage error, as `usage: skill needs a path`.
+- `eli local <paths>` and `eli skill <paths>` check each file with its kind of rules.
 - With `local`, `CLAUDE.local.<x>.md` gets the fork rules and any other file gets the core rules. `eli skill` gives every file the skill rules.
 - Output is `<file>:<line> <rule> <message>`, sorted by file, then line.
 - Exit codes: `0` clean, `1` a finding, `2` a usage error or no file.
 - `eli local` checks the local of this folder. Each finding starts with the full path of the file, and a clean file gives `<full path> is clean`. With no local there, it gives `no file <full path>`.
-- `eli local fork <name>` checks `CLAUDE.local.<name>.md` the same way. A missing or bad name is a usage error, as `usage: eli local [fork <name>]`.
+- `eli local fork <name>` checks `CLAUDE.local.<name>.md` the same way.
 - Lines inside code fences are skipped.
 - `eli rules core|fork|local` prints the rules of that kind as plain lines.
 

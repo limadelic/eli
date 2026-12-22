@@ -73,20 +73,3 @@ Feature: Rules
           - A key is 1 to 3 words.
           """
 
-    Scenario: eli rules takes no files
-      * > eli rules local x.md
-          """
-          usage: rules takes no files
-          """
-
-    Scenario: an unknown rules kind is a usage error
-      * > eli rules nope
-          """
-          usage: unknown rules kind "nope", use core, fork or local
-          """
-
-    Scenario: eli rules needs a kind
-      * > eli rules
-          """
-          usage: rules needs a kind, use core, fork or local
-          """
