@@ -56,10 +56,11 @@ Feature: Rules
           - A fork starts with "## Riley". Then "## Todo" and "## Rules", in that order.
           - Each [key] in the riley or todo needs a Plans row, and each row's file is under plans/<fork>/.
           - Each section is used one time.
+          - An idol, core or solo local may have a gig line, a fork never (eli local gig needs one).
           """
       * > eli rules fork | wc -l
           """
-          11
+          12
           """
 
     Scenario: eli rules prints past a broken config
