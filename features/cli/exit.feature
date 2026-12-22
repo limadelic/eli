@@ -159,26 +159,6 @@ Feature: Exit
       2
       """
 
-  Scenario: a pattern run on the root folder exits 2
-    * > eli solo /
-      """
-      usage: solo needs a named folder
-      """
-    * > echo $?
-      """
-      2
-      """
-
-  Scenario: a pattern run on a missing folder exits 2
-    * > eli idol mars
-      """
-      usage: mars is not a folder
-      """
-    * > echo $?
-      """
-      2
-      """
-
   Scenario: a bad pattern entry exits 2
     * > touch .eli.yml
       """

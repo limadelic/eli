@@ -120,7 +120,7 @@ A fork `local` path must have `{name}` exactly one time. This is checked when th
 .eli.yml patterns: fork.local must have {name} one time
 ```
 
-A path that starts with `~/` expands to your home dir, in a pattern path only. A folder argument never expands: `eli solo "~/notes"` is a usage error.
+A path that starts with `~/` expands to your home dir, in a pattern path only. A folder argument never expands.
 
 A fork is a row `- <name>: <path>` under `## Locals` in `<folder>/CLAUDE.local.md`. The path must be absolute. `~/` is not expanded in a row.
 
@@ -138,15 +138,7 @@ moon cannot be read
 - `has no row`: a fork local with no row under `## Locals`.
 - `cannot be read`: a folder that cannot be listed.
 
-Usage errors:
-
-```
-usage: moon/CLAUDE.md is not a folder
-usage: solo needs a folder
-usage: solo needs a named folder
-```
-
-Exit codes: `1` a finding, `2` a usage error, a config error or a folder that cannot be read.
+Exit codes: `1` a finding, `2` a config error or a folder that cannot be read.
 
 ## JS projects
 

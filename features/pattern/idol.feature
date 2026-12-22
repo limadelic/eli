@@ -49,12 +49,6 @@ Feature: Idol
         mars idol/agent has no file ~/dude/silos/mars/.claude/agents/mars.md
         """
 
-    Scenario: a missing folder is a usage error
-      * > eli idol mars 2>&1 | paste -s - | grep -x "usage: mars is not a folder"
-        """
-        usage: mars is not a folder
-        """
-
     Scenario: a home that does not exist has no home files
       * > HOME=~/none eli idol kent 2>&1 | paste -s - | grep -x "kent idol/agent has no file ~/dude/silos/kent/.claude/agents/kent.md"
         """

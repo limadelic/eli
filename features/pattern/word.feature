@@ -13,12 +13,6 @@ Feature: Pattern word
         moon solo/agent has no file .claude/agents/moon.md
         """
 
-    Scenario: a pattern word needs a folder
-      * > eli solo
-        """
-        usage: solo needs a folder
-        """
-
     Scenario: a path that looks like a pattern is linted
       * > touch fork/CLAUDE.local.md
         """
