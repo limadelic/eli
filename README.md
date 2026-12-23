@@ -26,7 +26,7 @@ eli takes no flags. A path that starts with `-` is given with `./`, as `./-x.md`
 
 eli lints the files you pass. A dir is searched recursively. `SKILL.md` is a skill. A `.md` file directly in an `agents` dir is an agent, for example `.claude/agents/x.md`. `eli <folder>` also reads each `CLAUDE.md`, with only the link check, the bullet marker `-` and a size limit of 200 lines. Other `.md` files are skipped.
 
-Config is a `.eli.yml` file with four keys:
+Config is a `.eli.yml` file with these keys:
 
 ```yaml
 sections: 7
@@ -41,6 +41,7 @@ bullet: "-"
 | `steps`    | top-level items in a section, bullets and paragraphs alike     | 7       |
 | `step`     | characters in one top-level item, a link counts its label only | 255     |
 | `bullet`   | the list marker, `-`, `*` or `+`                               | `"-"`   |
+| `branches` | extra branch names that `eli pr` accepts, a list of texts      | none    |
 
 Each numeric key takes a number N. A count over N is a finding at N. `bullet` takes one marker, `"-"`, `"*"` or `"+"`, and a bullet with another marker is a finding. Any other value is invalid.
 
@@ -148,6 +149,7 @@ Exit codes: `1` a finding, `2` a config error or a folder that cannot be read.
 - A `wip` is at most 100 files and 5000 lines against main. Over the max with no `done` is a finding.
 - A `done` is at most 100 files and 5000 lines against main. `origin/done` is sized when it exists.
 - A `done` has more than 50 files or more than 2000 lines, unless it has no difference from main.
+- `branches` in `.eli.yml` adds names that `eli pr` accepts, for example `branches: [mars, moon]`. A name from `branches` is not sized.
 
 ## JS projects
 

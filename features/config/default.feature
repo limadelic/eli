@@ -17,6 +17,17 @@ Feature: Default
         """
         """
 
+  Rule: branches is a known key
+
+    Scenario: branches in a config does not disturb a lint
+      * > touch .eli.yml
+        """
+        branches: [mars]
+        """
+      * > eli short
+        """
+        """
+
   Rule: defaults
 
     Scenario: the defaults are 7 sections, 7 steps, 255 chars and a dash

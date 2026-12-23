@@ -231,3 +231,64 @@ Feature: PR
         pr/branch is detached, use wip
         """
 
+  Rule: a project names its other branches in .eli.yml
+
+    Scenario: a branch named in branches is clean
+      * > repo main
+      * > branch mars adds 3 files
+      * > branch wip adds 3 files
+      * > checkout wip
+      * > touch .eli.yml
+        """
+        branches: [mars]
+        """
+      * > eli pr
+        """
+        """
+
+    Scenario: a branch not named in branches is reported
+      * > repo main
+      * > branch mars adds 3 files
+      * > branch moon adds 3 files
+      * > branch wip adds 3 files
+      * > checkout wip
+      * > touch .eli.yml
+        """
+        branches: [mars]
+        """
+      * > eli pr
+        """
+        pr/branches moon is not main, wip, done or mars
+        """
+
+    Scenario: a branches key in the parent folder of the cwd counts
+      * > touch .eli.yml
+        """
+        branches: [mars]
+        """
+      * > touch proj/README.md
+        """
+        # Fixture
+        """
+      * > cd proj
+      * > repo main
+      * > branch mars adds 3 files
+      * > branch wip adds 3 files
+      * > checkout wip
+      * > eli pr
+        """
+        """
+
+    Scenario: a branches that is not a list is reported
+      * > repo main
+      * > branch wip adds 3 files
+      * > checkout wip
+      * > touch .eli.yml
+        """
+        branches: 5
+        """
+      * > eli pr
+        """
+        .eli.yml branches: invalid value 5
+        """
+

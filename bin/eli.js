@@ -22,7 +22,7 @@ const early = parse(typed, []);
 if (early.kind) printkind(early.kind);
 const stack = await layers(cwd, hearth());
 const words = parse(typed, known(stack));
-if (words.pr) process.exit(pr());
+if (words.pr) process.exit(pr(cwd, stack));
 const names = words.bare ? local(words) : words.paths;
 const stop = words.pattern ? [] : missing(names);
 quit(stop.map(nofile));
