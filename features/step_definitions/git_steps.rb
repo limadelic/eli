@@ -71,6 +71,22 @@ def add_files(name, count)
   git('add', '.')
 end
 
+When(/^> origin done adds (\d+) files$/) do |count|
+  remote = File.join(home, 'origin.git')
+  unless File.exist?(remote)
+    git('init', '-q', '--bare', remote)
+    git('remote', 'add', 'origin', remote)
+    git('push', '-q', 'origin', 'main')
+  end
+  git('checkout', '-qb', 'ahead', 'main')
+  add_files('ahead', count.to_i)
+  git('commit', '-qm', 'ahead')
+  git('push', '-q', 'origin', 'ahead:done')
+  git('fetch', '-q', 'origin')
+  git('checkout', '-q', 'main')
+  git('branch', '-qD', 'ahead')
+end
+
 When(/^> branch (\S+) at main$/) do |name|
   git('branch', '-q', name, 'main')
 end

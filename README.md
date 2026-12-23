@@ -146,7 +146,7 @@ Exit codes: `1` a finding, `2` a config error or a folder that cannot be read.
 `eli pr` runs on `wip`, with only `main`, `wip` and `done` as branches.
 
 - A `wip` is at most 100 files and 5000 lines against main. Over the max with no `done` is a finding.
-- A `done` is at most 100 files and 5000 lines against main.
+- A `done` is at most 100 files and 5000 lines against main. `origin/done` is sized when it exists.
 - A `done` has more than 50 files or more than 2000 lines, unless it has no difference from main.
 
 ## JS projects

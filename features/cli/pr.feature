@@ -150,6 +150,38 @@ Feature: PR
         """
         """
 
+  Rule: eli pr sizes origin done when it exists
+
+    Scenario: a stale local done at main is not the size of origin done
+      * > repo main
+      * > branch done at main
+      * > origin done adds 3 files
+      * > branch wip adds 3 files
+      * > checkout wip
+      * > eli pr
+        """
+        pr/size done has 3 files and 3 lines, min is over 50 files or over 2000 lines
+        """
+
+    Scenario: a local done of 3 files is not the size of origin done of 51 files
+      * > repo main
+      * > branch done adds 3 files
+      * > origin done adds 51 files
+      * > branch wip adds 3 files
+      * > checkout wip
+      * > eli pr
+        """
+        """
+
+    Scenario: a wip over the max with only origin done is clean
+      * > repo main
+      * > origin done adds 51 files
+      * > branch wip adds 101 files
+      * > checkout wip
+      * > eli pr
+        """
+        """
+
   Rule: eli pr needs a main branch to size against
 
     Scenario: a repo with only wip is reported
