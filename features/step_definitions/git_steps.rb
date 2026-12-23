@@ -71,6 +71,10 @@ def add_files(name, count)
   git('add', '.')
 end
 
+When(/^> branch (\S+) at main$/) do |name|
+  git('branch', '-q', name, 'main')
+end
+
 When(/^> checkout (\S+)$/) do |name|
   git('checkout', '-q', name)
 end

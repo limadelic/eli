@@ -16,6 +16,7 @@ eli skill <paths>            lint skills
 eli local [paths]            lint locals; with no path, the local of this folder
 eli local fork <name>        lint CLAUDE.local.<name>.md
 eli rules core|fork|local    print the rules of a kind
+eli pr                       check the wip, main and done branches
 eli <pattern> <folder>...    check folders against a pattern
 ```
 
@@ -139,6 +140,14 @@ moon cannot be read
 - `cannot be read`: a folder that cannot be listed.
 
 Exit codes: `1` a finding, `2` a config error or a folder that cannot be read.
+
+## PR
+
+`eli pr` runs on `wip`, with only `main`, `wip` and `done` as branches.
+
+- A `wip` is at most 100 files and 5000 lines against main. Over the max with no `done` is a finding.
+- A `done` is at most 100 files and 5000 lines against main.
+- A `done` has more than 50 files or more than 2000 lines, unless it has no difference from main.
 
 ## JS projects
 

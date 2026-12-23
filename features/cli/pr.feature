@@ -2,7 +2,7 @@ Feature: PR
 
   Rule: eli pr runs on wip, with main, wip and done only
 
-    Scenario Outline: a wip under the cap is clean
+    Scenario Outline: a wip at the max is clean
       * > repo main
       * > branch wip adds <size>
       * > checkout wip
@@ -12,8 +12,8 @@ Feature: PR
 
       Examples:
         | size       |
-        | 99 files   |
-        | 4999 lines |
+        | 100 files  |
+        | 5000 lines |
 
     Scenario: a branch that is not wip is reported
       * > repo main
@@ -26,7 +26,7 @@ Feature: PR
 
     Scenario: a fourth branch is reported
       * > repo main
-      * > branch done adds 3 files
+      * > branch done adds 51 files
       * > branch moon adds 3 files
       * > branch wip adds 3 files
       * > checkout wip
@@ -35,9 +35,9 @@ Feature: PR
         pr/branches moon is not main, wip or done
         """
 
-  Rule: a branch has fewer than 100 files and fewer than 5000 lines against main
+  Rule: a branch has at most 100 files and 5000 lines against main
 
-    Scenario Outline: a wip over the cap with no done is reported
+    Scenario Outline: a wip over the max with no done is reported
       * > repo main
       * > branch wip adds <size>
       * > checkout wip
@@ -48,42 +48,96 @@ Feature: PR
 
       Examples:
         | size       |
-        | 100 files  |
-        | 5000 lines |
+        | 101 files  |
+        | 5001 lines |
 
     Scenario: a wip over both caps with no done reports both
       * > repo main
-      * > branch wip adds 100 files of 50 lines each
+      * > branch wip adds 101 files of 50 lines each
       * > checkout wip
       * > eli pr
         """
-        pr/size wip has 100 files and no done
-        pr/size wip has 5000 lines and no done
+        pr/size wip has 101 files and no done
+        pr/size wip has 5050 lines and no done
         """
 
-    Scenario: a wip over the cap with a done is clean
+    Scenario: a wip over the max with a done is clean
       * > repo main
-      * > branch done adds 3 files
-      * > branch wip adds 100 files
+      * > branch done adds 51 files
+      * > branch wip adds 101 files
       * > checkout wip
       * > eli pr
         """
         """
 
-    Scenario Outline: a done over the cap is reported
+    Scenario Outline: a done at the max is clean
       * > repo main
       * > branch done adds <size>
       * > branch wip adds 3 files
       * > checkout wip
       * > eli pr
         """
-        pr/size done has <size>
         """
 
       Examples:
         | size       |
         | 100 files  |
         | 5000 lines |
+
+    Scenario Outline: a done over the max is reported
+      * > repo main
+      * > branch done adds <size>
+      * > branch wip adds 3 files
+      * > checkout wip
+      * > eli pr
+        """
+        <report>
+        """
+
+      Examples:
+        | size       | report                                   |
+        | 101 files  | pr/size done has 101 files, max is 100   |
+        | 5001 lines | pr/size done has 5001 lines, max is 5000 |
+
+  Rule: a done has more than 50 files or more than 2000 lines against main, unless it has no difference
+
+    Scenario Outline: a done over the min is clean
+      * > repo main
+      * > branch done adds <size>
+      * > branch wip adds 3 files
+      * > checkout wip
+      * > eli pr
+        """
+        """
+
+      Examples:
+        | size       |
+        | 51 files   |
+        | 2001 lines |
+
+    Scenario Outline: a done under the min is reported
+      * > repo main
+      * > branch done adds <size>
+      * > branch wip adds 3 files
+      * > checkout wip
+      * > eli pr
+        """
+        pr/size done has <report>, min is over 50 files or over 2000 lines
+        """
+
+      Examples:
+        | size       | report                 |
+        | 50 files   | 50 files and 50 lines  |
+        | 2000 lines | 1 files and 2000 lines |
+
+    Scenario: a done with no difference from main is clean
+      * > repo main
+      * > branch done at main
+      * > branch wip adds 3 files
+      * > checkout wip
+      * > eli pr
+        """
+        """
 
   Rule: eli pr sizes against origin main when it exists
 
