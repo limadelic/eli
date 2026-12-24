@@ -1,6 +1,6 @@
 module Eli
   class CLI
-    TABLE = { 'rules' => :rules, 'pr' => :pr }.freeze
+    TABLE = { 'rules' => :rules, 'pr' => :pr }
 
     def initialize(argv)
       @argv = argv

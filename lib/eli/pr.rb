@@ -1,6 +1,6 @@
 module Eli
   class Pr
-    NOT_REPO = 'pr/repo is not a git repo'.freeze
+    NOT_REPO = 'pr/repo is not a git repo'
 
     def self.check(dir)
       new(Git.new(dir)).lines
