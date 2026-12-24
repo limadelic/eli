@@ -10,6 +10,10 @@ module Eli
       git('rev-parse', '--is-inside-work-tree').strip == 'true'
     end
 
+    def branch
+      git('branch', '--show-current').strip
+    end
+
     private
 
     def git(*args)

@@ -11,7 +11,7 @@ module Eli
     end
 
     def lines
-      @git.repo? ? [] : [NOT_REPO]
+      @git.repo? ? Branch.new(@git).lines : [NOT_REPO]
     end
   end
 end
