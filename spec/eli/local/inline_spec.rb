@@ -18,4 +18,8 @@ RSpec.describe Eli::Local::Inline do
   it 'gives the label words without the emphasis' do
     expect(described_class.words('**mars** [moon](sol)')).to eq(' ')
   end
+
+  it 'reads an entity as its character' do
+    expect(described_class.plain('mars &amp; moon')).to eq('mars & moon')
+  end
 end

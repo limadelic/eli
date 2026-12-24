@@ -71,6 +71,14 @@ RSpec.describe Eli::Local::Rows do
     expect(item("- mars\u2028moon\n").size).to eq(9)
   end
 
+  it 'counts an entity as its character' do
+    expect(item("- mars &amp; moon\n").size).to eq(11)
+  end
+
+  it 'counts a tab gap of a nested item as four columns' do
+    expect(item("- mars\n\t- moon\n").size).to eq(9)
+  end
+
   it 'gives a sibling item its own row' do
     expect(rows("1. mars\n2. moon\n")).to eq([[1, '1. mars'], [2, '2. moon']])
   end

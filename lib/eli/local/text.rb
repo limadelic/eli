@@ -1,10 +1,22 @@
 module Eli
   module Local
     module Text
-      SPACE = /[[:space:]\ufeff]/
+      SPACES = '\t\n\v\f\r \u00a0\u1680\u2000-\u200a' \
+               '\u2028\u2029\u202f\u205f\u3000\ufeff'
+      SPACE = /[#{SPACES}]/
 
       def self.lines(text)
         text.delete_prefix("\uFEFF").gsub(/\r\n?/, "\n").split("\n", -1)
+      end
+
+      def self.indent(line)
+        lead = line[/\A[ \t]*/]
+        width = lead.each_char.reduce(0) { |col, char| tab(col, char) }
+        (' ' * width) + line[lead.size..]
+      end
+
+      def self.tab(col, char)
+        char == "\t" ? (col / 4 + 1) * 4 : col + 1
       end
 
       def self.squeeze(text)

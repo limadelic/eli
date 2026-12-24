@@ -14,7 +14,11 @@ module Eli
     private
 
     def checks?
-      @argv[0] == 'pr' || Template.exist?(@argv[0].to_s)
+      @argv[0] == 'pr' || (named? && @argv[0] != 'local')
+    end
+
+    def named?
+      Template.exist?(@argv[0].to_s)
     end
 
     def report

@@ -1,0 +1,27 @@
+sections:
+  Locals:
+  Riley:
+  Todo: { bullets: { mark: "-", max: 10, chars: 200 } }
+  Rules: { bullets: { mark: "-", max: 50, chars: 200 } }
+key: { words: 3 }
+swears:
+  - fuck
+  - fucking
+  - fucked
+  - fuckin
+  - fucks
+  - fuckers
+  - motherfucker
+  - shit
+  - shitty
+  - bullshit
+  - cojones
+  - cojonazos
+  - pinga
+  - pingas
+  - repinga
+  - puta
+  - putas
+  - mierda
+  - mofo
+  - mofos

@@ -1,3 +1,4 @@
+require 'cgi/escape'
 require 'strscan'
 
 module Eli
@@ -12,7 +13,11 @@ module Eli
       LINK = %r{\[([^\[\]]*)\]\([^()]*\)}
       STAR = /(\*\*|\*)(?=\S)(.+?)(?<=\S)\1/m
       UNDER = /(?<![[:alnum:]])(__|_)(?=\S)(.+?)(?<=\S)\1(?![[:alnum:]])/m
-      RULES = %i[escaped hard ticks autolink html image link emphasis].freeze
+      NUMBER = '#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}'
+      ENTITY = /&(?:#{NUMBER}|[A-Za-z][A-Za-z0-9]{1,31});/
+      RULES = %i[
+        escaped entity hard ticks autolink html image link emphasis
+      ].freeze
 
       def self.plain(text)
         new(text).tokens.map { |kind, value| spell(kind, value) }.join
@@ -51,6 +56,10 @@ module Eli
 
       def escaped
         [:text, @scan[1]] if @scan.scan(ESCAPE)
+      end
+
+      def entity
+        [:text, CGI.unescapeHTML(@scan.matched)] if @scan.scan(ENTITY)
       end
 
       def hard

@@ -1,0 +1,24 @@
+module Eli
+  module Local
+    module Checks
+      class Keyed < Check
+        ID = 'local/keyed'.freeze
+        QUOTE = /\A- ".+"\z/
+
+        def flag?(row)
+          Key.of(row.text).nil? && !quoted?(row)
+        end
+
+        def message(_row)
+          'must be "- <key>: <words>"'
+        end
+
+        private
+
+        def quoted?(row)
+          row.owner == RILEY && QUOTE.match?(row.text)
+        end
+      end
+    end
+  end
+end

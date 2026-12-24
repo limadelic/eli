@@ -3,6 +3,7 @@ require 'yaml'
 module Eli
   class Template
     DIR = File.expand_path('templates', __dir__)
+    NESTED = %w[regions sections].freeze
     WORDS = {
       number: 'a number', text: 'a text',
       bool: 'true or false', list: 'a list'
@@ -54,10 +55,13 @@ module Eli
     end
 
     def fill(data)
-      return data unless data['regions'].is_a?(Hash)
+      NESTED.reduce(data) { |own, key| nested(own, key) }
+    end
 
-      regions = data['regions'].transform_values { |v| v.nil? ? {} : v }
-      data.merge('regions' => regions)
+    def nested(data, key)
+      return data unless data[key].is_a?(Hash)
+
+      data.merge(key => data[key].transform_values { |v| v.nil? ? {} : v })
     end
 
     def wrong(data, shape, path = nil)

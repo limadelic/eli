@@ -38,6 +38,7 @@ module Eli
       end
 
       def member(line, prev, col)
+        line = Text.indent(line)
         return line[col..] if line.start_with?(' ' * col)
         return '' if BLANK.match?(line)
         return if ITEM.match?(line)

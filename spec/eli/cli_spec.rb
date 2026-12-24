@@ -8,6 +8,13 @@ RSpec.describe Eli::CLI do
     expect(Gem::Specification.load(path).files).to include('README.md')
   end
 
+  it 'keeps local on the npm eli' do
+    npm = instance_double(Eli::Npm, run: 0)
+    expect(Eli::Npm).to receive(:new).with(%w[local]).and_return(npm)
+
+    expect(described_class.new(%w[local]).run).to eq(0)
+  end
+
   it 'hands rules local to the npm eli' do
     npm = instance_double(Eli::Npm, run: 0)
     expect(Eli::Npm).to receive(:new).with(%w[rules local]).and_return(npm)
