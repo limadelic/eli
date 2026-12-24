@@ -15,7 +15,8 @@ When(/^> no git$/) do
   dir = File.join(home, 'nodeonly')
   FileUtils.mkdir_p(dir)
   File.symlink(node_bin, File.join(dir, 'node'))
-  @path = [File.join(Nest::PREFIX, 'bin'), dir].join(':')
+  File.symlink(RbConfig.ruby, File.join(dir, 'ruby'))
+  @path = [Nest.bin_path, dir].join(':')
 end
 
 def node_bin

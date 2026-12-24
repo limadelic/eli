@@ -6,16 +6,49 @@ module Nest
   ROOT = File.expand_path('../..', __dir__)
   TMP = File.join(ROOT, 'tmp')
   PREFIX = File.join(TMP, 'eli')
-  BIN = File.join(ROOT, 'bin')
+  GEMS = File.join(TMP, 'elint')
 
   def self.nest
-    ENV['ELI'] == 'ruby' ? ruby : npm
+    ruby? ? ruby : npm
+  end
+
+  def self.ruby?
+    ENV['ELI'] == 'ruby'
+  end
+
+  def self.bin_path
+    File.join(ruby? ? GEMS : PREFIX, 'bin')
+  end
+
+  def self.env
+    return {} unless ruby?
+
+    {
+      'GEM_PATH' => GEMS,
+      'RUBYOPT' => nil,
+      'BUNDLE_GEMFILE' => nil,
+      'BUNDLE_BIN_PATH' => nil
+    }
   end
 
   def self.ruby
-    raise 'no bin/eli' unless File.executable?(File.join(BIN, 'eli'))
+    FileUtils.mkdir_p(TMP)
+    install(build)
+    ENV['PATH'] = "#{bin_path}:#{ENV.fetch('PATH')}"
+  end
 
-    ENV['PATH'] = "#{BIN}:#{ENV.fetch('PATH')}"
+  def self.build
+    gem = File.join(TMP, 'elint.gem')
+    ok = system('gem', 'build', 'elint.gemspec', '--output', gem, chdir: ROOT)
+    raise 'gem build failed' unless ok
+
+    gem
+  end
+
+  def self.install(gem)
+    dirs = ['--install-dir', GEMS, '--bindir', bin_path]
+    ok = system('gem', 'install', '--local', '--no-document', *dirs, gem)
+    raise 'gem install failed' unless ok
   end
 
   def self.npm
