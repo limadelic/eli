@@ -28,8 +28,13 @@ module Eli
           owned = rows.select { |row| row.owner == PLANS }
           owned.filter_map do |row|
             key, path = PLAN.match(row.text)&.captures
-            [key, Pathname.new(path).cleanpath.to_s, row] if key
+            [key, clean(path), row] if key
           end
+        end
+
+        def clean(path)
+          tidy = Pathname.new(path).cleanpath.to_s
+          path.end_with?('/') ? "#{tidy}/" : tidy
         end
 
         def marks(rows, plans)

@@ -23,7 +23,8 @@ module Eli
       end
 
       def shut(mark, rest)
-        found = rest.enum_for(:scan, pattern(mark)).map { Regexp.last_match }
+        found = rest.enum_for(:scan, pattern(mark)).lazy
+          .map { Regexp.last_match }
         found.find { |hit| shut?(mark, rest, hit) }&.begin(0)
       end
 
