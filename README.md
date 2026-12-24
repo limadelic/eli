@@ -16,7 +16,7 @@ eli skill <paths>            lint skills
 eli local [paths]            lint locals; with no path, the local of this folder
 eli local fork <name>        lint CLAUDE.local.<name>.md
 eli rules core|fork|local    print the rules of a kind
-eli pr                       check the wip, main and done branches
+eli pr                       check the wip, main and done branches (gem only)
 eli global                   check the global ~/.claude/CLAUDE.md
 eli <pattern> <folder>...    check folders against a pattern
 ```
@@ -145,12 +145,12 @@ Exit codes: `1` a finding, `2` a config error or a folder that cannot be read.
 
 ## PR
 
-`eli pr` runs on `wip`, with only `main`, `wip` and `done` as branches.
+`eli pr` is in the gem `elint`, not the npm package. It runs on `wip`, with only `main`, `wip` and `done` as branches.
 
 - A `wip` is at most 100 files and 5000 lines against main. Over the max with no `done` is a finding.
 - A `done` is at most 100 files and 5000 lines against main. `origin/done` is sized when it exists.
 - A `done` has more than 50 files or more than 2000 lines, unless it has no difference from main.
-- `branches` in `.eli.yml` adds names that `eli pr` accepts, for example `branches: [mars, moon]`. A name from `branches` is not sized.
+- `branches` in `.eli.yml` adds names that the gem's `eli pr` accepts, for example `branches: [mars, moon]`. A name from `branches` is not sized.
 
 ## JS projects
 
