@@ -1,7 +1,8 @@
 RSpec.describe Eli::Checks::Bullets do
   def faults(text, rules)
-    document = Eli::Document.new(text, 'f')
-    described_class.new(document, rules).faults
+    document = Eli::Document.new(text)
+    found = described_class.new(document, rules).faults
+    found.map { |fault| [fault.line, fault.region, fault.text] }
   end
 
   it 'gives no faults with no keys' do
@@ -10,7 +11,7 @@ RSpec.describe Eli::Checks::Bullets do
 
   it 'gives a fault for each bullet with another mark' do
     expect(faults("# Mars\n- a\n* b\n+ c\n", { 'mark' => '-' }))
-      .to eq(['f:3 Mars mark * is not -', 'f:4 Mars mark + is not -'])
+      .to eq([[3, 'Mars', 'mark * is not -'], [4, 'Mars', 'mark + is not -']])
   end
 
   it 'does not check the mark when the key is absent' do
@@ -23,7 +24,7 @@ RSpec.describe Eli::Checks::Bullets do
 
   it 'gives one fault on the first bullet over the max of a region' do
     expect(faults("# Mars\n" + "- a\n" * 8, { 'max' => 7 }))
-      .to eq(['f:9 Mars bullets 8 > 7'])
+      .to eq([[9, 'Mars', 'bullets 8 > 7']])
   end
 
   it 'counts the bullets of each region on its own' do
@@ -36,12 +37,12 @@ RSpec.describe Eli::Checks::Bullets do
   end
 
   it 'leaves the name out of a region with no name' do
-    expect(faults("- a\n" * 8, { 'max' => 7 })).to eq(['f:8 bullets 8 > 7'])
+    expect(faults("- a\n" * 8, { 'max' => 7 })).to eq([[8, nil, 'bullets 8 > 7']])
   end
 
   it 'gives a fault for a bullet over the chars' do
     expect(faults("# Mars\n- #{'a' * 256}\n", { 'chars' => 255 }))
-      .to eq(['f:2 Mars chars 256 > 255'])
+      .to eq([[2, 'Mars', 'chars 256 > 255']])
   end
 
   it 'counts the chars of the text without the mark' do

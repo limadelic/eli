@@ -34,6 +34,13 @@ RSpec.describe Eli::Lint do
       .to eq(['~/.claude/CLAUDE.md:201 lines 201 > 200'])
   end
 
+  it 'checks a file with bytes that are not UTF-8' do
+    write("x\xFF\n" * 201)
+
+    expect(described_class.new('global', home).lines)
+      .to eq(['~/.claude/CLAUDE.md:201 lines 201 > 200'])
+  end
+
   it 'raises when there is no global CLAUDE.md' do
     expect { described_class.new('global', home).lines }
       .to raise_error(Eli::Error, 'no ~/.claude/CLAUDE.md')

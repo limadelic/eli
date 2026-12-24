@@ -1,14 +1,11 @@
 module Eli
   class Document
-    attr_reader :label
-
     FENCE = /\A\s*(```|~~~)/
     HEADING = /\A#+\s+(.*?)\s*\z/
     BULLET = /\A(\s*)([-*+])\s+(.*?)\s*\z/
 
-    def initialize(text, label)
+    def initialize(text)
       @rows = text.gsub("\r\n", "\n").tr("\r", "\n").lines
-      @label = label
     end
 
     def size

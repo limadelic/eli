@@ -14,6 +14,7 @@ module Eli
   require_relative 'eli/region'
   require_relative 'eli/bullet'
   require_relative 'eli/document'
+  require_relative 'eli/fault'
   require_relative 'eli/checks/lines'
   require_relative 'eli/checks/bullets'
   require_relative 'eli/lint'

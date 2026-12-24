@@ -1,6 +1,6 @@
 RSpec.describe Eli::Document do
   def size(text)
-    described_class.new(text, 'f').size
+    described_class.new(text).size
   end
 
   it 'counts the rows of a file' do
@@ -23,13 +23,9 @@ RSpec.describe Eli::Document do
     expect(size('')).to eq(0)
   end
 
-  it 'keeps the label' do
-    expect(described_class.new('', '~/f.md').label).to eq('~/f.md')
-  end
-
   describe '#regions' do
     def regions(text)
-      described_class.new(text, 'f').regions
+      described_class.new(text).regions
     end
 
     def texts(text)

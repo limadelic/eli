@@ -57,7 +57,7 @@ module Eli
       end
 
       def fault(region, line, text)
-        "#{@document.label}:#{line} #{[region.name, text].compact.join(' ')}"
+        Fault.new(line, region.name, text)
       end
     end
   end

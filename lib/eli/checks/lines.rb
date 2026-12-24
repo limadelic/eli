@@ -9,7 +9,7 @@ module Eli
       def faults
         return [] if @document.size <= @max
 
-        ["#{@document.label}:#{@max + 1} lines #{@document.size} > #{@max}"]
+        [Fault.new(@max + 1, nil, "lines #{@document.size} > #{@max}")]
       end
     end
   end

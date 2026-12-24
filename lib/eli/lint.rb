@@ -8,7 +8,8 @@ module Eli
     def lines
       raise Error, "no #{@template.file}" unless File.file?(path)
 
-      sorted(faults(Document.new(File.read(path), @template.file)))
+      document = Document.new(File.read(path).scrub)
+      sorted(faults(document)).map { |fault| text(fault) }
     end
 
     private
@@ -18,11 +19,12 @@ module Eli
     end
 
     def sorted(faults)
-      faults.sort_by.with_index { |fault, index| [line(fault), index] }
+      faults.sort_by.with_index { |fault, index| [fault.line, index] }
     end
 
-    def line(fault)
-      fault[/:(\d+) /, 1].to_i
+    def text(fault)
+      place = "#{@template.file}:#{fault.line}"
+      "#{place} #{[fault.region, fault.text].compact.join(' ')}"
     end
 
     def path
