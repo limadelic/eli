@@ -30,7 +30,15 @@ module Eli
 
     def data(path)
       map = YAML.safe_load(path.read)
-      map.is_a?(Hash) ? map : {}
+      return {} if map.nil?
+
+      map.is_a?(Hash) ? map : invalid(path)
+    rescue Psych::Exception
+      invalid(path)
+    end
+
+    def invalid(path)
+      raise Error, "#{path.relative_path_from(@dir)}: invalid yaml"
     end
 
     def list(path)

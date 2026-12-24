@@ -70,4 +70,38 @@ RSpec.describe Eli::Config do
     expect { described_class.new(tree('proj'), home).branches }
       .to raise_error(Eli::Error, '../.eli.yml branches: invalid value [5]')
   end
+
+  it 'raises for a file that is not valid yaml' do
+    write(tree('.eli.yml'), "a: [unclosed\n")
+
+    expect { described_class.new(tree, home).branches }
+      .to raise_error(Eli::Error, '.eli.yml: invalid yaml')
+  end
+
+  it 'raises for a yaml date' do
+    write(tree('.eli.yml'), "branches: 2026-12-24\n")
+
+    expect { described_class.new(tree, home).branches }
+      .to raise_error(Eli::Error, '.eli.yml: invalid yaml')
+  end
+
+  it 'raises for a file that is a list' do
+    write(tree('.eli.yml'), "- sol\n")
+
+    expect { described_class.new(tree, home).branches }
+      .to raise_error(Eli::Error, '.eli.yml: invalid yaml')
+  end
+
+  it 'raises for a file that is plain text' do
+    write(tree('.eli.yml'), "sol\n")
+
+    expect { described_class.new(tree, home).branches }
+      .to raise_error(Eli::Error, '.eli.yml: invalid yaml')
+  end
+
+  it 'is empty for an empty file' do
+    write(tree('.eli.yml'), '')
+
+    expect(described_class.new(tree, home).branches).to eq([])
+  end
 end
