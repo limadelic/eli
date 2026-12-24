@@ -1,0 +1,73 @@
+require 'fileutils'
+require 'tmpdir'
+
+RSpec.describe Eli::Config do
+  around do |example|
+    Dir.mktmpdir do |root|
+      @root = root
+      example.run
+    end
+  end
+
+  def write(path, text)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.write(path, text)
+  end
+
+  def tree(*parts)
+    File.join(@root, *parts)
+  end
+
+  def home
+    tree('home')
+  end
+
+  it 'reads the branches of the nearest file' do
+    write(tree('.eli.yml'), "branches: [sol]\n")
+    write(tree('proj', '.eli.yml'), "branches: [mars]\n")
+
+    expect(described_class.new(tree('proj'), home).branches).to eq(['mars'])
+  end
+
+  it 'reads the branches of a parent file' do
+    write(tree('.eli.yml'), "branches: [sol]\n")
+    FileUtils.mkdir_p(tree('proj'))
+
+    expect(described_class.new(tree('proj'), home).branches).to eq(['sol'])
+  end
+
+  it 'skips a nearer file without the branches key' do
+    write(tree('.eli.yml'), "branches: [sol]\n")
+    write(tree('proj', '.eli.yml'), "moon: 1\n")
+
+    expect(described_class.new(tree('proj'), home).branches).to eq(['sol'])
+  end
+
+  it 'reads the home file when no file in the tree has the key' do
+    write(tree('home', '.claude', 'skills', '.eli.yml'), "branches: [moon]\n")
+    FileUtils.mkdir_p(tree('proj'))
+
+    expect(described_class.new(tree('proj'), home).branches).to eq(['moon'])
+  end
+
+  it 'is empty when no file has the key' do
+    FileUtils.mkdir_p(tree('proj'))
+
+    expect(described_class.new(tree('proj'), home).branches).to eq([])
+  end
+
+  it 'raises for a branches that is not a list' do
+    write(tree('.eli.yml'), "branches: 5\n")
+
+    expect { described_class.new(tree, home).branches }
+      .to raise_error(Eli::Error, '.eli.yml branches: invalid value 5')
+  end
+
+  it 'raises for a list that has a value that is not a string' do
+    write(tree('.eli.yml'), "branches: [5]\n")
+    FileUtils.mkdir_p(tree('proj'))
+
+    expect { described_class.new(tree('proj'), home).branches }
+      .to raise_error(Eli::Error, '../.eli.yml branches: invalid value [5]')
+  end
+end

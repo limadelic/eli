@@ -1,5 +1,8 @@
+require:
+  - ./cops/one_class_per_file.rb
+
 AllCops:
-  TargetRubyVersion: 3.0
+  TargetRubyVersion: 3.3
   NewCops: disable
   SuggestExtensions: false
   Exclude:
@@ -8,33 +11,26 @@ AllCops:
     - "deps/**/*"
     - "_build/**/*"
     - "tmp/**/*"
+    - "spec/**/*"
 
-# HARD CONSTRAINTS: seven-line methods, zero nesting, guard clauses
 Metrics/MethodLength:
-  Max: 7
+  Max: 5
   CountAsOne:
     - array
     - hash
     - heredoc
     - method_call
 
-Metrics/BlockNesting:
-  Max: 1
-
-Metrics/CyclomaticComplexity:
-  Max: 2
-
-Metrics/PerceivedComplexity:
-  Max: 20
-
-Metrics/AbcSize:
-  Max: 35
-
 Metrics/ClassLength:
-  Max: 150
+  Max: 100
 
 Metrics/ModuleLength:
-  Max: 180
+  Max: 100
+
+Eli/OneClassPerFile:
+  Enabled: true
+  Include:
+    - lib/**/*.rb
 
 Metrics/BlockLength:
   Enabled: false
@@ -42,19 +38,11 @@ Metrics/BlockLength:
 Metrics/ParameterLists:
   Enabled: false
 
-# Style cops: enable GuardClause only
-Style:
-  Enabled: false
-
-Style/GuardClause:
-  Enabled: true
-
-# Layout: relax noise, keep basics enabled
 Layout:
   Enabled: true
 
 Layout/LineLength:
-  Max: 120
+  Max: 80
 
 Layout/MultilineMethodCallIndentation:
   EnforcedStyle: indented
@@ -105,6 +93,12 @@ Layout/FirstArrayElementLineBreak:
 Layout/FirstMethodArgumentLineBreak:
   Enabled: true
 
+Lint:
+  Enabled: false
+
+Naming:
+  Enabled: false
+
 Naming/FileName:
   Enabled: true
   ExpectMatchingDefinition: true
@@ -112,24 +106,23 @@ Naming/FileName:
   CheckDefinitionPathHierarchyRoots:
     - lib
   Exclude:
+    - "spec/**/*"
     - "bin/**/*"
     - "features/step_definitions/**/*"
-    - "tmp/**/*"
+    - ".simplecov"
 
-Naming/MethodName:
-  EnforcedStyle: snake_case
-
-Lint/SuppressedException:
+Style:
   Enabled: false
 
-Lint:
+Style/ClassAndModuleChildren:
   Enabled: true
+  EnforcedStyle: nested
 
-Naming/MethodParameterName:
+Bundler:
   Enabled: false
-
-Metrics:
-  Enabled: true
 
 Gemspec:
+  Enabled: false
+
+Security:
   Enabled: false

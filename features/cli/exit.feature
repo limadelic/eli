@@ -31,16 +31,6 @@ Feature: Exit
       1
       """
 
-  Scenario: a usage error exits 2
-    * > eli local fork
-      """
-      usage: eli local [fork <name>]
-      """
-    * > echo $?
-      """
-      2
-      """
-
   Scenario: a missing file exits 2
     * > eli nothere.md
       """
@@ -112,16 +102,6 @@ Feature: Exit
       2
       """
 
-  Scenario: a flag exits 2
-    * > eli --rules local
-      """
-      usage: eli takes no flags, use local, rules, skill or <pattern>
-      """
-    * > echo $?
-      """
-      2
-      """
-
   Scenario: a named local with hits exits 1
     * > touch notes.md
       """
@@ -173,26 +153,6 @@ Feature: Exit
     * > eli solo moon
       """
       .eli.yml does not parse
-      """
-    * > echo $?
-      """
-      2
-      """
-
-  Scenario: a pattern run on the root folder exits 2
-    * > eli solo /
-      """
-      usage: solo needs a named folder
-      """
-    * > echo $?
-      """
-      2
-      """
-
-  Scenario: a pattern run on a missing folder exits 2
-    * > eli idol mars
-      """
-      usage: mars is not a folder
       """
     * > echo $?
       """

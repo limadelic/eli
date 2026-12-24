@@ -1,0 +1,113 @@
+require 'fileutils'
+require 'tmpdir'
+
+RSpec.describe Eli::Lint do
+  let(:home) { Dir.mktmpdir }
+  let(:dir) { Dir.mktmpdir }
+  let(:file) { File.join(home, '.claude', 'CLAUDE.md') }
+
+  after do
+    FileUtils.remove_entry(home)
+    FileUtils.remove_entry(dir)
+  end
+
+  def write(text)
+    FileUtils.mkdir_p(File.dirname(file))
+    File.write(file, text)
+  end
+
+  def template(text)
+    File.write(File.join(dir, 'moon.yml'), text)
+    stub_const('Eli::Template::DIR', dir)
+  end
+
+  it 'gives no lines when the global CLAUDE.md is clean' do
+    write("# Core rules\n")
+
+    expect(described_class.new('global', home).lines).to eq([])
+  end
+
+  it 'gives the lines fault when the global CLAUDE.md is over 200 lines' do
+    write("# Core rules\n" + "x\n" * 200)
+
+    expect(described_class.new('global', home).lines)
+      .to eq(['~/.claude/CLAUDE.md:201 lines 201 > 200'])
+  end
+
+  it 'checks a file with bytes that are not UTF-8' do
+    write("# Core rules\n" + "x\xFF\n" * 200)
+
+    expect(described_class.new('global', home).lines)
+      .to eq(['~/.claude/CLAUDE.md:201 lines 201 > 200'])
+  end
+
+  it 'raises when there is no global CLAUDE.md' do
+    expect { described_class.new('global', home).lines }
+      .to raise_error(Eli::Error, 'no ~/.claude/CLAUDE.md')
+  end
+
+  it 'runs a second template with no new ruby' do
+    template("file: ~/moon.md\nlines: 2\n")
+    File.write(File.join(home, 'moon.md'), "a\nb\nc\n")
+
+    expect(described_class.new('moon', home).lines)
+      .to eq(['~/moon.md:3 lines 3 > 2'])
+  end
+
+  it 'sorts the faults of all checks by line' do
+    template("file: ~/moon.md\nlines: 2\nbullets:\n  mark: \"-\"\n")
+    File.write(File.join(home, 'moon.md'), "# Moon\n* a\nb\nc\n")
+
+    expect(described_class.new('moon', home).lines)
+      .to eq(['~/moon.md:2 Moon mark * is not -', '~/moon.md:3 lines 4 > 2'])
+  end
+
+  it 'checks each region with its own limits and the regions of the template' do
+    template(<<~YAML)
+      file: ~/moon.md
+      bullets:
+        mark: "-"
+        max: 7
+      regions:
+        Mars:
+          required: true
+        Moon:
+          bullets:
+            max: 20
+        Sol:
+    YAML
+    rows = ['# Pluto', '- a', '# Moon', *Array.new(10, '- b'), '# Sol']
+    rows += [*Array.new(7, '- c'), '* d']
+    File.write(File.join(home, 'moon.md'), rows.join("\n") + "\n")
+
+    expect(described_class.new('moon', home).lines).to eq(
+      [
+        '~/moon.md:1 Pluto is not a region',
+        '~/moon.md:1 Mars is missing',
+        '~/moon.md:22 Sol mark * is not -',
+        '~/moon.md:22 Sol bullets 8 > 7'
+      ]
+    )
+  end
+
+  it 'raises for a key that eli does not know, before the file check' do
+    template("file: ~/moon.md\nbogus: 1\n")
+
+    expect { described_class.new('moon', home).lines }
+      .to raise_error(Eli::Error, 'moon.yml bogus: unknown key')
+  end
+
+  it 'checks the bullets of a region when the template has no bullets' do
+    template(<<~YAML)
+      file: ~/moon.md
+      regions:
+        Moon:
+          bullets:
+            max: 2
+    YAML
+    File.write(File.join(home, 'moon.md'), "# Moon\n- a\n- b\n- c\n")
+
+    expect(described_class.new('moon', home).lines)
+      .to eq(['~/moon.md:4 Moon bullets 3 > 2'])
+  end
+end

@@ -1,0 +1,12 @@
+Gem::Specification.new do |spec|
+  spec.name = 'elint'
+  spec.version = '0.0.1'
+  spec.summary = 'An md linter for Claude skills and agents'
+  spec.authors = ['limadelic']
+  spec.homepage = 'https://github.com/limadelic/eli'
+  spec.files = Dir.glob('lib/**/*.{rb,yml}', base: __dir__) + ['bin/eli']
+  spec.bindir = 'bin'
+  spec.executables = ['eli']
+  spec.required_ruby_version = '>= 3.3'
+  spec.metadata['rubygems_mfa_required'] = 'true'
+end

@@ -16,16 +16,18 @@ eli skill <paths>            lint skills
 eli local [paths]            lint locals; with no path, the local of this folder
 eli local fork <name>        lint CLAUDE.local.<name>.md
 eli rules core|fork|local    print the rules of a kind
+eli pr                       check the wip, main and done branches
+eli global                   check the global ~/.claude/CLAUDE.md
 eli <pattern> <folder>...    check folders against a pattern
 ```
 
-eli takes no flags. An argument that starts with `-` is a usage error. A path that starts with `-` is given with `./`, as `./-x.md`. `fork` is a word only right after `local`. Any other first word is a path, or a pattern name.
+eli takes no flags. A path that starts with `-` is given with `./`, as `./-x.md`. `fork` is a word only right after `local`. Any other first word is a path, or a pattern name.
 
 ## Config
 
 eli lints the files you pass. A dir is searched recursively. `SKILL.md` is a skill. A `.md` file directly in an `agents` dir is an agent, for example `.claude/agents/x.md`. `eli <folder>` also reads each `CLAUDE.md`, with only the link check, the bullet marker `-` and a size limit of 200 lines. Other `.md` files are skipped.
 
-Config is a `.eli.yml` file with four keys:
+Config is a `.eli.yml` file with these keys:
 
 ```yaml
 sections: 7
@@ -40,6 +42,7 @@ bullet: "-"
 | `steps`    | top-level items in a section, bullets and paragraphs alike     | 7       |
 | `step`     | characters in one top-level item, a link counts its label only | 255     |
 | `bullet`   | the list marker, `-`, `*` or `+`                               | `"-"`   |
+| `branches` | extra branch names that `eli pr` accepts, a list of texts      | none    |
 
 Each numeric key takes a number N. A count over N is a finding at N. `bullet` takes one marker, `"-"`, `"*"` or `"+"`, and a bullet with another marker is a finding. Any other value is invalid.
 
@@ -62,16 +65,16 @@ Exit codes:
 
 - `0`: clean
 - `1`: a finding
-- `2`: an unknown key (for example `width` or `skill`) or an invalid value (for example `[warn, 2]`). With an invalid value, eli checks no files. A flag (for example `--bogus`) is a usage error, as `usage: eli takes no flags, use local, rules, skill or <pattern>`, and it is checked before the config is read.
+- `2`: an unknown key (for example `width` or `skill`) or an invalid value (for example `[warn, 2]`). With an invalid value, eli checks no files.
 
 ## Local
 
-- `eli local <paths>` and `eli skill <paths>` check each file with its kind of rules. `eli skill` with no path is a usage error, as `usage: skill needs a path`.
+- `eli local <paths>` and `eli skill <paths>` check each file with its kind of rules.
 - With `local`, `CLAUDE.local.<x>.md` gets the fork rules and any other file gets the core rules. `eli skill` gives every file the skill rules.
 - Output is `<file>:<line> <rule> <message>`, sorted by file, then line.
-- Exit codes: `0` clean, `1` a finding, `2` a usage error or no file.
+- Exit codes: `0` clean, `1` a finding, `2` no file.
 - `eli local` checks the local of this folder. Each finding starts with the full path of the file, and a clean file gives `<full path> is clean`. With no local there, it gives `no file <full path>`.
-- `eli local fork <name>` checks `CLAUDE.local.<name>.md` the same way. A missing or bad name is a usage error, as `usage: eli local [fork <name>]`.
+- `eli local fork <name>` checks `CLAUDE.local.<name>.md` the same way.
 - Lines inside code fences are skipped.
 - `eli rules core|fork|local` prints the rules of that kind as plain lines.
 
@@ -120,7 +123,7 @@ A fork `local` path must have `{name}` exactly one time. This is checked when th
 .eli.yml patterns: fork.local must have {name} one time
 ```
 
-A path that starts with `~/` expands to your home dir, in a pattern path only. A folder argument never expands: `eli solo "~/notes"` is a usage error.
+A path that starts with `~/` expands to your home dir, in a pattern path only. A folder argument never expands.
 
 A fork is a row `- <name>: <path>` under `## Locals` in `<folder>/CLAUDE.local.md`. The path must be absolute. `~/` is not expanded in a row.
 
@@ -138,15 +141,16 @@ moon cannot be read
 - `has no row`: a fork local with no row under `## Locals`.
 - `cannot be read`: a folder that cannot be listed.
 
-Usage errors:
+Exit codes: `1` a finding, `2` a config error or a folder that cannot be read.
 
-```
-usage: moon/CLAUDE.md is not a folder
-usage: solo needs a folder
-usage: solo needs a named folder
-```
+## PR
 
-Exit codes: `1` a finding, `2` a usage error, a config error or a folder that cannot be read.
+`eli pr` runs on `wip`, with only `main`, `wip` and `done` as branches.
+
+- A `wip` is at most 100 files and 5000 lines against main. Over the max with no `done` is a finding.
+- A `done` is at most 100 files and 5000 lines against main. `origin/done` is sized when it exists.
+- A `done` has more than 50 files or more than 2000 lines, unless it has no difference from main.
+- `branches` in `.eli.yml` adds names that `eli pr` accepts, for example `branches: [mars, moon]`. A name from `branches` is not sized.
 
 ## JS projects
 

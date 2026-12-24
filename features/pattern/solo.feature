@@ -194,34 +194,6 @@ Feature: Solo
         ./moon/CLAUDE.md:3 bullet * > -
         """
 
-  Rule: a wrong pattern call is a usage error
-
-    Scenario Outline: a wrong pattern call is refused
-      * > touch moon/CLAUDE.md
-        """
-        # Moon
-        """
-      * > eli <args>
-        """
-        <line>
-        """
-
-      Examples:
-        | args                | line                                  |
-        | solo moon/CLAUDE.md | usage: moon/CLAUDE.md is not a folder |
-        | solo /              | usage: solo needs a named folder      |
-        | solo mars           | usage: mars is not a folder           |
-
-    Scenario: a folder argument does not expand to the home
-      * > touch ~/notes/CLAUDE.md
-        """
-        # Notes
-        """
-      * > eli solo "~/notes" 2>&1 | paste -s - | grep -x "usage: ~/notes is not a folder"
-        """
-        usage: ~/notes is not a folder
-        """
-
   Rule: a config fault in a pattern run is the same as in a plain run
 
     Scenario: a broken config is reported

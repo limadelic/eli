@@ -71,6 +71,51 @@ def add_files(name, count)
   git('add', '.')
 end
 
+When(/^> origin done adds (\d+) files$/) do |count|
+  remote = File.join(home, 'origin.git')
+  unless File.exist?(remote)
+    git('init', '-q', '--bare', remote)
+    git('remote', 'add', 'origin', remote)
+    git('push', '-q', 'origin', 'main')
+  end
+  git('checkout', '-qb', 'ahead', 'main')
+  add_files('ahead', count.to_i)
+  git('commit', '-qm', 'ahead')
+  git('push', '-q', 'origin', 'ahead:done')
+  git('fetch', '-q', 'origin')
+  git('checkout', '-q', 'main')
+  git('branch', '-qD', 'ahead')
+end
+
+When(/^> origin has main and done of (\d+) files and (\d+) lines$/) do |count, lines|
+  remote = File.join(home, 'origin.git')
+  git('init', '-q', '--bare', remote)
+  git('remote', 'add', 'origin', remote)
+  git('push', '-q', 'origin', 'wip:main')
+  git('checkout', '-qb', 'ahead', 'wip')
+  add_lines('ahead', count.to_i, lines.to_i)
+  git('commit', '-qm', 'ahead')
+  git('push', '-q', 'origin', 'ahead:done')
+  git('fetch', '-q', 'origin')
+  git('checkout', '-q', 'wip')
+  git('branch', '-qD', 'ahead')
+end
+
+def add_lines(name, count, lines)
+  dir = File.join(workdir, name)
+  FileUtils.mkdir_p(dir)
+  count.times { |i| File.write(File.join(dir, "#{i}.md"), numbered(lines / count + (i < lines % count ? 1 : 0))) }
+  git('add', '.')
+end
+
+def numbered(size)
+  (1..size).map { |n| "#{n}\n" }.join
+end
+
+When(/^> branch (\S+) at main$/) do |name|
+  git('branch', '-q', name, 'main')
+end
+
 When(/^> checkout (\S+)$/) do |name|
   git('checkout', '-q', name)
 end

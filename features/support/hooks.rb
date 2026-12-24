@@ -17,6 +17,10 @@ Before do
   fresh_home
 end
 
+Before('@npm') do
+  Nest.npm_second
+end
+
 After do
   FileUtils.chmod_R('u+rwx', home)
   FileUtils.remove_entry(home)

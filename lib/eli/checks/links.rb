@@ -1,0 +1,47 @@
+require 'uri'
+
+module Eli
+  module Checks
+    class Links
+      SKIP = %r{\A\z|\A[a-z][a-z0-9+.-]*:|\A[/~]}i
+
+      def self.whole?
+        true
+      end
+
+      def self.keys(_value)
+        nil
+      end
+
+      def initialize(document, _rule)
+        @document = document
+      end
+
+      def faults
+        @document.links.filter_map do |link|
+          file = bare(link.target)
+          fault(link, file) if checked?(file) && !exist?(file)
+        end
+      end
+
+      private
+
+      def bare(target)
+        target.sub(/[#?].*\z/, '')
+      end
+
+      def checked?(file)
+        !SKIP.match?(file)
+      end
+
+      def exist?(file)
+        path = URI::DEFAULT_PARSER.unescape(file)
+        File.exist?(File.join(@document.folder, path))
+      end
+
+      def fault(link, file)
+        Fault.new(link.line, link.region, "link #{file} is not there")
+      end
+    end
+  end
+end

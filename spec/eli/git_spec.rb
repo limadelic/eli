@@ -1,0 +1,60 @@
+RSpec.describe Eli::Git do
+  it 'gives the current branch' do
+    allow(Open3).to receive(:capture3)
+      .with('git', '-C', '/moon', 'branch', '--show-current')
+      .and_return(["wip\n", '', nil])
+
+    expect(described_class.new('/moon').branch).to eq('wip')
+  end
+
+  it 'gives an empty name on a detached HEAD' do
+    allow(Open3).to receive(:capture3)
+      .with('git', '-C', '/moon', 'branch', '--show-current')
+      .and_return(["\n", '', nil])
+
+    expect(described_class.new('/moon').branch).to eq('')
+  end
+
+  it 'gives the local branch names' do
+    allow(Open3).to receive(:capture3)
+      .with('git', '-C', '/moon', 'for-each-ref', 'refs/heads',
+            '--format=%(refname:short)')
+      .and_return(["main\nwip\n", '', nil])
+
+    expect(described_class.new('/moon').heads).to eq(%w[main wip])
+  end
+
+  def rev_parse(success)
+    allow(Open3).to receive(:capture3)
+      .with('git', '-C', '/moon', 'rev-parse', '--verify', '--quiet',
+            'refs/remotes/origin/main')
+      .and_return(['', '', instance_double(Process::Status, success?: success)])
+  end
+
+  it 'has a remote ref when rev-parse exits 0' do
+    rev_parse(true)
+
+    expect(described_class.new('/moon').ref?('main')).to be(true)
+  end
+
+  it 'has no remote ref when rev-parse exits 1' do
+    rev_parse(false)
+
+    expect(described_class.new('/moon').ref?('main')).to be(false)
+  end
+
+  it 'has no remote ref with no git on the PATH' do
+    allow(Open3).to receive(:capture3).and_raise(Errno::ENOENT)
+
+    expect(described_class.new('/moon').ref?('main')).to be(false)
+  end
+
+  it 'gives the numstat from base to tip' do
+    allow(Open3).to receive(:capture3)
+      .with('git', '-C', '/moon', 'diff', '--numstat', 'origin/main...wip')
+      .and_return(["3\t0\tmoon.md\n", '', nil])
+
+    expect(described_class.new('/moon').numstat('origin/main', 'wip'))
+      .to eq("3\t0\tmoon.md\n")
+  end
+end

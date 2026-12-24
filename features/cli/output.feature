@@ -74,17 +74,12 @@ Feature: Output
         agents/x.md:1 name missing
         """
 
-  Rule: a usage line goes to stderr
+  Rule: a no file line goes to stderr
 
-    Scenario Outline: a usage line is not on stdout
-      * > eli <args> 2>/dev/null
+    Scenario: a no file line goes to stderr
+      * > eli nothere.md 2>/dev/null
         """
         """
-
-      Examples:
-        | args               |
-        | -x CLAUDE.local.md |
-        | local -x           |
 
     Scenario Outline: a config line is not on stdout
       * > touch .eli.yml

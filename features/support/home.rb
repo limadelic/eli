@@ -13,7 +13,7 @@ module Home
   end
 
   def run_env
-    { 'HOME' => @home_env || home, 'PATH' => search_path }
+    { 'HOME' => @home_env || home, 'PATH' => search_path }.merge(Nest.env)
   end
 
   def search_path

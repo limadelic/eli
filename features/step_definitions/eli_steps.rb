@@ -12,10 +12,19 @@ When(/^> HOME=(\S*) eli(?: (.+))?$/) do |path, args, doc|
 end
 
 When(/^> no git$/) do
+  @path = ruby_path
+end
+
+When(/^> no npm eli$/) do
+  @path = ruby_path
+end
+
+def ruby_path
   dir = File.join(home, 'nodeonly')
   FileUtils.mkdir_p(dir)
   File.symlink(node_bin, File.join(dir, 'node'))
-  @path = [File.join(Nest::PREFIX, 'bin'), dir].join(':')
+  File.symlink(RbConfig.ruby, File.join(dir, 'ruby'))
+  [Nest.bin_path, dir].join(':')
 end
 
 def node_bin
@@ -87,7 +96,7 @@ end
 When(/^> lines (\d+) (.+)$/) do |count, path, *top|
   file = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
   FileUtils.mkdir_p(File.dirname(file))
-  head = (top.first || '# Moon').lines(chomp: true)
+  head = (top.first || '# Core rules').lines(chomp: true)
   File.write(file, "#{(head + [''] * (count.to_i - head.size)).join("\n")}\n")
 end
 
