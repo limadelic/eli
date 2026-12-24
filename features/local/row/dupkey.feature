@@ -1,3 +1,4 @@
+@gem
 Feature: Dupkey
 
   Rule: what a local must pass

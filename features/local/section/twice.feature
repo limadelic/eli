@@ -1,3 +1,4 @@
+@gem
 Feature: Twice
 
   Rule: each section is used one time

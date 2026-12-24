@@ -61,5 +61,8 @@ module Eli
   require_relative 'eli/local/checks/plans'
   require_relative 'eli/local/checks/shape'
   require_relative 'eli/local/scan'
+  require_relative 'eli/local/order'
+  require_relative 'eli/local/walk'
+  require_relative 'eli/local/run'
   require_relative 'eli/cli'
 end

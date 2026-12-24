@@ -1,3 +1,4 @@
+@gem
 Feature: Nohuman
 
   Rule: what a local must pass

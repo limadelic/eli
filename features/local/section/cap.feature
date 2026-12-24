@@ -1,3 +1,4 @@
+@gem
 Feature: Cap
 
   Rule: what shape a local has

@@ -1,3 +1,4 @@
+@gem
 Feature: Fork shape
 
   Rule: a fork local starts with "## Riley"

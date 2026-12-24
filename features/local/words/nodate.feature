@@ -1,3 +1,4 @@
+@gem
 Feature: Nodate
 
   Rule: what a local must pass

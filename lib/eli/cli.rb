@@ -5,6 +5,8 @@ module Eli
     end
 
     def run
+      return Local::Run.new(@argv.drop(1)).code if @argv[0] == 'local'
+
       checks? ? report : Npm.new(@argv).run
     rescue Error => e
       warn e.message

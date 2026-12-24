@@ -1,3 +1,4 @@
+@gem
 Feature: Silo
 
   Rule: which local is checked

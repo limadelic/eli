@@ -8,7 +8,7 @@
 
 <!-- badges-end -->
 
-eli is an md linter. This gem has two checks: `eli global` and `eli pr`. The other commands are in the npm eli: https://github.com/limadelic/eli/blob/main/NPM.md
+eli is an md linter. This gem has three checks: `eli global`, `eli pr` and `eli local`. The other commands are in the npm eli: https://github.com/limadelic/eli/blob/main/NPM.md
 
 ## Install
 
@@ -54,6 +54,22 @@ Add names to `branches` in `.eli.yml`. A name from `branches` is not sized:
 
 ```yaml
 branches: [mars, moon]
+```
+
+## eli local
+
+Checks the session local `CLAUDE.local.md` of the current folder, or the files and folders you name. The forms are `eli local`, `eli local FILE...`, `eli local fork NAME`, `eli local role FILE...` and `eli local gig FILE...`. A folder is walked for its lintable files.
+
+- keys: each ruling is `- <key>: <words>`, and a key has 3 words at most.
+- todo: 10 rows at most, and 200 characters at most per row. The mark is `-`.
+- rules: 50 rows at most, and 200 characters at most per row. The mark is `-`.
+- swears: a row has no swear word of the list.
+- dates: a row has no date.
+
+Sample output, for a file `sol/CLAUDE.local.md` with a ruling that has no colon:
+
+```text
+sol/CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
 ```
 
 ## Exit codes

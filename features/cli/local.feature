@@ -1,3 +1,4 @@
+@gem
 Feature: Local
 
   Rule: eli skill and eli local check paths
