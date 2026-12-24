@@ -22,8 +22,8 @@ Checks the global `~/.claude/CLAUDE.md`.
 
 - lines: 200 at most.
 - bullets: mark `-`, 7 top-level bullets per region at most (20 for one region), 255 characters at most.
-- links: a relative link must be an existing file.
-- regions: each heading is a region of the template; a required region must be there.
+- links: the target of a relative link must exist.
+- regions: each heading is a region of the template. Core rules is required.
 
 Sample output, for a file with a bullet mark `*` and a missing link:
 
