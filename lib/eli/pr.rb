@@ -1,6 +1,7 @@
 module Eli
   class Pr
     NOT_REPO = 'pr/repo is not a git repo'
+    NO_MAIN = 'pr/main is missing'
 
     def self.check(dir)
       new(Git.new(dir)).lines
@@ -11,7 +12,10 @@ module Eli
     end
 
     def lines
-      @git.repo? ? Branch.new(@git).lines : [NOT_REPO]
+      return [NOT_REPO] unless @git.repo?
+      return [NO_MAIN] unless Refs.new(@git).main?
+
+      Branch.new(@git).lines
     end
   end
 end

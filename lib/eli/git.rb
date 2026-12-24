@@ -14,12 +14,27 @@ module Eli
       git('branch', '--show-current').strip
     end
 
+    def heads
+      git('for-each-ref', 'refs/heads', '--format=%(refname:short)')
+        .split("\n")
+    end
+
+    def ref?(name)
+      probe('rev-parse', '--verify', '--quiet', "refs/remotes/origin/#{name}")
+    end
+
     private
 
     def git(*args)
       Open3.capture3('git', '-C', @dir, *args).first
     rescue Errno::ENOENT
       ''
+    end
+
+    def probe(*args)
+      Open3.capture3('git', '-C', @dir, *args).last.success?
+    rescue Errno::ENOENT
+      false
     end
   end
 end

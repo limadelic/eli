@@ -4,5 +4,6 @@ module Eli
   require_relative 'eli/git'
   require_relative 'eli/pr'
   require_relative 'eli/pr/branch'
+  require_relative 'eli/pr/refs'
   require_relative 'eli/cli'
 end
