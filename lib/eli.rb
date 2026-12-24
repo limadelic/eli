@@ -16,6 +16,7 @@ module Eli
   require_relative 'eli/link'
   require_relative 'eli/visible'
   require_relative 'eli/document'
+  require_relative 'eli/link_scan'
   require_relative 'eli/fault'
   require_relative 'eli/checks/lines'
   require_relative 'eli/checks/bullets'

@@ -51,6 +51,18 @@ RSpec.describe Eli::Document do
     it 'keeps the target of a reference definition' do
       expect(links("[x]: b.md\n")).to eq([[1, nil, 'b.md']])
     end
+
+    it 'skips a link inside a code span' do
+      expect(links("`[a](b.md)` [c](d.md)\n")).to eq([[1, nil, 'd.md']])
+    end
+
+    it 'skips a link inside a code span of two backticks' do
+      expect(links("``[a](b.md)`` [c](d.md)\n")).to eq([[1, nil, 'd.md']])
+    end
+
+    it 'keeps a link after a backtick with no closing one' do
+      expect(links("` [a](b.md)\n")).to eq([[1, nil, 'b.md']])
+    end
   end
 
   describe '#regions' do
@@ -143,6 +155,22 @@ RSpec.describe Eli::Document do
 
     it 'keeps a hash that touches the heading name' do
       expect(regions("# C#\n").map(&:name)).to eq(%w[C#])
+    end
+
+    it 'gives no region to a line of only hashes' do
+      expect(regions("#\n- a\n").map(&:name)).to eq([nil])
+    end
+
+    it 'gives no region to a line of hashes and spaces' do
+      expect(regions("# Mars\n##  \n- a\n").map(&:name)).to eq(%w[Mars])
+    end
+
+    it 'ends a bullet at a line of only hashes' do
+      expect(texts("# Mars\n- a\n##\n  b\n")).to eq([['a']])
+    end
+
+    it 'keeps the code spans of a bullet as its text' do
+      expect(texts("# Mars\n- `[a](b.md)` c\n")).to eq([['`[a](b.md)` c']])
     end
   end
 end

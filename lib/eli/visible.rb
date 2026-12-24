@@ -2,6 +2,7 @@ module Eli
   class Visible
     FENCE = /\A\s*(`{3,}|~{3,})/
     CLOSE = /\A\s*(`{3,}|~{3,})\s*\z/
+    BARE = /\A[ #]*\z/
 
     def initialize(rows)
       @rows = rows
@@ -12,7 +13,7 @@ module Eli
       fence = nil
       @rows.each_with_index.map do |row, index|
         before, fence = fence, toggle(fence, row)
-        hidden(before, fence, index) ? "\n" : row
+        hidden(before, fence, index) || bare(row) ? "\n" : row
       end
     end
 
@@ -20,6 +21,10 @@ module Eli
 
     def hidden(before, fence, index)
       before || fence || index < @front
+    end
+
+    def bare(row)
+      BARE.match?(row.chomp)
     end
 
     def toggle(fence, row)

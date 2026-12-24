@@ -5,7 +5,6 @@ module Eli
     RULE = /\A\s*([-*_])(\s*\1){2,}\s*\z/
     TABLE = /\A\s*\|/
     NUMBERED = /\A\s*1[.)]\s/
-    LINK = /(?<!!)\[[^\]]*\]\(([^)\s]*)|\A\s{0,3}\[(?!\^)[^\]]+\]:\s*(\S+)/
 
     attr_reader :folder
 
@@ -23,18 +22,10 @@ module Eli
     end
 
     def links
-      name = nil
-      visible.each_with_index.flat_map do |row, index|
-        name = HEADING.match(row)[1] if HEADING.match?(row)
-        targets(row).map { |target| Link.new(index + 1, name, target) }
-      end
+      LinkScan.new(visible).links
     end
 
     private
-
-    def targets(row)
-      row.scan(LINK).flatten.compact
-    end
 
     def scan
       regions = []
