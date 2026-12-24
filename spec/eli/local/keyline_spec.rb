@@ -1,0 +1,90 @@
+RSpec.describe Eli::Local::Scan do
+  def hits(text, file = 'CLAUDE.local.md', mode: nil)
+    described_class.new(text, file:, mode:).hits.map do |hit|
+      [hit.line, hit.id, hit.text]
+    end
+  end
+
+  def fork(text, mode: nil)
+    hits(text, 'CLAUDE.local.kent.md', mode:)
+  end
+
+  it 'flags a role line in a fork' do
+    expect(fork("## Riley\n- role: idol\n")).to eq(
+      [[2, 'local/role', 'only an idol or core has a role']]
+    )
+  end
+
+  it 'flags a role line in a core' do
+    expect(hits("## Rules\n- role: core\n")).to eq(
+      [[2, 'local/role', 'only an idol or core has a role']]
+    )
+  end
+
+  it 'needs a role line in role mode' do
+    expect(hits("## Rules\n- mars: moon\n", mode: 'role')).to eq(
+      [[1, 'local/role', 'needs a role line']]
+    )
+  end
+
+  it 'leaves a core with a role line in role mode' do
+    expect(hits("## Rules\n- role: core\n", mode: 'role')).to eq([])
+  end
+
+  it 'flags a gig line in a fork' do
+    expect(fork("## Riley\n- gig: sol\n")).to eq(
+      [[2, 'local/gig', 'a fork has no gig']]
+    )
+  end
+
+  it 'needs a gig line in a core in gig mode' do
+    expect(hits("## Rules\n- mars: moon\n", mode: 'gig')).to eq(
+      [[1, 'local/gig', 'needs a gig line']]
+    )
+  end
+
+  it 'leaves a core gig line alone outside gig mode' do
+    expect(hits("## Rules\n- gig: sol\n")).to eq([])
+  end
+
+  it 'flags a fork gig line in gig mode' do
+    expect(fork("## Riley\n- gig: sol\n", mode: 'gig')).to eq(
+      [[2, 'local/gig', 'a fork has no gig']]
+    )
+  end
+
+  it 'flags a locals row that is not a path' do
+    expect(hits("## Locals\n- mars: moon\n")).to eq(
+      [[2, 'local/index', 'row is not a path']]
+    )
+  end
+
+  it 'flags a locals row with no colon' do
+    expect(hits("## Locals\n- mars moon\n")).to eq(
+      [[2, 'local/index', 'row must be "- <fork name>: <abs path>"']]
+    )
+  end
+
+  it 'leaves a locals row with an absolute md path' do
+    expect(hits("## Locals\n- mars: /moon/sol.md\n")).to eq([])
+  end
+
+  it 'flags a fork plan that is not in its folder' do
+    expect(fork("## Riley\n- note: [mars] x\n## Plans\n- mars: moon/sol.md\n")).to eq(
+      [[4, 'local/plans', 'mars is not in plans/kent/']]
+    )
+  end
+
+  it 'flags a fork plan whose file is missing' do
+    expect(fork("## Riley\n- note: [mars] x\n## Plans\n- mars: plans/kent/mars.md\n")).to eq(
+      [[4, 'local/plans', 'mars has no file plans/kent/mars.md']]
+    )
+  end
+
+  it 'flags a used key with no plan' do
+    expect(fork("## Riley\n- note: [sol] x\n## Plans\n- mars: plans/kent/mars.md\n")).to eq(
+      [[2, 'local/plans', '[sol] has no plan'],
+       [4, 'local/plans', 'mars has no file plans/kent/mars.md']]
+    )
+  end
+end

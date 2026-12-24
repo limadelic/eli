@@ -4,7 +4,7 @@ module Eli
       class Swear < Check
         ID = 'local/swear'.freeze
 
-        def initialize(rules)
+        def initialize(rules, *)
           super
           names = rules.swears.map { |name| Regexp.escape(name) }
           @pattern = self.class.word(names.join('|'))

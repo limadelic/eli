@@ -17,8 +17,8 @@ RSpec.describe Eli::Local::Scan do
     expect(hits("## Riley\n- \"mars moon\"\n")).to eq([])
   end
 
-  it 'leaves the rows of locals' do
-    expect(hits("## Locals\n- mars moon\n")).to eq([])
+  it 'leaves the rows of locals that are a fork path' do
+    expect(hits("## Locals\n- mars: /moon/sol.md\n")).to eq([])
   end
 
   it 'flags a key of more than 3 words' do

@@ -24,6 +24,10 @@ module Eli
         end.to_h
       end
 
+      def sections
+        @template.value('sections').keys.map { |title| "## #{title}" }
+      end
+
       def words
         @template.value('key', 'words')
       end
