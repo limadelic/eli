@@ -5,7 +5,7 @@ module Eli
     end
 
     def run
-      ruby? ? report : Npm.new(@argv).run
+      checks? ? report : Npm.new(@argv).run
     rescue Error => e
       warn e.message
       2
@@ -13,8 +13,8 @@ module Eli
 
     private
 
-    def ruby?
-      %w[pr global].include?(@argv[0])
+    def checks?
+      @argv[0] == 'pr' || Template.exist?(@argv[0].to_s)
     end
 
     def report
@@ -24,7 +24,7 @@ module Eli
     end
 
     def check
-      @argv[0] == 'pr' ? Pr.check(Dir.pwd) : Global.check
+      @argv[0] == 'pr' ? Pr.check(Dir.pwd) : Lint.new(@argv[0]).lines
     end
   end
 end

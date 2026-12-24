@@ -10,8 +10,10 @@ module Eli
   require_relative 'eli/pr/diff'
   require_relative 'eli/pr/wip'
   require_relative 'eli/pr/done'
-  require_relative 'eli/global'
-  require_relative 'eli/global/size'
+  require_relative 'eli/template'
+  require_relative 'eli/document'
+  require_relative 'eli/checks/lines'
+  require_relative 'eli/lint'
   require_relative 'eli/npm'
   require_relative 'eli/cli'
 end

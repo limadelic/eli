@@ -1,0 +1,57 @@
+require 'fileutils'
+require 'tmpdir'
+
+RSpec.describe Eli::Lint do
+  let(:home) { Dir.mktmpdir }
+  let(:dir) { Dir.mktmpdir }
+  let(:file) { File.join(home, '.claude', 'CLAUDE.md') }
+
+  after do
+    FileUtils.remove_entry(home)
+    FileUtils.remove_entry(dir)
+  end
+
+  def write(text)
+    FileUtils.mkdir_p(File.dirname(file))
+    File.write(file, text)
+  end
+
+  def template(text)
+    File.write(File.join(dir, 'moon.yml'), text)
+    stub_const('Eli::Template::DIR', dir)
+  end
+
+  it 'gives no lines when the global CLAUDE.md is clean' do
+    write("# Home\n")
+
+    expect(described_class.new('global', home).lines).to eq([])
+  end
+
+  it 'gives the lines fault when the global CLAUDE.md is over 200 lines' do
+    write("x\n" * 201)
+
+    expect(described_class.new('global', home).lines)
+      .to eq(['~/.claude/CLAUDE.md:201 lines 201 > 200'])
+  end
+
+  it 'raises when there is no global CLAUDE.md' do
+    expect { described_class.new('global', home).lines }
+      .to raise_error(Eli::Error, 'no ~/.claude/CLAUDE.md')
+  end
+
+  it 'runs a second template with no new ruby' do
+    template("file: ~/moon.md\nlines: 2\n")
+    File.write(File.join(home, 'moon.md'), "a\nb\nc\n")
+
+    expect(described_class.new('moon', home).lines)
+      .to eq(['~/moon.md:3 lines 3 > 2'])
+  end
+
+  it 'raises for a check that eli does not have' do
+    template("file: ~/moon.md\nbogus: 1\n")
+    File.write(File.join(home, 'moon.md'), "a\n")
+
+    expect { described_class.new('moon', home).lines }
+      .to raise_error(Eli::Error, 'no check bogus')
+  end
+end

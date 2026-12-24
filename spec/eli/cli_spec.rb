@@ -38,6 +38,13 @@ RSpec.describe Eli::CLI do
     expect(described_class.new(%w[SKILL.md]).run).to eq(4)
   end
 
+  it 'hands a word with a slash to the npm eli' do
+    npm = instance_double(Eli::Npm, run: 6)
+    allow(Eli::Npm).to receive(:new).with(%w[../global]).and_return(npm)
+
+    expect(described_class.new(%w[../global]).run).to eq(6)
+  end
+
   it 'hands no word, a bare rules and an unknown rules kind to the npm eli' do
     [[], %w[rules], %w[rules bogus]].each do |argv|
       npm = instance_double(Eli::Npm, run: 5)
@@ -59,15 +66,17 @@ RSpec.describe Eli::CLI do
   end
 
   it 'prints the global lines and returns 1' do
-    allow(Eli::Global).to receive(:check).and_return(['~/.claude/CLAUDE.md:201 size 201 > 200'])
+    lint = instance_double(Eli::Lint, lines: ['~/.claude/CLAUDE.md:201 lines 201 > 200'])
+    allow(Eli::Lint).to receive(:new).with('global').and_return(lint)
     cli = described_class.new(%w[global])
 
     expect { expect(cli.run).to eq(1) }
-      .to output("~/.claude/CLAUDE.md:201 size 201 > 200\n").to_stdout
+      .to output("~/.claude/CLAUDE.md:201 lines 201 > 200\n").to_stdout
   end
 
   it 'prints nothing and returns 0 when global is clean' do
-    allow(Eli::Global).to receive(:check).and_return([])
+    lint = instance_double(Eli::Lint, lines: [])
+    allow(Eli::Lint).to receive(:new).with('global').and_return(lint)
     cli = described_class.new(%w[global])
 
     expect(Eli::Npm).not_to receive(:new)
@@ -75,8 +84,9 @@ RSpec.describe Eli::CLI do
   end
 
   it 'prints a missing global CLAUDE.md to stderr and returns 2' do
-    allow(Eli::Global).to receive(:check)
-      .and_raise(Eli::Error, 'no ~/.claude/CLAUDE.md')
+    lint = instance_double(Eli::Lint)
+    allow(lint).to receive(:lines).and_raise(Eli::Error, 'no ~/.claude/CLAUDE.md')
+    allow(Eli::Lint).to receive(:new).with('global').and_return(lint)
     cli = described_class.new(%w[global])
 
     expect { expect(cli.run).to eq(2) }

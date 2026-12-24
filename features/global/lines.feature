@@ -1,5 +1,5 @@
 @gem
-Feature: Global size
+Feature: Global lines
 
   Rule: the global CLAUDE.md has 200 lines at most
 
@@ -7,7 +7,7 @@ Feature: Global size
       * > lines 201 ~/.claude/CLAUDE.md
       * > eli global
         """
-        ~/.claude/CLAUDE.md:201 size 201 > 200
+        ~/.claude/CLAUDE.md:201 lines 201 > 200
         """
 
     Scenario: a global CLAUDE.md of 200 lines is clean
@@ -27,5 +27,5 @@ Feature: Global size
       * > lines 201 ~/.claude/CLAUDE.md
       * > eli global
         """
-        ~/.claude/CLAUDE.md:201 size 201 > 200
+        ~/.claude/CLAUDE.md:201 lines 201 > 200
         """
