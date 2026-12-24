@@ -182,6 +182,14 @@ Feature: PR
         """
         """
 
+    Scenario: a done of 18 files and 225 lines on origin is sized in CI
+      * > repo only wip
+      * > origin has main and done of 18 files and 225 lines
+      * > eli pr
+        """
+        pr/size done has 18 files and 225 lines, min is over 50 files or over 2000 lines
+        """
+
   Rule: eli pr needs a main branch to size against
 
     Scenario: a repo with only wip is reported
