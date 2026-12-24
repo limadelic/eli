@@ -1,2 +1,6 @@
 file: ~/.claude/CLAUDE.md
 lines: 200
+bullets:
+  mark: "-"
+  max: 7
+  chars: 255

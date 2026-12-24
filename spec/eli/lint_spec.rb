@@ -47,6 +47,14 @@ RSpec.describe Eli::Lint do
       .to eq(['~/moon.md:3 lines 3 > 2'])
   end
 
+  it 'sorts the faults of all checks by line' do
+    template("file: ~/moon.md\nlines: 2\nbullets:\n  mark: \"-\"\n")
+    File.write(File.join(home, 'moon.md'), "# Moon\n* a\nb\nc\n")
+
+    expect(described_class.new('moon', home).lines)
+      .to eq(['~/moon.md:2 Moon mark * is not -', '~/moon.md:3 lines 4 > 2'])
+  end
+
   it 'raises for a check that eli does not have' do
     template("file: ~/moon.md\nbogus: 1\n")
     File.write(File.join(home, 'moon.md'), "a\n")

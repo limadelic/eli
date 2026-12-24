@@ -16,6 +16,9 @@ RSpec.describe Eli::Template do
     template = described_class.new('global')
 
     expect(template.file).to eq('~/.claude/CLAUDE.md')
-    expect(template.checks).to eq('lines' => 200)
+    expect(template.checks).to eq(
+      'lines' => 200,
+      'bullets' => { 'mark' => '-', 'max' => 7, 'chars' => 255 }
+    )
   end
 end
