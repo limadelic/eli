@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'English'
 require 'fileutils'
 
 module Nest
@@ -7,9 +8,48 @@ module Nest
   TMP = File.join(ROOT, 'tmp')
   PREFIX = File.join(TMP, 'eli')
   GEMS = File.join(TMP, 'elint')
+  GEM_BIN = File.join(GEMS, 'bin')
+  NPM_BIN = File.join(PREFIX, 'bin')
+  RUN_ENV = {
+    'GEM_HOME' => GEMS,
+    'GEM_PATH' => GEMS,
+    'RUBYOPT' => nil,
+    'BUNDLER_SETUP' => nil,
+    'BUNDLER_VERSION' => nil,
+    'BUNDLE_GEMFILE' => nil,
+    'BUNDLE_LOCKFILE' => nil,
+    'BUNDLE_BIN_PATH' => nil
+  }.freeze
 
   def self.gem!
-    @mode = :gem
+    @bins = [GEM_BIN]
+    build_gem
+  end
+
+  def self.npm!
+    @bins = [NPM_BIN]
+    stage_npm
+  end
+
+  def self.both!
+    @bins = [GEM_BIN, NPM_BIN]
+    build_gem
+    stage_npm
+  end
+
+  def self.bin_path
+    @bins.first
+  end
+
+  def self.path(base)
+    [*@bins, base].join(':')
+  end
+
+  def self.env
+    RUN_ENV
+  end
+
+  def self.build_gem
     return if @gem
 
     FileUtils.mkdir_p(TMP)
@@ -17,8 +57,7 @@ module Nest
     @gem = true
   end
 
-  def self.npm!
-    @mode = :npm
+  def self.stage_npm
     return if @npm
 
     FileUtils.mkdir_p(TMP)
@@ -26,36 +65,17 @@ module Nest
     @npm = true
   end
 
-  def self.path(base)
-    "#{bin_path}:#{base}"
-  end
-
-  def self.bin_path
-    File.join(@mode == :gem ? GEMS : PREFIX, 'bin')
-  end
-
-  def self.env
-    return {} unless @mode == :gem
-
-    {
-      'GEM_PATH' => GEMS,
-      'RUBYOPT' => nil,
-      'BUNDLE_GEMFILE' => nil,
-      'BUNDLE_BIN_PATH' => nil
-    }
-  end
-
   def self.build
     gem = File.join(TMP, 'elint.gem')
-    ok = system('gem', 'build', 'elint.gemspec', '--output', gem, chdir: ROOT)
+    ok = system(env, 'gem', 'build', 'elint.gemspec', '--output', gem, chdir: ROOT)
     raise 'gem build failed' unless ok
 
     gem
   end
 
   def self.install(gem)
-    dirs = ['--install-dir', GEMS, '--bindir', bin_path]
-    ok = system('gem', 'install', '--local', '--no-document', *dirs, gem)
+    dirs = ['--install-dir', GEMS, '--bindir', GEM_BIN]
+    ok = system(env, 'gem', 'install', '--local', '--no-document', *dirs, gem)
     raise 'gem install failed' unless ok
   end
 

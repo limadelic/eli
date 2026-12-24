@@ -13,8 +13,12 @@ Before do
   fresh_home
 end
 
-Before('@gem or @npm') do
+Before('@gem') do
   Nest.gem!
+end
+
+Before('@npm') do
+  Nest.both!
 end
 
 Before('not @gem and not @npm') do
