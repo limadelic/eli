@@ -1,29 +1,31 @@
 RSpec.describe Eli::Pr do
+  let(:config) { instance_double(Eli::Config, branches: []) }
+
   it 'says the dir is not a git repo' do
     git = instance_double(Eli::Git, repo?: false)
 
-    expect(described_class.new(git).lines)
+    expect(described_class.new(git, config).lines)
       .to eq(['pr/repo is not a git repo'])
   end
 
   it 'says main is missing with no main and no branch line' do
     git = instance_double(Eli::Git, repo?: true, heads: %w[moon], ref?: false)
 
-    expect(described_class.new(git).lines).to eq(['pr/main is missing'])
+    expect(described_class.new(git, config).lines).to eq(['pr/main is missing'])
   end
 
   it 'is clean in a git repo on wip' do
     git = instance_double(Eli::Git, repo?: true, branch: 'wip',
                           heads: %w[main wip], ref?: false)
 
-    expect(described_class.new(git).lines).to eq([])
+    expect(described_class.new(git, config).lines).to eq([])
   end
 
   it 'gives the branch line in a git repo off wip' do
     git = instance_double(Eli::Git, repo?: true, branch: 'moon',
                           heads: %w[main moon], ref?: false)
 
-    expect(described_class.new(git).lines)
+    expect(described_class.new(git, config).lines)
       .to eq(['pr/branch is moon, use wip',
               'pr/branches moon is not main, wip or done'])
   end
@@ -32,7 +34,7 @@ RSpec.describe Eli::Pr do
     git = instance_double(Eli::Git, repo?: true, branch: 'wip',
                           heads: %w[main wip moon], ref?: false)
 
-    expect(described_class.new(git).lines)
+    expect(described_class.new(git, config).lines)
       .to eq(['pr/branches moon is not main, wip or done'])
   end
 
@@ -40,14 +42,41 @@ RSpec.describe Eli::Pr do
     git = instance_double(Eli::Git, repo?: true, branch: 'moon',
                           heads: %w[main moon sol], ref?: false)
 
-    expect(described_class.new(git).lines)
+    expect(described_class.new(git, config).lines)
       .to eq(['pr/branch is moon, use wip',
               'pr/branches moon, sol is not main, wip or done'])
   end
 
-  it 'checks a dir through Git' do
+  it 'allows the branches named in the config' do
+    git = instance_double(Eli::Git, repo?: true, branch: 'wip',
+                          heads: %w[main wip mars], ref?: false)
+    config = instance_double(Eli::Config, branches: %w[mars])
+
+    expect(described_class.new(git, config).lines).to eq([])
+  end
+
+  it 'lists the config branches in the stray line' do
+    git = instance_double(Eli::Git, repo?: true, branch: 'wip',
+                          heads: %w[main wip moon], ref?: false)
+    config = instance_double(Eli::Config, branches: %w[mars])
+
+    expect(described_class.new(git, config).lines)
+      .to eq(['pr/branches moon is not main, wip, done or mars'])
+  end
+
+  it 'stops on an invalid config before any git check' do
+    git = instance_double(Eli::Git)
+    config = instance_double(Eli::Config)
+    allow(config).to receive(:branches).and_raise(Eli::Error, 'bad')
+
+    expect { described_class.new(git, config).lines }
+      .to raise_error(Eli::Error, 'bad')
+  end
+
+  it 'checks a dir through Git and Config' do
     git = instance_double(Eli::Git, repo?: false)
     allow(Eli::Git).to receive(:new).with('/moon').and_return(git)
+    allow(Eli::Config).to receive(:new).with('/moon').and_return(config)
 
     expect(described_class.check('/moon'))
       .to eq(['pr/repo is not a git repo'])

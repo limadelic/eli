@@ -3,8 +3,9 @@ module Eli
     class Strays
       ALLOWED = %w[main wip done]
 
-      def initialize(names)
+      def initialize(names, extra)
         @names = names
+        @extra = extra
       end
 
       def lines
@@ -16,11 +17,15 @@ module Eli
       private
 
       def bad
-        @names - ALLOWED
+        @names - allowed
+      end
+
+      def allowed
+        ALLOWED + @extra
       end
 
       def list
-        "#{ALLOWED[0...-1].join(', ')} or #{ALLOWED.last}"
+        "#{allowed[0...-1].join(', ')} or #{allowed.last}"
       end
     end
   end

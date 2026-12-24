@@ -1,0 +1,48 @@
+require 'json'
+require 'pathname'
+require 'yaml'
+
+module Eli
+  class Config
+    FILE = '.eli.yml'
+    KEY = 'branches'
+
+    def initialize(dir, home = Dir.home)
+      @dir = Pathname.new(dir).expand_path
+      @home = Pathname.new(home)
+    end
+
+    def branches
+      path = files.select(&:file?).find { |file| key?(file) }
+      path ? list(path) : []
+    end
+
+    private
+
+    def files
+      up = @dir.ascend.map { |dir| dir + FILE }
+      up + [@home.join('.claude', 'skills', FILE)]
+    end
+
+    def key?(path)
+      data(path).key?(KEY)
+    end
+
+    def data(path)
+      map = YAML.safe_load(path.read)
+      map.is_a?(Hash) ? map : {}
+    end
+
+    def list(path)
+      value = data(path)[KEY]
+      return value if strings?(value)
+
+      where = path.relative_path_from(@dir)
+      raise Error, "#{where} #{KEY}: invalid value #{value.to_json}"
+    end
+
+    def strings?(value)
+      value.is_a?(Array) && value.all? { |item| item.is_a?(String) }
+    end
+  end
+end

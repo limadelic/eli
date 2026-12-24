@@ -8,6 +8,9 @@ module Eli
 
     def run
       send(TABLE.fetch(@argv[0]))
+    rescue Error => e
+      warn e.message
+      2
     end
 
     private
