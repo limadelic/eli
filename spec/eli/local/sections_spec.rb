@@ -6,7 +6,7 @@ RSpec.describe Eli::Local::Scan do
   end
 
   def fork(text, mode: nil)
-    hits(text, 'CLAUDE.local.kent.md', mode:)
+    hits(text, 'CLAUDE.local.moon.md', mode:)
   end
 
   it 'leaves a core in its order' do
@@ -64,7 +64,7 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'flags a fork heading that is not a section' do
-    expect(fork("## Riley\n- kent: /x/mars.md\n## Mars\n")).to eq(
+    expect(fork("## Riley\n- moon: /x/mars.md\n## Mars\n")).to eq(
       [[3, 'local/shape', '"## Mars" is not a section, use ' \
        '"## Riley", "## Todo" or "## Rules"']]
     )

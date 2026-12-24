@@ -13,7 +13,7 @@ module Eli
     end
 
     def branches
-      path = files.select(&:file?).find { |file| key?(file) }
+      path = files.select(&:exist?).find { |file| key?(file) }
       path ? list(path) : []
     end
 
@@ -29,12 +29,18 @@ module Eli
     end
 
     def data(path)
-      map = YAML.safe_load(path.read)
+      map = YAML.safe_load(text(path))
       return {} if map.nil?
 
       map.is_a?(Hash) ? map : invalid(path)
     rescue Psych::Exception
       invalid(path)
+    end
+
+    def text(path)
+      path.read
+    rescue SystemCallError
+      raise Error, "#{path.relative_path_from(@dir)} cannot be read"
     end
 
     def invalid(path)

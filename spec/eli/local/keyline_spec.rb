@@ -6,7 +6,7 @@ RSpec.describe Eli::Local::Scan do
   end
 
   def fork(text, mode: nil)
-    hits(text, 'CLAUDE.local.kent.md', mode:)
+    hits(text, 'CLAUDE.local.moon.md', mode:)
   end
 
   it 'flags a role line in a fork' do
@@ -71,20 +71,20 @@ RSpec.describe Eli::Local::Scan do
 
   it 'flags a fork plan that is not in its folder' do
     expect(fork("## Riley\n- note: [mars] x\n## Plans\n- mars: moon/sol.md\n")).to eq(
-      [[4, 'local/plans', 'mars is not in plans/kent/']]
+      [[4, 'local/plans', 'mars is not in plans/moon/']]
     )
   end
 
   it 'flags a fork plan whose file is missing' do
-    expect(fork("## Riley\n- note: [mars] x\n## Plans\n- mars: plans/kent/mars.md\n")).to eq(
-      [[4, 'local/plans', 'mars has no file plans/kent/mars.md']]
+    expect(fork("## Riley\n- note: [mars] x\n## Plans\n- mars: plans/moon/mars.md\n")).to eq(
+      [[4, 'local/plans', 'mars has no file plans/moon/mars.md']]
     )
   end
 
   it 'flags a used key with no plan' do
-    expect(fork("## Riley\n- note: [sol] x\n## Plans\n- mars: plans/kent/mars.md\n")).to eq(
+    expect(fork("## Riley\n- note: [sol] x\n## Plans\n- mars: plans/moon/mars.md\n")).to eq(
       [[2, 'local/plans', '[sol] has no plan'],
-       [4, 'local/plans', 'mars has no file plans/kent/mars.md']]
+       [4, 'local/plans', 'mars has no file plans/moon/mars.md']]
     )
   end
 end

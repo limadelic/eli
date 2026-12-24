@@ -14,4 +14,12 @@ RSpec.describe Eli::Local::Order do
   it 'sorts a punctuation mark before a digit and a letter' do
     expect(sorted(%w[a1 a-b ab])).to eq(%w[a-b a1 ab])
   end
+
+  it 'sorts an accented letter next to its base letter' do
+    expect(sorted(%w[f é e])).to eq(%w[e é f])
+  end
+
+  it 'sorts an emoji after punctuation and before digits' do
+    expect(sorted(%w[1 😀 -])).to eq(%w[- 😀 1])
+  end
 end
