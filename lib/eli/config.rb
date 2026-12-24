@@ -19,10 +19,25 @@ module Eli
 
     def section(name)
       path = @dir + FILE
-      path.file? ? data(path).fetch(name, {}) : {}
+      path.file? ? tidy(data(path).fetch(name, {})) : {}
     end
 
     private
+
+    def tidy(section)
+      return {} if section.nil?
+      return section unless section.is_a?(Hash) && section.key?('regions')
+
+      regions(section)
+    end
+
+    def regions(section)
+      value = section['regions']
+      return section.except('regions') if value.nil?
+
+      text = value.is_a?(Hash) ? value.transform_keys(&:to_s) : value
+      section.merge('regions' => text)
+    end
 
     def files
       up = @dir.ascend.map { |dir| dir + FILE }

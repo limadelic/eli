@@ -138,4 +138,30 @@ RSpec.describe Eli::Config do
     expect { described_class.new(tree, home).section('global') }
       .to raise_error(Eli::Error, '.eli.yml: invalid yaml')
   end
+
+  it 'reads the names of regions as text' do
+    write(tree('.eli.yml'), "global:\n  regions:\n    1:\n    true:\n")
+
+    expect(described_class.new(tree, home).section('global'))
+      .to eq('regions' => { '1' => nil, 'true' => nil })
+  end
+
+  it 'is empty for an empty global' do
+    write(tree('.eli.yml'), "global:\n")
+
+    expect(described_class.new(tree, home).section('global')).to eq({})
+  end
+
+  it 'has no regions key for empty regions' do
+    write(tree('.eli.yml'), "global:\n  regions:\n")
+
+    expect(described_class.new(tree, home).section('global')).to eq({})
+  end
+
+  it 'keeps regions that is not a map for the template to refuse' do
+    write(tree('.eli.yml'), "global:\n  regions: 5\n")
+
+    expect(described_class.new(tree, home).section('global'))
+      .to eq('regions' => 5)
+  end
 end

@@ -223,6 +223,69 @@ Feature: Global strict
         .eli.yml global: wants a map
         """
 
+    Scenario: a region named by a number or a true is text
+      * > touch ~/.claude/.eli.yml
+        """
+        global:
+          regions:
+            1:
+            true:
+        """
+      * > touch ~/.claude/CLAUDE.md
+        """
+        # 1
+        # true
+        """
+      * > eli global
+        """
+        """
+
+    Scenario: an empty global is no overrides
+      * > touch ~/.claude/.eli.yml
+        """
+        global:
+        """
+      * > touch ~/.claude/CLAUDE.md
+        """
+        # Sol
+        """
+      * > eli global
+        """
+        """
+
+    Scenario: empty regions is no regions rule
+      * > touch ~/.claude/.eli.yml
+        """
+        global:
+          regions:
+        """
+      * > touch ~/.claude/CLAUDE.md
+        """
+        # Sol
+        """
+      * > eli global
+        """
+        """
+
+    Scenario: regions that is a number is an error
+      * > touch ~/.claude/.eli.yml
+        """
+        global:
+          regions: 5
+        """
+      * > touch ~/.claude/CLAUDE.md
+        """
+        # Sol
+        """
+      * > eli global
+        """
+        .eli.yml global.regions: wants a map
+        """
+      * > echo $?
+        """
+        2
+        """
+
     Scenario: a broken .eli.yml is an error
       * > touch ~/.claude/.eli.yml
         """
