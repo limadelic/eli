@@ -1,5 +1,7 @@
 # eli
 
+<a href="https://github.com/orgs/limadelic/projects/1?filterQuery=label%3A%22%F0%9F%8D%8B+eli%22"><img align="left" alt="board" src="https://img.shields.io/badge/board-eli-blue?logo=github"></a>
+
 <!-- badges-start -->
 
 [![cukes](https://img.shields.io/endpoint?url=https%3A%2F%2Flimadelic.github.io%2Feli%2Fmain%2Fcukes%2Fbadge.json&cacheSeconds=60&v=50633351842)](https://limadelic.github.io/eli/main/cukes/report.html)
