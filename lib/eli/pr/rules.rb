@@ -2,8 +2,8 @@ module Eli
   class Pr
     class Rules
       def self.keys(_data)
-        size = { 'files' => nil, 'lines' => nil }
-        { 'branches' => nil, 'done' => { 'min' => size, 'max' => size } }
+        size = { 'files' => :number, 'lines' => :number }
+        { 'branches' => :list, 'done' => { 'min' => size, 'max' => size } }
       end
 
       def initialize(template = Template.new('pr', Rules))

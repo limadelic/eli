@@ -6,7 +6,7 @@ module Eli
       end
 
       def self.keys(_value)
-        %w[mark max chars].to_h { |key| [key, nil] }
+        { 'mark' => :text, 'max' => :number, 'chars' => :number }
       end
 
       def initialize(region, rules)
