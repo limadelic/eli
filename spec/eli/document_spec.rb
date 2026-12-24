@@ -76,5 +76,35 @@ RSpec.describe Eli::Document do
       text = "# Mars\n```\n# x\n- a\n```\n~~~\n* b\n~~~\n- c\n"
       expect(texts(text)).to eq([['c']])
     end
+
+    it 'closes a fence only with the same mark, at least as long' do
+      text = "# Sol\n````\n```\n- a\n```\n````\n- b\n"
+      bullets = regions(text).first.bullets
+      expect([bullets.map(&:text), bullets.map(&:line)]).to eq([['b'], [7]])
+    end
+
+    it 'ends a bullet at a horizontal rule and is no bullet' do
+      ['* * *', '- - -', '---', '***', '___'].each do |rule|
+        expect(texts("# Mars\n- a\n#{rule}\nb\n")).to eq([['a']])
+      end
+    end
+
+    it 'ends a bullet at a table row' do
+      expect(texts("# Sol\n- a\n| x | y |\n- b\n")).to eq([%w[a b]])
+    end
+
+    it 'ends a bullet at a numbered item' do
+      ['1. x', '2) y'].each do |item|
+        expect(texts("# Sol\n- a\n#{item}\n- b\n")).to eq([%w[a b]])
+      end
+    end
+
+    it 'drops the closing hashes of a heading' do
+      expect(regions("# Mars #\n").map(&:name)).to eq(%w[Mars])
+    end
+
+    it 'keeps a hash that touches the heading name' do
+      expect(regions("# C#\n").map(&:name)).to eq(%w[C#])
+    end
   end
 end

@@ -13,6 +13,7 @@ module Eli
   require_relative 'eli/template'
   require_relative 'eli/region'
   require_relative 'eli/bullet'
+  require_relative 'eli/visible'
   require_relative 'eli/document'
   require_relative 'eli/fault'
   require_relative 'eli/checks/lines'

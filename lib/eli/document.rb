@@ -1,8 +1,10 @@
 module Eli
   class Document
-    FENCE = /\A\s*(```|~~~)/
-    HEADING = /\A#+\s+(.*?)\s*\z/
+    HEADING = /\A#+\s+(.*?)(\s+#+)?\s*\z/
     BULLET = /\A(\s*)([-*+])\s+(.*?)\s*\z/
+    RULE = /\A\s*([-*_])(\s*\1){2,}\s*\z/
+    TABLE = /\A\s*\|/
+    NUMBERED = /\A\s*\d+[.)]\s/
 
     def initialize(text)
       @rows = text.gsub("\r\n", "\n").tr("\r", "\n").lines
@@ -28,9 +30,14 @@ module Eli
 
     def take(regions, open, row, number)
       return start(regions, row) if HEADING.match?(row)
+      return nil if breaks?(row)
       return add(regions, row, number) if BULLET.match?(row)
 
       continue(open, row.strip)
+    end
+
+    def breaks?(row)
+      RULE.match?(row) || TABLE.match?(row) || NUMBERED.match?(row)
     end
 
     def start(regions, row)
@@ -58,25 +65,7 @@ module Eli
     end
 
     def visible
-      fence = nil
-      @rows.each_with_index.map do |row, index|
-        before, fence = fence, toggle(fence, row)
-        before || fence || index < front ? "\n" : row
-      end
-    end
-
-    def toggle(fence, row)
-      mark = row[FENCE, 1]
-      return mark if fence.nil?
-
-      fence == mark ? nil : fence
-    end
-
-    def front
-      @front ||= begin
-        rest = @rows.drop(1).index { |row| row.chomp == '---' }
-        @rows.first&.chomp == '---' && rest ? rest + 2 : 0
-      end
+      Visible.new(@rows).rows
     end
   end
 end
