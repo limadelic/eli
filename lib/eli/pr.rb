@@ -15,9 +15,24 @@ module Eli
     def lines
       extra = @config.branches
       return [NOT_REPO] unless @git.repo?
-      return [NO_MAIN] unless Refs.new(@git).main?
+      return [NO_MAIN] unless refs.main?
 
-      Branch.new(@git).lines + Strays.new(Refs.new(@git).names, extra).lines
+      Branch.new(@git).lines + Strays.new(refs.names, extra).lines + sizes
+    end
+
+    private
+
+    def refs
+      Refs.new(@git)
+    end
+
+    def sizes
+      names = refs.names
+      Wip.new(names, diff('wip')).lines + Done.new(names, diff('done')).lines
+    end
+
+    def diff(name)
+      Diff.new(@git.numstat(refs.base, refs.tip(name)))
     end
   end
 end

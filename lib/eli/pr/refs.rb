@@ -13,6 +13,14 @@ module Eli
         names.include?('main') || @git.ref?('main')
       end
 
+      def base
+        @git.ref?('main') ? 'origin/main' : 'main'
+      end
+
+      def tip(name)
+        name == 'done' && @git.ref?('done') ? 'origin/done' : name
+      end
+
       private
 
       def done

@@ -48,4 +48,13 @@ RSpec.describe Eli::Git do
 
     expect(described_class.new('/moon').ref?('main')).to be(false)
   end
+
+  it 'gives the numstat from base to tip' do
+    allow(Open3).to receive(:capture3)
+      .with('git', '-C', '/moon', 'diff', '--numstat', 'origin/main...wip')
+      .and_return(["3\t0\tmoon.md\n", '', nil])
+
+    expect(described_class.new('/moon').numstat('origin/main', 'wip'))
+      .to eq("3\t0\tmoon.md\n")
+  end
 end

@@ -36,4 +36,35 @@ RSpec.describe Eli::Pr::Refs do
 
     expect(described_class.new(git).names).to eq(%w[done main wip])
   end
+
+  it 'bases on origin main when origin has it' do
+    git = instance_double(Eli::Git, ref?: true)
+
+    expect(described_class.new(git).base).to eq('origin/main')
+  end
+
+  it 'bases on local main when origin has no main' do
+    git = instance_double(Eli::Git, ref?: false)
+
+    expect(described_class.new(git).base).to eq('main')
+  end
+
+  it 'tips done at origin done when origin has it' do
+    git = instance_double(Eli::Git)
+    allow(git).to receive(:ref?).with('done').and_return(true)
+
+    expect(described_class.new(git).tip('done')).to eq('origin/done')
+  end
+
+  it 'tips done at local done when origin has no done' do
+    git = instance_double(Eli::Git, ref?: false)
+
+    expect(described_class.new(git).tip('done')).to eq('done')
+  end
+
+  it 'tips wip at local wip even when origin has wip' do
+    git = instance_double(Eli::Git, ref?: true)
+
+    expect(described_class.new(git).tip('wip')).to eq('wip')
+  end
 end

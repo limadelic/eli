@@ -23,6 +23,10 @@ module Eli
       probe('rev-parse', '--verify', '--quiet', "refs/remotes/origin/#{name}")
     end
 
+    def numstat(base, tip)
+      git('diff', '--numstat', "#{base}...#{tip}")
+    end
+
     private
 
     def git(*args)
