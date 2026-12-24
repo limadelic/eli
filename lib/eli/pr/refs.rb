@@ -5,8 +5,18 @@ module Eli
         @git = git
       end
 
+      def names
+        (@git.heads + done).uniq
+      end
+
       def main?
-        @git.heads.include?('main') || @git.ref?('main')
+        names.include?('main') || @git.ref?('main')
+      end
+
+      private
+
+      def done
+        @git.ref?('done') ? ['done'] : []
       end
     end
   end

@@ -15,7 +15,7 @@ module Eli
       return [NOT_REPO] unless @git.repo?
       return [NO_MAIN] unless Refs.new(@git).main?
 
-      Branch.new(@git).lines
+      Branch.new(@git).lines + Strays.new(Refs.new(@git).names).lines
     end
   end
 end
