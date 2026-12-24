@@ -5,9 +5,13 @@ module Eli
     RULE = /\A\s*([-*_])(\s*\1){2,}\s*\z/
     TABLE = /\A\s*\|/
     NUMBERED = /\A\s*1[.)]\s/
+    LINK = /(?<!!)\[[^\]]*\]\(([^)\s]*)|\A\s{0,3}\[(?!\^)[^\]]+\]:\s*(\S+)/
 
-    def initialize(text)
+    attr_reader :folder
+
+    def initialize(text, folder = nil)
       @rows = text.gsub("\r\n", "\n").tr("\r", "\n").lines
+      @folder = folder
     end
 
     def size
@@ -18,7 +22,19 @@ module Eli
       @regions ||= scan
     end
 
+    def links
+      name = nil
+      visible.each_with_index.flat_map do |row, index|
+        name = HEADING.match(row)[1] if HEADING.match?(row)
+        targets(row).map { |target| Link.new(index + 1, name, target) }
+      end
+    end
+
     private
+
+    def targets(row)
+      row.scan(LINK).flatten.compact
+    end
 
     def scan
       regions = []

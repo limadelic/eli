@@ -4,6 +4,7 @@ bullets:
   mark: "-"
   max: 7
   chars: 255
+links: exist
 regions:
   Core rules: { required: true }
   KLD is always on:

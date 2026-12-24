@@ -23,6 +23,36 @@ RSpec.describe Eli::Document do
     expect(size('')).to eq(0)
   end
 
+  describe '#links' do
+    def links(text)
+      described_class.new(text, '.').links.map do |link|
+        [link.line, link.region, link.target]
+      end
+    end
+
+    it 'keeps the line, region and target of each link' do
+      text = "x\n# Mars\n- [a](b.md)\n"
+      expect(links(text)).to eq([[3, 'Mars', 'b.md']])
+    end
+
+    it 'gives the links before the first heading no region' do
+      expect(links("[a](b.md)\n")).to eq([[1, nil, 'b.md']])
+    end
+
+    it 'gives each link of a line' do
+      expect(links("[a](b.md) [c](d.md)\n").map(&:first)).to eq([1, 1])
+    end
+
+    it 'skips the links in fenced code and front matter' do
+      text = "---\n[a](x.md)\n---\n```\n[b](y.md)\n```\n[c](z.md)\n"
+      expect(links(text)).to eq([[7, nil, 'z.md']])
+    end
+
+    it 'keeps the target of a reference definition' do
+      expect(links("[x]: b.md\n")).to eq([[1, nil, 'b.md']])
+    end
+  end
+
   describe '#regions' do
     def regions(text)
       described_class.new(text).regions

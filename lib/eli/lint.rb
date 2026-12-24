@@ -8,7 +8,7 @@ module Eli
     def lines
       raise Error, "no #{@template.file}" unless File.file?(path)
 
-      document = Document.new(File.read(path).scrub)
+      document = Document.new(File.read(path).scrub, File.dirname(path))
       sorted(faults(document)).map { |fault| text(fault) }
     end
 
