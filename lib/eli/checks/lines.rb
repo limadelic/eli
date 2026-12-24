@@ -5,6 +5,10 @@ module Eli
         true
       end
 
+      def self.keys(_value)
+        nil
+      end
+
       def initialize(document, max)
         @document = document
         @max = max

@@ -5,6 +5,11 @@ module Eli
         true
       end
 
+      def self.keys(value)
+        rule = { 'required' => nil }.merge(Checks.per_region)
+        (value || {}).to_h { |name, _| [name, rule] }
+      end
+
       def initialize(document, rules)
         @document = document
         @rules = rules

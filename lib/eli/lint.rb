@@ -41,10 +41,7 @@ module Eli
     end
 
     def checker(key)
-      name = key.to_s.capitalize
-      raise Error, "no check #{key}" unless Checks.const_defined?(name, false)
-
-      Checks.const_get(name)
+      Checks.const_get(key.to_s.capitalize)
     end
   end
 end

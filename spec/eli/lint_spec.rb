@@ -90,11 +90,24 @@ RSpec.describe Eli::Lint do
     )
   end
 
-  it 'raises for a check that eli does not have' do
+  it 'raises for a key that eli does not know, before the file check' do
     template("file: ~/moon.md\nbogus: 1\n")
-    File.write(File.join(home, 'moon.md'), "a\n")
 
     expect { described_class.new('moon', home).lines }
-      .to raise_error(Eli::Error, 'no check bogus')
+      .to raise_error(Eli::Error, 'moon.yml bogus: unknown key')
+  end
+
+  it 'checks the bullets of a region when the template has no bullets' do
+    template(<<~YAML)
+      file: ~/moon.md
+      regions:
+        Moon:
+          bullets:
+            max: 2
+    YAML
+    File.write(File.join(home, 'moon.md'), "# Moon\n- a\n- b\n- c\n")
+
+    expect(described_class.new('moon', home).lines)
+      .to eq(['~/moon.md:4 Moon bullets 3 > 2'])
   end
 end

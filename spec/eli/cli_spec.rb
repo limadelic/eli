@@ -1,3 +1,6 @@
+require 'fileutils'
+require 'tmpdir'
+
 RSpec.describe Eli::CLI do
   it 'hands rules local to the npm eli' do
     npm = instance_double(Eli::Npm, run: 0)
@@ -63,6 +66,25 @@ RSpec.describe Eli::CLI do
     expect { expect(cli.run).to eq(2) }
       .to output('').to_stdout
       .and output("no npm eli on the PATH\n").to_stderr
+  end
+
+  context 'with a template that has an unknown key' do
+    let(:dir) { Dir.mktmpdir }
+
+    before do
+      File.write(File.join(dir, 'moon.yml'), "file: ~/moon.md\nbulets: 1\n")
+      stub_const('Eli::Template::DIR', dir)
+    end
+
+    after { FileUtils.remove_entry(dir) }
+
+    it 'prints the unknown key to stderr and returns 2' do
+      cli = described_class.new(%w[moon])
+
+      expect { expect(cli.run).to eq(2) }
+        .to output('').to_stdout
+        .and output("moon.yml bulets: unknown key\n").to_stderr
+    end
   end
 
   it 'prints the global lines and returns 1' do

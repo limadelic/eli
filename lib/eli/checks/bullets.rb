@@ -5,6 +5,10 @@ module Eli
         false
       end
 
+      def self.keys(_value)
+        %w[mark max chars].to_h { |key| [key, nil] }
+      end
+
       def initialize(region, rules)
         @region = region
         @rules = rules

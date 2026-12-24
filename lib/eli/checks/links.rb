@@ -9,6 +9,10 @@ module Eli
         true
       end
 
+      def self.keys(_value)
+        nil
+      end
+
       def initialize(document, _rule)
         @document = document
       end

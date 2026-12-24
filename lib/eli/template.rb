@@ -12,8 +12,10 @@ module Eli
       File.join(DIR, "#{name}.yml")
     end
 
-    def initialize(name)
+    def initialize(name, schema = Checks)
       @data = YAML.safe_load(File.read(self.class.path(name)))
+      bad = unknown(@data, schema.keys(@data))
+      raise Error, "#{name}.yml #{bad}: unknown key" if bad
     end
 
     def file
@@ -21,7 +23,9 @@ module Eli
     end
 
     def checks
-      @data.reject { |key, _| key == 'file' }
+      base = @data.reject { |key, _| key == 'file' }
+      defaults = Checks.per_region.keys.to_h { |name| [name, {}] }
+      base.merge(defaults) { |_, own, _| own }
     end
 
     def value(*keys)
@@ -33,6 +37,19 @@ module Eli
     end
 
     private
+
+    def unknown(data, shape, path = nil)
+      return unless data.is_a?(Hash) && shape.is_a?(Hash)
+
+      data.map { |key, value| bad(key, value, shape, path) }.compact.first
+    end
+
+    def bad(key, value, shape, path)
+      where = [path, key].compact.join('.')
+      return where unless shape.key?(key)
+
+      unknown(value, shape[key], where)
+    end
 
     def override(name)
       found = regions.keys.find { |region| region.casecmp?(name.to_s) }
