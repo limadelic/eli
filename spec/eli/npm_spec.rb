@@ -31,8 +31,20 @@ RSpec.describe Eli::Npm do
     js(npm)
     run = described_class.new(%w[SKILL.md], [ruby, npm].join(':'))
 
-    expect(run).to receive(:exec).with(File.join(npm, 'eli'), 'SKILL.md')
+    expect(run).to receive(:exec).with([File.join(npm, 'eli'), 'eli'], 'SKILL.md')
     run.run
+  end
+
+  it 'starts the npm eli with no words, in a folder with a space' do
+    npm = folder('my npm')
+    File.write(File.join(npm, 'eli.js'), "#!/bin/sh\nexit 7\n")
+    File.chmod(0o755, File.join(npm, 'eli.js'))
+    File.symlink(File.join(npm, 'eli.js'), File.join(npm, 'eli'))
+    run = described_class.new([], npm)
+
+    pid = fork { run.run rescue exit!(99) }
+    _, status = Process.wait2(pid)
+    expect(status.exitstatus).to eq 7
   end
 
   it 'skips a js eli that is not executable' do
@@ -43,7 +55,7 @@ RSpec.describe Eli::Npm do
     js(npm)
     run = described_class.new(%w[x], [lame, npm].join(':'))
 
-    expect(run).to receive(:exec).with(File.join(npm, 'eli'), 'x')
+    expect(run).to receive(:exec).with([File.join(npm, 'eli'), 'eli'], 'x')
     run.run
   end
 

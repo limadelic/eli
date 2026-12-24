@@ -6,7 +6,7 @@ module Eli
     end
 
     def run
-      exec(found, *@argv)
+      exec([found, 'eli'], *@argv)
     end
 
     private
