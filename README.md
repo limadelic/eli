@@ -17,6 +17,7 @@ eli local [paths]            lint locals; with no path, the local of this folder
 eli local fork <name>        lint CLAUDE.local.<name>.md
 eli rules core|fork|local    print the rules of a kind
 eli pr                       check the wip, main and done branches
+eli global                   check the global ~/.claude/CLAUDE.md
 eli <pattern> <folder>...    check folders against a pattern
 ```
 

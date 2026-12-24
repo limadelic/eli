@@ -12,11 +12,19 @@ When(/^> HOME=(\S*) eli(?: (.+))?$/) do |path, args, doc|
 end
 
 When(/^> no git$/) do
+  @path = ruby_path
+end
+
+When(/^> no npm eli$/) do
+  @path = ruby_path
+end
+
+def ruby_path
   dir = File.join(home, 'nodeonly')
   FileUtils.mkdir_p(dir)
   File.symlink(node_bin, File.join(dir, 'node'))
   File.symlink(RbConfig.ruby, File.join(dir, 'ruby'))
-  @path = [Nest.bin_path, dir].join(':')
+  [Nest.bin_path, dir].join(':')
 end
 
 def node_bin

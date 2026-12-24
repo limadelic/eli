@@ -57,4 +57,30 @@ RSpec.describe Eli::CLI do
       .to output('').to_stdout
       .and output("no npm eli on the PATH\n").to_stderr
   end
+
+  it 'prints the global lines and returns 1' do
+    allow(Eli::Global).to receive(:check).and_return(['~/.claude/CLAUDE.md:201 size 201 > 200'])
+    cli = described_class.new(%w[global])
+
+    expect { expect(cli.run).to eq(1) }
+      .to output("~/.claude/CLAUDE.md:201 size 201 > 200\n").to_stdout
+  end
+
+  it 'prints nothing and returns 0 when global is clean' do
+    allow(Eli::Global).to receive(:check).and_return([])
+    cli = described_class.new(%w[global])
+
+    expect(Eli::Npm).not_to receive(:new)
+    expect { expect(cli.run).to eq(0) }.to output('').to_stdout
+  end
+
+  it 'prints a missing global CLAUDE.md to stderr and returns 2' do
+    allow(Eli::Global).to receive(:check)
+      .and_raise(Eli::Error, 'no ~/.claude/CLAUDE.md')
+    cli = described_class.new(%w[global])
+
+    expect { expect(cli.run).to eq(2) }
+      .to output('').to_stdout
+      .and output("no ~/.claude/CLAUDE.md\n").to_stderr
+  end
 end
