@@ -5,6 +5,7 @@ Gem::Specification.new do |spec|
   spec.authors = ['limadelic']
   spec.homepage = 'https://github.com/limadelic/eli'
   spec.files = Dir.glob('lib/**/*.{rb,yml}', base: __dir__) + ['bin/eli']
+  spec.files += ['README.md']
   spec.bindir = 'bin'
   spec.executables = ['eli']
   spec.required_ruby_version = '>= 3.3'
