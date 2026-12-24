@@ -100,4 +100,13 @@ RSpec.describe Eli::Checks::Links do
     expect(faults("[x]: moon.md\n"))
       .to eq([[1, nil, 'link moon.md is not there']])
   end
+
+  it 'gives a fault for a target in angle brackets with a space' do
+    expect(faults("[a](<my file.md>)\n"))
+      .to eq([[1, nil, 'link my file.md is not there']])
+  end
+
+  it 'gives no fault for a badge image inside a web link' do
+    expect(faults("[![alt](badge.png)](https://example.com)\n")).to eq([])
+  end
 end

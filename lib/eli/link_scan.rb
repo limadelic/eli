@@ -1,7 +1,14 @@
 module Eli
   class LinkScan
-    LINK = /(?<!!)\[[^\]]*\]\(([^)\s]*)|\A\s{0,3}\[(?!\^)[^\]]+\]:\s*(\S+)/
     CODE = /(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)/
+    TEXT = /(?:[^\[\]]|\[[^\[\]]*\])*/
+    DEST = /<([^<>]*)>|((?:[^()\s]|\([^()\s]*\))+)/
+    TITLE = /\s+(?:"[^"]*"|'[^']*')/
+    TAIL = /\(#{DEST}(?:#{TITLE})?\s*\)/
+    IMAGE = /!\[#{TEXT}\]#{TAIL}/
+    INLINE = /\[#{TEXT}\]#{TAIL}/
+    REFERENCE = /\A\s{0,3}\[(?!\^)[^\]]+\]:\s*#{DEST}/
+    LINK = Regexp.union(INLINE, REFERENCE)
 
     def initialize(rows)
       @rows = rows
@@ -22,7 +29,7 @@ module Eli
     end
 
     def targets(row)
-      row.gsub(CODE, '').scan(LINK).flatten.compact
+      row.gsub(CODE, '').gsub(IMAGE, '').scan(LINK).flatten.compact
     end
   end
 end

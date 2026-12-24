@@ -63,6 +63,38 @@ RSpec.describe Eli::Document do
     it 'keeps a link after a backtick with no closing one' do
       expect(links("` [a](b.md)\n")).to eq([[1, nil, 'b.md']])
     end
+
+    it 'keeps a target in angle brackets with a space' do
+      expect(links("[a](<my file.md>)\n")).to eq([[1, nil, 'my file.md']])
+    end
+
+    it 'keeps a reference target in angle brackets with a space' do
+      expect(links("[ref]: <my file.md>\n")).to eq([[1, nil, 'my file.md']])
+    end
+
+    it 'keeps a target with balanced parentheses' do
+      expect(links("[a](paren(1).md)\n")).to eq([[1, nil, 'paren(1).md']])
+    end
+
+    it 'skips an image inside a link and keeps the link' do
+      expect(links("[![alt](badge.png)](moon.md)\n")).to eq([[1, nil, 'moon.md']])
+    end
+
+    it 'gives no link to a target with a space and no angle brackets' do
+      expect(links("[a](my file.md)\n")).to eq([])
+    end
+
+    it 'keeps the target before a title in double quotes' do
+      expect(links("[a](moon.md \"Title\")\n")).to eq([[1, nil, 'moon.md']])
+    end
+
+    it 'keeps the target before a title in single quotes' do
+      expect(links("[a](moon.md 'Title')\n")).to eq([[1, nil, 'moon.md']])
+    end
+
+    it 'keeps a link whose text has brackets' do
+      expect(links("[a [b] c](moon.md)\n")).to eq([[1, nil, 'moon.md']])
+    end
   end
 
   describe '#regions' do
