@@ -22,4 +22,20 @@ RSpec.describe Eli::Local::Inline do
   it 'reads an entity as its character' do
     expect(described_class.plain('mars &amp; moon')).to eq('mars & moon')
   end
+
+  it 'keeps the stars of a call that are no emphasis' do
+    text = 'call foo(*args, **kwargs) now'
+    expect(described_class.plain(text)).to eq(text)
+  end
+
+  it 'keeps a star that opens no emphasis' do
+    expect(described_class.plain('mars *moon sol*')).to eq('mars moon sol')
+  end
+
+  it 'reads a line of many stars fast' do
+    text = '*a ' * 10_000
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    described_class.plain(text)
+    expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 0.5
+  end
 end

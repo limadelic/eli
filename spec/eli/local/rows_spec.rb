@@ -7,6 +7,14 @@ RSpec.describe Eli::Local::Rows do
     described_class.new(text).to_a.last
   end
 
+  it 'counts a star that is no emphasis' do
+    expect(item('- call foo(*args, **kwargs) now').size).to eq(29)
+  end
+
+  it 'counts the stars of a glob that are no emphasis' do
+    expect(item('- run rm src/*.rb and src/**/*.js').size).to eq(29)
+  end
+
   it 'gives headings and top-level items in line order' do
     expect(rows("# mars\n\n- moon\n- sol\n")).to eq(
       [[1, '# mars'], [3, '- moon'], [4, '- sol']]

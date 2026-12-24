@@ -29,6 +29,8 @@ module Eli
   require_relative 'eli/local/marks'
   require_relative 'eli/local/html'
   require_relative 'eli/local/inline'
+  require_relative 'eli/local/flank'
+  require_relative 'eli/local/closer'
   require_relative 'eli/local/block'
   require_relative 'eli/local/interrupts'
   require_relative 'eli/local/containers'

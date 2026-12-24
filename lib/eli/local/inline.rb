@@ -11,8 +11,7 @@ module Eli
       AUTO = %r{<([A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*|[^<>\s@]+@[^<>\s]+)>}
       IMAGE = %r{!\[[^\]]*\]\([^)]*\)}
       LINK = %r{\[([^\[\]]*)\]\([^()]*\)}
-      STAR = /(\*\*|\*)(?=\S)(.+?)(?<=\S)\1/m
-      UNDER = /(?<![[:alnum:]])(__|_)(?=\S)(.+?)(?<=\S)\1(?![[:alnum:]])/m
+      DELIM = /\*+|_+/
       NUMBER = '#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}'
       ENTITY = /&(?:#{NUMBER}|[A-Za-z][A-Za-z0-9]{1,31});/
       RULES = %i[
@@ -38,7 +37,9 @@ module Eli
       end
 
       def initialize(text)
+        @text = text
         @scan = StringScanner.new(text, fixed_anchor: true)
+        @closer = Closer.new(text, @scan)
       end
 
       def tokens
@@ -95,9 +96,20 @@ module Eli
       end
 
       def emphasis
-        return unless @scan.scan(STAR) || @scan.scan(UNDER)
+        mark = @scan.scan(DELIM)
+        return unless mark
 
-        [:wrap, Inline.new(@scan[2]).tokens]
+        body = opens?(mark) && @closer.find(mark)
+        body ? [:wrap, Inline.new(body).tokens] : [:text, mark]
+      end
+
+      def opens?(mark)
+        start = @scan.charpos - mark.size
+        Flank.new(mark, before(start), @text[@scan.charpos] || ' ').opener?
+      end
+
+      def before(at)
+        at.zero? ? ' ' : @text[at - 1]
       end
     end
   end
