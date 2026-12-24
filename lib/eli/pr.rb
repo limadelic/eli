@@ -7,9 +7,10 @@ module Eli
       new(Git.new(dir), Config.new(dir)).lines
     end
 
-    def initialize(git, config)
+    def initialize(git, config, rules = Rules.new)
       @git = git
       @config = config
+      @rules = rules
     end
 
     def lines
@@ -17,7 +18,8 @@ module Eli
       return [NOT_REPO] unless @git.repo?
       return [NO_MAIN] unless refs.main?
 
-      Branch.new(@git).lines + Strays.new(refs.names, extra).lines + sizes
+      Branch.new(@git).lines +
+        Strays.new(refs.names, extra, @rules).lines + sizes
     end
 
     private
@@ -28,7 +30,8 @@ module Eli
 
     def sizes
       names = refs.names
-      Wip.new(names, diff('wip')).lines + Done.new(names, diff('done')).lines
+      Wip.new(names, diff('wip'), @rules).lines +
+        Done.new(names, diff('done'), @rules).lines
     end
 
     def diff(name)

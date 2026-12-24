@@ -3,6 +3,10 @@ require 'yaml'
 module Eli
   class Template
     DIR = File.expand_path('templates', __dir__)
+    WORDS = {
+      number: 'a number', text: 'a text',
+      bool: 'true or false', list: 'a list'
+    }
 
     def self.exist?(name)
       name.match?(/\A\w+\z/) && File.file?(path(name))
@@ -13,13 +17,17 @@ module Eli
     end
 
     def initialize(name, schema = Checks)
-      @data = YAML.safe_load(File.read(self.class.path(name)))
-      bad = unknown(@data, schema.keys(@data))
-      raise Error, "#{name}.yml #{bad}: unknown key" if bad
+      @name = name
+      @data = read(name)
+      bad = wrong(@data, schema.keys(@data))
+      raise Error, "#{name}.yml #{bad}" if bad
     end
 
     def file
-      @data.fetch('file')
+      text = @data['file']
+      raise Error, "#{@name}.yml file: wants a text" unless text.is_a?(String)
+
+      text
     end
 
     def checks
@@ -38,17 +46,57 @@ module Eli
 
     private
 
-    def unknown(data, shape, path = nil)
-      return unless data.is_a?(Hash) && shape.is_a?(Hash)
+    def read(name)
+      data = YAML.safe_load(File.read(self.class.path(name)))
+      raise Error, "#{name}.yml: wants a map" unless data.is_a?(Hash)
 
+      fill(data)
+    end
+
+    def fill(data)
+      return data unless data['regions'].is_a?(Hash)
+
+      regions = data['regions'].transform_values { |v| v.nil? ? {} : v }
+      data.merge('regions' => regions)
+    end
+
+    def wrong(data, shape, path = nil)
       data.map { |key, value| bad(key, value, shape, path) }.compact.first
     end
 
     def bad(key, value, shape, path)
-      where = [path, key].compact.join('.')
-      return where unless shape.key?(key)
+      where = [path, label(key)].compact.join('.')
+      kind = shape.fetch(key) { return "#{where}: unknown key" }
+      return "#{where}: wants #{word(kind)}" unless ok?(value, kind)
 
-      unknown(value, shape[key], where)
+      wrong(value, kind, where) if kind.is_a?(Hash)
+    end
+
+    def label(key)
+      key.to_s.empty? ? '""' : key.to_s
+    end
+
+    def ok?(value, kind)
+      case kind
+      when Hash then value.is_a?(Hash)
+      when String then value == kind
+      else scalar?(value, kind)
+      end
+    end
+
+    def scalar?(value, kind)
+      return value.is_a?(Integer) && value >= 0 if kind == :number
+      return value.is_a?(String) if kind == :text
+      return [true, false].include?(value) if kind == :bool
+
+      value.is_a?(Array)
+    end
+
+    def word(kind)
+      return 'a map' if kind.is_a?(Hash)
+      return kind if kind.is_a?(String)
+
+      WORDS.fetch(kind)
     end
 
     def override(name)

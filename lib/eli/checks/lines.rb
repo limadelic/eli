@@ -6,7 +6,7 @@ module Eli
       end
 
       def self.keys(_value)
-        nil
+        :number
       end
 
       def initialize(document, max)

@@ -6,8 +6,10 @@ module Eli
       end
 
       def self.keys(value)
-        rule = { 'required' => nil }.merge(Checks.per_region)
-        (value || {}).to_h { |name, _| [name, rule] }
+        rule = { 'required' => :bool }.merge(Checks.per_region)
+        return {} unless value.is_a?(Hash)
+
+        value.to_h { |name, _| [name, rule] }
       end
 
       def initialize(document, rules)

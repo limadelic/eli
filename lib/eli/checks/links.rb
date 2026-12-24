@@ -10,7 +10,7 @@ module Eli
       end
 
       def self.keys(_value)
-        nil
+        'exist'
       end
 
       def initialize(document, _rule)

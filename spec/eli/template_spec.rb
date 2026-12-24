@@ -123,4 +123,53 @@ RSpec.describe Eli::Template do
         .to raise_error(Eli::Error, 'pr.yml done.min.file: unknown key')
     end
   end
+
+  describe 'wrong values' do
+    let(:dir) { Dir.mktmpdir }
+
+    before { stub_const('Eli::Template::DIR', dir) }
+
+    after { FileUtils.remove_entry(dir) }
+
+    def load_template(name, text)
+      File.write(File.join(dir, "#{name}.yml"), text)
+      schema = name == 'pr' ? Eli::Pr::Rules : Eli::Checks
+      described_class.new(name, schema)
+    end
+
+    [
+      ['global', "file: ~/x.md\nbullets:\n", 'global.yml bullets: wants a map'],
+      ['global', "file: ~/x.md\nlines:\n", 'global.yml lines: wants a number'],
+      ['global', "file: ~/x.md\nlines: 1.5\n", 'global.yml lines: wants a number'],
+      ['global', "file: ~/x.md\nbullets:\n  max: -1\n", 'global.yml bullets.max: wants a number'],
+      ['global', "file: ~/x.md\nbullets:\n  mark: 3\n", 'global.yml bullets.mark: wants a text'],
+      ['global', "file: ~/x.md\nlinks: nope\n", 'global.yml links: wants exist'],
+      ['global', "file: 3\n", 'global.yml file: wants a text'],
+      ['global', "file: ~/x.md\nregions: 3\n", 'global.yml regions: wants a map'],
+      ['global', "file: ~/x.md\nregions:\n  Shortcuts: 3\n", 'global.yml regions.Shortcuts: wants a map'],
+      ['global', "file: ~/x.md\nregions:\n  Shortcuts:\n    required: x\n", 'global.yml regions.Shortcuts.required: wants true or false'],
+      ['global', "file: ~/x.md\nregions:\n  Shortcuts:\n    bullets:\n", 'global.yml regions.Shortcuts.bullets: wants a map'],
+      ['global', "file: ~/x.md\nregions:\n  \"\": 3\n", 'global.yml regions."": wants a map'],
+      ['global', "- a\n", 'global.yml: wants a map'],
+      ['global', '', 'global.yml: wants a map'],
+      ['pr', "branches: main\n", 'pr.yml branches: wants a list'],
+      ['pr', "branches: [main]\ndone:\n  min: { files: x, lines: 2000 }\n", 'pr.yml done.min.files: wants a number']
+    ].each do |name, text, message|
+      it "raises #{message.inspect}" do
+        expect { load_template(name, text) }.to raise_error(Eli::Error, message)
+      end
+    end
+
+    it 'accepts a region with no value' do
+      expect { load_template('global', "file: ~/x.md\nregions:\n  Shortcuts:\n") }
+        .not_to raise_error
+    end
+
+    it 'raises for a markdown template with no file' do
+      template = load_template('global', "lines: 200\n")
+
+      expect { template.file }
+        .to raise_error(Eli::Error, 'global.yml file: wants a text')
+    end
+  end
 end

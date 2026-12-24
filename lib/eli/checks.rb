@@ -2,7 +2,7 @@ module Eli
   module Checks
     def self.keys(data)
       shapes = table.to_h { |name, kind| [name, kind.keys(data[name])] }
-      shapes.merge('file' => nil)
+      shapes.merge('file' => :text)
     end
 
     def self.per_region

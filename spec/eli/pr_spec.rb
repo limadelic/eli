@@ -1,3 +1,5 @@
+require 'tmpdir'
+
 RSpec.describe Eli::Pr do
   let(:config) { instance_double(Eli::Config, branches: []) }
 
@@ -91,5 +93,15 @@ RSpec.describe Eli::Pr do
 
     expect(described_class.check('/moon'))
       .to eq(['pr/repo is not a git repo'])
+  end
+
+  it 'reads the pr template before any git check' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'pr.yml'), "branches: main\n")
+      stub_const('Eli::Template::DIR', dir)
+
+      expect { described_class.new(instance_double(Eli::Git), config) }
+        .to raise_error(Eli::Error, 'pr.yml branches: wants a list')
+    end
   end
 end
