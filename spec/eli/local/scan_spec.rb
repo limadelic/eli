@@ -86,4 +86,37 @@ RSpec.describe Eli::Local::Scan do
 
     expect(hits(text).map(&:first)).to eq([2, 3])
   end
+
+  it 'flags nothing when the rules have no swears' do
+    rules = Eli::Local::Rules.new
+    allow(rules).to receive(:swears).and_return([])
+
+    expect(described_class.new("## Rules\n- mars: moon\n", rules).hits).to eq([])
+  end
+
+  it 'flags a swear in capitals in the rules' do
+    rules = Eli::Local::Rules.new
+    allow(rules).to receive(:swears).and_return(%w[FUCK])
+
+    expect(described_class.new("## Rules\n- mars: fuck\n", rules).hits.map(&:id))
+      .to eq(['local/swear'])
+  end
+
+  it 'leaves the todos of a section with no max' do
+    rules = Eli::Local::Rules.new
+    allow(rules).to receive(:bulleted).and_return('## Todo' => { 'mark' => '-' })
+
+    expect(described_class.new(todo(11), rules).hits).to eq([])
+  end
+
+  it 'leaves a todo row of a section with no chars' do
+    rules = Eli::Local::Rules.new
+    allow(rules).to receive(:bulleted).and_return(
+      '## Todo' => { 'mark' => '-', 'max' => 10 }
+    )
+    text = "## Todo\n- mars: #{'moon ' * 60}moon\n"
+
+    expect(described_class.new(text, rules).hits).to eq([])
+  end
+
 end

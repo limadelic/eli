@@ -18,4 +18,9 @@ RSpec.describe Eli::Local::Text do
   it 'turns a dash tab into a dash space' do
     expect(described_class.row("-\tsol")).to eq('- sol')
   end
+
+  it 'reads bytes that are not utf-8 as replacement characters' do
+    expect(described_class.lines("a\xffb".b)).to eq(["a\uFFFDb"])
+  end
+
 end

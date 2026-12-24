@@ -5,12 +5,18 @@ module Eli
         ID = 'local/linelen'.freeze
 
         def flag?(row)
-          limit = @rules.bulleted[row.owner]
-          limit ? row.size > limit['chars'] : false
+          chars = limit(row)
+          chars && row.size > chars
         end
 
         def message(row)
-          "over #{@rules.bulleted[row.owner]['chars']} characters"
+          "over #{limit(row)} characters"
+        end
+
+        private
+
+        def limit(row)
+          @rules.bulleted.dig(row.owner, 'chars')
         end
       end
     end

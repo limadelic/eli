@@ -90,4 +90,13 @@ RSpec.describe Eli::Local::Rows do
   it 'gives a sibling item its own row' do
     expect(rows("1. mars\n2. moon\n")).to eq([[1, '1. mars'], [2, '2. moon']])
   end
+
+  it 'counts a link inside a link label as its words' do
+    expect(item('- [a [b] c](d) e').size).to eq(9)
+  end
+
+  it 'counts a strong run with no spaces as its words' do
+    expect(item('- __a__b').size).to eq(6)
+  end
+
 end

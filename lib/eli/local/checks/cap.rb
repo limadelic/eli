@@ -8,7 +8,7 @@ module Eli
         def hits(rows)
           @rules.bulleted.filter_map do |owner, bullets|
             max = bullets['max']
-            row = rows.select { |r| r.owner == owner && r.ruled? }[max]
+            row = max && rows.select { |r| r.owner == owner && r.ruled? }[max]
             hit(row, "over #{max} #{WORDS[owner]}") if row
           end
         end
