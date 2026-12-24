@@ -1,9 +1,9 @@
 RSpec.describe Eli::CLI do
-  it 'prints the core rules and returns 0' do
-    cli = described_class.new(%w[rules core])
+  it 'hands rules local to the npm eli' do
+    npm = instance_double(Eli::Npm, run: 0)
+    expect(Eli::Npm).to receive(:new).with(%w[rules local]).and_return(npm)
 
-    expect { expect(cli.run).to eq(0) }
-      .to output(Eli::Rules.lines('core').join("\n") + "\n").to_stdout
+    expect(described_class.new(%w[rules local]).run).to eq(0)
   end
 
   it 'prints the pr lines and returns 1' do
