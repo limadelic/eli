@@ -13,7 +13,7 @@ module Eli
     end
 
     def branches
-      path = files.select(&:exist?).find { |file| key?(file) }
+      path = files.select(&:file?).find { |file| key?(file) }
       path ? list(path) : []
     end
 

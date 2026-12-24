@@ -113,10 +113,10 @@ RSpec.describe Eli::Config do
       .to raise_error(Eli::Error, '.eli.yml cannot be read')
   end
 
-  it 'raises for a folder named like the file' do
+  it 'skips a folder named like the file' do
     FileUtils.mkdir_p(tree('.eli.yml'))
+    write(tree('home', '.claude', 'skills', '.eli.yml'), "branches: [moon]\n")
 
-    expect { described_class.new(tree, home).branches }
-      .to raise_error(Eli::Error, '.eli.yml cannot be read')
+    expect(described_class.new(tree, home).branches).to eq(['moon'])
   end
 end
