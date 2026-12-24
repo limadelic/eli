@@ -1,6 +1,10 @@
 module Eli
   module Checks
     class Lines
+      def self.whole?
+        true
+      end
+
       def initialize(document, max)
         @document = document
         @max = max

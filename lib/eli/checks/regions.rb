@@ -1,6 +1,10 @@
 module Eli
   module Checks
     class Regions
+      def self.whole?
+        true
+      end
+
       def initialize(document, rules)
         @document = document
         @rules = rules

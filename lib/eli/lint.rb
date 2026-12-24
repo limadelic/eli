@@ -1,7 +1,5 @@
 module Eli
   class Lint
-    WHOLE = %w[lines regions]
-
     def initialize(name, home = Dir.home)
       @template = Template.new(name)
       @home = home
@@ -35,16 +33,11 @@ module Eli
 
     def check(document, key, value)
       kind = checker(key)
-      return kind.new(document, value).faults if WHOLE.include?(key)
+      return kind.new(document, value).faults if kind.whole?
 
       document.regions.flat_map do |region|
-        region_check(kind, region, key, value)
+        kind.new(region, @template.limit(region.name, key, value)).faults
       end
-    end
-
-    def region_check(kind, region, key, value)
-      rules = @template.limit(region.name, key, value)
-      kind.new(Scope.new(region), rules).faults
     end
 
     def checker(key)

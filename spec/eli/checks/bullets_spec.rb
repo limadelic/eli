@@ -1,7 +1,7 @@
 RSpec.describe Eli::Checks::Bullets do
   def faults(text, rules)
-    document = Eli::Document.new(text)
-    found = described_class.new(document, rules).faults
+    regions = Eli::Document.new(text).regions
+    found = regions.flat_map { |region| described_class.new(region, rules).faults }
     found.map { |fault| [fault.line, fault.region, fault.text] }
   end
 
