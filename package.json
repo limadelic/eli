@@ -1,7 +1,6 @@
 {
   "name": "@elita/eli",
   "version": "0.0.0",
-  "readme": "NPM.md",
   "type": "module",
   "bin": {
     "eli": "bin/eli.js"
