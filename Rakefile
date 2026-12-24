@@ -8,9 +8,9 @@ task :cop do
   sh 'rubocop'
 end
 
-desc 'Run cucumber features on ruby'
+desc 'Run cucumber features'
 task :features do
-  sh 'ELI=ruby bundle exec cucumber -p ruby'
+  sh 'bundle exec cucumber'
 end
 
 task default: [:spec, :cop, :features]

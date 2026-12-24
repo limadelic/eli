@@ -17,7 +17,7 @@ module Home
   end
 
   def search_path
-    @path || ENV.fetch('PATH')
+    @path || Nest.path(ENV.fetch('PATH'))
   end
 
   def home

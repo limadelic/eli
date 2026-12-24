@@ -8,20 +8,34 @@ module Nest
   PREFIX = File.join(TMP, 'eli')
   GEMS = File.join(TMP, 'elint')
 
-  def self.nest
-    ruby? ? ruby : npm
+  def self.gem!
+    @mode = :gem
+    return if @gem
+
+    FileUtils.mkdir_p(TMP)
+    install(build)
+    @gem = true
   end
 
-  def self.ruby?
-    ENV['ELI'] == 'ruby'
+  def self.npm!
+    @mode = :npm
+    return if @npm
+
+    FileUtils.mkdir_p(TMP)
+    stage(pack)
+    @npm = true
+  end
+
+  def self.path(base)
+    "#{bin_path}:#{base}"
   end
 
   def self.bin_path
-    File.join(ruby? ? GEMS : PREFIX, 'bin')
+    File.join(@mode == :gem ? GEMS : PREFIX, 'bin')
   end
 
   def self.env
-    return {} unless ruby?
+    return {} unless @mode == :gem
 
     {
       'GEM_PATH' => GEMS,
@@ -29,12 +43,6 @@ module Nest
       'BUNDLE_GEMFILE' => nil,
       'BUNDLE_BIN_PATH' => nil
     }
-  end
-
-  def self.ruby
-    FileUtils.mkdir_p(TMP)
-    install(build)
-    ENV['PATH'] = "#{bin_path}:#{ENV.fetch('PATH')}"
   end
 
   def self.build
@@ -51,12 +59,6 @@ module Nest
     raise 'gem install failed' unless ok
   end
 
-  def self.npm
-    FileUtils.mkdir_p(TMP)
-    stage(pack)
-    ENV['PATH'] = "#{File.join(PREFIX, 'bin')}:#{ENV.fetch('PATH')}"
-  end
-
   def self.pack
     tgz = `cd #{ROOT} && npm pack --silent --pack-destination #{TMP}`.strip
     raise 'npm pack failed' unless $CHILD_STATUS.success?
@@ -66,13 +68,5 @@ module Nest
 
   def self.stage(tgz)
     system('npm', 'install', '-g', '--silent', '--prefix', PREFIX, tgz) || raise('npm install failed')
-  end
-
-  def self.npm_second
-    return if @npm_second
-
-    stage(pack)
-    ENV['PATH'] = [bin_path, File.join(PREFIX, 'bin'), *ENV.fetch('PATH').split(':')].uniq.join(':')
-    @npm_second = true
   end
 end

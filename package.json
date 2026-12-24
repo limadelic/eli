@@ -10,7 +10,7 @@
   },
   "scripts": {
     "lint": "prettier --check . && eslint . && jscpd --threshold 0 --min-lines 3 --min-tokens 20 --format javascript --reporters console --ignore \"**/node_modules/**\" --ignore \"**/vendor/**\" --ignore \"**/reports/**\" . && bundle exec rubocop",
-    "test": "bundle exec cucumber && bundle exec rake spec features",
+    "test": "bundle exec rake spec features",
     "tcr": "bin/tcr"
   },
   "devDependencies": {

@@ -9,16 +9,16 @@ end
 
 World(Home)
 
-BeforeAll do
-  Nest.nest
-end
-
 Before do
   fresh_home
 end
 
-Before('@npm') do
-  Nest.npm_second
+Before('@gem or @npm') do
+  Nest.gem!
+end
+
+Before('not @gem and not @npm') do
+  Nest.npm!
 end
 
 After do
