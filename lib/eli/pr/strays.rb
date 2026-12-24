@@ -1,11 +1,10 @@
 module Eli
   class Pr
     class Strays
-      ALLOWED = %w[main wip done]
-
-      def initialize(names, extra)
+      def initialize(names, extra, rules = Rules.new)
         @names = names
         @extra = extra
+        @rules = rules
       end
 
       def lines
@@ -21,7 +20,7 @@ module Eli
       end
 
       def allowed
-        ALLOWED + @extra
+        @rules.branches + @extra
       end
 
       def list

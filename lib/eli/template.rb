@@ -24,6 +24,10 @@ module Eli
       @data.reject { |key, _| key == 'file' }
     end
 
+    def value(*keys)
+      @data.dig(*keys)
+    end
+
     def limit(name, key, value)
       value.merge(override(name)[key] || {})
     end

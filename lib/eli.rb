@@ -1,5 +1,4 @@
 module Eli
-  require_relative 'eli/limits'
   require_relative 'eli/error'
   require_relative 'eli/config'
   require_relative 'eli/git'
@@ -7,6 +6,7 @@ module Eli
   require_relative 'eli/pr/branch'
   require_relative 'eli/pr/refs'
   require_relative 'eli/pr/strays'
+  require_relative 'eli/pr/rules'
   require_relative 'eli/pr/diff'
   require_relative 'eli/pr/wip'
   require_relative 'eli/pr/done'

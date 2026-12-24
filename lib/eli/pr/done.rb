@@ -1,9 +1,10 @@
 module Eli
   class Pr
     class Done
-      def initialize(names, diff)
+      def initialize(names, diff, rules = Rules.new)
         @names = names
         @diff = diff
+        @rules = rules
       end
 
       def lines
@@ -16,8 +17,8 @@ module Eli
 
       def over
         [
-          cap(@diff.files, Limits::PR_MAX_FILES, 'files'),
-          cap(@diff.added, Limits::PR_MAX_LINES, 'lines')
+          cap(@diff.files, @rules.max['files'], 'files'),
+          cap(@diff.added, @rules.max['lines'], 'lines')
         ].compact
       end
 
@@ -33,12 +34,12 @@ module Eli
       end
 
       def passes
-        @diff.files > Limits::PR_MIN_FILES || @diff.added > Limits::PR_MIN_LINES
+        @diff.files > @rules.min['files'] || @diff.added > @rules.min['lines']
       end
 
       def min
-        "min is over #{Limits::PR_MIN_FILES} files " \
-          "or over #{Limits::PR_MIN_LINES} lines"
+        "min is over #{@rules.min['files']} files " \
+          "or over #{@rules.min['lines']} lines"
       end
     end
   end

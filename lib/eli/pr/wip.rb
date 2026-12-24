@@ -1,9 +1,10 @@
 module Eli
   class Pr
     class Wip
-      def initialize(names, diff)
+      def initialize(names, diff, rules = Rules.new)
         @names = names
         @diff = diff
+        @max = rules.max
       end
 
       def lines
@@ -19,11 +20,11 @@ module Eli
       end
 
       def over_files
-        @diff.files > Limits::PR_MAX_FILES ? ["#{@diff.files} files"] : []
+        @diff.files > @max['files'] ? ["#{@diff.files} files"] : []
       end
 
       def over_lines
-        @diff.added > Limits::PR_MAX_LINES ? ["#{@diff.added} lines"] : []
+        @diff.added > @max['lines'] ? ["#{@diff.added} lines"] : []
       end
     end
   end
