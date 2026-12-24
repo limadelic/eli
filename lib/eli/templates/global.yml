@@ -5,18 +5,3 @@ bullets:
   max: 7
   chars: 255
 links: exist
-regions:
-  Core rules: { required: true }
-  KLD is always on:
-  Dudes:
-  Projects:
-  Delegate like a boss (abide):
-  Baby steps:
-  Haiku:
-  Shortcuts: { bullets: { max: 20 } }
-  Pro:
-  Perms:
-  Git:
-  Plan mode:
-  Wispr:
-  Compact instructions:

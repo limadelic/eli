@@ -110,4 +110,13 @@ RSpec.describe Eli::Lint do
     expect(described_class.new('moon', home).lines)
       .to eq(['~/moon.md:4 Moon bullets 3 > 2'])
   end
+
+  it 'reads the global section of the .eli.yml next to the file' do
+    write("# Sol\n- a\n- b\n")
+    FileUtils.mkdir_p(File.dirname(file))
+    File.write(File.join(File.dirname(file), '.eli.yml'), "global:\n  bullets:\n    max: 1\n")
+
+    expect(described_class.new('global', home).lines)
+      .to eq(['~/.claude/CLAUDE.md:3 Sol bullets 2 > 1'])
+  end
 end

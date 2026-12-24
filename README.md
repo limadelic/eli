@@ -23,9 +23,9 @@ Ruby 3.3 or later. The gem installs the command `eli`.
 Checks the global `~/.claude/CLAUDE.md`.
 
 - lines: 200 at most.
-- bullets: mark `-`, 7 top-level bullets per region at most (20 for one region), 255 characters at most.
+- bullets: mark `-`, 7 top-level bullets per region at most, 255 characters at most.
 - links: the target of a relative link must exist.
-- regions: each heading is a region of the template. Core rules is required.
+- headings: any heading is a region.
 
 Sample output, for a file with a bullet mark `*` and a missing link:
 
@@ -33,6 +33,8 @@ Sample output, for a file with a bullet mark `*` and a missing link:
 ~/.claude/CLAUDE.md:5 Git mark * is not -
 ~/.claude/CLAUDE.md:6 Git link moon.md is not there
 ```
+
+Strict: a `global` key in `~/.claude/.eli.yml` sets the regions and the limits. See Templates.
 
 ## eli pr
 
@@ -92,13 +94,20 @@ bullets:
   max: 7
   chars: 255
 links: exist
-regions:
-  Moon: { required: true }
-  Sol: { bullets: { max: 20 } }
 ```
 
 - `file`: the file to check. `~/` is your home folder.
 - `lines`, `bullets` and `links`: the limits. `links: exist` checks the relative links.
-- `regions`: each heading that the check knows. `required: true` makes a heading required. A region can set its own limit, which overrides the file's.
 
-The templates are in the gem; you cannot give your own.
+The templates are in the gem; you cannot give your own. To be strict, add a `global` key to `~/.claude/.eli.yml`. It has the same keys as the template, except `file`, and goes on top of it. Only the keys you set change:
+
+```yaml
+global:
+  bullets:
+    max: 9
+  regions:
+    Moon: { required: true }
+    Sol: { bullets: { max: 20 } }
+```
+
+- `regions`: when set, each heading must be a region of it, and `required: true` makes a region required. A region can set its own limit, which overrides the file's.

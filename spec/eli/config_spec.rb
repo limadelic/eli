@@ -119,4 +119,23 @@ RSpec.describe Eli::Config do
 
     expect(described_class.new(tree, home).branches).to eq(['moon'])
   end
+
+  it 'reads the section of the file in its own folder only' do
+    write(tree('.eli.yml'), "global:\n  lines: 1\n")
+    FileUtils.mkdir_p(tree('proj'))
+
+    expect(described_class.new(tree('proj'), home).section('global')).to eq({})
+    expect(described_class.new(tree, home).section('global')).to eq('lines' => 1)
+  end
+
+  it 'is empty for a section when there is no file' do
+    expect(described_class.new(tree, home).section('global')).to eq({})
+  end
+
+  it 'raises for a section of a file that is not valid yaml' do
+    write(tree('.eli.yml'), "global: [unclosed\n")
+
+    expect { described_class.new(tree, home).section('global') }
+      .to raise_error(Eli::Error, '.eli.yml: invalid yaml')
+  end
 end

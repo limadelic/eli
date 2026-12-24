@@ -1,8 +1,9 @@
 module Eli
   class Lint
     def initialize(name, home = Dir.home)
-      @template = Template.new(name)
+      @name = name
       @home = home
+      @template = Template.new(name, Checks, section)
     end
 
     def lines
@@ -27,8 +28,16 @@ module Eli
       "#{place} #{[fault.region, fault.text].compact.join(' ')}"
     end
 
+    def section
+      Config.new(File.dirname(expand(Template.new(@name).file))).section(@name)
+    end
+
     def path
-      @template.file.sub(/\A~/, @home)
+      expand(@template.file)
+    end
+
+    def expand(file)
+      file.sub(/\A~/, @home)
     end
 
     def check(document, key, value)

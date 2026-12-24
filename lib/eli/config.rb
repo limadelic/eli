@@ -17,6 +17,11 @@ module Eli
       path ? list(path) : []
     end
 
+    def section(name)
+      path = @dir + FILE
+      path.file? ? data(path).fetch(name, {}) : {}
+    end
+
     private
 
     def files

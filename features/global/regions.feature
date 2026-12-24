@@ -1,7 +1,28 @@
 @gem
 Feature: Global regions
 
-  Rule: the global CLAUDE.md has the regions of the yaml
+  Rule: the global CLAUDE.md has the regions of the .eli.yml
+
+  Background:
+    * > touch ~/.claude/.eli.yml
+      """
+      global:
+        regions:
+          Core rules: { required: true }
+          KLD is always on:
+          Dudes:
+          Projects:
+          Delegate like a boss (abide):
+          Baby steps:
+          Haiku:
+          Shortcuts: { bullets: { max: 20 } }
+          Pro:
+          Perms:
+          Git:
+          Plan mode:
+          Wispr:
+          Compact instructions:
+      """
 
     Scenario: a heading that is not a region fails
       * > touch ~/.claude/CLAUDE.md

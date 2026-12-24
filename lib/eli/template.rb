@@ -17,11 +17,11 @@ module Eli
       File.join(DIR, "#{name}.yml")
     end
 
-    def initialize(name, schema = Checks)
+    def initialize(name, schema = Checks, user = {})
       @name = name
       @data = read(name)
-      bad = wrong(@data, schema.keys(@data))
-      raise Error, "#{name}.yml #{bad}" if bad
+      check("#{name}.yml", @data, schema.keys(@data))
+      strict(user, schema)
     end
 
     def file
@@ -52,6 +52,27 @@ module Eli
       raise Error, "#{name}.yml: wants a map" unless data.is_a?(Hash)
 
       fill(data)
+    end
+
+    def strict(user, schema)
+      raise Error, ".eli.yml #{@name}: wants a map" unless user.is_a?(Hash)
+
+      data = fill(user)
+      check('.eli.yml', data, schema.keys(data).except('file'), @name)
+      @data = deep(@data, data)
+    end
+
+    def check(label, data, shape, path = nil)
+      bad = wrong(data, shape, path)
+      raise Error, "#{label} #{bad}" if bad
+    end
+
+    def deep(base, own)
+      base.merge(own) { |_, old, new| merged(old, new) }
+    end
+
+    def merged(old, new)
+      old.is_a?(Hash) && new.is_a?(Hash) ? deep(old, new) : new
     end
 
     def fill(data)

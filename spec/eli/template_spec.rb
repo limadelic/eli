@@ -68,10 +68,42 @@ RSpec.describe Eli::Template do
       'lines' => 200,
       'bullets' => { 'mark' => '-', 'max' => 7, 'chars' => 255 }
     )
-    expect(template.checks['regions']).to include(
-      'Core rules' => { 'required' => true },
-      'Shortcuts' => { 'bullets' => { 'max' => 20 } }
-    )
+    expect(template.checks).not_to have_key('regions')
+  end
+
+  describe 'a user section' do
+    def strict(section)
+      described_class.new('global', Eli::Checks, section).checks
+    end
+
+    it 'overrides one number and keeps the other limits' do
+      expect(strict('bullets' => { 'max' => 9 })['bullets'])
+        .to eq('mark' => '-', 'max' => 9, 'chars' => 255)
+    end
+
+    it 'sets the regions with their own limits' do
+      expect(strict('regions' => { 'Moon' => { 'bullets' => { 'max' => 2 } } })['regions'])
+        .to eq('Moon' => { 'bullets' => { 'max' => 2 } })
+    end
+
+    it 'raises for a key that is not a limit' do
+      expect { strict('bullets' => { 'maxx' => 9 }) }
+        .to raise_error(Eli::Error, '.eli.yml global.bullets.maxx: unknown key')
+    end
+
+    it 'raises for a file key' do
+      expect { strict('file' => '~/x.md') }
+        .to raise_error(Eli::Error, '.eli.yml global.file: unknown key')
+    end
+
+    it 'raises for a section that is not a map' do
+      expect { strict(5) }.to raise_error(Eli::Error, '.eli.yml global: wants a map')
+    end
+
+    it 'raises for a limit that is not a number' do
+      expect { strict('bullets' => { 'max' => 'nine' }) }
+        .to raise_error(Eli::Error, '.eli.yml global.bullets.max: wants a number')
+    end
   end
 
   it 'accepts both shipped templates' do
