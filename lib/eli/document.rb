@@ -4,7 +4,7 @@ module Eli
     BULLET = /\A(\s*)([-*+])\s+(.*?)\s*\z/
     RULE = /\A\s*([-*_])(\s*\1){2,}\s*\z/
     TABLE = /\A\s*\|/
-    NUMBERED = /\A\s*\d+[.)]\s/
+    NUMBERED = /\A\s*1[.)]\s/
 
     def initialize(text)
       @rows = text.gsub("\r\n", "\n").tr("\r", "\n").lines

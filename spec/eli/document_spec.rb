@@ -97,10 +97,14 @@ RSpec.describe Eli::Document do
       expect(texts("# Sol\n- a\n| x | y |\n- b\n")).to eq([%w[a b]])
     end
 
-    it 'ends a bullet at a numbered item' do
-      ['1. x', '2) y'].each do |item|
+    it 'ends a bullet at item 1' do
+      ['1. x', '1) y'].each do |item|
         expect(texts("# Sol\n- a\n#{item}\n- b\n")).to eq([%w[a b]])
       end
+    end
+
+    it 'keeps a numbered item after 1 as text of the bullet' do
+      expect(texts("# Sol\n- a\n2026. text\n")).to eq([['a 2026. text']])
     end
 
     it 'drops the closing hashes of a heading' do
