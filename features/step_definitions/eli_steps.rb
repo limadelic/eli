@@ -96,7 +96,7 @@ end
 When(/^> lines (\d+) (.+)$/) do |count, path, *top|
   file = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
   FileUtils.mkdir_p(File.dirname(file))
-  head = (top.first || '# Moon').lines(chomp: true)
+  head = (top.first || '# Core rules').lines(chomp: true)
   File.write(file, "#{(head + [''] * (count.to_i - head.size)).join("\n")}\n")
 end
 

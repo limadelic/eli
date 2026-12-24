@@ -64,9 +64,13 @@ RSpec.describe Eli::Template do
     template = described_class.new('global')
 
     expect(template.file).to eq('~/.claude/CLAUDE.md')
-    expect(template.checks).to eq(
+    expect(template.checks).to include(
       'lines' => 200,
       'bullets' => { 'mark' => '-', 'max' => 7, 'chars' => 255 }
+    )
+    expect(template.checks['regions']).to include(
+      'Core rules' => { 'required' => true },
+      'Shortcuts' => { 'bullets' => { 'max' => 20 } }
     )
   end
 end

@@ -22,20 +22,20 @@ RSpec.describe Eli::Lint do
   end
 
   it 'gives no lines when the global CLAUDE.md is clean' do
-    write("# Home\n")
+    write("# Core rules\n")
 
     expect(described_class.new('global', home).lines).to eq([])
   end
 
   it 'gives the lines fault when the global CLAUDE.md is over 200 lines' do
-    write("x\n" * 201)
+    write("# Core rules\n" + "x\n" * 200)
 
     expect(described_class.new('global', home).lines)
       .to eq(['~/.claude/CLAUDE.md:201 lines 201 > 200'])
   end
 
   it 'checks a file with bytes that are not UTF-8' do
-    write("x\xFF\n" * 201)
+    write("# Core rules\n" + "x\xFF\n" * 200)
 
     expect(described_class.new('global', home).lines)
       .to eq(['~/.claude/CLAUDE.md:201 lines 201 > 200'])
