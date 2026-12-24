@@ -1,11 +1,13 @@
 module Eli
   class CLI
+    LOCAL = %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}
+
     def initialize(argv)
       @argv = argv
     end
 
     def run
-      return Local::Run.new(@argv.drop(1)).code if @argv[0] == 'local'
+      return Local::Run.new(local_argv).code if local?
 
       checks? ? report : Npm.new(@argv).run
     rescue Error => e
@@ -14,6 +16,18 @@ module Eli
     end
 
     private
+
+    def local?
+      @argv[0] == 'local' || local_files?
+    end
+
+    def local_argv
+      @argv[0] == 'local' ? @argv.drop(1) : @argv
+    end
+
+    def local_files?
+      @argv.any? && @argv.all? { |arg| arg.match?(LOCAL) }
+    end
 
     def checks?
       @argv[0] == 'pr' || (named? && @argv[0] != 'local')

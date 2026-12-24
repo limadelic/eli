@@ -42,7 +42,11 @@ module Nest
   end
 
   def self.path(base)
-    [*@bins, base].join(':')
+    [*@bins, without_eli(base)].join(':')
+  end
+
+  def self.without_eli(base)
+    base.split(':').reject { |dir| File.exist?(File.join(dir, 'eli')) }.join(':')
   end
 
   def self.env
@@ -62,6 +66,7 @@ module Nest
 
     FileUtils.mkdir_p(TMP)
     stage(pack)
+    FileUtils.ln_sf(`command -v node`.strip, File.join(NPM_BIN, 'node'))
     @npm = true
   end
 

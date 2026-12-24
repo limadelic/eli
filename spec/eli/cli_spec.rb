@@ -15,6 +15,29 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'runs local files in ruby without the npm eli' do
+    expect(Eli::Npm).not_to receive(:new)
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        expect(described_class.new(%w[CLAUDE.local.md CLAUDE.local.mars.md]).run).to eq(2)
+      end
+    end
+  end
+
+  it 'hands a mix of local and other files to the npm eli' do
+    npm = instance_double(Eli::Npm, run: 3)
+    allow(Eli::Npm).to receive(:new).with(%w[CLAUDE.local.md SKILL.md]).and_return(npm)
+
+    expect(described_class.new(%w[CLAUDE.local.md SKILL.md]).run).to eq(3)
+  end
+
+  it 'hands a file that only ends in CLAUDE.local.md to the npm eli' do
+    npm = instance_double(Eli::Npm, run: 0)
+    allow(Eli::Npm).to receive(:new).with(%w[xCLAUDE.local.md]).and_return(npm)
+
+    expect(described_class.new(%w[xCLAUDE.local.md]).run).to eq(0)
+  end
+
   it 'hands rules local to the npm eli' do
     npm = instance_double(Eli::Npm, run: 0)
     expect(Eli::Npm).to receive(:new).with(%w[rules local]).and_return(npm)

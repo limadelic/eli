@@ -31,6 +31,7 @@ Feature: Silo
         no file $HOME/.claude/skills/CLAUDE.local.md
         """
 
+    @npm
     Scenario: a file that only ends in CLAUDE.local.md is not a local
       * > touch xCLAUDE.local.md
         """
