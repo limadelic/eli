@@ -1,0 +1,77 @@
+RSpec.describe Eli::Local::Rows do
+  def rows(text)
+    described_class.new(text).to_a.map { |row| [row.line, row.text] }
+  end
+
+  def item(text)
+    described_class.new(text).to_a.last
+  end
+
+  it 'gives headings and top-level items in line order' do
+    expect(rows("# mars\n\n- moon\n- sol\n")).to eq(
+      [[1, '# mars'], [3, '- moon'], [4, '- sol']]
+    )
+  end
+
+  it 'gives the last heading before a list as owner' do
+    expect(rows("# a\n- x\n## b\n- y\n").map(&:last)).to eq(
+      ['# a', '- x', '## b', '- y']
+    )
+  end
+
+  it 'gives no row for a nested item' do
+    expect(rows("- mars\n  - moon\n")).to eq([[1, '- mars']])
+  end
+
+  it 'gives no row inside a fence' do
+    expect(rows("```\n- moon\n```\n- sol\n")).to eq([[4, '- sol']])
+  end
+
+  it 'gives no row inside an indented code block' do
+    expect(rows("    - moon\n\n- sol\n")).to eq([[3, '- sol']])
+  end
+
+  it 'gives no row inside a blockquote' do
+    expect(rows("> - moon\n- sol\n")).to eq([[2, '- sol']])
+  end
+
+  it 'gives no row inside an html comment' do
+    expect(rows("<!--\n- moon\n-->\n- sol\n")).to eq([[4, '- sol']])
+  end
+
+  it 'gives a setext heading as a row' do
+    expect(rows("mars\n====\n")).to eq([[1, '# mars']])
+  end
+
+  it 'gives the closed atx heading without its marks' do
+    expect(described_class.new("## mars ##\n").to_a.first.text).to eq('## mars')
+  end
+
+  it 'counts the words of a nested item in its size' do
+    expect(item("- mars\n  - moon sol\n").size).to eq(13)
+  end
+
+  it 'gives the mark of an ordered item' do
+    expect(item("1) mars\n").mark).to eq('1)')
+  end
+
+  it 'reads a crlf text as lf' do
+    expect(rows("# mars\r\n- moon\r\n")).to eq([[1, '# mars'], [2, '- moon']])
+  end
+
+  it 'reads a bom as nothing' do
+    expect(rows("\uFEFF# mars\n")).to eq([[1, '# mars']])
+  end
+
+  it 'reads a dash tab item as a dash space item' do
+    expect(item("-\tmars\n").text).to eq('- mars')
+  end
+
+  it 'reads a line separator as a space' do
+    expect(item("- mars\u2028moon\n").size).to eq(9)
+  end
+
+  it 'gives a sibling item its own row' do
+    expect(rows("1. mars\n2. moon\n")).to eq([[1, '1. mars'], [2, '2. moon']])
+  end
+end

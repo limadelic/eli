@@ -1,0 +1,21 @@
+RSpec.describe Eli::Local::Inline do
+  it 'gives the plain words of emphasis' do
+    expect(described_class.plain('*mars* moon')).to eq('mars moon')
+  end
+
+  it 'gives the words of a code span' do
+    expect(described_class.plain('`mars`')).to eq('mars')
+  end
+
+  it 'gives the text of a link' do
+    expect(described_class.plain('[mars](moon)')).to eq('mars')
+  end
+
+  it 'gives no words for an image' do
+    expect(described_class.plain('![mars](moon)')).to eq('')
+  end
+
+  it 'gives the label words without the emphasis' do
+    expect(described_class.words('**mars** [moon](sol)')).to eq(' ')
+  end
+end

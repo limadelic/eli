@@ -1,0 +1,21 @@
+RSpec.describe Eli::Local::Text do
+  it 'splits crlf and cr into lines' do
+    expect(described_class.lines("a\r\nb\rc")).to eq(%w[a b c])
+  end
+
+  it 'keeps a trailing empty line' do
+    expect(described_class.lines("a\n")).to eq(['a', ''])
+  end
+
+  it 'squeezes spaces to one' do
+    expect(described_class.squeeze(' mars  moon ')).to eq('mars moon')
+  end
+
+  it 'turns a line separator into a space' do
+    expect(described_class.spaced("a\u2028b\u2029c")).to eq('a b c')
+  end
+
+  it 'turns a dash tab into a dash space' do
+    expect(described_class.row("-\tsol")).to eq('- sol')
+  end
+end
