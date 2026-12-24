@@ -62,6 +62,34 @@ RSpec.describe Eli::Lint do
       .to eq(['~/moon.md:2 Moon mark * is not -', '~/moon.md:3 lines 4 > 2'])
   end
 
+  it 'checks each region with its own limits and the regions of the template' do
+    template(<<~YAML)
+      file: ~/moon.md
+      bullets:
+        mark: "-"
+        max: 7
+      regions:
+        Mars:
+          required: true
+        Moon:
+          bullets:
+            max: 20
+        Sol:
+    YAML
+    rows = ['# Pluto', '- a', '# Moon', *Array.new(10, '- b'), '# Sol']
+    rows += [*Array.new(7, '- c'), '* d']
+    File.write(File.join(home, 'moon.md'), rows.join("\n") + "\n")
+
+    expect(described_class.new('moon', home).lines).to eq(
+      [
+        '~/moon.md:1 Pluto is not a region',
+        '~/moon.md:1 Mars is missing',
+        '~/moon.md:22 Sol mark * is not -',
+        '~/moon.md:22 Sol bullets 8 > 7'
+      ]
+    )
+  end
+
   it 'raises for a check that eli does not have' do
     template("file: ~/moon.md\nbogus: 1\n")
     File.write(File.join(home, 'moon.md'), "a\n")

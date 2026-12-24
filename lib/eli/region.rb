@@ -1,9 +1,10 @@
 module Eli
   class Region
-    attr_reader :name, :bullets
+    attr_reader :name, :line, :bullets
 
-    def initialize(name)
+    def initialize(name, line = nil)
       @name = name
+      @line = line
       @bullets = []
     end
   end

@@ -23,5 +23,20 @@ module Eli
     def checks
       @data.reject { |key, _| key == 'file' }
     end
+
+    def limit(name, key, value)
+      value.merge(override(name)[key] || {})
+    end
+
+    private
+
+    def override(name)
+      found = regions.keys.find { |region| region.casecmp?(name.to_s) }
+      regions[found] || {}
+    end
+
+    def regions
+      @data.fetch('regions', {})
+    end
   end
 end

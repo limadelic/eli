@@ -18,6 +18,8 @@ module Eli
   require_relative 'eli/fault'
   require_relative 'eli/checks/lines'
   require_relative 'eli/checks/bullets'
+  require_relative 'eli/checks/regions'
+  require_relative 'eli/scope'
   require_relative 'eli/lint'
   require_relative 'eli/npm'
   require_relative 'eli/cli'

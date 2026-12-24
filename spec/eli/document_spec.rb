@@ -41,6 +41,10 @@ RSpec.describe Eli::Document do
       expect(texts("# Mars\n- a\n# Moon\n- b\n")).to eq([['a'], ['b']])
     end
 
+    it 'keeps the line of each heading' do
+      expect(regions("x\n# Mars\n- a\n## Moon\n").map(&:line)).to eq([2, 4])
+    end
+
     it 'gives the bullets before the first heading no name' do
       expect(regions("- a\n# Mars\n").map(&:name)).to eq([nil, 'Mars'])
     end

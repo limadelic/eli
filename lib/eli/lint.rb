@@ -1,5 +1,7 @@
 module Eli
   class Lint
+    WHOLE = %w[lines regions]
+
     def initialize(name, home = Dir.home)
       @template = Template.new(name)
       @home = home
@@ -32,10 +34,24 @@ module Eli
     end
 
     def check(document, key, value)
+      kind = checker(key)
+      return kind.new(document, value).faults if WHOLE.include?(key)
+
+      document.regions.flat_map do |region|
+        region_check(kind, region, key, value)
+      end
+    end
+
+    def region_check(kind, region, key, value)
+      rules = @template.limit(region.name, key, value)
+      kind.new(Scope.new(region), rules).faults
+    end
+
+    def checker(key)
       name = key.to_s.capitalize
       raise Error, "no check #{key}" unless Checks.const_defined?(name, false)
 
-      Checks.const_get(name).new(document, value).faults
+      Checks.const_get(name)
     end
   end
 end

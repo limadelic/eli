@@ -29,7 +29,7 @@ module Eli
     end
 
     def take(regions, open, row, number)
-      return start(regions, row) if HEADING.match?(row)
+      return start(regions, row, number) if HEADING.match?(row)
       return nil if breaks?(row)
       return add(regions, row, number) if BULLET.match?(row)
 
@@ -40,8 +40,8 @@ module Eli
       RULE.match?(row) || TABLE.match?(row) || NUMBERED.match?(row)
     end
 
-    def start(regions, row)
-      regions << Region.new(HEADING.match(row)[1])
+    def start(regions, row, number)
+      regions << Region.new(HEADING.match(row)[1], number)
       nil
     end
 
