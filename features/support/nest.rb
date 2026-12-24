@@ -67,4 +67,12 @@ module Nest
   def self.stage(tgz)
     system('npm', 'install', '-g', '--silent', '--prefix', PREFIX, tgz) || raise('npm install failed')
   end
+
+  def self.npm_second
+    return if @npm_second
+
+    stage(pack)
+    ENV['PATH'] = [bin_path, File.join(PREFIX, 'bin'), *ENV.fetch('PATH').split(':')].uniq.join(':')
+    @npm_second = true
+  end
 end

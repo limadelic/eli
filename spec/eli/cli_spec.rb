@@ -30,4 +30,31 @@ RSpec.describe Eli::CLI do
       .to output('').to_stdout
       .and output(".eli.yml branches: invalid value 5\n").to_stderr
   end
+
+  it 'hands a word that is not in the table to the npm eli' do
+    npm = instance_double(Eli::Npm, run: 4)
+    allow(Eli::Npm).to receive(:new).with(%w[SKILL.md]).and_return(npm)
+
+    expect(described_class.new(%w[SKILL.md]).run).to eq(4)
+  end
+
+  it 'hands no word, a bare rules and an unknown rules kind to the npm eli' do
+    [[], %w[rules], %w[rules bogus]].each do |argv|
+      npm = instance_double(Eli::Npm, run: 5)
+      allow(Eli::Npm).to receive(:new).with(argv).and_return(npm)
+
+      expect(described_class.new(argv).run).to eq(5)
+    end
+  end
+
+  it 'prints the npm eli error to stderr and returns 2' do
+    npm = instance_double(Eli::Npm)
+    allow(npm).to receive(:run).and_raise(Eli::Error, 'no npm eli on the PATH')
+    allow(Eli::Npm).to receive(:new).with(%w[SKILL.md]).and_return(npm)
+    cli = described_class.new(%w[SKILL.md])
+
+    expect { expect(cli.run).to eq(2) }
+      .to output('').to_stdout
+      .and output("no npm eli on the PATH\n").to_stderr
+  end
 end
