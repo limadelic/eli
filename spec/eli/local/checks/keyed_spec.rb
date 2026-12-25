@@ -34,6 +34,12 @@ RSpec.describe Eli::Local::Checks::Row::Keyed do
     )
   end
 
+  it 'reports a bare dash row' do
+    expect(hits("## Rules\n- kld: say it clean\n-\n")).to eq(
+      [[3, 'local/keyed', 'must be "- <key>: <words>"']]
+    )
+  end
+
   it 'reports a row after a row with a line separator at its line' do
     text = "## Rules\n\n- kld: say\u2028it clean\n- moon main lane\n"
 
