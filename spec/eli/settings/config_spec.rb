@@ -1,7 +1,7 @@
 require 'fileutils'
 require 'tmpdir'
 
-RSpec.describe Eli::Config do
+RSpec.describe Eli::Settings::Config do
   around do |example|
     Dir.mktmpdir do |root|
       @root = root

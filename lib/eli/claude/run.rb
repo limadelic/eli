@@ -3,7 +3,7 @@ module Eli
     class Run
       def initialize(files, dir = Dir.pwd)
         @files = files
-        @stack = Stack.new(dir)
+        @stack = Settings::Stack.new(dir)
         @template = Template.new('claude', Shape)
       end
 

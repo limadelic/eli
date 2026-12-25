@@ -1,8 +1,8 @@
 require 'fileutils'
 require 'tmpdir'
-require_relative '../spec_helper'
+require_relative '../../spec_helper'
 
-RSpec.describe Eli::Stack do
+RSpec.describe Eli::Settings::Stack do
   def with_tree
     Dir.mktmpdir do |root|
       home, cwd = %w[home cwd/sub].map { |name| File.join(root, name) }

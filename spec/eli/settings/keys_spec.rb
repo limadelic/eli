@@ -1,6 +1,6 @@
-require_relative '../spec_helper'
+require_relative '../../spec_helper'
 
-RSpec.describe Eli::Keys do
+RSpec.describe Eli::Settings::Keys do
   it 'lists unknown keys and skips patterns' do
     expect(
       described_class.unknown({ 'sections' => 1, 'foo' => 2, 'patterns' => {} })

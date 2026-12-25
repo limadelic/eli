@@ -29,7 +29,9 @@ module Eli
     end
 
     def section
-      Config.new(File.dirname(expand(Template.new(@name).file))).section(@name)
+      Settings::Config
+        .new(File.dirname(expand(Template.new(@name).file)))
+        .section(@name)
     end
 
     def path

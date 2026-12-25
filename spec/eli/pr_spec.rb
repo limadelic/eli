@@ -1,7 +1,7 @@
 require 'tmpdir'
 
 RSpec.describe Eli::Pr do
-  let(:config) { instance_double(Eli::Config, branches: []) }
+  let(:config) { instance_double(Eli::Settings::Config, branches: []) }
 
   it 'says the dir is not a git repo' do
     git = instance_double(Eli::Git, repo?: false)
@@ -70,7 +70,7 @@ RSpec.describe Eli::Pr do
       Eli::Git, repo?: true, branch: 'wip',
       heads: %w[main wip mars], ref?: false, numstat: ''
     )
-    config = instance_double(Eli::Config, branches: %w[mars])
+    config = instance_double(Eli::Settings::Config, branches: %w[mars])
 
     expect(described_class.new(git, config).lines).to eq([])
   end
@@ -80,7 +80,7 @@ RSpec.describe Eli::Pr do
       Eli::Git, repo?: true, branch: 'wip',
       heads: %w[main wip moon], ref?: false, numstat: ''
     )
-    config = instance_double(Eli::Config, branches: %w[mars])
+    config = instance_double(Eli::Settings::Config, branches: %w[mars])
 
     expect(described_class.new(git, config).lines)
       .to eq(['pr/branches moon is not main, wip, done or mars'])
@@ -105,7 +105,7 @@ RSpec.describe Eli::Pr do
 
   it 'stops on an invalid config before any git check' do
     git = instance_double(Eli::Git)
-    config = instance_double(Eli::Config)
+    config = instance_double(Eli::Settings::Config)
     allow(config).to receive(:branches).and_raise(Eli::Error, 'bad')
 
     expect { described_class.new(git, config).lines }
@@ -146,7 +146,8 @@ RSpec.describe Eli::Pr do
   it 'checks a dir through Git and Config' do
     git = instance_double(Eli::Git, repo?: false)
     allow(Eli::Git).to receive(:new).with('/moon').and_return(git)
-    allow(Eli::Config).to receive(:new).with('/moon').and_return(config)
+    allow(Eli::Settings::Config).to receive(:new).with('/moon')
+      .and_return(config)
 
     expect(described_class.check('/moon'))
       .to eq(['pr/repo is not a git repo'])

@@ -1,8 +1,8 @@
 require 'pathname'
 require 'tmpdir'
-require_relative '../spec_helper'
+require_relative '../../spec_helper'
 
-RSpec.describe Eli::Layer do
+RSpec.describe Eli::Settings::Layer do
   def layer_of(text)
     Dir.mktmpdir do |dir|
       path = Pathname.new(dir) + '.eli.yml'
