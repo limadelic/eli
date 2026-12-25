@@ -18,7 +18,8 @@ module Eli
       private
 
       def lint
-        @files.sort.flat_map { |file| Lint.new(file, @template).lines }
+        hits = @files.flat_map { |file| Lint.new(file, @template).hits }
+        hits.sort_by.with_index { |hit, i| [*hit.key, i] }.map(&:to_s)
       end
 
       def warn_notes

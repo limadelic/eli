@@ -30,6 +30,7 @@ module Eli
   require_relative 'eli/stack'
   require_relative 'eli/claude/shape'
   require_relative 'eli/claude/files'
+  require_relative 'eli/claude/hit'
   require_relative 'eli/claude/lint'
   require_relative 'eli/claude/run'
   require_relative 'eli/npm'

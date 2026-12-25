@@ -38,4 +38,21 @@ RSpec.describe Eli::CLI do
       expect(run_in(dir, ['CLAUDE.md'])).to eq([2, '', "no file CLAUDE.md\n"])
     end
   end
+
+  it 'reads the files in node path order' do
+    Dir.mktmpdir do |dir|
+      %w[Moon mars].each do |name|
+        Dir.mkdir(File.join(dir, name))
+        File.write(File.join(dir, name, 'CLAUDE.md'), "* one\n")
+      end
+      expect(run_in(dir, ['Moon/CLAUDE.md', 'mars/CLAUDE.md'])).to eq([1, "mars/CLAUDE.md:1 bullet * > -\nMoon/CLAUDE.md:1 bullet * > -\n", ''])
+    end
+  end
+
+  it 'reads a file given twice with its hits sorted by line and rule' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.md'), "* a [x](mars.md)\n")
+      expect(run_in(dir, ['CLAUDE.md', 'CLAUDE.md'])).to eq([1, "CLAUDE.md:1 bullet * > -\nCLAUDE.md:1 bullet * > -\nCLAUDE.md:1 link mars.md does not exist\nCLAUDE.md:1 link mars.md does not exist\n", ''])
+    end
+  end
 end

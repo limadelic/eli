@@ -21,6 +21,42 @@ RSpec.describe Eli::Claude::Files do
     end
   end
 
+  it 'takes a CLAUDE.md that is a link to a file' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'mars'))
+      File.write(File.join(dir, 'mars', 'CLAUDE.md'), "x\n")
+      File.symlink(File.join(dir, 'mars', 'CLAUDE.md'), File.join(dir, 'CLAUDE.md'))
+      Dir.chdir(dir) { expect(list(['CLAUDE.md'], dir)).to eq(['CLAUDE.md']) }
+    end
+  end
+
+  it 'takes a dangling CLAUDE.md link so it is named missing' do
+    Dir.mktmpdir do |dir|
+      File.symlink(File.join(dir, 'sol'), File.join(dir, 'CLAUDE.md'))
+      Dir.chdir(dir) { expect(list(['CLAUDE.md'], dir)).to eq(['CLAUDE.md']) }
+    end
+  end
+
+  it 'takes a folder with a link to a folder of CLAUDE.md files' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      Dir.mkdir(File.join(dir, 'mars'))
+      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "x\n")
+      File.write(File.join(dir, 'mars', 'CLAUDE.md'), "x\n")
+      File.symlink(File.join(dir, 'mars'), File.join(dir, 'moon', 'sol'))
+      Dir.chdir(dir) { expect(list(['moon'], dir)).to eq(['moon/CLAUDE.md', 'moon/sol/CLAUDE.md']) }
+    end
+  end
+
+  it 'takes a folder with a loop back to itself' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "x\n")
+      File.symlink(File.join(dir, 'moon'), File.join(dir, 'moon', 'moon'))
+      Dir.chdir(dir) { expect(list(['moon'], dir)).to eq(['moon/CLAUDE.md']) }
+    end
+  end
+
   it 'leaves a skill to npm' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'SKILL.md'), "x\n")

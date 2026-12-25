@@ -1,11 +1,9 @@
-require 'find'
 require 'pathname'
 
 module Eli
   module Claude
     class Files
       NAME = %r{(\A|/)CLAUDE\.md\z}
-      KIND = %r{(\A|/)(SKILL|CLAUDE[^/]*)\.md\z|(\A|/)agents/[^/]+\.md\z}
 
       def initialize(argv, dir)
         @argv = argv
@@ -16,7 +14,7 @@ module Eli
         return if @argv.empty? || Stack.new(@dir).patterns?
 
         files = @argv.map { |arg| arg_files(arg) }
-        files.flatten.sort unless files.any?(&:nil?)
+        files.flatten unless files.any?(&:nil?)
       end
 
       private
@@ -24,32 +22,12 @@ module Eli
       def arg_files(arg)
         return folder(arg) if File.directory?(arg)
 
-        [arg] if NAME.match?(arg) && plain?(arg)
-      end
-
-      def plain?(arg)
-        return !File.symlink?(arg) unless File.exist?(arg)
-
-        File.file?(arg) && !File.symlink?(arg)
+        [arg] if NAME.match?(arg) && (File.file?(arg) || !File.exist?(arg))
       end
 
       def folder(dir)
-        all = walk(dir)
-        return if all.any? { |path| File.symlink?(path) }
-
-        found = all.select { |path| KIND.match?(path) && File.file?(path) }
-        found if claude?(found, dir)
-      end
-
-      def claude?(found, dir)
-        named = found.all? { |path| NAME.match?(path) }
-        named && (found.any? || NAME.match?(dir))
-      end
-
-      def walk(dir)
-        Find.find(dir, ignore_error: false).to_a
-      rescue SystemCallError
-        []
+        found = Local::Walk.new.targets([dir])
+        found if found.all? { |path| NAME.match?(path) }
       end
     end
   end

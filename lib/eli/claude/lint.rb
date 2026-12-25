@@ -7,9 +7,13 @@ module Eli
       end
 
       def lines
+        hits.map(&:to_s)
+      end
+
+      def hits
         return [] unless File.readable?(@file)
 
-        sorted(faults).map { |fault| "#{@file}:#{fault.line} #{fault.text}" }
+        sorted(faults).map { |fault| Hit.new(@file, fault) }
       end
 
       private
