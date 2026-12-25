@@ -27,6 +27,12 @@ RSpec.describe Eli::Lint do
     expect(described_class.new('global', home).lines).to eq([])
   end
 
+  it 'gives no lines when the global CLAUDE.md is 200 lines' do
+    write("# Core rules\n" + "x\n" * 199)
+
+    expect(described_class.new('global', home).lines).to eq([])
+  end
+
   it 'gives the lines fault when the global CLAUDE.md is over 200 lines' do
     write("# Core rules\n" + "x\n" * 200)
 
