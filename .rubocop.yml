@@ -7,7 +7,6 @@ AllCops:
   SuggestExtensions: false
   Exclude:
     - "vendor/**/*"
-    - "node_modules/**/*"
     - "deps/**/*"
     - "_build/**/*"
     - "tmp/**/*"
