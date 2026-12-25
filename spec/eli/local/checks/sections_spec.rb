@@ -141,4 +141,44 @@ RSpec.describe Eli::Local::Scan do
   it 'leaves plans that follows riley in a fork' do
     expect(fork("## Riley\n## Plans\n")).to eq([])
   end
+
+  it 'flags a single hash locals heading in a fork' do
+    expect(fork("## Riley\n- \"Get eli local done.\"\n\n# Locals\n")).to eq(
+      [
+        [
+          4, 'local/shape', '"# Locals" is not for a fork, use ' \
+                            '"## Riley", "## Todo" or "## Rules"'
+        ]
+      ]
+    )
+  end
+
+  it 'flags a locals heading before riley as the only hit' do
+    expect(
+      fork(
+        "## Locals\n- pluto: /x/pluto.md\n\n## Riley\n" \
+        "- \"Get eli local done.\"\n"
+      )
+    ).to eq(
+      [
+        [
+          1, 'local/shape', '"## Locals" is not for a fork, use ' \
+                            '"## Riley", "## Todo" or "## Rules"'
+        ]
+      ]
+    )
+  end
+
+  it 'leaves riley, todo and rules in a fork' do
+    expect(
+      fork(
+        "## Riley\n- \"Get eli local done.\"\n\n## Todo\n" \
+        "- cukes: write the fork shape\n\n## Rules\n- kld: say it\n"
+      )
+    ).to eq([])
+  end
+
+  it 'leaves a core with no riley' do
+    expect(hits("## Rules\n- kld: say the result first\n")).to eq([])
+  end
 end

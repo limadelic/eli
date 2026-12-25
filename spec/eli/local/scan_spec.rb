@@ -79,6 +79,11 @@ RSpec.describe Eli::Local::Scan do
     expect(hits(todo(10))).to eq([])
   end
 
+  it 'leaves eleven rows in riley' do
+    rows = Array.new(11) { |n| "- \"row #{n}\"\n" }
+    expect(hits("## Riley\n#{rows.join}")).to eq([])
+  end
+
   it 'flags a todo row of more than 200 characters' do
     text = "## Todo\n- mars: #{'moon ' * 38}moons\n"
 
