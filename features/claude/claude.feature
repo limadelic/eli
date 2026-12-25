@@ -109,7 +109,7 @@ Feature: Claude
         .eli.yml bullet: invalid value "x"
         """
 
-    Scenario: two CLAUDE.md files are sorted by path as node sorts them
+    Scenario: two CLAUDE.md files are sorted by path, ignoring case
       * > touch Moon/CLAUDE.md
         """
         * mars
@@ -124,7 +124,7 @@ Feature: Claude
         Moon/CLAUDE.md:1 bullet * > -
         """
 
-    Scenario: a CLAUDE.md given twice is sorted by line and rule as node sorts it
+    Scenario: a CLAUDE.md given twice is sorted by line and rule
       * > touch CLAUDE.md
         """
         * a [x](mars.md)
@@ -149,7 +149,7 @@ Feature: Claude
         sol/CLAUDE.md:1 bullet * > -
         """
 
-    Scenario: a folder with a link to a folder and a loop is read as node reads it
+    Scenario: a folder with a link to a folder and a loop reads each file once
       * > touch moon/CLAUDE.md
         """
         * mars

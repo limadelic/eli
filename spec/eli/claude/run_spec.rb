@@ -38,7 +38,7 @@ RSpec.describe Eli::CLI do
     end
   end
 
-  it 'reads the files in node path order' do
+  it 'reads the files in path order, ignoring case' do
     Dir.mktmpdir do |dir|
       %w[Moon mars].each do |name|
         Dir.mkdir(File.join(dir, name))
