@@ -11,6 +11,7 @@
 - A broken or unreadable `.eli.yml` is a clean error, exit 2.
 - A folder named `.eli.yml` is no config.
 - `eli global` and `eli pr` read UTF-8 in any locale. 0.0.1 counted accents as bytes and crashed on an accented branch.
+- `eli help` prints the usage line in ruby, exit 0.
 
 ## 0.0.1
 

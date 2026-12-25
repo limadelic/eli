@@ -1,6 +1,7 @@
 module Eli
   class CLI
     LOCAL = %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}
+    USAGE = 'usage: eli global | pr | local | rules'
 
     def initialize(argv)
       @argv = argv.map { |arg| Utf8.of(arg) }
@@ -8,7 +9,7 @@ module Eli
     end
 
     def run
-      dispatch
+      help? ? help : dispatch
     rescue Error => e
       warn e.message
       2
@@ -24,6 +25,15 @@ module Eli
       return Claude::Run.new(files).code if files
 
       checks? ? report : Npm.new(@argv).run
+    end
+
+    def help?
+      @argv[0] == 'help'
+    end
+
+    def help
+      puts USAGE
+      0
     end
 
     def rules?

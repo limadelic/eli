@@ -2,6 +2,23 @@ require 'fileutils'
 require 'tmpdir'
 
 RSpec.describe Eli::CLI do
+  it 'prints the usage and returns 0 for help' do
+    expect(Eli::Npm).not_to receive(:new)
+
+    expect { expect(described_class.new(%w[help]).run).to eq(0) }
+      .to output("usage: eli global | pr | local | rules\n").to_stdout
+  end
+
+  it 'prints the usage for help when a file named help is in the folder' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'help'), '')
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[help]).run).to eq(0) }
+          .to output("usage: eli global | pr | local | rules\n").to_stdout
+      end
+    end
+  end
+
   it 'ships the readme in the gem' do
     path = File.expand_path('../../elint.gemspec', __dir__)
 
