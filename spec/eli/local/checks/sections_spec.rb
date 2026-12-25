@@ -13,6 +13,15 @@ RSpec.describe Eli::Local::Scan do
     expect(hits("## Locals\n## Riley\n## Todo\n## Rules\n")).to eq([])
   end
 
+  it 'leaves a title, locals, riley and rules in their order' do
+    expect(
+      hits(
+        "# mars\n\n## Locals\n- pluto: /x/pluto.md\n\n## Riley\n" \
+        "- \"Get eli local done.\"\n\n## Rules\n- kld: say the result first\n"
+      )
+    ).to eq([])
+  end
+
   it 'flags a section that is out of order' do
     expect(hits("## Todo\n## Riley\n")).to eq(
       [[2, 'local/shape', '"## Riley" must be before "## Todo"']]
