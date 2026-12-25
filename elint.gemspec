@@ -10,4 +10,5 @@ Gem::Specification.new do |spec|
   spec.executables = ['eli']
   spec.required_ruby_version = '>= 3.3'
   spec.metadata['rubygems_mfa_required'] = 'true'
+  spec.metadata['source_code_uri'] = 'https://github.com/limadelic/eli'
 end
