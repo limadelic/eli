@@ -1,4 +1,4 @@
-RSpec.describe Eli::Local::Inline do
+RSpec.describe Eli::Local::Reader::Inline do
   it 'gives the plain words of emphasis' do
     expect(described_class.plain('*mars* moon')).to eq('mars moon')
   end

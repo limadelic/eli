@@ -2,7 +2,7 @@ module Eli
   module Local
     class Rows
       def initialize(text)
-        @lines = Text.lines(text)
+        @lines = Reader::Text.lines(text)
       end
 
       def to_a
@@ -13,7 +13,7 @@ module Eli
       private
 
       def nodes
-        Blocks.new(@lines).nodes
+        Reader::Blocks.new(@lines).nodes
       end
 
       def row(node)
@@ -30,7 +30,7 @@ module Eli
       def item(node)
         Row.new(
           line: node.line, text: node.text, owner: @owner,
-          mark: node.mark, size: Text.squeeze(node.plain).size
+          mark: node.mark, size: Reader::Text.squeeze(node.plain).size
         )
       end
     end

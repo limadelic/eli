@@ -26,7 +26,8 @@ RSpec.describe Eli::Git do
   it 'gives the local branch names' do
     allow(Open3).to receive(:capture3)
       .with('git', '-C', '/moon', 'for-each-ref', 'refs/heads',
-            '--format=%(refname:short)')
+        '--format=%(refname:short)'
+      )
       .and_return(["main\nwip\n", '', nil])
 
     expect(described_class.new('/moon').heads).to eq(%w[main wip])
@@ -35,7 +36,8 @@ RSpec.describe Eli::Git do
   def rev_parse(success)
     allow(Open3).to receive(:capture3)
       .with('git', '-C', '/moon', 'rev-parse', '--verify', '--quiet',
-            'refs/remotes/origin/main')
+        'refs/remotes/origin/main'
+      )
       .and_return(['', '', instance_double(Process::Status, success?: success)])
   end
 

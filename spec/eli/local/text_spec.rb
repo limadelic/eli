@@ -1,4 +1,4 @@
-RSpec.describe Eli::Local::Text do
+RSpec.describe Eli::Local::Reader::Text do
   it 'splits crlf and cr into lines' do
     expect(described_class.lines("a\r\nb\rc")).to eq(%w[a b c])
   end
@@ -22,5 +22,4 @@ RSpec.describe Eli::Local::Text do
   it 'reads bytes that are not utf-8 as replacement characters' do
     expect(described_class.lines("a\xffb".b)).to eq(["a\uFFFDb"])
   end
-
 end

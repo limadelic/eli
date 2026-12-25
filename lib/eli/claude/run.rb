@@ -3,13 +3,13 @@ module Eli
     class Run
       def initialize(files, dir = Dir.pwd)
         @files = files
-        @stack = Stack.new(dir)
+        @stack = Settings::Stack.new(dir)
         @template = Template.new('claude', Shape)
       end
 
       def code
         missing = @files.reject { |file| File.exist?(file) }
-        return report_missing(missing) if missing.any?
+        return absent(missing) if missing.any?
 
         warn_notes
         @stack.halted? ? 2 : report_lines(lint)
@@ -28,7 +28,7 @@ module Eli
 
       def report_lines(lines)
         lines.each { |line| puts line }
-        return report_unreadable if unreadable.any?
+        return locked if unreadable.any?
         return 2 if @stack.unknown?
 
         lines.empty? ? 0 : 1
@@ -38,13 +38,13 @@ module Eli
         @files.reject { |file| File.readable?(file) }
       end
 
-      def report_unreadable
+      def locked
         unreadable.each { |file| warn "#{file} cannot be read" }
         2
       end
 
-      def report_missing(missing)
-        missing.each { |file| warn "no file #{file}" }
+      def absent(files)
+        files.each { |file| warn "no file #{file}" }
         2
       end
     end

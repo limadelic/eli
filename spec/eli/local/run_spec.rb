@@ -9,29 +9,35 @@ RSpec.describe Eli::Local::Run do
     [code, out.string, err.string]
   end
 
-
   it 'prints the hits of a named file and returns 1' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'notes.md'), "## Rules\n- mars moon\n")
 
-      expect(run(['notes.md'], dir)).to eq([1, "notes.md:2 local/keyed must be \"- <key>: <words>\"\n", ''])
+      expect(run(['notes.md'], dir))
+        .to eq([1, "notes.md:2 local/keyed must be \"- <key>: <words>\"\n", ''])
     end
   end
 
   it 'prints a bullet hit on stdout and returns 1' do
     Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n\n* moon: main lane\n")
+      File.write(
+        File.join(dir, 'CLAUDE.local.md'), "## Rules\n\n* moon: main lane\n"
+      )
 
-      expect(run(['CLAUDE.local.md'], dir)).to eq([1, "CLAUDE.local.md:3 bullet * > -\n", ''])
+      expect(run(['CLAUDE.local.md'], dir))
+        .to eq([1, "CLAUDE.local.md:3 bullet * > -\n", ''])
     end
   end
 
   it 'reports an unreadable file on stderr and returns 2' do
     Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n\n- moon: main lane\n")
+      File.write(
+        File.join(dir, 'CLAUDE.local.md'), "## Rules\n\n- moon: main lane\n"
+      )
       File.chmod(0o000, File.join(dir, 'CLAUDE.local.md'))
 
-      expect(run(['CLAUDE.local.md'], dir)).to eq([2, '', "CLAUDE.local.md cannot be read\n"])
+      expect(run(['CLAUDE.local.md'], dir))
+        .to eq([2, '', "CLAUDE.local.md cannot be read\n"])
     end
   end
 
@@ -58,7 +64,9 @@ RSpec.describe Eli::Local::Run do
 
   it 'checks a fork with its name' do
     Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.local.mars.md'), "## Rules\n- mars: moon\n")
+      File.write(
+        File.join(dir, 'CLAUDE.local.mars.md'), "## Rules\n- mars: moon\n"
+      )
 
       expect(run(%w[fork mars], dir)[1]).to include('CLAUDE.local.mars.md')
     end
@@ -67,9 +75,14 @@ RSpec.describe Eli::Local::Run do
   it 'walks a folder for its lintable files' do
     Dir.mktmpdir do |dir|
       Dir.mkdir(File.join(dir, 'fork'))
-      File.write(File.join(dir, 'fork', 'CLAUDE.local.md'), "## Rules\n- mars moon\n")
+      File.write(
+        File.join(dir, 'fork', 'CLAUDE.local.md'), "## Rules\n- mars moon\n"
+      )
 
-      expect(run(['./fork'], dir)[1]).to eq("./fork/CLAUDE.local.md:2 local/keyed must be \"- <key>: <words>\"\n")
+      expect(run(['./fork'], dir)[1])
+        .to eq(
+          "./fork/CLAUDE.local.md:2 local/keyed must be \"- <key>: <words>\"\n"
+        )
     end
   end
 
@@ -77,7 +90,8 @@ RSpec.describe Eli::Local::Run do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, '.eli.yml'), "a: [\n")
 
-      expect { run([], dir) }.to raise_error(Eli::Error, '.eli.yml: invalid yaml')
+      expect { run([], dir) }
+        .to raise_error(Eli::Error, '.eli.yml: invalid yaml')
     end
   end
 end

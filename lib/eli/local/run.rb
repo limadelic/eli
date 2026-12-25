@@ -12,13 +12,13 @@ module Eli
 
       def code
         check_config
-        return missing_files if missing.any?
+        return absent if missing.any?
 
         clean(report(hits))
       end
 
       def check_config
-        Config.new(@dir).branches
+        Settings::Config.new(@dir).branches
       end
 
       def report(found)
@@ -29,7 +29,7 @@ module Eli
 
       private
 
-      def missing_files
+      def absent
         missing.each { |name| @err.puts("no file #{name}") }
         2
       end

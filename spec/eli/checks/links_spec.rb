@@ -7,7 +7,7 @@ RSpec.describe Eli::Checks::Links do
   after { FileUtils.remove_entry(dir) }
 
   def faults(text)
-    document = Eli::Document.new(text, dir)
+    document = Eli::Md::Document.new(text, dir)
     described_class.new(document, 'exist').faults
       .map { |fault| [fault.line, fault.region, fault.text] }
   end

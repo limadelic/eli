@@ -58,8 +58,12 @@ RSpec.describe Eli::Pr::Rules do
       diff = instance_double(Eli::Pr::Diff, files: 10, added: 0)
 
       expect(Eli::Pr::Done.new(%w[main done], diff).lines)
-        .to eq(['pr/size done has 10 files and 0 lines, ' \
-                'min is over 10 files or over 300 lines'])
+        .to eq(
+          [
+            'pr/size done has 10 files and 0 lines, ' \
+                            'min is over 10 files or over 300 lines'
+          ]
+        )
     end
   end
 end

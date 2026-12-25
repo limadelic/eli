@@ -4,7 +4,7 @@ module Eli
     NO_MAIN = 'pr/main is missing'
 
     def self.check(dir)
-      new(Git.new(dir), Config.new(dir)).lines
+      new(Git.new(dir), Settings::Config.new(dir)).lines
     end
 
     def initialize(git, config, rules = Rules.new)

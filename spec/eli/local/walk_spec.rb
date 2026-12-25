@@ -6,7 +6,8 @@ RSpec.describe Eli::Local::Walk do
       File.write(File.join(dir, 'CLAUDE.local.md'), '')
       File.write(File.join(dir, 'notes.md'), '')
 
-      expect(described_class.new.targets([dir])).to eq([File.join(dir, 'CLAUDE.local.md')])
+      expect(described_class.new.targets([dir]))
+        .to eq([File.join(dir, 'CLAUDE.local.md')])
     end
   end
 

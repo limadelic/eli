@@ -39,10 +39,10 @@ end
 When(/^> sample \.eli\.yml from the README$/) do
   file = File.join(home, '.claude', 'skills', '.eli.yml')
   FileUtils.mkdir_p(File.dirname(file))
-  File.write(file, readme_sample)
+  File.write(file, sample)
 end
 
-def readme_sample
+def sample
   readme = File.expand_path('../../README.md', __dir__)
   File.read(readme)[/^```ya?ml\n(.*?)^```/m, 1] || raise('no yaml block in README')
 end

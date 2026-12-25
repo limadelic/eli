@@ -1,4 +1,4 @@
-RSpec.describe Eli::Document do
+RSpec.describe Eli::Md::Document do
   def size(text)
     described_class.new(text).size
   end
@@ -77,7 +77,8 @@ RSpec.describe Eli::Document do
     end
 
     it 'skips an image inside a link and keeps the link' do
-      expect(links("[![alt](badge.png)](moon.md)\n")).to eq([[1, nil, 'moon.md']])
+      expect(links("[![alt](badge.png)](moon.md)\n"))
+        .to eq([[1, nil, 'moon.md']])
     end
 
     it 'gives no link to a target with a space and no angle brackets' do

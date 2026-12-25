@@ -50,7 +50,7 @@ module Eli
 
       def size
         limit = @template.value('size')
-        count = Document.new(text).size
+        count = Md::Document.new(text).size
         return [] unless count > limit
 
         [Fault.new(limit + 1, nil, "size #{count} > #{limit}")]

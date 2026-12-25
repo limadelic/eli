@@ -1,6 +1,6 @@
 RSpec.describe Eli::Checks::Regions do
   def faults(text, rules)
-    document = Eli::Document.new(text)
+    document = Eli::Md::Document.new(text)
     found = described_class.new(document, rules).faults
     found.map { |fault| [fault.line, fault.region, fault.text] }
   end

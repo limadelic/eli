@@ -98,5 +98,4 @@ RSpec.describe Eli::Local::Rows do
   it 'counts a strong run with no spaces as its words' do
     expect(item('- __a__b').size).to eq(6)
   end
-
 end

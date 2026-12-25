@@ -1,7 +1,7 @@
 module Eli
   module Local
     module Key
-      S = Text::SPACES
+      S = Reader::Text::SPACES
       PATTERN = /\A- ([^#{S}:"][^#{S}:]*(?: [^#{S}:]+)*): [^#{S}]/
 
       def self.of(text)

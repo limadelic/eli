@@ -18,18 +18,18 @@ module Eli
       end
 
       def faults
-        unknown_faults + missing_faults
+        strays + missing
       end
 
       private
 
-      def unknown_faults
+      def strays
         named.reject { |region| known?(region.name) }.map do |region|
           Fault.new(region.line, nil, "#{region.name} is not a region")
         end
       end
 
-      def missing_faults
+      def missing
         @rules.select { |name, rule| rule && rule['required'] && absent?(name) }
           .map { |name, _| Fault.new(1, nil, "#{name} is missing") }
       end

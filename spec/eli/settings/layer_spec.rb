@@ -1,8 +1,8 @@
 require 'pathname'
 require 'tmpdir'
-require_relative '../spec_helper'
+require_relative '../../spec_helper'
 
-RSpec.describe Eli::Layer do
+RSpec.describe Eli::Settings::Layer do
   def layer_of(text)
     Dir.mktmpdir do |dir|
       path = Pathname.new(dir) + '.eli.yml'
@@ -33,7 +33,8 @@ RSpec.describe Eli::Layer do
       path = Pathname.new(dir) + '.eli.yml'
       File.write(path, "a: 1\n")
       File.chmod(0, path)
-      expect(described_class.new(path, Pathname.new(dir)).note).to eq('.eli.yml cannot be read')
+      expect(described_class.new(path, Pathname.new(dir)).note)
+        .to eq('.eli.yml cannot be read')
       File.chmod(0o644, path)
     end
   end

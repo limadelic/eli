@@ -34,10 +34,12 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'flags a key that repeats under locals in a fork' do
-    text = "## Riley\n- \"Get eli local done.\"\n\n## Locals\n- foo: /moon/foo.md\n- foo: /moon/bar.md\n"
+    text = "## Riley\n- \"Get eli local done.\"\n\n## Locals\n" \
+           "- foo: /moon/foo.md\n- foo: /moon/bar.md\n"
     found = described_class.new(text, file: 'CLAUDE.local.mars.md').hits
 
-    expect(found.map { |hit| [hit.line, hit.id] }).to include([6, 'local/dupkey'])
+    expect(found.map { |hit| [hit.line, hit.id] })
+      .to include([6, 'local/dupkey'])
   end
 
   it 'flags a date' do
@@ -98,20 +100,23 @@ RSpec.describe Eli::Local::Scan do
     rules = Eli::Local::Rules.new
     allow(rules).to receive(:swears).and_return([])
 
-    expect(described_class.new("## Rules\n- mars: moon\n", rules).hits).to eq([])
+    expect(described_class.new("## Rules\n- mars: moon\n", rules).hits)
+      .to eq([])
   end
 
   it 'flags a swear in capitals in the rules' do
     rules = Eli::Local::Rules.new
     allow(rules).to receive(:swears).and_return(%w[FUCK])
 
-    expect(described_class.new("## Rules\n- mars: fuck\n", rules).hits.map(&:id))
+    text = "## Rules\n- mars: fuck\n"
+    expect(described_class.new(text, rules).hits.map(&:id))
       .to eq(['local/swear'])
   end
 
   it 'leaves the todos of a section with no max' do
     rules = Eli::Local::Rules.new
-    allow(rules).to receive(:bulleted).and_return('## Todo' => { 'mark' => '-' })
+    allow(rules).to receive(:bulleted)
+      .and_return('## Todo' => { 'mark' => '-' })
 
     expect(described_class.new(todo(11), rules).hits).to eq([])
   end
@@ -125,5 +130,4 @@ RSpec.describe Eli::Local::Scan do
 
     expect(described_class.new(text, rules).hits).to eq([])
   end
-
 end
