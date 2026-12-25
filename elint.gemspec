@@ -1,11 +1,11 @@
 Gem::Specification.new do |spec|
   spec.name = 'elint'
-  spec.version = '0.0.1'
+  spec.version = '0.0.2'
   spec.summary = 'An md linter for Claude skills and agents'
   spec.authors = ['limadelic']
   spec.homepage = 'https://github.com/limadelic/eli'
   spec.files = Dir.glob('lib/**/*.{rb,yml}', base: __dir__) + ['bin/eli']
-  spec.files += ['README.md']
+  spec.files += ['CHANGELOG.md', 'README.md']
   spec.bindir = 'bin'
   spec.executables = ['eli']
   spec.required_ruby_version = '>= 3.3'

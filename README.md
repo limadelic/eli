@@ -8,7 +8,7 @@
 
 <!-- badges-end -->
 
-eli is an md linter. This gem has three checks: `eli global`, `eli pr` and `eli local`. The other commands are in the npm eli: https://github.com/limadelic/eli/blob/main/NPM.md
+eli is an md linter. This gem has three checks: `eli global`, `eli pr` and `eli local`. A word the gem does not have, such as `eli skill`, needs the npm eli on the PATH: https://github.com/limadelic/eli/blob/main/NPM.md
 
 ## Install
 
@@ -34,7 +34,7 @@ Sample output, for a file with a bullet mark `*` and a missing link:
 ~/.claude/CLAUDE.md:6 Git link moon.md is not there
 ```
 
-Strict: a `global` key in `~/.claude/.eli.yml` sets the regions and the limits. See Templates.
+Be strict with regions: a `global` key in `~/.claude/.eli.yml` sets the regions and the limits. Without it, any heading is a region and no region is required. See Templates.
 
 ## eli pr
 
@@ -52,7 +52,7 @@ pr/branches moon is not main, wip or done
 pr/size wip has 101 files and no done
 ```
 
-Add names to `branches` in `.eli.yml`. A name from `branches` is not sized:
+Add names to `branches` in `.eli.yml`, in the folder, a parent folder or `~/.claude/skills`. A name from `branches` is not sized:
 
 ```yaml
 branches: [mars, moon]
@@ -60,15 +60,15 @@ branches: [mars, moon]
 
 ## eli local
 
-Checks the session local `CLAUDE.local.md` of the current folder, or the files and folders you name. The forms are `eli local`, `eli local FILE...`, `eli local fork NAME`, `eli local role FILE...` and `eli local gig FILE...`. A folder is walked for its lintable files.
+Checks the session local `CLAUDE.local.md` of the current folder, or the files and folders you name. The forms are `eli local`, `eli local FILE...`, `eli local fork NAME`, `eli local role FILE...` and `eli local gig FILE...`. A folder is walked for its lintable files: `SKILL.md`, `agents/*.md`, `CLAUDE.md` and `CLAUDE.local*.md`.
 
 - keys: each ruling is `- <key>: <words>`, and a key has 3 words at most.
-- todo: 10 rows at most, and 200 characters at most per row. The mark is `-`.
-- rules: 50 rows at most, and 200 characters at most per row. The mark is `-`.
+- todo: the `## Todo` section has 10 rows at most, and 200 characters at most per row. The mark is `-`.
+- rules: the `## Rules` section has 50 rows at most, and 200 characters at most per row. The mark is `-`.
 - swears: a row has no swear word of the list.
 - dates: a row has no date.
 
-Sample output, for a file `sol/CLAUDE.local.md` with a ruling that has no colon:
+Sample output, for a file `sol/CLAUDE.local.md` with a ruling that has no colon under `## Rules`:
 
 ```text
 sol/CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
@@ -76,15 +76,15 @@ sol/CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
 
 ## Exit codes
 
-Both commands use the same codes:
+All commands use the same codes:
 
-- `0`: clean, no output
+- `0`: clean, no output. `eli local` with no file, or `eli local fork NAME`, prints `<file> is clean`
 - `1`: a finding, one line for each
 - `2`: an error on stderr, e.g. `no ~/.claude/CLAUDE.md` or `.eli.yml branches: invalid value 5`
 
 ## Templates
 
-`eli global` and `eli pr` read a yaml template from the gem: `global.yml` and `pr.yml`. The shape, with generic names:
+`eli global`, `eli pr` and `eli local` read a yaml template from the gem: `global.yml`, `pr.yml` and `local.yml`. The global shape, with generic names:
 
 ```yaml
 file: ~/.claude/CLAUDE.md
