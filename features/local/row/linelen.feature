@@ -8,9 +8,9 @@ Feature: Linelen
         """
         ## Rules
 
-        - kld: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word abcdef
-        - sol: word word word word word word word word word word word word word word word word word word word word word word word word word word word word wor
-          word word word word word word word word word word wo
+        - kld: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
+        - sol: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
+          word word word word word word word word word word word
         - moon: main lane
         """
       * > eli local
