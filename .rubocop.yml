@@ -1,6 +1,7 @@
 require:
   - ./cops/one_class_per_file.rb
   - ./cops/step_list.rb
+  - ./cops/files_per_folder.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -39,6 +40,24 @@ Eli/StepList:
       pattern: '^> (.+)$'
     - keyword: When
       pattern: '^> touch (.+)$'
+
+Eli/FilesPerFolder:
+  Enabled: true
+  Severity: error
+  Include:
+    - Rakefile
+  Roots:
+    - lib
+    - spec
+    - features
+  Files:
+    - "*.rb"
+    - "*.feature"
+  Skip:
+    - "lib"
+    - "features/support/fixtures*"
+  Min: 3
+  Max: 15
 
 Metrics/BlockLength:
   Enabled: false
