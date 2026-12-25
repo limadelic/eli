@@ -3,7 +3,7 @@ Feature: PR
   Rule: eli pr runs on wip, with main, wip and done only
 
     @repo:wip
-    Scenario: a wip on wip is clean
+    Scenario: a small wip is clean
       * > eli pr
         """
         """
@@ -25,7 +25,7 @@ Feature: PR
   Rule: a branch has at most 100 files and 5000 lines against main
 
     @repo:bigwip
-    Scenario: a wip over both caps with no done reports both
+    Scenario: a wip over the max with no done is reported
       * > eli pr
         """
         pr/size wip has 101 files and no done
@@ -79,7 +79,7 @@ Feature: PR
         """
 
     @repo:ci
-    Scenario: a done of 18 files and 225 lines on origin is sized in CI
+    Scenario: a done only on origin is sized
       * > eli pr
         """
         pr/size done has 18 files and 225 lines, min is over 50 files or over 2000 lines
@@ -94,7 +94,7 @@ Feature: PR
         pr/main is missing
         """
 
-  Rule: eli pr needs a git repo, a named branch and no extra words
+  Rule: eli pr needs a git repo and a named branch
 
     Scenario: a folder that is not a git repo is reported
       * > eli pr
