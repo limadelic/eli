@@ -2,10 +2,10 @@ module Eli
   module Local
     class Scan
       CHECKS = [
-        Checks::Keyed, Checks::Keylen, Checks::Dupkey, Checks::Nodate,
-        Checks::Nohuman, Checks::Swear, Checks::Cap, Checks::Linelen,
-        Checks::Bullet, Checks::Index, Checks::Plans, Checks::Role,
-        Checks::Gig, Checks::Shape
+        Checks::Row::Keyed, Checks::Row::Keylen, Checks::Row::Dupkey,
+        Checks::Nodate, Checks::Nohuman, Checks::Swear, Checks::Cap,
+        Checks::Row::Linelen, Checks::Row::Bullet, Checks::Row::Index,
+        Checks::Plans, Checks::Role, Checks::Gig, Checks::Shape
       ].freeze
       FORK = %r{(\A|/)CLAUDE\.local\.[^/]+\.md\z}
 

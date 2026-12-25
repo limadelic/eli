@@ -2,19 +2,20 @@ module Eli
   module Local
     module Lists
       SHARED = [
-        Checks::Keyed, Checks::Keylen, Checks::Linelen, Checks::Nodate,
-        Checks::Nohuman, Checks::Swear, Checks::Dupkey, Checks::Cap
+        Checks::Row::Keyed, Checks::Row::Keylen, Checks::Row::Linelen,
+        Checks::Nodate, Checks::Nohuman, Checks::Swear, Checks::Row::Dupkey,
+        Checks::Cap
       ].freeze
       LISTS = {
         'core' => [
-          *SHARED, Checks::Shape, Checks::Once, Checks::Index, Checks::Gig
+          *SHARED, Checks::Shape, Checks::Once, Checks::Row::Index, Checks::Gig
         ],
         'fork' => [
           *SHARED, Checks::Fork, Checks::Plans, Checks::Once, Checks::Gig
         ],
         'local' => [
-          *SHARED, Checks::Shape, Checks::Fork, Checks::Once, Checks::Index,
-          Checks::Role, Checks::Gig
+          *SHARED, Checks::Shape, Checks::Fork, Checks::Once,
+          Checks::Row::Index, Checks::Role, Checks::Gig
         ]
       }.freeze
 

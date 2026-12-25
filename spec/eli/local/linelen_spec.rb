@@ -1,4 +1,4 @@
-RSpec.describe Eli::Local::Checks::Linelen do
+RSpec.describe Eli::Local::Checks::Row::Linelen do
   it 'states the shipped limit of todo and rules' do
     expect(described_class.rule(Eli::Local::Rules.new)).to eq(
       '- A row in Todo or Rules has 200 characters or fewer.'
