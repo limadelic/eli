@@ -181,4 +181,45 @@ RSpec.describe Eli::Local::Scan do
   it 'leaves a core with no riley' do
     expect(hits("## Rules\n- kld: say the result first\n")).to eq([])
   end
+
+  it 'flags an empty heading' do
+    expect(hits("## \n")).to eq(
+      [
+        [
+          1, 'local/shape', '"##" is not a section, use ' \
+               '"## Locals", "## Riley", "## Todo" or "## Rules"'
+        ]
+      ]
+    )
+  end
+
+  it 'flags a heading with markup as written' do
+    expect(hits("## *Todo*\n")).to eq(
+      [
+        [
+          1, 'local/shape', '"## *Todo*" is not a section, use ' \
+               '"## Locals", "## Riley", "## Todo" or "## Rules"'
+        ]
+      ]
+    )
+  end
+
+  it 'flags a heading with a line separator as a space' do
+    expect(hits("## To\u2028do\n")).to eq(
+      [
+        [
+          1, 'local/shape', '"## To do" is not a section, use ' \
+               '"## Locals", "## Riley", "## Todo" or "## Rules"'
+        ]
+      ]
+    )
+  end
+
+  it 'leaves a heading with spaces after it' do
+    expect(hits("## Rules   \n- kld: say it clean\n")).to eq([])
+  end
+
+  it 'leaves a heading in a fence' do
+    expect(hits("```\n## Lanes\n```\n")).to eq([])
+  end
 end
