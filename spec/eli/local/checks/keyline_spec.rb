@@ -69,6 +69,14 @@ RSpec.describe Eli::Local::Scan do
     expect(hits("## Locals\n- mars: /moon/sol.md\n")).to eq([])
   end
 
+  it 'leaves a locals row with a fork mark' do
+    expect(hits("## Locals\n- moon ⑂ pluto: /moon/pluto.md\n")).to eq([])
+  end
+
+  it 'leaves a locals row whose path does not exist' do
+    expect(hits("## Locals\n- moon: /moon/missing.md\n")).to eq([])
+  end
+
   it 'flags a fork plan that is not in its folder' do
     expect(fork("## Riley\n- note: [mars] x\n## Plans\n- mars: moon/sol.md\n"))
       .to eq(
