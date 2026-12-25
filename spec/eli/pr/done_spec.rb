@@ -31,20 +31,32 @@ RSpec.describe Eli::Pr::Done do
 
   it 'reports 50 files under the min' do
     expect(done(50, 50))
-      .to eq(['pr/size done has 50 files and 50 lines, ' \
-              'min is over 50 files or over 2000 lines'])
+      .to eq(
+        [
+          'pr/size done has 50 files and 50 lines, ' \
+                        'min is over 50 files or over 2000 lines'
+        ]
+      )
   end
 
   it 'reports 2000 lines under the min' do
     expect(done(1, 2000))
-      .to eq(['pr/size done has 1 files and 2000 lines, ' \
-              'min is over 50 files or over 2000 lines'])
+      .to eq(
+        [
+          'pr/size done has 1 files and 2000 lines, ' \
+                        'min is over 50 files or over 2000 lines'
+        ]
+      )
   end
 
   it 'flags a done of 18 files and 225 lines' do
     expect(done(18, 225))
-      .to eq(['pr/size done has 18 files and 225 lines, ' \
-              'min is over 50 files or over 2000 lines'])
+      .to eq(
+        [
+          'pr/size done has 18 files and 225 lines, ' \
+                        'min is over 50 files or over 2000 lines'
+        ]
+      )
   end
 
   it 'is clean with no difference from main' do

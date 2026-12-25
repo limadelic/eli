@@ -25,8 +25,12 @@ RSpec.describe Eli::Pr::Wip do
 
   it 'reports both caps in order' do
     expect(wip(%w[main wip], 101, 5050))
-      .to eq(['pr/size wip has 101 files and no done',
-              'pr/size wip has 5050 lines and no done'])
+      .to eq(
+        [
+          'pr/size wip has 101 files and no done',
+          'pr/size wip has 5050 lines and no done'
+        ]
+      )
   end
 
   it 'is clean with a done' do

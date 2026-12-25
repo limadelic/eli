@@ -69,7 +69,8 @@ RSpec.describe Eli::Template do
     end
 
     it 'sets the regions with their own limits' do
-      expect(strict('regions' => { 'Moon' => { 'bullets' => { 'max' => 2 } } })['regions'])
+      regions = { 'Moon' => { 'bullets' => { 'max' => 2 } } }
+      expect(strict('regions' => regions)['regions'])
         .to eq('Moon' => { 'bullets' => { 'max' => 2 } })
     end
 
@@ -84,12 +85,15 @@ RSpec.describe Eli::Template do
     end
 
     it 'raises for a section that is not a map' do
-      expect { strict(5) }.to raise_error(Eli::Error, '.eli.yml global: wants a map')
+      expect { strict(5) }
+        .to raise_error(Eli::Error, '.eli.yml global: wants a map')
     end
 
     it 'raises for a limit that is not a number' do
       expect { strict('bullets' => { 'max' => 'nine' }) }
-        .to raise_error(Eli::Error, '.eli.yml global.bullets.max: wants a number')
+        .to raise_error(
+          Eli::Error, '.eli.yml global.bullets.max: wants a number'
+        )
     end
   end
 
@@ -124,11 +128,14 @@ RSpec.describe Eli::Template do
       text = "file: ~/x.md\nregions:\n  Shortcuts:\n    max: 20\n"
 
       expect { template_with(text) }
-        .to raise_error(Eli::Error, 'global.yml regions.Shortcuts.max: unknown key')
+        .to raise_error(
+          Eli::Error, 'global.yml regions.Shortcuts.max: unknown key'
+        )
     end
 
     it 'raises for a bullets key in a region' do
-      text = "file: ~/x.md\nregions:\n  Shortcuts:\n    bullets:\n      maxx: 20\n"
+      text = "file: ~/x.md\nregions:\n  Shortcuts:\n" \
+             "    bullets:\n      maxx: 20\n"
 
       expect { template_with(text) }.to raise_error(
         Eli::Error, 'global.yml regions.Shortcuts.bullets.maxx: unknown key'
@@ -159,20 +166,50 @@ RSpec.describe Eli::Template do
     [
       ['global', "file: ~/x.md\nbullets:\n", 'global.yml bullets: wants a map'],
       ['global', "file: ~/x.md\nlines:\n", 'global.yml lines: wants a number'],
-      ['global', "file: ~/x.md\nlines: 1.5\n", 'global.yml lines: wants a number'],
-      ['global', "file: ~/x.md\nbullets:\n  max: -1\n", 'global.yml bullets.max: wants a number'],
-      ['global', "file: ~/x.md\nbullets:\n  mark: 3\n", 'global.yml bullets.mark: wants a text'],
-      ['global', "file: ~/x.md\nlinks: nope\n", 'global.yml links: wants exist'],
+      [
+        'global', "file: ~/x.md\nlines: 1.5\n",
+        'global.yml lines: wants a number'
+      ],
+      [
+        'global', "file: ~/x.md\nbullets:\n  max: -1\n",
+        'global.yml bullets.max: wants a number'
+      ],
+      [
+        'global', "file: ~/x.md\nbullets:\n  mark: 3\n",
+        'global.yml bullets.mark: wants a text'
+      ],
+      [
+        'global', "file: ~/x.md\nlinks: nope\n",
+        'global.yml links: wants exist'
+      ],
       ['global', "file: 3\n", 'global.yml file: wants a text'],
-      ['global', "file: ~/x.md\nregions: 3\n", 'global.yml regions: wants a map'],
-      ['global', "file: ~/x.md\nregions:\n  Shortcuts: 3\n", 'global.yml regions.Shortcuts: wants a map'],
-      ['global', "file: ~/x.md\nregions:\n  Shortcuts:\n    required: x\n", 'global.yml regions.Shortcuts.required: wants true or false'],
-      ['global', "file: ~/x.md\nregions:\n  Shortcuts:\n    bullets:\n", 'global.yml regions.Shortcuts.bullets: wants a map'],
-      ['global', "file: ~/x.md\nregions:\n  \"\": 3\n", 'global.yml regions."": wants a map'],
+      [
+        'global', "file: ~/x.md\nregions: 3\n",
+        'global.yml regions: wants a map'
+      ],
+      [
+        'global', "file: ~/x.md\nregions:\n  Shortcuts: 3\n",
+        'global.yml regions.Shortcuts: wants a map'
+      ],
+      [
+        'global', "file: ~/x.md\nregions:\n  Shortcuts:\n    required: x\n",
+        'global.yml regions.Shortcuts.required: wants true or false'
+      ],
+      [
+        'global', "file: ~/x.md\nregions:\n  Shortcuts:\n    bullets:\n",
+        'global.yml regions.Shortcuts.bullets: wants a map'
+      ],
+      [
+        'global', "file: ~/x.md\nregions:\n  \"\": 3\n",
+        'global.yml regions."": wants a map'
+      ],
       ['global', "- a\n", 'global.yml: wants a map'],
       ['global', '', 'global.yml: wants a map'],
       ['pr', "branches: main\n", 'pr.yml branches: wants a list'],
-      ['pr', "branches: [main]\ndone:\n  min: { files: x, lines: 2000 }\n", 'pr.yml done.min.files: wants a number']
+      [
+        'pr', "branches: [main]\ndone:\n  min: { files: x, lines: 2000 }\n",
+        'pr.yml done.min.files: wants a number'
+      ]
     ].each do |name, text, message|
       it "raises #{message.inspect}" do
         expect { load_template(name, text) }.to raise_error(Eli::Error, message)
@@ -180,7 +217,8 @@ RSpec.describe Eli::Template do
     end
 
     it 'accepts a region with no value' do
-      expect { load_template('global', "file: ~/x.md\nregions:\n  Shortcuts:\n") }
+      text = "file: ~/x.md\nregions:\n  Shortcuts:\n"
+      expect { load_template('global', text) }
         .not_to raise_error
     end
 

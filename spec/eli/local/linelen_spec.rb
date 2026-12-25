@@ -7,7 +7,8 @@ RSpec.describe Eli::Local::Checks::Linelen do
 
   it 'states each limit when todo and rules differ' do
     user = { 'sections' => { 'Todo' => { 'bullets' => { 'chars' => 150 } } } }
-    rules = Eli::Local::Rules.new(Eli::Template.new('local', Eli::Local::Rules, user))
+    template = Eli::Template.new('local', Eli::Local::Rules, user)
+    rules = Eli::Local::Rules.new(template)
 
     expect(described_class.rule(rules)).to eq(
       '- A row in Todo has 150 characters or fewer. ' \

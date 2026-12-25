@@ -5,8 +5,7 @@ require_relative '../spec_helper'
 RSpec.describe Eli::Stack do
   def with_tree
     Dir.mktmpdir do |root|
-      home = File.join(root, 'home')
-      cwd = File.join(root, 'cwd', 'sub')
+      home, cwd = %w[home cwd/sub].map { |name| File.join(root, name) }
       FileUtils.mkdir_p([cwd, File.join(home, '.claude', 'skills')])
       yield root, home, cwd
     end
@@ -15,14 +14,16 @@ RSpec.describe Eli::Stack do
   it 'has no notes without a config' do
     with_tree do |_root, home, cwd|
       stack = described_class.new(cwd, home)
-      expect([stack.notes, stack.halted?, stack.unknown?]).to eq([[], false, false])
+      expect([stack.notes, stack.halted?, stack.unknown?])
+        .to eq([[], false, false])
     end
   end
 
   it 'names an unknown key in the parent layer' do
     with_tree do |root, home, cwd|
       File.write(File.join(root, 'cwd', '.eli.yml'), "foo: 1\n")
-      expect(described_class.new(cwd, home).notes).to eq(['../.eli.yml unknown rule foo'])
+      expect(described_class.new(cwd, home).notes)
+        .to eq(['../.eli.yml unknown rule foo'])
     end
   end
 
@@ -30,7 +31,8 @@ RSpec.describe Eli::Stack do
     with_tree do |_root, home, cwd|
       File.write(File.join(cwd, '.eli.yml'), "bullet: x\n")
       stack = described_class.new(cwd, home)
-      expect([stack.halted?, stack.notes]).to eq([true, ['.eli.yml bullet: invalid value "x"']])
+      expect([stack.halted?, stack.notes])
+        .to eq([true, ['.eli.yml bullet: invalid value "x"']])
     end
   end
 

@@ -33,7 +33,8 @@ RSpec.describe Eli::Layer do
       path = Pathname.new(dir) + '.eli.yml'
       File.write(path, "a: 1\n")
       File.chmod(0, path)
-      expect(described_class.new(path, Pathname.new(dir)).note).to eq('.eli.yml cannot be read')
+      expect(described_class.new(path, Pathname.new(dir)).note)
+        .to eq('.eli.yml cannot be read')
       File.chmod(0o644, path)
     end
   end

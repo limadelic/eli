@@ -10,7 +10,6 @@ AllCops:
     - "deps/**/*"
     - "_build/**/*"
     - "tmp/**/*"
-    - "spec/**/*"
 
 Metrics/MethodLength:
   Max: 5

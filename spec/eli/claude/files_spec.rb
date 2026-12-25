@@ -25,7 +25,9 @@ RSpec.describe Eli::Claude::Files do
     Dir.mktmpdir do |dir|
       Dir.mkdir(File.join(dir, 'mars'))
       File.write(File.join(dir, 'mars', 'CLAUDE.md'), "x\n")
-      File.symlink(File.join(dir, 'mars', 'CLAUDE.md'), File.join(dir, 'CLAUDE.md'))
+      File.symlink(
+        File.join(dir, 'mars', 'CLAUDE.md'), File.join(dir, 'CLAUDE.md')
+      )
       Dir.chdir(dir) { expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md']) }
     end
   end
@@ -44,7 +46,9 @@ RSpec.describe Eli::Claude::Files do
       File.write(File.join(dir, 'moon', 'CLAUDE.md'), "x\n")
       File.write(File.join(dir, 'mars', 'CLAUDE.md'), "x\n")
       File.symlink(File.join(dir, 'mars'), File.join(dir, 'moon', 'sol'))
-      Dir.chdir(dir) { expect(list(['moon'])).to eq(['moon/CLAUDE.md', 'moon/sol/CLAUDE.md']) }
+      Dir.chdir(dir) do
+        expect(list(['moon'])).to eq(['moon/CLAUDE.md', 'moon/sol/CLAUDE.md'])
+      end
     end
   end
 

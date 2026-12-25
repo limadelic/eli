@@ -25,14 +25,19 @@ RSpec.describe Eli::CLI do
 
   it 'runs local in ruby' do
     Dir.mktmpdir do |dir|
-      Dir.chdir(dir) { expect(described_class.new(%w[local nope.md]).run).to eq(2) }
+      Dir.chdir(dir) do
+        expect(described_class.new(%w[local nope.md]).run)
+          .to eq(2)
+      end
     end
   end
 
   it 'runs local files in ruby' do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do
-        expect(described_class.new(%w[CLAUDE.local.md CLAUDE.local.mars.md]).run).to eq(2)
+        expect(
+          described_class.new(%w[CLAUDE.local.md CLAUDE.local.mars.md]).run
+        ).to eq(2)
       end
     end
   end
@@ -45,7 +50,9 @@ RSpec.describe Eli::CLI do
   it 'prints an unknown rules list to stderr and returns 2' do
     expect { expect(described_class.new(%w[rules moon]).run).to eq(2) }
       .to output('').to_stdout
-      .and output("unknown rules list moon, use core, fork or local\n").to_stderr
+      .and output(
+        "unknown rules list moon, use core, fork or local\n"
+      ).to_stderr
   end
 
   it 'prints the pr lines and returns 1' do
@@ -87,11 +94,14 @@ RSpec.describe Eli::CLI do
 
   it 'prints no local config line to stdout' do
     Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n\n- moon: main lane\n")
+      File.write(
+        File.join(dir, 'CLAUDE.local.md'), "## Rules\n\n- moon: main lane\n"
+      )
       ['width: [', 'sections: off', 'width: 80'].each do |config|
         File.write(File.join(dir, '.eli.yml'), "#{config}\n")
         Dir.chdir(dir) do
-          expect { described_class.new(%w[CLAUDE.local.md]).run }.to output('').to_stdout
+          expect { described_class.new(%w[CLAUDE.local.md]).run }
+            .to output('').to_stdout
         end
       end
     end
@@ -114,7 +124,9 @@ RSpec.describe Eli::CLI do
       File.write(File.join(dir, 'CLAUDE.md'), "- one\n")
       File.write(File.join(dir, 'SKILL.md'), "x\n")
       Dir.chdir(dir) do
-        expect { expect(described_class.new(%w[CLAUDE.md SKILL.md]).run).to eq(1) }
+        expect do
+          expect(described_class.new(%w[CLAUDE.md SKILL.md]).run).to eq(1)
+        end
           .to output('').to_stdout
           .and output("eli does not run \"SKILL.md\"\n").to_stderr
       end
@@ -140,7 +152,8 @@ RSpec.describe Eli::CLI do
   end
 
   it 'runs only global, pr and local of the templates' do
-    names = Dir[File.join(Eli::Template::DIR, '*.yml')].map { |path| File.basename(path, '.yml') }
+    names = Dir[File.join(Eli::Template::DIR, '*.yml')]
+      .map { |path| File.basename(path, '.yml') }
     expect(names - %w[global pr local]).not_to be_empty
 
     Dir.mktmpdir do |dir|
@@ -155,7 +168,9 @@ RSpec.describe Eli::CLI do
   end
 
   it 'prints the global lines and returns 1' do
-    lint = instance_double(Eli::Lint, lines: ['~/.claude/CLAUDE.md:201 lines 201 > 200'])
+    lint = instance_double(
+      Eli::Lint, lines: ['~/.claude/CLAUDE.md:201 lines 201 > 200']
+    )
     allow(Eli::Lint).to receive(:new).with('global').and_return(lint)
     cli = described_class.new(%w[global])
 
@@ -173,7 +188,8 @@ RSpec.describe Eli::CLI do
 
   it 'prints a missing global CLAUDE.md to stderr and returns 2' do
     lint = instance_double(Eli::Lint)
-    allow(lint).to receive(:lines).and_raise(Eli::Error, 'no ~/.claude/CLAUDE.md')
+    allow(lint).to receive(:lines)
+      .and_raise(Eli::Error, 'no ~/.claude/CLAUDE.md')
     allow(Eli::Lint).to receive(:new).with('global').and_return(lint)
     cli = described_class.new(%w[global])
 

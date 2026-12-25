@@ -8,7 +8,8 @@ RSpec.describe Eli::Claude::Lint do
     Dir.mktmpdir do |dir|
       file = File.join(dir, 'CLAUDE.md')
       File.write(file, text)
-      described_class.new(file, template).lines.map { |line| line.delete_prefix("#{file}:") }
+      described_class.new(file, template).lines
+        .map { |line| line.delete_prefix("#{file}:") }
     end
   end
 

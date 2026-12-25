@@ -19,7 +19,8 @@ RSpec.describe Eli::Rulebook do
 
   it 'prints the local rules with the role line' do
     expect(run('local')).to eq(0)
-    expect(out.string).to include('- Only an idol or core local has a role line')
+    expect(out.string)
+      .to include('- Only an idol or core local has a role line')
   end
 
   it 'ignores the words after the list name' do
@@ -34,7 +35,9 @@ RSpec.describe Eli::Rulebook do
 
   it 'raises an unknown list name' do
     expect { run('moon') }
-      .to raise_error(Eli::Error, 'unknown rules list moon, use core, fork or local')
+      .to raise_error(
+        Eli::Error, 'unknown rules list moon, use core, fork or local'
+      )
     expect(out.string).to be_empty
   end
 end

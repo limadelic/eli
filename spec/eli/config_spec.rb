@@ -125,7 +125,8 @@ RSpec.describe Eli::Config do
     FileUtils.mkdir_p(tree('proj'))
 
     expect(described_class.new(tree('proj'), home).section('global')).to eq({})
-    expect(described_class.new(tree, home).section('global')).to eq('lines' => 1)
+    expect(described_class.new(tree, home).section('global'))
+      .to eq('lines' => 1)
   end
 
   it 'is empty for a section when there is no file' do

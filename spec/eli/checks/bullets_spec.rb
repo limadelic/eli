@@ -1,7 +1,9 @@
 RSpec.describe Eli::Checks::Bullets do
   def faults(text, rules)
     regions = Eli::Document.new(text).regions
-    found = regions.flat_map { |region| described_class.new(region, rules).faults }
+    found = regions.flat_map do |region|
+      described_class.new(region, rules).faults
+    end
     found.map { |fault| [fault.line, fault.region, fault.text] }
   end
 
@@ -37,7 +39,8 @@ RSpec.describe Eli::Checks::Bullets do
   end
 
   it 'leaves the name out of a region with no name' do
-    expect(faults("- a\n" * 8, { 'max' => 7 })).to eq([[8, nil, 'bullets 8 > 7']])
+    expect(faults("- a\n" * 8, { 'max' => 7 }))
+      .to eq([[8, nil, 'bullets 8 > 7']])
   end
 
   it 'gives a fault for a bullet over the chars' do

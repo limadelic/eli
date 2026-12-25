@@ -22,5 +22,4 @@ RSpec.describe Eli::Local::Text do
   it 'reads bytes that are not utf-8 as replacement characters' do
     expect(described_class.lines("a\xffb".b)).to eq(["a\uFFFDb"])
   end
-
 end

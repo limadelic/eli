@@ -17,49 +17,69 @@ RSpec.describe Eli::Pr do
   end
 
   it 'is clean in a git repo on wip' do
-    git = instance_double(Eli::Git, repo?: true, branch: 'wip',
-                          heads: %w[main wip], ref?: false, numstat: '')
+    git = instance_double(
+      Eli::Git, repo?: true, branch: 'wip',
+      heads: %w[main wip], ref?: false, numstat: ''
+    )
 
     expect(described_class.new(git, config).lines).to eq([])
   end
 
   it 'gives the branch line in a git repo off wip' do
-    git = instance_double(Eli::Git, repo?: true, branch: 'moon',
-                          heads: %w[main moon], ref?: false, numstat: '')
+    git = instance_double(
+      Eli::Git, repo?: true, branch: 'moon',
+      heads: %w[main moon], ref?: false, numstat: ''
+    )
 
     expect(described_class.new(git, config).lines)
-      .to eq(['pr/branch is moon, use wip',
-              'pr/branches moon is not main, wip or done'])
+      .to eq(
+        [
+          'pr/branch is moon, use wip',
+          'pr/branches moon is not main, wip or done'
+        ]
+      )
   end
 
   it 'gives the stray line alone on wip' do
-    git = instance_double(Eli::Git, repo?: true, branch: 'wip',
-                          heads: %w[main wip moon], ref?: false, numstat: '')
+    git = instance_double(
+      Eli::Git, repo?: true, branch: 'wip',
+      heads: %w[main wip moon], ref?: false, numstat: ''
+    )
 
     expect(described_class.new(git, config).lines)
       .to eq(['pr/branches moon is not main, wip or done'])
   end
 
   it 'gives the branch line before the stray line' do
-    git = instance_double(Eli::Git, repo?: true, branch: 'moon',
-                          heads: %w[main moon sol], ref?: false, numstat: '')
+    git = instance_double(
+      Eli::Git, repo?: true, branch: 'moon',
+      heads: %w[main moon sol], ref?: false, numstat: ''
+    )
 
     expect(described_class.new(git, config).lines)
-      .to eq(['pr/branch is moon, use wip',
-              'pr/branches moon, sol is not main, wip or done'])
+      .to eq(
+        [
+          'pr/branch is moon, use wip',
+          'pr/branches moon, sol is not main, wip or done'
+        ]
+      )
   end
 
   it 'allows the branches named in the config' do
-    git = instance_double(Eli::Git, repo?: true, branch: 'wip',
-                          heads: %w[main wip mars], ref?: false, numstat: '')
+    git = instance_double(
+      Eli::Git, repo?: true, branch: 'wip',
+      heads: %w[main wip mars], ref?: false, numstat: ''
+    )
     config = instance_double(Eli::Config, branches: %w[mars])
 
     expect(described_class.new(git, config).lines).to eq([])
   end
 
   it 'lists the config branches in the stray line' do
-    git = instance_double(Eli::Git, repo?: true, branch: 'wip',
-                          heads: %w[main wip moon], ref?: false, numstat: '')
+    git = instance_double(
+      Eli::Git, repo?: true, branch: 'wip',
+      heads: %w[main wip moon], ref?: false, numstat: ''
+    )
     config = instance_double(Eli::Config, branches: %w[mars])
 
     expect(described_class.new(git, config).lines)
@@ -67,14 +87,20 @@ RSpec.describe Eli::Pr do
   end
 
   it 'gives the size line after the branch and stray lines' do
-    git = instance_double(Eli::Git, repo?: true, branch: 'moon',
-                          heads: %w[main moon wip], ref?: false,
-                          numstat: "1\t0\ta.md\n" * 101)
+    git = instance_double(
+      Eli::Git, repo?: true, branch: 'moon',
+      heads: %w[main moon wip], ref?: false,
+      numstat: "1\t0\ta.md\n" * 101
+    )
 
     expect(described_class.new(git, config).lines)
-      .to eq(['pr/branch is moon, use wip',
-              'pr/branches moon is not main, wip or done',
-              'pr/size wip has 101 files and no done'])
+      .to eq(
+        [
+          'pr/branch is moon, use wip',
+          'pr/branches moon is not main, wip or done',
+          'pr/size wip has 101 files and no done'
+        ]
+      )
   end
 
   it 'stops on an invalid config before any git check' do
@@ -87,28 +113,32 @@ RSpec.describe Eli::Pr do
   end
 
   it 'sizes origin done and not the local done' do
-    git = instance_double(Eli::Git, repo?: true, branch: 'wip',
-                          heads: %w[main wip done])
+    git = instance_double(
+      Eli::Git, repo?: true, branch: 'wip',
+      heads: %w[main wip done]
+    )
     allow(git).to receive(:ref?).with('main').and_return(true)
     allow(git).to receive(:ref?).with('done').and_return(true)
     allow(git).to receive(:numstat).with('origin/main', 'wip').and_return('')
     allow(git).to receive(:numstat).with('origin/main', 'done')
-                                   .and_return("1\t0\ta.md\n" * 3)
+      .and_return("1\t0\ta.md\n" * 3)
     allow(git).to receive(:numstat).with('origin/main', 'origin/done')
-                                   .and_return("1\t0\ta.md\n" * 51)
+      .and_return("1\t0\ta.md\n" * 51)
 
     expect(described_class.new(git, config).lines).to eq([])
   end
 
   it 'is clean with a wip over the max when origin has a done' do
-    git = instance_double(Eli::Git, repo?: true, branch: 'wip',
-                          heads: %w[main wip])
+    git = instance_double(
+      Eli::Git, repo?: true, branch: 'wip',
+      heads: %w[main wip]
+    )
     allow(git).to receive(:ref?).with('main').and_return(false)
     allow(git).to receive(:ref?).with('done').and_return(true)
     allow(git).to receive(:numstat).with('main', 'wip')
-                                   .and_return("1\t0\ta.md\n" * 101)
+      .and_return("1\t0\ta.md\n" * 101)
     allow(git).to receive(:numstat).with('main', 'origin/done')
-                                   .and_return("1\t0\ta.md\n" * 51)
+      .and_return("1\t0\ta.md\n" * 51)
 
     expect(described_class.new(git, config).lines).to eq([])
   end

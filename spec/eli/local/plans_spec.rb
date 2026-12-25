@@ -12,7 +12,8 @@ RSpec.describe Eli::Local::Checks::Plans do
         Dir.mkdir('plans/moon')
         File.write('plans/moon/ok.md', '')
 
-        expect(hits("## Riley\n## Plans\n- d: plans/moon/\n")).to eq(['d has no file plans/moon/'])
+        expect(hits("## Riley\n## Plans\n- d: plans/moon/\n"))
+          .to eq(['d has no file plans/moon/'])
       end
     end
   end
@@ -24,7 +25,8 @@ RSpec.describe Eli::Local::Checks::Plans do
         Dir.mkdir('plans/moon')
         File.write('plans/moon/ok.md', '')
 
-        expect(hits("## Riley\n## Plans\n- a: plans/moon/ok.md/\n")).to eq(['a has no file plans/moon/ok.md/'])
+        expect(hits("## Riley\n## Plans\n- a: plans/moon/ok.md/\n"))
+          .to eq(['a has no file plans/moon/ok.md/'])
       end
     end
   end
