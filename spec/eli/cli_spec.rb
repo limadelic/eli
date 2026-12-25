@@ -1,4 +1,6 @@
 require 'fileutils'
+require 'open3'
+require 'rbconfig'
 require 'tmpdir'
 
 RSpec.describe Eli::CLI do
@@ -213,5 +215,23 @@ RSpec.describe Eli::CLI do
     expect { expect(cli.run).to eq(2) }
       .to output('').to_stdout
       .and output("no ~/.claude/CLAUDE.md\n").to_stderr
+  end
+
+  it 'reads a fork file with an accent in its name under the C locale' do
+    bin = File.expand_path('../../bin/eli', __dir__)
+    name = 'CLAUDE.local.café.md'
+    content = "## Rules\n- cukes: write it\n## Locals\n"
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, name), content)
+      out, = Open3.capture2e(
+        { 'LC_ALL' => 'C' }, RbConfig.ruby, bin, 'local', name, chdir: dir
+      )
+
+      expect(out.dup.force_encoding(Encoding::UTF_8)).to eq(
+        "CLAUDE.local.café.md:1 local/shape a fork has no \"## Riley\"\n" \
+        "CLAUDE.local.café.md:3 local/shape \"## Locals\" is not for a fork, " \
+        "use \"## Riley\", \"## Todo\" or \"## Rules\"\n"
+      )
+    end
   end
 end
