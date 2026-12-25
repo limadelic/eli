@@ -127,3 +127,16 @@ Feature: Target
         """
         1
         """
+
+    Scenario: a walk on a symlink loop
+      * > touch CLAUDE.md
+        """
+        # Moon
+
+        * moon
+        """
+      * > ln -s . sol
+      * > eli .
+        """
+        ./CLAUDE.md:3 bullet * > -
+        """

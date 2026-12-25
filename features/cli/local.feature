@@ -29,6 +29,19 @@ Feature: Local
         notes.md:3 local/keyed must be "- <key>: <words>"
         """
 
+    Scenario: a named local with hits
+      * > touch notes.md
+        """
+        Fixture.
+
+        - main lane here
+        """
+      * > eli local notes.md
+        """
+        notes.md:3 local/keyed must be "- <key>: <words>"
+        notes.md:3 local/shape row is under no section, use "## Locals", "## Riley", "## Todo" or "## Rules"
+        """
+
     Scenario: a fork file with the local profile is judged as a fork
       * > touch CLAUDE.local.nova.md
         """

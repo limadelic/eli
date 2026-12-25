@@ -342,6 +342,19 @@ Feature: Fork
         moon cannot be read
         """
 
+    @todo
+    Scenario: a fork run with an unreadable local
+      * > touch moon/CLAUDE.local.md
+        """
+        ## Locals
+        - sol: $HOME/.claude/skills/moon/CLAUDE.local.sol.md
+        """
+      * > chmod 000 moon/CLAUDE.local.md
+      * > eli fork moon
+        """
+        moon/CLAUDE.local.md cannot be read
+        """
+
     Scenario: a config fork local with no row is reported
       * > touch .eli.yml
         """
