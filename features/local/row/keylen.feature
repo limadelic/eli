@@ -1,9 +1,9 @@
 Feature: Keylen
 
-  Rule: a key has at most 3 words
+  Rule: a key is short
 
     @local:longkey
-    Scenario: a key of more than 3 words is reported
+    Scenario: a long key is reported
       * > cat CLAUDE.local.md
         """
         ## Rules
