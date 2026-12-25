@@ -143,6 +143,19 @@ RSpec.describe Eli::Pr do
     expect(described_class.new(git, config).lines).to eq([])
   end
 
+  it 'sizes wip against origin main and not the stale local main' do
+    git = instance_double(
+      Eli::Git, repo?: true, branch: 'wip', heads: %w[main wip]
+    )
+    allow(git).to receive(:ref?).with('main').and_return(true)
+    allow(git).to receive(:ref?).with('done').and_return(false)
+    allow(git).to receive(:numstat).with('origin/main', 'wip')
+      .and_return("1\t0\ta.md\n" * 60)
+    allow(git).to receive(:numstat).with('origin/main', 'done').and_return('')
+
+    expect(described_class.new(git, config).lines).to eq([])
+  end
+
   it 'checks a dir through Git and Config' do
     git = instance_double(Eli::Git, repo?: false)
     allow(Eli::Git).to receive(:new).with('/moon').and_return(git)

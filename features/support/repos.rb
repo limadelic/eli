@@ -10,6 +10,10 @@ module Repos
 
   STATES = {
     'wip' => ->(r) { r.init('main').branch('wip', 3).on('wip') },
+    'moonmars' => lambda { |r|
+      r.init('main').branch('done', 51).branch('moon', 3).branch('wip', 3).on('wip')
+        .commit('.eli.yml', "branches: [mars]\n")
+    },
     'onmoon' => ->(r) { r.init('main').branch('wip', 3).branch('moon', 3).on('moon') },
     'moon' => ->(r) { r.init('main').branch('done', 51).branch('moon', 3).branch('wip', 3).on('wip') },
     'detached' => ->(r) { r.init('main').branch('wip', 3).on('wip').detach },
