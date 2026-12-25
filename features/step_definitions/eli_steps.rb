@@ -22,6 +22,10 @@ When(/^> touch (.+)$/) do |path, body|
   File.write(file, "#{body.to_s.gsub('$HOME', home).gsub('<U+2028>', "\u2028")}\n")
 end
 
+When(/^> cat (.+)$/) do |path, doc|
+  expect_lines(doc, File.read(File.join(workdir, path)))
+end
+
 When(/^> cd (.+)$/) do |path|
   @cwd = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
 end

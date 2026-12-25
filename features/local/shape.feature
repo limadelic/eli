@@ -144,7 +144,7 @@ Feature: Shape
         """
         """
 
-    @crlf
+    @local:crlf
     Scenario: a local with Windows line ends is checked
       * > eli CLAUDE.local.md
         """
@@ -218,7 +218,7 @@ Feature: Shape
         CLAUDE.local.md:4 local/shape "## Heading" is not a section, use "## Locals", "## Riley", "## Todo" or "## Rules"
         """
 
-    @cr
+    @local:cr
     Scenario: a fence with CR-only line ends hides its rows
       * > eli CLAUDE.local.md
         """

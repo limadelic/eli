@@ -1,15 +1,20 @@
 # frozen_string_literal: true
 
-require 'fileutils'
+require_relative 'nest'
 
 module Fixtures
   DIR = File.expand_path('fixtures', __dir__)
-  TAGS = %w[crlf cr bom].freeze
+  TAG = '@local:'
 
   def self.install(home, tags)
-    name = (tags.map { |tag| tag.delete_prefix('@') } & TAGS).first
-    return unless name
+    tag = tags.find { |name| name.start_with?(TAG) }
+    copy(home, tag.delete_prefix(TAG)) if tag
+  end
 
-    FileUtils.cp(File.join(DIR, "#{name}.md"), File.join(home, '.claude', 'skills', 'CLAUDE.local.md'))
+  def self.copy(home, name)
+    file = File.join(DIR, "#{name}.md")
+    Nest.stop("unknown local tag #{TAG}#{name}") unless File.exist?(file)
+    body = File.binread(file).gsub('$HOME'.b, home.b)
+    File.binwrite(File.join(home, '.claude', 'skills', 'CLAUDE.local.md'), body)
   end
 end

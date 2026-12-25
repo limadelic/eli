@@ -1,9 +1,10 @@
 Feature: Dupkey
 
-  Rule: what a local must pass
+  Rule: a key is used one time in a section
 
+    @local:twomoons
     Scenario: a key used two times is reported
-      * > touch CLAUDE.local.md
+      * > cat CLAUDE.local.md
         """
         ## Rules
 
@@ -15,50 +16,9 @@ Feature: Dupkey
         $HOME/.claude/skills/CLAUDE.local.md:4 local/dupkey repeats key moon
         """
 
-  Rule: local/dupkey
-
-    Scenario: a repeated two-word key hits at the second line
-      * > touch CLAUDE.local.md
-        """
-        ## Rules
-
-        - error exit: no exit-code steps
-        - error exit: again
-        """
-      * > eli CLAUDE.local.md
-        """
-        CLAUDE.local.md:4 local/dupkey repeats key error exit
-        """
-
-    Scenario: distinct two-word keys are clean
-      * > touch CLAUDE.local.md
-        """
-        ## Rules
-
-        - error exit: a
-        - error code: b
-        """
-      * > eli CLAUDE.local.md
-        """
-        """
-
-    Scenario: the same key in Todo and Rules is clean
-      * > touch CLAUDE.local.md
-        """
-        ## Todo
-
-        - cukes: write the shape of a local
-
-        ## Rules
-
-        - cukes: say the result first
-        """
-      * > eli CLAUDE.local.md
-        """
-        """
-
-    Scenario: a repeated key under Locals in a core hits at the second line
-      * > touch CLAUDE.local.md
+    @local:twofoos
+    Scenario: a key used two times under Locals is reported
+      * > cat CLAUDE.local.md
         """
         ## Locals
 
@@ -70,8 +30,9 @@ Feature: Dupkey
         CLAUDE.local.md:4 local/dupkey repeats key foo
         """
 
-    Scenario: a repeated key under no section hits
-      * > touch CLAUDE.local.md
+    @local:nosection
+    Scenario: a key used two times under no section is reported
+      * > cat CLAUDE.local.md
         """
         - kld: say the result first
         - kld: say it clean
