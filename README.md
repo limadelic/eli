@@ -76,7 +76,7 @@ sol/CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
 
 ## eli rules
 
-Prints the rules that `eli local` checks, one line each: `eli rules core`, `eli rules fork` or `eli rules local`. `eli rules` with no name prints nothing. An unknown name is an error, exit 1.
+Prints the rule texts of a list, one line each: `eli rules core`, `eli rules fork` or `eli rules local`. `eli rules` with no name prints nothing. An unknown name is an error, exit 2. The bullet mark is checked by `eli local` too, but is not in the texts.
 
 ## Exit codes
 

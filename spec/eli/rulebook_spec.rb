@@ -2,10 +2,9 @@ require 'stringio'
 
 RSpec.describe Eli::Rulebook do
   let(:out) { StringIO.new }
-  let(:err) { StringIO.new }
 
   def run(*argv)
-    described_class.new(argv, out:, err:).code
+    described_class.new(argv, out:).code
   end
 
   it 'prints the core rules and returns 0' do
@@ -33,9 +32,9 @@ RSpec.describe Eli::Rulebook do
     expect(out.string).to be_empty
   end
 
-  it 'says an unknown list name and returns 1' do
-    expect(run('moon')).to eq(1)
-    expect(err.string).to eq("unknown rules list moon, use core, fork or local\n")
+  it 'raises an unknown list name' do
+    expect { run('moon') }
+      .to raise_error(Eli::Error, 'unknown rules list moon, use core, fork or local')
     expect(out.string).to be_empty
   end
 end

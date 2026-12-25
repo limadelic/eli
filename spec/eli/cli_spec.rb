@@ -45,6 +45,12 @@ RSpec.describe Eli::CLI do
       .to output(/\A- Each ruling is one line/).to_stdout
   end
 
+  it 'prints an unknown rules list to stderr and returns 2' do
+    expect { expect(described_class.new(%w[rules moon]).run).to eq(2) }
+      .to output('').to_stdout
+      .and output("unknown rules list moon, use core, fork or local\n").to_stderr
+  end
+
   it 'prints the pr lines and returns 1' do
     allow(Eli::Pr).to receive(:check).and_return(['pr/x is bad'])
     cli = described_class.new(%w[pr])

@@ -5,9 +5,14 @@ module Eli
         ID = 'local/linelen'.freeze
 
         def self.rule(rules)
-          names = rules.bulleted.keys.map { |key| key.delete_prefix('## ') }
-          chars = rules.bulleted.values.first['chars']
-          "- A row in #{names.join(' or ')} has #{chars} characters or fewer."
+          groups = rules.bulleted.group_by { |_, body| body['chars'] }
+          text = groups.map { |chars, pairs| sentence(chars, pairs) }
+          "- #{text.join(' ')}"
+        end
+
+        def self.sentence(chars, pairs)
+          names = pairs.map { |key, _| key.delete_prefix('## ') }
+          "A row in #{names.join(' or ')} has #{chars} characters or fewer."
         end
 
         def flag?(row)
