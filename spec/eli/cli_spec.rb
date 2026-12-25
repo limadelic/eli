@@ -94,6 +94,12 @@ RSpec.describe Eli::CLI do
       .and output("eli does not run \"skill\"\n").to_stderr
   end
 
+  it 'names claude, a word that ruby does not run, and returns 1' do
+    expect { expect(described_class.new(%w[claude]).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("eli does not run \"claude\"\n").to_stderr
+  end
+
   it 'prints no local config line to stdout' do
     Dir.mktmpdir do |dir|
       File.write(
