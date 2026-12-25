@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'fileutils'
 require_relative 'nest'
 
 module Fixtures
@@ -12,9 +13,23 @@ module Fixtures
   end
 
   def self.copy(home, name)
-    file = File.join(DIR, "#{name}.md")
+    dir = File.join(DIR, name)
+    return folder(home, dir) if File.directory?(dir)
+
+    file = "#{dir}.md"
     Nest.stop("unknown local tag #{TAG}#{name}") unless File.exist?(file)
-    body = File.binread(file).gsub('$HOME'.b, home.b)
-    File.binwrite(File.join(home, '.claude', 'skills', 'CLAUDE.local.md'), body)
+    put(home, file, 'CLAUDE.local.md')
+  end
+
+  def self.folder(home, dir)
+    Dir.glob('**/*', File::FNM_DOTMATCH, base: dir).each do |rel|
+      put(home, File.join(dir, rel), rel) if File.file?(File.join(dir, rel))
+    end
+  end
+
+  def self.put(home, file, rel)
+    path = File.join(home, '.claude', 'skills', rel)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.binwrite(path, File.binread(file).gsub('$HOME'.b, home.b))
   end
 end

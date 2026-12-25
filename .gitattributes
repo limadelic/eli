@@ -1,1 +1,1 @@
-features/support/fixtures/* -text
+features/support/fixtures/** -text

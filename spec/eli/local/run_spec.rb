@@ -50,6 +50,19 @@ RSpec.describe Eli::Local::Run do
     end
   end
 
+  it 'leaves a folder with the name of a local out' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'CLAUDE.local.md'))
+      File.write(
+        File.join(dir, 'CLAUDE.local.md', 'notes.md'), "- moon: main lane\n"
+      )
+      real = File.realpath(dir)
+
+      expect(run([], dir))
+        .to eq([2, '', "no file #{real}/CLAUDE.local.md\n"])
+    end
+  end
+
   it 'reports a missing file on stderr and returns 2' do
     Dir.mktmpdir do |dir|
       expect(run(['nope.md'], dir)).to eq([2, '', "no file nope.md\n"])
