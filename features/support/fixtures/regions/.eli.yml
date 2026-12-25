@@ -1,0 +1,4 @@
+global:
+  regions:
+    Core rules: { required: true }
+    Pro:
