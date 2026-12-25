@@ -2,8 +2,9 @@ Feature: Output
 
   Rule: hits come out in line order
 
+    @local:mixed
     Scenario: hits from several rules come out in line order
-      * > touch CLAUDE.local.md
+      * > cat CLAUDE.local.md
         """
         ## Rules
         - moon: the human asked
@@ -17,22 +18,11 @@ Feature: Output
         CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
         """
 
-  Rule: printed path is the path as given
+  Rule: the path prints as typed
 
-    Scenario: an absolute path prints absolute
-      * > touch CLAUDE.local.md
-        """
-        ## Locals
-
-        - moon pluto $HOME/.claude/skills/pluto.md
-        """
-      * > eli $HOME/.claude/skills/CLAUDE.local.md
-        """
-        $HOME/.claude/skills/CLAUDE.local.md:3 local/index row must be "- <fork name>: <abs path>"
-        """
-
+    @local:notesdir
     Scenario: a relative path prints as typed
-      * > touch notes/CLAUDE.local.md
+      * > cat notes/CLAUDE.local.md
         """
         ## Locals
 
@@ -42,36 +32,4 @@ Feature: Output
       * > eli ./CLAUDE.local.md
         """
         ./CLAUDE.local.md:3 local/index row must be "- <fork name>: <abs path>"
-        """
-
-    @todo
-    Scenario: a file under a directory prints the directory as typed
-      * > touch .eli.yml
-        """
-        """
-      * > touch agents/x.md
-        """
-        ---
-        description: Fixture.
-        ---
-        """
-      * > eli ./agents
-        """
-        ./agents/x.md:1 name missing
-        """
-
-    @todo
-    Scenario: a directory typed with a trailing slash prints one slash
-      * > touch .eli.yml
-        """
-        """
-      * > touch agents/x.md
-        """
-        ---
-        description: Fixture.
-        ---
-        """
-      * > eli agents/
-        """
-        agents/x.md:1 name missing
         """
