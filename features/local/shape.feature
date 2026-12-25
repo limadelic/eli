@@ -144,18 +144,8 @@ Feature: Shape
         """
         """
 
+    @crlf
     Scenario: a local with Windows line ends is checked
-      * > touch CLAUDE.local.md
-        """
-        ## Rules
-
-        - kld: say it clean
-
-        ## Riley
-
-        - "Get eli local done."
-        """
-      * > unix2dos CLAUDE.local.md
       * > eli CLAUDE.local.md
         """
         CLAUDE.local.md:5 local/shape "## Riley" must be before "## Rules"
@@ -228,17 +218,8 @@ Feature: Shape
         CLAUDE.local.md:4 local/shape "## Heading" is not a section, use "## Locals", "## Riley", "## Todo" or "## Rules"
         """
 
+    @cr
     Scenario: a fence with CR-only line ends hides its rows
-      * > touch CLAUDE.local.md
-        """
-        ## Rules
-        ```
-        - one two three four: words
-        ## Heading
-        ```
-        - mars: b
-        """
-      * > mac CLAUDE.local.md
       * > eli CLAUDE.local.md
         """
         """

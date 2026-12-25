@@ -14,14 +14,8 @@ Feature: Locals
         $HOME/.claude/skills/CLAUDE.local.md:3 local/index row is not a path
         """
 
+    @bom
     Scenario: a local with a byte order mark is read
-      * > touch CLAUDE.local.md
-        """
-        ## Rules
-
-        - moon: main lane
-        """
-      * > bom CLAUDE.local.md
       * > eli CLAUDE.local.md
         """
         """

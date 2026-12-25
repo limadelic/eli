@@ -14,6 +14,7 @@ Before do |scenario|
   Nest.gem!
   Repos.install(home, scenario.source_tag_names)
   Globals.install(home, scenario.source_tag_names)
+  Fixtures.install(home, scenario.source_tag_names)
 end
 
 After do

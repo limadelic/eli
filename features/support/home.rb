@@ -6,8 +6,7 @@ require 'tmpdir'
 
 module Home
   def run(args)
-    output, status = Open3.capture2e(run_env, "eli #{args}", chdir: workdir)
-    @status = status.exitstatus
+    output, = Open3.capture2e(run_env, "eli #{args}", chdir: workdir)
     output.force_encoding(Encoding::UTF_8)
   end
 
