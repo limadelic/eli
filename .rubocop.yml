@@ -33,7 +33,7 @@ Eli/OneClassPerFile:
 
 Eli/StepList:
   Enabled: true
-  File: step_definitions/eli_steps.rb
+  File: support/eli_steps.rb
   Steps:
     - keyword: When
       pattern: '^> (.+)$'
@@ -116,7 +116,7 @@ Naming/FileName:
   Exclude:
     - "spec/**/*"
     - "bin/**/*"
-    - "features/step_definitions/**/*"
+    - "features/support/eli_steps.rb"
     - ".simplecov"
 
 Style:

@@ -5,7 +5,7 @@ require_relative '../cops/step_list'
 RSpec.describe RuboCop::Cop::Eli::StepList, :config do
   include RuboCop::RSpec::ExpectOffense
 
-  let(:home) { 'features/step_definitions/eli_steps.rb' }
+  let(:home) { 'features/support/eli_steps.rb' }
 
   let(:cop_config) do
     {
