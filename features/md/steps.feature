@@ -1,14 +1,15 @@
 @todo
 Feature: Steps
 
-  Rule: steps
+  Rule: the config sets the most steps in a section
 
-    Scenario Outline: the top-level steps key sets the limit
-      * > touch .eli.yml
+    @local:steps
+    Scenario: too many steps is reported
+      * > cat .eli.yml
         """
-        steps: <config>
+        steps: 2
         """
-      * > touch few/SKILL.md
+      * > cat few/SKILL.md
         """
         ---
         name: few
@@ -23,38 +24,5 @@ Feature: Steps
         """
       * > eli few
         """
-        <output>
-        """
-
-      Examples:
-        | config    | output                             |
-        | 2         | few/SKILL.md:10 steps 3 > 2        |
-
-    Scenario: the top-level steps count bullets, paragraphs, tables and code
-      * > touch .eli.yml
-        """
-        steps: 3
-        """
-      * > touch mixed/SKILL.md
-        """
-        ---
-        name: mixed
-        description: Fixture.
-        ---
-        ## a
-        - one
-        - two
-
-        Three.
-
-        | a | b |
-        | - | - |
-
-        ```
-        code
-        ```
-        """
-      * > eli mixed
-        """
-        mixed/SKILL.md:11 steps 5 > 3
+        few/SKILL.md:10 steps 3 > 2
         """

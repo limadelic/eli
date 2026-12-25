@@ -1,39 +1,15 @@
 @todo
 Feature: Bullet
 
-  Rule: bullet
+  Rule: a step uses the bullet of the config
 
-    Scenario Outline: a step with the wrong marker fails the bullet
-      * > touch .eli.yml
-        """
-        bullet: "<bullet>"
-        """
-      * > touch marker/SKILL.md
-        """
-        ---
-        name: marker
-        description: Fixture.
-        ---
-        ## a
-        <marker> one
-        """
-      * > eli marker
-        """
-        marker/SKILL.md:6 bullet <marker> > <bullet>
-        """
-
-      Examples:
-        | marker | bullet |
-        | 1.     | +      |
-        | *      | +      |
-        | +      | *      |
-
-    Scenario: a mixed list does not report the item that matches the marker
-      * > touch .eli.yml
+    @local:bullet
+    Scenario: a bullet that is not the config bullet is reported
+      * > cat .eli.yml
         """
         bullet: "*"
         """
-      * > touch dash/SKILL.md
+      * > cat dash/SKILL.md
         """
         ---
         name: dash

@@ -1,14 +1,15 @@
 @todo
 Feature: Sections
 
-  Rule: sections
+  Rule: the config sets the most sections
 
-    Scenario Outline: the top-level sections key sets the limit
-      * > touch .eli.yml
+    @local:sections
+    Scenario: too many sections is reported
+      * > cat .eli.yml
         """
-        sections: <config>
+        sections: 2
         """
-      * > touch many/SKILL.md
+      * > cat many/SKILL.md
         """
         ---
         name: many
@@ -20,9 +21,5 @@ Feature: Sections
         """
       * > eli many
         """
-        <output>
+        many/SKILL.md:7 sections 3 > 2
         """
-
-      Examples:
-        | config    | output                              |
-        | 2         | many/SKILL.md:7 sections 3 > 2      |
