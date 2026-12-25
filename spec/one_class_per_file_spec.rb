@@ -68,6 +68,10 @@ RSpec.describe RuboCop::Cop::Eli::OneClassPerFile, :config do
     RUBY
   end
 
+  it 'accepts an empty file' do
+    expect_no_offenses('')
+  end
+
   it 'accepts a module with only methods' do
     expect_no_offenses(<<~RUBY)
       module Helpers

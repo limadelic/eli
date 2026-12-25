@@ -30,8 +30,12 @@ module RuboCop
 
         def message
           bad.map do |folder, count|
-            "#{folder} has #{count} files, #{min} to #{max} is right"
+            "#{folder} has #{count} #{noun(count)}, #{min} to #{max} is right"
           end.join("\n")
+        end
+
+        def noun(count)
+          count == 1 ? 'file' : 'files'
         end
 
         def folders

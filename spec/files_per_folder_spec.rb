@@ -39,6 +39,11 @@ RSpec.describe RuboCop::Cop::Eli::FilesPerFolder, :config do
     expect(offenses).to eq([line('lib/a', 2)])
   end
 
+  it 'flags a folder with 1 file in the singular' do
+    make('lib/a', 1)
+    expect(offenses).to eq(['lib/a has 1 file, 3 to 15 is right'])
+  end
+
   it 'flags a folder with 16 files' do
     make('lib/a', 16)
     expect(offenses).to eq([line('lib/a', 16)])

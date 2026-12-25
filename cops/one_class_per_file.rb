@@ -5,6 +5,8 @@ module RuboCop
         MSG = 'One class or module per file.'
 
         def on_new_investigation
+          return unless processed_source.ast
+
           definitions = processed_source.ast.each_node(:class, :module)
           definitions.reject { |node| namespace?(node) }.drop(1).each do |node|
             add_offense(node.loc.name, message: MSG)
