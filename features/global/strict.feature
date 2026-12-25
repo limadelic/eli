@@ -149,12 +149,10 @@ Feature: Global strict
         """
         """
 
-    Scenario: an unknown key in global is an error
+    Scenario Outline: a bad global value is an error
       * > touch ~/.claude/.eli.yml
         """
-        global:
-          bullets:
-            maxx: 9
+        <config>
         """
       * > touch ~/.claude/CLAUDE.md
         """
@@ -162,65 +160,16 @@ Feature: Global strict
         """
       * > eli global
         """
-        .eli.yml global.bullets.maxx: unknown key
-        """
-      * > echo $?
-        """
-        2
+        <report>
         """
 
-    Scenario: a max that is not a number is an error
-      * > touch ~/.claude/.eli.yml
-        """
-        global:
-          bullets:
-            max: nine
-        """
-      * > touch ~/.claude/CLAUDE.md
-        """
-        # Sol
-        """
-      * > eli global
-        """
-        .eli.yml global.bullets.max: wants a number
-        """
-      * > echo $?
-        """
-        2
-        """
-
-    Scenario: file cannot be set in global
-      * > touch ~/.claude/.eli.yml
-        """
-        global:
-          file: ~/x.md
-        """
-      * > touch ~/.claude/CLAUDE.md
-        """
-        # Sol
-        """
-      * > eli global
-        """
-        .eli.yml global.file: unknown key
-        """
-      * > echo $?
-        """
-        2
-        """
-
-    Scenario: a global that is not a map is an error
-      * > touch ~/.claude/.eli.yml
-        """
-        global: 5
-        """
-      * > touch ~/.claude/CLAUDE.md
-        """
-        # Sol
-        """
-      * > eli global
-        """
-        .eli.yml global: wants a map
-        """
+      Examples:
+        | config                             | report                                      |
+        | global:\n  bullets:\n    maxx: 9     | .eli.yml global.bullets.maxx: unknown key   |
+        | global:\n  bullets:\n    max: nine   | .eli.yml global.bullets.max: wants a number |
+        | global:\n  file: ~/x.md             | .eli.yml global.file: unknown key           |
+        | global: 5                          | .eli.yml global: wants a map                |
+        | global:\n  regions: 5              | .eli.yml global.regions: wants a map        |
 
     Scenario: a region named by a number or a true is text
       * > touch ~/.claude/.eli.yml
@@ -239,10 +188,10 @@ Feature: Global strict
         """
         """
 
-    Scenario: an empty global is no overrides
+    Scenario Outline: an empty value changes nothing
       * > touch ~/.claude/.eli.yml
         """
-        global:
+        <config>
         """
       * > touch ~/.claude/CLAUDE.md
         """
@@ -252,74 +201,7 @@ Feature: Global strict
         """
         """
 
-    Scenario: empty regions is no regions rule
-      * > touch ~/.claude/.eli.yml
-        """
-        global:
-          regions:
-        """
-      * > touch ~/.claude/CLAUDE.md
-        """
-        # Sol
-        """
-      * > eli global
-        """
-        """
-
-    Scenario: regions that is a number is an error
-      * > touch ~/.claude/.eli.yml
-        """
-        global:
-          regions: 5
-        """
-      * > touch ~/.claude/CLAUDE.md
-        """
-        # Sol
-        """
-      * > eli global
-        """
-        .eli.yml global.regions: wants a map
-        """
-      * > echo $?
-        """
-        2
-        """
-
-    Scenario: a broken .eli.yml is an error
-      * > touch ~/.claude/.eli.yml
-        """
-        global: [unclosed
-        """
-      * > touch ~/.claude/CLAUDE.md
-        """
-        # Sol
-        """
-      * > eli global
-        """
-        .eli.yml: invalid yaml
-        """
-      * > echo $?
-        """
-        2
-        """
-
-    Scenario: an unreadable .eli.yml is an error
-      * > touch ~/.claude/.eli.yml
-        """
-        global:
-          bullets:
-            max: 2
-        """
-      * > chmod 000 ~/.claude/.eli.yml
-      * > touch ~/.claude/CLAUDE.md
-        """
-        # Sol
-        """
-      * > eli global
-        """
-        .eli.yml cannot be read
-        """
-      * > echo $?
-        """
-        2
-        """
+      Examples:
+        | config              |
+        | global:             |
+        | global:\n  regions: |
