@@ -22,13 +22,9 @@ end
 def ruby_path
   dir = File.join(home, 'nodeonly')
   FileUtils.mkdir_p(dir)
-  File.symlink(node_bin, File.join(dir, 'node'))
+  File.symlink(Nest.node, File.join(dir, 'node'))
   File.symlink(RbConfig.ruby, File.join(dir, 'ruby'))
   [Nest.bin_path, dir].join(':')
-end
-
-def node_bin
-  `which node`.strip
 end
 
 When(/^> echo \$\?$/) do |code|
