@@ -72,7 +72,12 @@ module Nest
 
   def self.node
     dir = ENV.fetch('PATH').split(':').find { |d| exe?(File.join(d, 'node')) }
-    dir ? File.join(dir, 'node') : abort('no node on the PATH')
+    dir ? File.join(dir, 'node') : stop('no node on the PATH')
+  end
+
+  def self.stop(message)
+    warn(message)
+    exit!(1)
   end
 
   def self.exe?(file)
@@ -82,7 +87,7 @@ module Nest
   def self.build
     gem = File.join(TMP, 'elint.gem')
     ok = system(env, 'gem', 'build', 'elint.gemspec', '--output', gem, chdir: ROOT)
-    abort('gem build failed') unless ok
+    stop('gem build failed') unless ok
 
     gem
   end
@@ -90,17 +95,17 @@ module Nest
   def self.install(gem)
     dirs = ['--install-dir', GEMS, '--bindir', GEM_BIN]
     ok = system(env, 'gem', 'install', '--local', '--no-document', *dirs, gem)
-    abort('gem install failed') unless ok
+    stop('gem install failed') unless ok
   end
 
   def self.pack
     tgz = `cd #{ROOT} && npm pack --silent --pack-destination #{TMP}`.strip
-    abort('npm pack failed') unless $CHILD_STATUS.success?
+    stop('npm pack failed') unless $CHILD_STATUS.success?
 
     File.join(TMP, tgz)
   end
 
   def self.stage(tgz)
-    system('npm', 'install', '-g', '--silent', '--prefix', PREFIX, tgz) || abort('npm install failed')
+    system('npm', 'install', '-g', '--silent', '--prefix', PREFIX, tgz) || stop('npm install failed')
   end
 end
