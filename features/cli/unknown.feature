@@ -1,15 +1,11 @@
 Feature: Unknown
 
-  Rule: a word or file that ruby does not run gives one line on stderr and exit 1
+  Rule: eli names a word that it does not run
 
     Scenario Outline: a word that ruby does not run is named
       * > eli <word>
         """
         eli does not run "<word>"
-        """
-      * > echo $?
-        """
-        1
         """
 
       Examples:
@@ -28,10 +24,6 @@ Feature: Unknown
         """
         eli does not run "mars"
         """
-      * > echo $?
-        """
-        1
-        """
 
     Scenario: a CLAUDE.md with a SKILL.md names the SKILL.md
       * > touch CLAUDE.md
@@ -44,17 +36,9 @@ Feature: Unknown
         """
         eli does not run "SKILL.md"
         """
-      * > echo $?
-        """
-        1
-        """
 
-    Scenario: no word prints the usage on stderr
+    Scenario: no word prints the usage
       * > eli
         """
         usage: eli global | pr | local | rules
-        """
-      * > echo $?
-        """
-        1
         """

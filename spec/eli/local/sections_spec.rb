@@ -31,6 +31,19 @@ RSpec.describe Eli::Local::Scan do
     )
   end
 
+  it 'leaves a title and a riley in a fork' do
+    expect(fork("# mars\n## Riley\n- \"Get eli local done.\"\n")).to eq([])
+  end
+
+  it 'flags each locals heading in a fork' do
+    expect(fork("## Riley\n- \"Get eli local done.\"\n\n## Locals\n- pluto: /x/pluto.md\n\n## Locals\n- nova: /x/nova.md\n")).to eq(
+      [[4, 'local/shape', '"## Locals" is not for a fork, use ' \
+       '"## Riley", "## Todo" or "## Rules"'],
+       [7, 'local/shape', '"## Locals" is not for a fork, use ' \
+       '"## Riley", "## Todo" or "## Rules"']]
+    )
+  end
+
   it 'flags a heading that is not a section' do
     expect(hits("## Plans\n")).to eq(
       [[1, 'local/shape', '"## Plans" is not a section, use ' \

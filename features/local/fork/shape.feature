@@ -72,21 +72,9 @@ Feature: Fork shape
         ## Riley
         - "Again."
         """
-      * > eli CLAUDE.local.mars.md 2>&1
-        """
-        CLAUDE.local.mars.md:7 local/shape "## Riley" is already at line 1
-        """
-
-    Scenario: a title and a riley are clean
-      * > touch CLAUDE.local.mars.md
-        """
-        # mars
-
-        ## Riley
-        - "Get eli local done."
-        """
       * > eli CLAUDE.local.mars.md
         """
+        CLAUDE.local.mars.md:7 local/shape "## Riley" is already at line 1
         """
 
     Scenario: a riley, todo and rules are clean

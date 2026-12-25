@@ -18,6 +18,23 @@ RSpec.describe Eli::Local::Run do
     end
   end
 
+  it 'prints a bullet hit on stdout and returns 1' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n\n* moon: main lane\n")
+
+      expect(run(['CLAUDE.local.md'], dir)).to eq([1, "CLAUDE.local.md:3 bullet * > -\n", ''])
+    end
+  end
+
+  it 'reports an unreadable file on stderr and returns 2' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n\n- moon: main lane\n")
+      File.chmod(0o000, File.join(dir, 'CLAUDE.local.md'))
+
+      expect(run(['CLAUDE.local.md'], dir)).to eq([2, '', "CLAUDE.local.md cannot be read\n"])
+    end
+  end
+
   it 'says the file is clean and returns 0 with no file given' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- mars: moon\n")

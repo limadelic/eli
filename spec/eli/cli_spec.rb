@@ -79,6 +79,24 @@ RSpec.describe Eli::CLI do
       .and output("eli does not run \"agent\"\n").to_stderr
   end
 
+  it 'names skill, a word that ruby does not run, and returns 1' do
+    expect { expect(described_class.new(%w[skill]).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("eli does not run \"skill\"\n").to_stderr
+  end
+
+  it 'prints no local config line to stdout' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n\n- moon: main lane\n")
+      ['width: [', 'sections: off', 'width: 80'].each do |config|
+        File.write(File.join(dir, '.eli.yml'), "#{config}\n")
+        Dir.chdir(dir) do
+          expect { described_class.new(%w[CLAUDE.local.md]).run }.to output('').to_stdout
+        end
+      end
+    end
+  end
+
   it 'names a file that ruby does not run and returns 1' do
     expect { expect(described_class.new(%w[SKILL.md]).run).to eq(1) }
       .to output('').to_stdout

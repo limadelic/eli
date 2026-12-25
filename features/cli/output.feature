@@ -1,6 +1,6 @@
 Feature: Output
 
-  Rule: local/keyed
+  Rule: hits come out in line order
 
     Scenario: hits from several rules come out in line order
       * > touch CLAUDE.local.md
@@ -74,44 +74,4 @@ Feature: Output
       * > eli agents/
         """
         agents/x.md:1 name missing
-        """
-
-  Rule: a no file line goes to stderr
-
-    Scenario: a no file line goes to stderr
-      * > eli nothere.md 2>/dev/null
-        """
-        """
-
-    Scenario Outline: a config line is not on stdout
-      * > touch .eli.yml
-        """
-        <config>
-        """
-      * > touch CLAUDE.local.md
-        """
-        ## Rules
-
-        - moon: main lane
-        """
-      * > eli CLAUDE.local.md 2>/dev/null
-        """
-        """
-
-      Examples:
-        | config        |
-        | width: [      |
-        | sections: off |
-        | width: 80     |
-
-    Scenario: a hit stays on stdout
-      * > touch CLAUDE.local.md
-        """
-        ## Rules
-
-        * moon: main lane
-        """
-      * > eli CLAUDE.local.md 2>/dev/null
-        """
-        CLAUDE.local.md:3 bullet * > -
         """

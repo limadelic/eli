@@ -16,10 +16,6 @@ When(/^> LC_ALL=(\S+) eli(?: (.+))?$/) do |locale, args, doc|
   expect_lines(doc, run(args))
 end
 
-When(/^> echo \$\?$/) do |code|
-  expect(@status.to_s).to eq(code.strip)
-end
-
 When(/^> touch (.+)$/) do |path, body|
   file = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
   FileUtils.mkdir_p(File.dirname(file))
