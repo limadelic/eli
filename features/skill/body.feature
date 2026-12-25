@@ -3,12 +3,13 @@ Feature: Body
 
   Rule: an agent obeys the body rules of a skill
 
+    @local:agentbody
     Scenario: an agent obeys the body rules of a skill
-      * > touch .eli.yml
+      * > cat .eli.yml
         """
         sections: 1
         """
-      * > touch agents/mars.md
+      * > cat agents/mars.md
         """
         ---
         name: mars
