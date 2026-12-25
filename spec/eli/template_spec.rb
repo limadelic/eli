@@ -89,6 +89,11 @@ RSpec.describe Eli::Template do
         .to raise_error(Eli::Error, '.eli.yml global: wants a map')
     end
 
+    it 'raises for regions that is not a map' do
+      expect { strict('regions' => 5) }
+        .to raise_error(Eli::Error, '.eli.yml global.regions: wants a map')
+    end
+
     it 'raises for a limit that is not a number' do
       expect { strict('bullets' => { 'max' => 'nine' }) }
         .to raise_error(
