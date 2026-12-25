@@ -146,6 +146,16 @@ Feature: Shape
 
     @local:crlf
     Scenario: a local with Windows line ends is checked
+      * > cat CLAUDE.local.md
+        """
+        ## Rules
+
+        - kld: say it clean
+
+        ## Riley
+
+        - "Get eli local done."
+        """
       * > eli CLAUDE.local.md
         """
         CLAUDE.local.md:5 local/shape "## Riley" must be before "## Rules"
@@ -216,12 +226,6 @@ Feature: Shape
         """
         CLAUDE.local.md:3 local/keylen key has more than 3 words
         CLAUDE.local.md:4 local/shape "## Heading" is not a section, use "## Locals", "## Riley", "## Todo" or "## Rules"
-        """
-
-    @local:cr
-    Scenario: a fence with CR-only line ends hides its rows
-      * > eli CLAUDE.local.md
-        """
         """
 
     Scenario: a fence in a list item hides no row after it

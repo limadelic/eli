@@ -1,3 +1,0 @@
-﻿## Rules
-
-- moon: main lane

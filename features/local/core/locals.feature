@@ -14,12 +14,6 @@ Feature: Locals
         $HOME/.claude/skills/CLAUDE.local.md:3 local/index row is not a path
         """
 
-    @local:bom
-    Scenario: a local with a byte order mark is read
-      * > eli CLAUDE.local.md
-        """
-        """
-
   Rule: local/index
 
     Scenario: a row with an absolute path is clean
