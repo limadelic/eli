@@ -61,6 +61,18 @@ RSpec.describe Eli::Claude::Skills do
     end
   end
 
+  it 'reports a skill with more sections than the limit' do
+    Dir.mktmpdir do |dir|
+      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
+      File.write(
+        File.join(dir, 'mars', 'SKILL.md'),
+        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
+      )
+      expect { expect(check(dir, %w[mars])).to eq(1) }
+        .to output("mars/SKILL.md:12 sections 8 > 7\n").to_stdout
+    end
+  end
+
   it 'returns 0 for a clean skill' do
     Dir.mktmpdir do |dir|
       skill(dir, 'moon', 'name: moon', 'description: Fixture.')

@@ -26,8 +26,13 @@ module Eli
 
       def faults(file)
         text = Utf8.read(file)
-        found = Agent::Front.new(text, 'skill', file).faults + links(text, file)
+        found = Agent::Front.new(text, 'skill', file).faults +
+          links(text, file) + body(text)
         found.map { |fault| Hit.new(file, fault) }
+      end
+
+      def body(text)
+        Agent::Body.new(text).faults(Template.new('skill', Agent::Shape))
       end
 
       def links(text, file)
