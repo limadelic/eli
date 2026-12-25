@@ -17,6 +17,7 @@ module Eli
       RULES = %i[
         escaped entity hard ticks autolink html image link emphasis
       ].freeze
+      WRAPS = %i[wrap link].freeze
 
       def self.plain(text)
         new(text).tokens.map { |kind, value| spell(kind, value) }.join
@@ -26,18 +27,24 @@ module Eli
         new(text).tokens.map { |kind, value| top(kind, value) }.join
       end
 
-      def self.spell(kind, value = nil)
-        return value.map { |part| spell(*part) }.join if kind == :wrap
+      def self.targets(text)
+        Targets.of(new(text, 0, Targets::PATTERN).tokens)
+      end
+
+      def self.spell(kind, value = nil, *)
+        return value.map { |part| spell(*part) }.join if WRAPS.include?(kind)
 
         { break: ' ', image: '' }.fetch(kind, value)
       end
 
       def self.top(kind, value)
-        %i[wrap image].include?(kind) ? '' : spell(kind, value)
+        %i[wrap link image].include?(kind) ? '' : spell(kind, value)
       end
 
-      def initialize(text)
+      def initialize(text, at = 0, pattern = LINK)
         @text = text
+        @at = at
+        @pattern = pattern
         @scan = StringScanner.new(text, fixed_anchor: true)
         @closer = Closer.new(text, @scan)
       end
@@ -92,15 +99,23 @@ module Eli
       end
 
       def link
-        [:wrap, Inline.new(@scan[1]).tokens] if @scan.scan(LINK)
+        start = @scan.charpos
+        return unless @scan.scan(@pattern)
+
+        [:link, nested(@scan[1], start + 1).tokens, @scan[2], @at + start]
+      end
+
+      def nested(text, from)
+        Inline.new(text, @at + from, @pattern)
       end
 
       def emphasis
         mark = @scan.scan(DELIM)
         return unless mark
 
+        from = @scan.charpos
         body = opens?(mark) && @closer.find(mark)
-        body ? [:wrap, Inline.new(body).tokens] : [:text, mark]
+        body ? [:wrap, nested(body, from).tokens] : [:text, mark]
       end
 
       def opens?(mark)

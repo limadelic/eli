@@ -61,3 +61,26 @@ Feature: Claude
         """
         CLAUDE.md:1 bullet * > -
         """
+
+    @gem
+    Scenario: a CLAUDE.md that is missing is named
+      * > eli sol/CLAUDE.md
+        """
+        no file sol/CLAUDE.md
+        """
+
+    @gem
+    Scenario: two CLAUDE.md files are read in order
+      * > touch moon/CLAUDE.md
+        """
+        * mars
+        """
+      * > touch sol/CLAUDE.md
+        """
+        + sol
+        """
+      * > eli moon/CLAUDE.md sol/CLAUDE.md
+        """
+        moon/CLAUDE.md:1 bullet * > -
+        sol/CLAUDE.md:1 bullet + > -
+        """

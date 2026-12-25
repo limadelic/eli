@@ -1,25 +1,25 @@
 module Eli
   module Claude
     class Lint
-      ITEM = /\A( *)(\d+[.)]|[-*+])\s+\S/
-
       def initialize(file, template)
         @file = file
         @template = template
       end
 
       def lines
+        return [] unless File.readable?(@file)
+
         sorted(faults).map { |fault| "#{@file}:#{fault.line} #{fault.text}" }
       end
 
       private
 
-      def document
-        @document ||= Document.new(Utf8.read(@file), folder, front: false)
+      def scan
+        @scan ||= Scan.new(text, File.dirname(@file))
       end
 
-      def folder
-        File.dirname(@file)
+      def text
+        @text ||= Utf8.read(@file)
       end
 
       def sorted(faults)
@@ -31,37 +31,25 @@ module Eli
       end
 
       def links
-        Checks::Links.new(document, nil, 'does not exist').faults
+        Checks::Links.new(scan, nil, 'does not exist').faults
       end
 
       def bullets
-        rows = document.visible.each_with_index
-        rows.filter_map { |row, index| bullet(row, index + 1) }
-      end
-
-      def bullet(row, line)
-        mark = top_mark(row)
-        Fault.new(line, nil, "bullet #{mark} > #{want}") if bad?(mark)
+        scan.items.reject { |item| item.mark == want }.map do |item|
+          Fault.new(item.line, nil, "bullet #{item.mark} > #{want}")
+        end
       end
 
       def want
         @template.value('bullets', 'mark')
       end
 
-      def bad?(mark)
-        !mark.nil? && mark != want
-      end
-
-      def top_mark(row)
-        match = ITEM.match(row)
-        match[2] if match && match[1].empty?
-      end
-
       def size
         limit = @template.value('size')
-        return [] unless document.size > limit
+        count = Document.new(text).size
+        return [] unless count > limit
 
-        [Fault.new(limit + 1, nil, "size #{document.size} > #{limit}")]
+        [Fault.new(limit + 1, nil, "size #{count} > #{limit}")]
       end
     end
   end

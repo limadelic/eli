@@ -34,6 +34,7 @@ module Eli
   require_relative 'eli/local/marks'
   require_relative 'eli/local/html'
   require_relative 'eli/local/inline'
+  require_relative 'eli/local/targets'
   require_relative 'eli/local/flank'
   require_relative 'eli/local/closer'
   require_relative 'eli/local/block'
@@ -70,6 +71,7 @@ module Eli
   require_relative 'eli/local/order'
   require_relative 'eli/local/walk'
   require_relative 'eli/local/run'
+  require_relative 'eli/claude/scan'
   require_relative 'eli/rulebook'
   require_relative 'eli/cli'
 end

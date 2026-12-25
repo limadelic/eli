@@ -39,15 +39,20 @@ module Eli
       def plain?(arg)
         return !File.symlink?(arg) unless File.exist?(arg)
 
-        File.file?(arg) && !File.symlink?(arg) && File.readable?(arg)
+        File.file?(arg) && !File.symlink?(arg)
       end
 
       def folder(dir)
         all = walk(dir)
         return if all.any? { |path| File.symlink?(path) }
 
-        found = all.select { |path| KIND.match?(path) }
-        found if found.any? && found.all? { |path| NAME.match?(path) }
+        found = all.select { |path| KIND.match?(path) && File.file?(path) }
+        found if claude?(found, dir)
+      end
+
+      def claude?(found, dir)
+        named = found.all? { |path| NAME.match?(path) }
+        named && (found.any? || NAME.match?(dir))
       end
 
       def walk(dir)
