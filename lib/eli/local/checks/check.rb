@@ -15,6 +15,10 @@ module Eli
           /#{BEFORE}(?:#{words})#{AFTER}/
         end
 
+        def self.rule(_rules = nil)
+          self::RULE
+        end
+
         def initialize(rules, kind = nil, file = nil)
           @rules = rules
           @kind = kind

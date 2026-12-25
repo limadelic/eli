@@ -5,6 +5,8 @@ module Eli
     module Checks
       class Plans < Check
         ID = 'local/plans'.freeze
+        RULE = "- Each [key] in the riley or todo needs a Plans row, " \
+               "and each row's file is under plans/<fork>/."
         USED = /\[([a-z]+)\](?!\()/
         BOX = /\A- \[x\]/
         PLAN = /\A- ([a-z]+): (\S+)/

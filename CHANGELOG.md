@@ -2,6 +2,7 @@
 
 ## 0.0.2
 
+- `eli rules` prints the local rules in ruby: `eli rules core`, `eli rules fork` and `eli rules local`.
 - `eli local` runs in ruby: `eli local`, `eli local FILE...`, `eli local fork NAME`, `eli local role FILE...` and `eli local gig FILE...`.
 - `eli global` takes any section by default. 0.0.1 required the Core rules and refused other names.
 - A `global:` key in `~/.claude/.eli.yml` sets the regions and the limits of `eli global`.

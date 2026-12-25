@@ -74,6 +74,10 @@ Sample output, for a file `sol/CLAUDE.local.md` with a ruling that has no colon 
 sol/CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
 ```
 
+## eli rules
+
+Prints the rules that `eli local` checks, one line each: `eli rules core`, `eli rules fork` or `eli rules local`. `eli rules` with no name prints nothing. An unknown name is an error, exit 1.
+
 ## Exit codes
 
 All commands use the same codes:

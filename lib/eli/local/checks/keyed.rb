@@ -3,6 +3,7 @@ module Eli
     module Checks
       class Keyed < Check
         ID = 'local/keyed'.freeze
+        RULE = '- Each ruling is one line: "- <key>: <clean words>".'
         QUOTE = /\A- ".+"\z/
 
         def flag?(row)

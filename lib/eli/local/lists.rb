@@ -1,0 +1,30 @@
+module Eli
+  module Local
+    module Lists
+      SHARED = [
+        Checks::Keyed, Checks::Keylen, Checks::Linelen, Checks::Nodate,
+        Checks::Nohuman, Checks::Swear, Checks::Dupkey, Checks::Cap
+      ].freeze
+      LISTS = {
+        'core' => [
+          *SHARED, Checks::Shape, Checks::Once, Checks::Index, Checks::Gig
+        ],
+        'fork' => [
+          *SHARED, Checks::Fork, Checks::Plans, Checks::Once, Checks::Gig
+        ],
+        'local' => [
+          *SHARED, Checks::Shape, Checks::Fork, Checks::Once, Checks::Index,
+          Checks::Role, Checks::Gig
+        ]
+      }.freeze
+
+      def self.known?(name)
+        LISTS.key?(name)
+      end
+
+      def self.rules(name, rules = Rules.new)
+        LISTS.fetch(name).map { |check| check.rule(rules) }
+      end
+    end
+  end
+end

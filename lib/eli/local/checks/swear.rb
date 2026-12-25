@@ -3,6 +3,7 @@ module Eli
     module Checks
       class Swear < Check
         ID = 'local/swear'.freeze
+        RULE = '- A ruling has no swearing.'
 
         def initialize(rules, *)
           super

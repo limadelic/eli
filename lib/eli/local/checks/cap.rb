@@ -5,6 +5,14 @@ module Eli
         ID = 'local/cap'.freeze
         WORDS = { '## Todo' => 'todos', '## Rules' => 'rules' }.freeze
 
+        def self.rule(rules)
+          sentences = rules.bulleted.map do |owner, bullets|
+            name = owner.delete_prefix('## ')
+            "#{name} has #{bullets['max']} rows or fewer."
+          end
+          "- #{sentences.join(' ')}"
+        end
+
         def hits(rows)
           @rules.bulleted.filter_map do |owner, bullets|
             max = bullets['max']

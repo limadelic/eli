@@ -3,6 +3,8 @@ module Eli
     module Checks
       class Dupkey < Check
         ID = 'local/dupkey'.freeze
+        RULE = '- A key is used one time in its section. ' \
+               'A new ruling with the same key replaces the old line.'
 
         def hits(rows)
           keyed = rows.filter_map { |row| entry(row) }

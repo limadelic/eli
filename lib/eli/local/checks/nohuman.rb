@@ -3,6 +3,7 @@ module Eli
     module Checks
       class Nohuman < Check
         ID = 'local/nohuman'.freeze
+        RULE = '- A ruling does not say "the human".'
         HUMAN = word('the human')
 
         def flag?(row)

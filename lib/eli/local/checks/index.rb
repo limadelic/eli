@@ -4,7 +4,9 @@ module Eli
       class Index < Check
         ID = 'local/index'.freeze
         ABSOLUTE = %r{\A/.*\.md\z}
-        RULE = 'row must be "- <fork name>: <abs path>"'.freeze
+        FORM = 'row must be "- <fork name>: <abs path>"'.freeze
+        RULE = '- Each "## Locals" row is ' \
+               '"- <fork name>: <absolute path to an .md>".'
 
         def hits(rows)
           found = rows.select { |row| row.ruled? && row.owner == LOCALS }
@@ -17,7 +19,7 @@ module Eli
         private
 
         def message(row)
-          return RULE unless row.text.include?(': ')
+          return FORM unless row.text.include?(': ')
 
           'row is not a path' unless ABSOLUTE.match?(value(row))
         end

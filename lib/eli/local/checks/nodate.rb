@@ -3,6 +3,7 @@ module Eli
     module Checks
       class Nodate < Check
         ID = 'local/nodate'.freeze
+        RULE = '- A ruling has no date.'
         MONTHS = %w[
           jan(?:uary)? feb(?:ruary)? mar(?:ch)? apr(?:il)? may jun(?:e)?
           jul(?:y)? aug(?:ust)? sep(?:t(?:ember)?)? oct(?:ober)?

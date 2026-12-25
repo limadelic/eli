@@ -8,15 +8,24 @@ module Eli
     end
 
     def run
-      return Local::Run.new(local_argv, @dir).code if local?
-
-      checks? ? report : Npm.new(@argv).run
+      dispatch
     rescue Error => e
       warn e.message
       2
     end
 
     private
+
+    def dispatch
+      return Rulebook.new(@argv.drop(1)).code if rules?
+      return Local::Run.new(local_argv, @dir).code if local?
+
+      checks? ? report : Npm.new(@argv).run
+    end
+
+    def rules?
+      @argv[0] == 'rules'
+    end
 
     def local?
       @argv[0] == 'local' || local_files?

@@ -3,6 +3,8 @@ module Eli
     module Checks
       class Fork < Check
         LOCKED = [LOCALS, SINGLE].freeze
+        RULE = '- A fork starts with "## Riley". ' \
+               'Then "## Todo" and "## Rules", in that order.'
 
         def initialize(sections)
           super(nil)

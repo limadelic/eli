@@ -38,11 +38,11 @@ RSpec.describe Eli::CLI do
     expect(described_class.new(%w[xCLAUDE.local.md]).run).to eq(0)
   end
 
-  it 'hands rules local to the npm eli' do
-    npm = instance_double(Eli::Npm, run: 0)
-    expect(Eli::Npm).to receive(:new).with(%w[rules local]).and_return(npm)
+  it 'prints the rules in ruby without the npm eli' do
+    expect(Eli::Npm).not_to receive(:new)
 
-    expect(described_class.new(%w[rules local]).run).to eq(0)
+    expect { expect(described_class.new(%w[rules core]).run).to eq(0) }
+      .to output(/\A- Each ruling is one line/).to_stdout
   end
 
   it 'prints the pr lines and returns 1' do
@@ -84,13 +84,11 @@ RSpec.describe Eli::CLI do
     expect(described_class.new(%w[../global]).run).to eq(6)
   end
 
-  it 'hands no word, a bare rules and an unknown rules kind to the npm eli' do
-    [[], %w[rules], %w[rules bogus]].each do |argv|
-      npm = instance_double(Eli::Npm, run: 5)
-      allow(Eli::Npm).to receive(:new).with(argv).and_return(npm)
+  it 'hands no word to the npm eli' do
+    npm = instance_double(Eli::Npm, run: 5)
+    allow(Eli::Npm).to receive(:new).with([]).and_return(npm)
 
-      expect(described_class.new(argv).run).to eq(5)
-    end
+    expect(described_class.new([]).run).to eq(5)
   end
 
   it 'prints the npm eli error to stderr and returns 2' do

@@ -3,6 +3,8 @@ module Eli
     module Checks
       class Shape < Check
         ID = 'local/shape'.freeze
+        RULE = '- A core starts with "## Locals" when it has forks. ' \
+               'Then "## Riley", "## Todo" and "## Rules", in that order.'
 
         def hits(rows)
           heads = rows.select(&:heading?)
