@@ -25,9 +25,14 @@ module Eli
       end
 
       def faults(file)
-        Agent::Front.new(Utf8.read(file), 'skill', file).faults.map do |fault|
-          Hit.new(file, fault)
-        end
+        text = Utf8.read(file)
+        found = Agent::Front.new(text, 'skill', file).faults + links(text, file)
+        found.map { |fault| Hit.new(file, fault) }
+      end
+
+      def links(text, file)
+        doc = Md::Document.new(text, File.dirname(file))
+        Checks::Links.new(doc, nil, 'does not exist').faults
       end
     end
   end
