@@ -9,11 +9,15 @@ module Home
     output, status = Open3.capture2e(run_env, "eli #{args}", chdir: workdir)
     @status = status.exitstatus
     @path = nil
-    output
+    output.force_encoding(Encoding::UTF_8)
   end
 
   def run_env
-    { 'HOME' => @home_env || home, 'PATH' => search_path }.merge(Nest.env)
+    { 'HOME' => @home_env || home, 'PATH' => search_path }.merge(Nest.env, lc_env)
+  end
+
+  def lc_env
+    @locale ? { 'LC_ALL' => @locale } : {}
   end
 
   def search_path

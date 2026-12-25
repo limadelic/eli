@@ -21,7 +21,7 @@ module Eli
       def dir(path, seen)
         return [path] unless File.readable?(path)
 
-        names = Dir.children(path).map { |name| join(path, name) }
+        names = Dir.children(path).map { |name| join(path, Utf8.of(name)) }
         names.sort.flat_map { |child| entry(child, seen) }
       end
 

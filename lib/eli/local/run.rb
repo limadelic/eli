@@ -62,7 +62,7 @@ module Eli
       end
 
       def scan(path)
-        Scan.new(File.binread(path), file: path, mode: mode).hits
+        Scan.new(Utf8.read(path), file: path, mode: mode).hits
       end
 
       def good

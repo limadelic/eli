@@ -43,6 +43,19 @@ Feature: Local
         CLAUDE.local.nova.md:3 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"
         """
 
+    Scenario: a fork file with an accent in its name is read under the C locale
+      * > touch CLAUDE.local.café.md
+        """
+        ## Rules
+        - cukes: write it
+        ## Locals
+        """
+      * > LC_ALL=C eli local CLAUDE.local.café.md
+        """
+        CLAUDE.local.café.md:1 local/shape a fork has no "## Riley"
+        CLAUDE.local.café.md:3 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"
+        """
+
     Scenario: eli local with no path checks the session local
       * > touch CLAUDE.local.md
         """

@@ -48,7 +48,7 @@ module Eli
     private
 
     def read(name)
-      data = YAML.safe_load(File.read(self.class.path(name)))
+      data = YAML.safe_load(Utf8.read(self.class.path(name)))
       raise Error, "#{name}.yml: wants a map" unless data.is_a?(Hash)
 
       fill(data)

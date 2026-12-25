@@ -9,7 +9,7 @@ module Eli
 
     def initialize(dir, home = Dir.home)
       @dir = Pathname.new(dir).expand_path
-      @home = Pathname.new(home)
+      @home = Pathname.new(Utf8.of(home))
     end
 
     def branches
@@ -58,7 +58,7 @@ module Eli
     end
 
     def text(path)
-      path.read
+      Utf8.read(path)
     rescue SystemCallError
       raise Error, "#{path.relative_path_from(@dir)} cannot be read"
     end

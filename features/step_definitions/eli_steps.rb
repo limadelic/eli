@@ -11,6 +11,11 @@ When(/^> HOME=(\S*) eli(?: (.+))?$/) do |path, args, doc|
   expect_lines(doc, run(args))
 end
 
+When(/^> LC_ALL=(\S+) eli(?: (.+))?$/) do |locale, args, doc|
+  @locale = locale
+  expect_lines(doc, run(args))
+end
+
 When(/^> no git$/) do
   @path = ruby_path
 end

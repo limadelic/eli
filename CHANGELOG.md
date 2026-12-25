@@ -8,6 +8,7 @@
 - A region can have a number for a name.
 - A broken or unreadable `.eli.yml` is a clean error, exit 2.
 - A folder named `.eli.yml` is no config.
+- `eli global` and `eli pr` read UTF-8 in any locale. 0.0.1 counted accents as bytes and crashed on an accented branch.
 
 ## 0.0.1
 

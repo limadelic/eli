@@ -3,11 +3,12 @@ module Eli
     LOCAL = %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}
 
     def initialize(argv)
-      @argv = argv
+      @argv = argv.map { |arg| Utf8.of(arg) }
+      @dir = Utf8.of(Dir.pwd)
     end
 
     def run
-      return Local::Run.new(local_argv).code if local?
+      return Local::Run.new(local_argv, @dir).code if local?
 
       checks? ? report : Npm.new(@argv).run
     rescue Error => e
@@ -44,7 +45,7 @@ module Eli
     end
 
     def check
-      @argv[0] == 'pr' ? Pr.check(Dir.pwd) : Lint.new(@argv[0]).lines
+      @argv[0] == 'pr' ? Pr.check(@dir) : Lint.new(@argv[0]).lines
     end
   end
 end

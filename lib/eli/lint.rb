@@ -2,14 +2,14 @@ module Eli
   class Lint
     def initialize(name, home = Dir.home)
       @name = name
-      @home = home
+      @home = Utf8.of(home)
       @template = Template.new(name, Checks, section)
     end
 
     def lines
       raise Error, "no #{@template.file}" unless File.file?(path)
 
-      document = Document.new(File.read(path).scrub, File.dirname(path))
+      document = Document.new(Utf8.read(path), File.dirname(path))
       sorted(faults(document)).map { |fault| text(fault) }
     end
 

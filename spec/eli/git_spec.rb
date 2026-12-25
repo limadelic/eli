@@ -7,6 +7,14 @@ RSpec.describe Eli::Git do
     expect(described_class.new('/moon').branch).to eq('wip')
   end
 
+  it 'gives a branch name with an accent as UTF-8' do
+    allow(Open3).to receive(:capture3)
+      .with('git', '-C', '/moon', 'branch', '--show-current')
+      .and_return(["caf\u00e9\n".b, '', nil])
+
+    expect(described_class.new('/moon').branch).to eq('café')
+  end
+
   it 'gives an empty name on a detached HEAD' do
     allow(Open3).to receive(:capture3)
       .with('git', '-C', '/moon', 'branch', '--show-current')

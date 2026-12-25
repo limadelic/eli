@@ -30,7 +30,7 @@ module Eli
     private
 
     def git(*args)
-      Open3.capture3('git', '-C', @dir, *args).first
+      Utf8.of(Open3.capture3('git', '-C', @dir, *args).first)
     rescue Errno::ENOENT
       ''
     end

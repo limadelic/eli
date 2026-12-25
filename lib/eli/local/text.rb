@@ -6,8 +6,8 @@ module Eli
       SPACE = /[#{SPACES}]/
 
       def self.lines(text)
-        utf8 = text.dup.force_encoding(Encoding::UTF_8).scrub
-        utf8.delete_prefix("\uFEFF").gsub(/\r\n?/, "\n").split("\n", -1)
+        Utf8.of(text).delete_prefix("\uFEFF")
+          .gsub(/\r\n?/, "\n").split("\n", -1)
       end
 
       def self.indent(line)
