@@ -71,17 +71,24 @@ RSpec.describe Eli::Local::Run do
 
   it 'reports a missing fork on stderr and returns 2' do
     Dir.mktmpdir do |dir|
-      expect(run(%w[fork mars], dir)[0]).to eq(2)
+      real = File.realpath(dir)
+
+      expect(run(%w[fork mars], dir))
+        .to eq([2, '', "no file #{real}/CLAUDE.local.mars.md\n"])
     end
   end
 
   it 'checks a fork with its name' do
     Dir.mktmpdir do |dir|
       File.write(
-        File.join(dir, 'CLAUDE.local.mars.md'), "## Rules\n- mars: moon\n"
+        File.join(dir, 'CLAUDE.local.mars.md'),
+        "## Riley\n- \"Get eli local done.\"\n\n" \
+        "## Rules\n- mars: the human asked\n"
       )
+      real = File.realpath(dir)
 
-      expect(run(%w[fork mars], dir)[1]).to include('CLAUDE.local.mars.md')
+      expect(run(%w[fork mars], dir)[1])
+        .to eq("#{real}/CLAUDE.local.mars.md:5 local/nohuman names the human\n")
     end
   end
 
