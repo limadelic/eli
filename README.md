@@ -43,7 +43,7 @@ Be strict with regions: a `global` key in `~/.claude/.eli.yml` sets the regions 
 
 ## eli pr
 
-Checks the git repo of the current folder. Run it on the `wip` branch. eli pr expects one flow: work on `wip`, merge into `main`.
+Checks the git repo of the current folder. Run it on the `wip` branch. It expects one flow: work on `wip`, merge into `main`.
 
 - branch: `wip`. A detached HEAD is a finding.
 - branches: each is `main`, `wip`, `done`, or a name in `branches` of `.eli.yml`.
@@ -127,4 +127,4 @@ global:
 
 ## More
 
-Other checks, such as `eli skill`, come with the npm eli on the PATH: https://github.com/limadelic/eli/blob/main/NPM.md. `eli agent`, a folder or file that is not a CLAUDE.md or a local, and a `.eli.yml` with `patterns:` need it too.
+Other commands come with the [npm eli](https://github.com/limadelic/eli/blob/main/NPM.md) on the PATH: `eli skill`, `eli agent`, `eli FOLDER` and `eli PATTERN`. A `.eli.yml` with `patterns:` needs it too.
