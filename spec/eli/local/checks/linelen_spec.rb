@@ -1,4 +1,30 @@
 RSpec.describe Eli::Local::Checks::Row::Linelen do
+  def hits(text)
+    rows = Eli::Local::Rows.new(text).to_a
+    described_class.new(Eli::Local::Rules.new).hits(rows).map do |hit|
+      [hit.line, hit.id, hit.text]
+    end
+  end
+
+  it 'leaves a row of 200 characters' do
+    expect(hits("## Rules\n- kld: #{'x' * 195}\n")).to eq([])
+  end
+
+  it 'flags a row of 201 characters at its line' do
+    expect(hits("## Rules\n\n- kld: #{'x' * 196}\n")).to eq(
+      [[3, 'local/linelen', 'over 200 characters']]
+    )
+  end
+
+  it 'leaves a long riley line' do
+    expect(hits("## Riley\n- \"#{'x' * 300}\"\n")).to eq([])
+  end
+
+  it 'counts a link by its label only' do
+    link = "[moon notes](https://example.com/#{'a' * 80})"
+    expect(hits("## Rules\n- kld: #{'x' * 184} #{link}\n")).to eq([])
+  end
+
   it 'states the shipped limit of todo and rules' do
     expect(described_class.rule(Eli::Local::Rules.new)).to eq(
       '- A row in Todo or Rules has 200 characters or fewer.'
