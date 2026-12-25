@@ -8,7 +8,8 @@ module Eli
       def faults(limits)
         Sections.new(self, limits.value('sections')).faults +
           Steps.new(self, limits.value('steps')).faults +
-          Chars.new(self, limits.value('step')).faults
+          Chars.new(self, limits.value('step')).faults +
+          Mark.new(self, limits.value('bullet')).faults
       end
 
       def headings

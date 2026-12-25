@@ -6,7 +6,8 @@ module Eli
           'frontmatter' => { 'name' => :number, 'description' => :number },
           'sections' => :number,
           'steps' => :number,
-          'step' => :number
+          'step' => :number,
+          'bullet' => :text
         }
       end
     end
