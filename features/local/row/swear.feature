@@ -9,7 +9,7 @@ Feature: Swear
         ## Rules
 
         - moon: Fuck this
-        - comet: FUCK
+        - comet: SHIT
         - frank: fine
         """
       * > eli CLAUDE.local.md

@@ -1,5 +1,5 @@
 ## Rules
 
 - moon: Fuck this
-- comet: FUCK
+- comet: SHIT
 - frank: fine

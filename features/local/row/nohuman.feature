@@ -1,41 +1,19 @@
 Feature: Nohuman
 
-  Rule: what a local must pass
+  Rule: a ruling does not name the human
 
+    @local:human
     Scenario: a ruling that names the human is reported
-      * > touch CLAUDE.local.md
+      * > cat CLAUDE.local.md
         """
         ## Rules
 
         - moon: the human asked
+        - mars: The Human asked
+        - saturn: the humane way
         """
       * > eli local
         """
         $HOME/.claude/skills/CLAUDE.local.md:3 local/nohuman names the human
-        """
-
-  Rule: local/nohuman
-
-    Scenario: The Human hits
-      * > touch CLAUDE.local.md
-        """
-        ## Rules
-
-        - moon: The Human asked
-        """
-      * > eli CLAUDE.local.md
-        """
-        CLAUDE.local.md:3 local/nohuman names the human
-        """
-
-    Scenario: clean lines are clean
-      * > touch CLAUDE.local.md
-        """
-        ## Rules
-
-        - moon: the humane way
-        - saturn: humans first
-        """
-      * > eli CLAUDE.local.md
-        """
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/nohuman names the human
         """

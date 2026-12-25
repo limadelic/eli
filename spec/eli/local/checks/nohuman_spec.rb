@@ -1,0 +1,19 @@
+RSpec.describe Eli::Local::Checks::Nohuman do
+  def hits(text)
+    rows = Eli::Local::Rows.new(text).to_a
+    described_class.new(Eli::Local::Rules.new).hits(rows).map do |hit|
+      [hit.line, hit.id, hit.text]
+    end
+  end
+
+  it 'leaves the humane way and humans first' do
+    text = "## Rules\n- moon: the humane way\n- saturn: humans first\n"
+    expect(hits(text)).to eq([])
+  end
+
+  it 'flags the human in capitals at its line, id and text' do
+    expect(hits("## Rules\n\n- moon: The Human asked\n")).to eq(
+      [[3, 'local/nohuman', 'names the human']]
+    )
+  end
+end
