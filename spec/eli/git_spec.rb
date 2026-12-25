@@ -51,6 +51,20 @@ RSpec.describe Eli::Git do
     expect(described_class.new('/moon').ref?('main')).to be(false)
   end
 
+  it 'is not a repo when git says false in a .git folder or a bare repo' do
+    allow(Open3).to receive(:capture3)
+      .with('git', '-C', '/moon', 'rev-parse', '--is-inside-work-tree')
+      .and_return(["false\n", '', nil])
+
+    expect(described_class.new('/moon').repo?).to be(false)
+  end
+
+  it 'is not a repo with no git on the PATH' do
+    allow(Open3).to receive(:capture3).and_raise(Errno::ENOENT)
+
+    expect(described_class.new('/moon').repo?).to be(false)
+  end
+
   it 'has no remote ref with no git on the PATH' do
     allow(Open3).to receive(:capture3).and_raise(Errno::ENOENT)
 

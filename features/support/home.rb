@@ -8,7 +8,6 @@ module Home
   def run(args)
     output, status = Open3.capture2e(run_env, "eli #{args}", chdir: workdir)
     @status = status.exitstatus
-    @path = nil
     output.force_encoding(Encoding::UTF_8)
   end
 
@@ -21,7 +20,7 @@ module Home
   end
 
   def search_path
-    @path || Nest.path(ENV.fetch('PATH'))
+    Nest.path(ENV.fetch('PATH'))
   end
 
   def home

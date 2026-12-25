@@ -9,9 +9,10 @@ end
 
 World(Home)
 
-Before do
+Before do |scenario|
   fresh_home
   Nest.gem!
+  Repos.install(home, scenario.source_tag_names)
 end
 
 After do

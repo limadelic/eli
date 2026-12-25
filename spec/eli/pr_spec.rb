@@ -86,6 +86,33 @@ RSpec.describe Eli::Pr do
       .to raise_error(Eli::Error, 'bad')
   end
 
+  it 'sizes origin done and not the local done' do
+    git = instance_double(Eli::Git, repo?: true, branch: 'wip',
+                          heads: %w[main wip done])
+    allow(git).to receive(:ref?).with('main').and_return(true)
+    allow(git).to receive(:ref?).with('done').and_return(true)
+    allow(git).to receive(:numstat).with('origin/main', 'wip').and_return('')
+    allow(git).to receive(:numstat).with('origin/main', 'done')
+                                   .and_return("1\t0\ta.md\n" * 3)
+    allow(git).to receive(:numstat).with('origin/main', 'origin/done')
+                                   .and_return("1\t0\ta.md\n" * 51)
+
+    expect(described_class.new(git, config).lines).to eq([])
+  end
+
+  it 'is clean with a wip over the max when origin has a done' do
+    git = instance_double(Eli::Git, repo?: true, branch: 'wip',
+                          heads: %w[main wip])
+    allow(git).to receive(:ref?).with('main').and_return(false)
+    allow(git).to receive(:ref?).with('done').and_return(true)
+    allow(git).to receive(:numstat).with('main', 'wip')
+                                   .and_return("1\t0\ta.md\n" * 101)
+    allow(git).to receive(:numstat).with('main', 'origin/done')
+                                   .and_return("1\t0\ta.md\n" * 51)
+
+    expect(described_class.new(git, config).lines).to eq([])
+  end
+
   it 'checks a dir through Git and Config' do
     git = instance_double(Eli::Git, repo?: false)
     allow(Eli::Git).to receive(:new).with('/moon').and_return(git)

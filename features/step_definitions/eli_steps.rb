@@ -16,17 +16,6 @@ When(/^> LC_ALL=(\S+) eli(?: (.+))?$/) do |locale, args, doc|
   expect_lines(doc, run(args))
 end
 
-When(/^> no git$/) do
-  @path = ruby_path
-end
-
-def ruby_path
-  dir = File.join(home, 'rubyonly')
-  FileUtils.mkdir_p(dir)
-  File.symlink(RbConfig.ruby, File.join(dir, 'ruby'))
-  [Nest::GEM_BIN, dir].join(':')
-end
-
 When(/^> echo \$\?$/) do |code|
   expect(@status.to_s).to eq(code.strip)
 end
