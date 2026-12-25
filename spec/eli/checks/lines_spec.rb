@@ -1,6 +1,6 @@
 RSpec.describe Eli::Checks::Lines do
   def faults(text, max)
-    document = Eli::Document.new(text)
+    document = Eli::Md::Document.new(text)
     found = described_class.new(document, max).faults
     found.map { |fault| [fault.line, fault.region, fault.text] }
   end

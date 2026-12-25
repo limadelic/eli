@@ -1,4 +1,4 @@
-RSpec.describe Eli::Region do
+RSpec.describe Eli::Md::Region do
   it 'keeps its name' do
     expect(described_class.new('Mars').name).to eq('Mars')
   end

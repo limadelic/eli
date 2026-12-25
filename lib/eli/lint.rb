@@ -9,7 +9,7 @@ module Eli
     def lines
       raise Error, "no #{@template.file}" unless File.file?(path)
 
-      document = Document.new(Utf8.read(path), File.dirname(path))
+      document = Md::Document.new(Utf8.read(path), File.dirname(path))
       sorted(faults(document)).map { |fault| text(fault) }
     end
 

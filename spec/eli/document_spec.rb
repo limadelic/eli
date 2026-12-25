@@ -1,4 +1,4 @@
-RSpec.describe Eli::Document do
+RSpec.describe Eli::Md::Document do
   def size(text)
     described_class.new(text).size
   end

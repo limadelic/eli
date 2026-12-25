@@ -1,4 +1,4 @@
-RSpec.describe Eli::Bullet do
+RSpec.describe Eli::Md::Bullet do
   let(:bullet) { described_class.new(4, '-', 2, 'a') }
 
   it 'keeps its line, mark and depth' do
