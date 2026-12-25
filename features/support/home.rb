@@ -5,17 +5,13 @@ require 'open3'
 require 'tmpdir'
 
 module Home
-  def run(args)
-    output, = Open3.capture2e(run_env, "eli #{args}", chdir: workdir)
+  def shell(line)
+    output, = Open3.capture2e(run_env, 'bash', '-c', "#{line}\npwd > '#{pwd_file}'", chdir: workdir)
     output.force_encoding(Encoding::UTF_8)
   end
 
   def run_env
-    { 'HOME' => @home_env || home, 'PATH' => search_path }.merge(Nest.env, lc_env)
-  end
-
-  def lc_env
-    @locale ? { 'LC_ALL' => @locale } : {}
+    { 'HOME' => home, 'PATH' => search_path }.merge(Nest.env)
   end
 
   def search_path
@@ -26,12 +22,16 @@ module Home
     @home
   end
 
+  def pwd_file
+    "#{home}.pwd"
+  end
+
   def workdir
-    @cwd || File.join(home, '.claude', 'skills')
+    File.exist?(pwd_file) ? File.read(pwd_file).chomp : File.join(home, '.claude', 'skills')
   end
 
   def fresh_home
     @home = File.realpath(Dir.mktmpdir)
-    FileUtils.mkdir_p(workdir)
+    FileUtils.mkdir_p(File.join(home, '.claude', 'skills'))
   end
 end

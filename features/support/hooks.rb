@@ -20,4 +20,5 @@ end
 After do
   FileUtils.chmod_R('u+rwx', home)
   FileUtils.remove_entry(home)
+  FileUtils.rm_f(pwd_file)
 end

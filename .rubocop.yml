@@ -36,23 +36,9 @@ Eli/StepList:
   File: step_definitions/eli_steps.rb
   Steps:
     - keyword: When
-      pattern: '^> eli(?: (.+))?$'
-    - keyword: When
-      pattern: '^> cat (.+)$'
-    - keyword: When
-      pattern: '^> HOME=(\S*) eli(?: (.+))?$'
-    - keyword: When
-      pattern: '^> LC_ALL=(\S+) eli(?: (.+))?$'
+      pattern: '^> (.+)$'
     - keyword: When
       pattern: '^> touch (.+)$'
-    - keyword: When
-      pattern: '^> cd (.+)$'
-    - keyword: When
-      pattern: '^> sample \.eli\.yml from the README$'
-    - keyword: When
-      pattern: '^> chmod (\d+) (.+)$'
-    - keyword: When
-      pattern: '^> ln -s (\S+) (\S+)$'
 
 Metrics/BlockLength:
   Enabled: false
