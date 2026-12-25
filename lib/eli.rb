@@ -76,6 +76,11 @@ module Eli
   require_relative 'eli/local/walk'
   require_relative 'eli/local/run'
   require_relative 'eli/claude/scan'
+  require_relative 'eli/agent/shape'
+  require_relative 'eli/agent/doc'
+  require_relative 'eli/agent/field'
+  require_relative 'eli/agent/naming'
+  require_relative 'eli/agent/front'
   require_relative 'eli/rulebook'
   require_relative 'eli/cli'
 end
