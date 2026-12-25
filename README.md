@@ -127,4 +127,4 @@ global:
 
 ## More
 
-Other commands come with the [npm eli](https://github.com/limadelic/eli/blob/main/NPM.md) on the PATH: `eli skill`, `eli agent`, `eli FOLDER` and `eli PATTERN`. A `.eli.yml` with `patterns:` needs it too.
+Other commands come with the [npm eli](https://github.com/limadelic/eli/blob/main/NPM.md) on the PATH: `eli skill`, `eli FILE` on a skill or an agent file, `eli FOLDER` and `eli PATTERN`. A `.eli.yml` with `patterns:` needs it too.
