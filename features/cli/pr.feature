@@ -13,6 +13,7 @@ Feature: PR
       * > eli pr
         """
         pr/branch is moon, use wip
+        pr/branches moon is not main, wip or done
         """
 
     @repo:moon

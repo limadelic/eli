@@ -11,7 +11,7 @@ Feature: Nodate
         """
       * > eli local
         """
-        CLAUDE.local.md:3 local/nodate has a date
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/nodate has a date
         """
 
   Rule: local/nodate

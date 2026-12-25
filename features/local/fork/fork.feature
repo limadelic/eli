@@ -15,7 +15,7 @@ Feature: Fork
         """
       * > eli local fork mars
         """
-        CLAUDE.local.mars.md:7 local/nohuman names the human
+        $HOME/.claude/skills/CLAUDE.local.mars.md:7 local/nohuman names the human
         """
 
     Scenario: a missing local is reported

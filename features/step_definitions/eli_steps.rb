@@ -23,7 +23,7 @@ end
 When(/^> touch (.+)$/) do |path, body|
   file = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
   FileUtils.mkdir_p(File.dirname(file))
-  File.write(file, "#{body.to_s.gsub('$HOME', File.realpath(home)).gsub('<U+2028>', "\u2028")}\n")
+  File.write(file, "#{body.to_s.gsub('$HOME', home).gsub('<U+2028>', "\u2028")}\n")
 end
 
 When(/^> bom (.+)$/) do |path|
@@ -52,25 +52,8 @@ def readme_sample
 end
 
 def expect_lines(doc, output)
-  wants = doc.to_s.gsub('$HOME', File.realpath(home)).lines(chomp: true)
-  return expect(output).to be_empty if wants.empty?
-
-  ordered(wants, output.lines(chomp: true))
-end
-
-def ordered(wants, lines)
-  wants.inject(lines, &method(:after))
-end
-
-def after(lines, want)
-  idx = position(lines, want)
-  raise "Expected '#{want}' in output:\n#{lines.join("\n")}" unless idx
-
-  lines.drop(idx + 1)
-end
-
-def position(lines, want)
-  lines.index { |line| line.include?(want) }
+  wants = doc.to_s.gsub('$HOME', home).lines(chomp: true)
+  expect(output.lines(chomp: true)).to eq(wants)
 end
 
 When(/^> mac (.+)$/) do |path|

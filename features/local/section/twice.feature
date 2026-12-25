@@ -14,7 +14,7 @@ Feature: Twice
         ## Riley
         - "Get eli fix done."
         """
-      * > eli CLAUDE.local.md 2>&1 | paste -s - | grep -x "CLAUDE.local.md:7 local/shape \"## Riley\" is already at line 1"
+      * > eli CLAUDE.local.md 2>&1
         """
         CLAUDE.local.md:7 local/shape "## Riley" is already at line 1
         """
@@ -31,7 +31,7 @@ Feature: Twice
         ## Rules
         - mond: keep it small
         """
-      * > eli CLAUDE.local.mars.md 2>&1 | paste -s - | grep -x "CLAUDE.local.mars.md:7 local/shape \"## Rules\" is already at line 4"
+      * > eli CLAUDE.local.mars.md 2>&1
         """
         CLAUDE.local.mars.md:7 local/shape "## Rules" is already at line 4
         """
@@ -45,7 +45,7 @@ Feature: Twice
         ## Locals
         - nova: $HOME/.claude/skills/nova.md
         """
-      * > eli CLAUDE.local.md 2>&1 | paste -s - | grep -x "CLAUDE.local.md:4 local/shape \"## Locals\" is already at line 1"
+      * > eli CLAUDE.local.md 2>&1
         """
         CLAUDE.local.md:4 local/shape "## Locals" is already at line 1
         """
@@ -62,9 +62,10 @@ Feature: Twice
         ## Locals
         - nova: $HOME/.claude/skills/nova.md
         """
-      * > eli CLAUDE.local.mars.md 2>&1 | paste -sd "|" - | grep -x 'CLAUDE.local.mars.md:4 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"|CLAUDE.local.mars.md:7 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"'
+      * > eli CLAUDE.local.mars.md 2>&1
         """
-        CLAUDE.local.mars.md:4 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"|CLAUDE.local.mars.md:7 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"
+        CLAUDE.local.mars.md:4 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"
+        CLAUDE.local.mars.md:7 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"
         """
 
     Scenario: an h1 Locals and an h2 Locals in a core are not a second section
@@ -76,7 +77,7 @@ Feature: Twice
         ## Locals
         - nova: $HOME/.claude/skills/nova.md
         """
-      * > eli CLAUDE.local.md 2>&1 | paste -s - | grep -x 'CLAUDE.local.md:1 local/shape "# Locals" is not a section, use "## Locals"'
+      * > eli CLAUDE.local.md 2>&1
         """
         CLAUDE.local.md:1 local/shape "# Locals" is not a section, use "## Locals"
         """

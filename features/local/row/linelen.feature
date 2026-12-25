@@ -15,7 +15,7 @@ Feature: Linelen
         """
       * > eli local
         """
-        CLAUDE.local.md:7 local/linelen over 200 characters
+        $HOME/.claude/skills/CLAUDE.local.md:7 local/linelen over 200 characters
         """
 
   Rule: local/linelen

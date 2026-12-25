@@ -123,20 +123,7 @@ Feature: Target
         * moon
         """
       * > ln -s . nova
-      * > eli . 2>&1 | wc -l
-        """
-        1
-        """
-
-    Scenario: a walk on a symlink loop
-      * > touch CLAUDE.md
-        """
-        # Moon
-
-        * moon
-        """
-      * > ln -s . sol
-      * > eli .
+      * > eli . 2>&1
         """
         ./CLAUDE.md:3 bullet * > -
         """

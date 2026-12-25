@@ -11,7 +11,7 @@ Feature: Nohuman
         """
       * > eli local
         """
-        CLAUDE.local.md:3 local/nohuman names the human
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/nohuman names the human
         """
 
   Rule: local/nohuman

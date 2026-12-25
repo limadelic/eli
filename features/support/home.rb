@@ -32,7 +32,7 @@ module Home
   end
 
   def fresh_home
-    @home = Dir.mktmpdir
+    @home = File.realpath(Dir.mktmpdir)
     FileUtils.mkdir_p(workdir)
   end
 end

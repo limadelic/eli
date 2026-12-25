@@ -11,7 +11,7 @@ Feature: Locals
         """
       * > eli local
         """
-        CLAUDE.local.md:3 local/index row is not a path
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/index row is not a path
         """
 
     Scenario: a local with a byte order mark is read

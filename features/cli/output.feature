@@ -28,7 +28,7 @@ Feature: Output
         """
       * > eli $HOME/.claude/skills/CLAUDE.local.md
         """
-        /.claude/skills/CLAUDE.local.md:3 local/index row must be "- <fork name>: <abs path>"
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/index row must be "- <fork name>: <abs path>"
         """
 
     Scenario: a relative path prints as typed

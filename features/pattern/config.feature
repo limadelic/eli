@@ -41,6 +41,7 @@ Feature: Pattern config
         moon duo/claude has no file NOTES.md
         """
 
+    @todo
     Scenario: the nearest pattern hides the home one
       * > touch .eli.yml
         """

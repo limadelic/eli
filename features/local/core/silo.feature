@@ -11,7 +11,7 @@ Feature: Silo
         """
       * > eli local
         """
-        skills/CLAUDE.local.md:3 local/nohuman names the human
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/nohuman names the human
         """
 
     Scenario: a folder with no local is reported
@@ -58,7 +58,7 @@ Feature: Silo
       * > cd deep
       * > eli local
         """
-        skills/deep/CLAUDE.local.md is clean
+        $HOME/.claude/skills/deep/CLAUDE.local.md is clean
         """
 
   Rule: what a local must pass
@@ -72,5 +72,5 @@ Feature: Silo
         """
       * > eli local
         """
-        skills/CLAUDE.local.md is clean
+        $HOME/.claude/skills/CLAUDE.local.md is clean
         """

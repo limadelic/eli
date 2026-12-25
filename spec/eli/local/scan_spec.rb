@@ -33,6 +33,13 @@ RSpec.describe Eli::Local::Scan do
     )
   end
 
+  it 'flags a key that repeats under locals in a fork' do
+    text = "## Riley\n- \"Get eli local done.\"\n\n## Locals\n- foo: /moon/foo.md\n- foo: /moon/bar.md\n"
+    found = described_class.new(text, file: 'CLAUDE.local.mars.md').hits
+
+    expect(found.map { |hit| [hit.line, hit.id] }).to include([6, 'local/dupkey'])
+  end
+
   it 'flags a date' do
     expect(hits("## Rules\n- mars: 2026-12-24\n")).to eq(
       [[2, 'local/nodate', 'has a date']]

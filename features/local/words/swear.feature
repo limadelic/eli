@@ -11,7 +11,7 @@ Feature: Swear
         """
       * > eli local
         """
-        CLAUDE.local.md:3 local/swear has a swear word
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/swear has a swear word
         """
 
   Rule: local/swear

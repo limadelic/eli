@@ -29,7 +29,7 @@ Feature: Cap
         """
       * > eli local
         """
-        CLAUDE.local.md:17 local/cap over 10 todos
+        $HOME/.claude/skills/CLAUDE.local.md:17 local/cap over 10 todos
         """
 
     Scenario: more than 50 rules is reported
@@ -95,7 +95,7 @@ Feature: Cap
         """
       * > eli local
         """
-        CLAUDE.local.md:57 local/cap over 50 rules
+        $HOME/.claude/skills/CLAUDE.local.md:57 local/cap over 50 rules
         """
 
   Rule: local/cap
@@ -320,4 +320,5 @@ Feature: Cap
       * > eli CLAUDE.local.md
         """
         CLAUDE.local.md:13 local/cap over 10 todos
+        CLAUDE.local.md:13 local/keyed must be "- <key>: <words>"
         """

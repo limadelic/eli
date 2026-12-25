@@ -72,7 +72,7 @@ Feature: Fork shape
         ## Riley
         - "Again."
         """
-      * > eli CLAUDE.local.mars.md 2>&1 | paste -s - | grep -x "CLAUDE.local.mars.md:7 local/shape \"## Riley\" is already at line 1"
+      * > eli CLAUDE.local.mars.md 2>&1
         """
         CLAUDE.local.mars.md:7 local/shape "## Riley" is already at line 1
         """

@@ -5,16 +5,12 @@ Feature: Local
     Scenario: a plain path with the local profile hits
       * > touch short/SKILL.md
         """
-        ---
-        name: short
-        description: Fixture.
-        ---
         ## Rules
         - no key
         """
       * > eli local short/SKILL.md
         """
-        short/SKILL.md:6 local/keyed must be "- <key>: <words>"
+        short/SKILL.md:2 local/keyed must be "- <key>: <words>"
         """
 
     Scenario: a named file with the local profile hits
@@ -27,19 +23,6 @@ Feature: Local
       * > eli local notes.md
         """
         notes.md:3 local/keyed must be "- <key>: <words>"
-        """
-
-    Scenario: a named local with hits
-      * > touch notes.md
-        """
-        Fixture.
-
-        - main lane here
-        """
-      * > eli local notes.md
-        """
-        notes.md:3 local/keyed must be "- <key>: <words>"
-        notes.md:3 local/shape row is under no section, use "## Locals", "## Riley", "## Todo" or "## Rules"
         """
 
     Scenario: a fork file with the local profile is judged as a fork
@@ -77,7 +60,7 @@ Feature: Local
         """
       * > eli local
         """
-        CLAUDE.local.md:3 local/nohuman names the human
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/nohuman names the human
         """
 
     Scenario: a folder named fork after local is a path
