@@ -47,9 +47,9 @@ RSpec.describe Eli::Claude::Files do
     end
   end
 
-  it 'leaves a run with a config to npm' do
+  it 'leaves a run with patterns in a config to npm' do
     Dir.mktmpdir do |dir|
-      File.write(File.join(dir, '.eli.yml'), "bullet: '*'\n")
+      File.write(File.join(dir, '.eli.yml'), "patterns: {}\n")
       File.write(File.join(dir, 'CLAUDE.md'), "x\n")
       expect(list(['CLAUDE.md'], dir)).to be_nil
     end

@@ -1,8 +1,9 @@
 module Eli
   module Claude
     class Run
-      def initialize(files)
+      def initialize(files, dir = Dir.pwd)
         @files = files
+        @stack = Stack.new(dir)
         @template = Template.new('claude', Shape)
       end
 
@@ -10,15 +11,24 @@ module Eli
         missing = @files.reject { |file| File.exist?(file) }
         return report_missing(missing) if missing.any?
 
-        lines = @files.sort.flat_map { |file| Lint.new(file, @template).lines }
-        report_lines(lines)
+        warn_notes
+        @stack.halted? ? 2 : report_lines(lint)
       end
 
       private
 
+      def lint
+        @files.sort.flat_map { |file| Lint.new(file, @template).lines }
+      end
+
+      def warn_notes
+        @stack.notes.each { |note| warn note }
+      end
+
       def report_lines(lines)
         lines.each { |line| puts line }
         return report_unreadable if unreadable.any?
+        return 2 if @stack.unknown?
 
         lines.empty? ? 0 : 1
       end

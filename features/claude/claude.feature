@@ -30,6 +30,7 @@ Feature: Claude
         moon/CLAUDE.md:2 link pluto.md does not exist
         """
 
+    @gem
     Scenario: the config does not reach a CLAUDE.md
       * > touch .eli.yml
         """
@@ -83,4 +84,35 @@ Feature: Claude
         """
         moon/CLAUDE.md:1 bullet * > -
         sol/CLAUDE.md:1 bullet + > -
+        """
+
+    @gem
+    Scenario: an unknown config key is named and the CLAUDE.md is still read
+      * > touch .eli.yml
+        """
+        foo: 1
+        """
+      * > touch CLAUDE.md
+        """
+        * one
+        """
+      * > eli CLAUDE.md
+        """
+        .eli.yml unknown rule foo
+        CLAUDE.md:1 bullet * > -
+        """
+
+    @gem
+    Scenario: a bad config value stops the CLAUDE.md lint
+      * > touch .eli.yml
+        """
+        bullet: x
+        """
+      * > touch sol/CLAUDE.md
+        """
+        - one
+        """
+      * > eli sol/CLAUDE.md
+        """
+        .eli.yml bullet: invalid value "x"
         """

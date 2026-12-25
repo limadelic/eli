@@ -74,6 +74,10 @@ Sample output, for a file `sol/CLAUDE.local.md` with a ruling that has no colon 
 sol/CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
 ```
 
+## eli CLAUDE.md
+
+`eli CLAUDE.md` runs in ruby. It checks a `CLAUDE.md` for size 200, bullets with mark `-`, and links that exist. A `.eli.yml` in the folder, a parent or `~/.claude/skills` is checked for its keys only: an unknown key is named and exit 2, a bad value stops the lint, exit 2. A config with `patterns:` runs in the npm eli.
+
 ## eli rules
 
 Prints the rule texts of a list, one line each: `eli rules core`, `eli rules fork` or `eli rules local`. `eli rules` with no name prints nothing. An unknown name is an error, exit 2. The bullet mark is checked by `eli local` too, but is not in the texts.

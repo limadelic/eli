@@ -13,22 +13,13 @@ module Eli
       end
 
       def list
-        return if @argv.empty? || config?
+        return if @argv.empty? || Stack.new(@dir).patterns?
 
         files = @argv.map { |arg| arg_files(arg) }
         files.flatten.sort unless files.any?(&:nil?)
       end
 
       private
-
-      def config?
-        ancestors.any? { |dir| File.exist?(File.join(dir, '.eli.yml')) }
-      end
-
-      def ancestors
-        skills = File.join(Dir.home, '.claude', 'skills')
-        Pathname.new(@dir).ascend.map(&:to_s) + [skills]
-      end
 
       def arg_files(arg)
         return folder(arg) if File.directory?(arg)
