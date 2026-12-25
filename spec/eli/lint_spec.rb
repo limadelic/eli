@@ -142,6 +142,18 @@ RSpec.describe Eli::Lint do
     end
   end
 
+  it 'gives no lines for a file with only Shortcuts and one bullet' do
+    write("# Shortcuts\n- a\n")
+
+    expect(described_class.new('global', home).lines).to eq([])
+  end
+
+  it 'gives no lines for any heading when there is no global key' do
+    write("# Mars\n# Sol\n")
+
+    expect(described_class.new('global', home).lines).to eq([])
+  end
+
   it 'ignores the branches of the global .eli.yml' do
     write("# Sol\n- a\n")
     File.write(
