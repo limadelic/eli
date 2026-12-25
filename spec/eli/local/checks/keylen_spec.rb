@@ -1,0 +1,18 @@
+RSpec.describe Eli::Local::Checks::Row::Keylen do
+  def hits(text)
+    rows = Eli::Local::Rows.new(text).to_a
+    described_class.new(Eli::Local::Rules.new).hits(rows).map do |hit|
+      [hit.line, hit.id, hit.text]
+    end
+  end
+
+  it 'leaves a key of three words' do
+    expect(hits("## Rules\n- error exit code: no exit-code steps\n")).to eq([])
+  end
+
+  it 'flags a key of four words at its line' do
+    expect(hits("## Rules\n\n- error exit code now: a\n")).to eq(
+      [[3, 'local/keylen', 'key has more than 3 words']]
+    )
+  end
+end
