@@ -1,2 +1,2 @@
-default: --require features/support --publish-quiet --format progress --tags 'not @wip and not @todo' --guess
+default: --require features/support --publish-quiet --format progress --tags 'not @wip and not @todo'
 wip: --require features/support --publish-quiet --format progress --tags '@wip and not @todo'

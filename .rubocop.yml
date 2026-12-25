@@ -38,8 +38,6 @@ Eli/StepList:
   Steps:
     - keyword: When
       pattern: '^> (.+)$'
-    - keyword: When
-      pattern: '^> touch (.+)$'
 
 Eli/FilesPerFolder:
   Enabled: true
