@@ -109,25 +109,25 @@ RSpec.describe Eli::Template do
 
     after { FileUtils.remove_entry(dir) }
 
-    def template_with(text, name = 'global', schema = Eli::Checks)
+    def build(text, name = 'global', schema = Eli::Checks)
       File.write(File.join(dir, "#{name}.yml"), text)
       described_class.new(name, schema)
     end
 
     it 'raises for a top key that eli does not know' do
-      expect { template_with("file: ~/x.md\nbulets: 1\n") }
+      expect { build("file: ~/x.md\nbulets: 1\n") }
         .to raise_error(Eli::Error, 'global.yml bulets: unknown key')
     end
 
     it 'raises for a bullets key that eli does not know' do
-      expect { template_with("file: ~/x.md\nbullets:\n  maxx: 7\n") }
+      expect { build("file: ~/x.md\nbullets:\n  maxx: 7\n") }
         .to raise_error(Eli::Error, 'global.yml bullets.maxx: unknown key')
     end
 
     it 'raises for a region key that is not a region rule' do
       text = "file: ~/x.md\nregions:\n  Shortcuts:\n    max: 20\n"
 
-      expect { template_with(text) }
+      expect { build(text) }
         .to raise_error(
           Eli::Error, 'global.yml regions.Shortcuts.max: unknown key'
         )
@@ -137,7 +137,7 @@ RSpec.describe Eli::Template do
       text = "file: ~/x.md\nregions:\n  Shortcuts:\n" \
              "    bullets:\n      maxx: 20\n"
 
-      expect { template_with(text) }.to raise_error(
+      expect { build(text) }.to raise_error(
         Eli::Error, 'global.yml regions.Shortcuts.bullets.maxx: unknown key'
       )
     end
@@ -145,7 +145,7 @@ RSpec.describe Eli::Template do
     it 'raises for a done min key that eli does not know' do
       text = "branches: [main]\ndone:\n  min: { file: 50, lines: 2000 }\n"
 
-      expect { template_with(text, 'pr', Eli::Pr::Rules) }
+      expect { build(text, 'pr', Eli::Pr::Rules) }
         .to raise_error(Eli::Error, 'pr.yml done.min.file: unknown key')
     end
   end
@@ -157,7 +157,7 @@ RSpec.describe Eli::Template do
 
     after { FileUtils.remove_entry(dir) }
 
-    def load_template(name, text)
+    def stored(name, text)
       File.write(File.join(dir, "#{name}.yml"), text)
       schema = name == 'pr' ? Eli::Pr::Rules : Eli::Checks
       described_class.new(name, schema)
@@ -212,18 +212,18 @@ RSpec.describe Eli::Template do
       ]
     ].each do |name, text, message|
       it "raises #{message.inspect}" do
-        expect { load_template(name, text) }.to raise_error(Eli::Error, message)
+        expect { stored(name, text) }.to raise_error(Eli::Error, message)
       end
     end
 
     it 'accepts a region with no value' do
       text = "file: ~/x.md\nregions:\n  Shortcuts:\n"
-      expect { load_template('global', text) }
+      expect { stored('global', text) }
         .not_to raise_error
     end
 
     it 'raises for a markdown template with no file' do
-      template = load_template('global', "lines: 200\n")
+      template = stored('global', "lines: 200\n")
 
       expect { template.file }
         .to raise_error(Eli::Error, 'global.yml file: wants a text')

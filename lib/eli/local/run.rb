@@ -12,7 +12,7 @@ module Eli
 
       def code
         check_config
-        return missing_files if missing.any?
+        return absent if missing.any?
 
         clean(report(hits))
       end
@@ -29,7 +29,7 @@ module Eli
 
       private
 
-      def missing_files
+      def absent
         missing.each { |name| @err.puts("no file #{name}") }
         2
       end

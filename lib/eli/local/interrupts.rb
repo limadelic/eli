@@ -14,10 +14,10 @@ module Eli
 
       def interrupt?(line)
         [ATX, FENCE, RULE, QUOTE].any? { |re| re.match?(line) } ||
-          item_interrupt?(line) || Html.find(line, true)
+          item?(line) || Html.find(line, true)
       end
 
-      def item_interrupt?(line)
+      def item?(line)
         item = ITEM.match(line)
         return false unless item
         return !BLANK.match?(item.post_match) if item[2].match?(BULLET)
