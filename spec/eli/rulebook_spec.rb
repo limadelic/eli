@@ -10,12 +10,12 @@ RSpec.describe Eli::Rulebook do
 
   it 'prints the core rules and returns 0' do
     expect(run('core')).to eq(0)
-    expect(out.string.lines.size).to eq(12)
+    expect(out.string.lines.size).to eq(13)
   end
 
   it 'prints the fork rules and returns 0' do
     expect(run('fork')).to eq(0)
-    expect(out.string.lines.size).to eq(12)
+    expect(out.string.lines.size).to eq(13)
   end
 
   it 'prints the local rules with the role line' do
@@ -54,7 +54,7 @@ RSpec.describe Eli::Rulebook do
 
   it 'ignores the words after the list name' do
     expect(run('core', 'mars', 'moon')).to eq(0)
-    expect(out.string.lines.size).to eq(12)
+    expect(out.string.lines.size).to eq(13)
   end
 
   it 'prints nothing with no list name' do
