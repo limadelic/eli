@@ -8,15 +8,20 @@
 
 <!-- badges-end -->
 
-eli is an md linter. This gem has three checks: `eli global`, `eli pr` and `eli local`. A word the gem does not have, such as `eli skill`, needs the npm eli on the PATH: https://github.com/limadelic/eli/blob/main/NPM.md
-
-## Install
+eli lints the Markdown that steers Claude Code: your global `~/.claude/CLAUDE.md` and a session's `CLAUDE.local.md`. It also checks the branches of a repo. Rules files grow a line each time the agent annoys you, and eli keeps them short and straight, so the agent reads every line. It counts and measures, and never edits a file.
 
 ```sh
 gem install elint
+eli global    # no output means clean
 ```
 
+See it in use in [The Dude's Guide to Extreme Vibe Coding](https://xvcd.org/), Chapter 3.
+
+## Install
+
 Ruby 3.3 or later. The gem installs the command `eli`.
+
+`eli help` prints `usage: eli global | pr | local | rules`.
 
 ## eli global
 
@@ -38,7 +43,7 @@ Be strict with regions: a `global` key in `~/.claude/.eli.yml` sets the regions 
 
 ## eli pr
 
-Checks the git repo of the current folder. Run it on the `wip` branch.
+Checks the git repo of the current folder. Run it on the `wip` branch. eli pr expects one flow: work on `wip`, merge into `main`.
 
 - branch: `wip`. A detached HEAD is a finding.
 - branches: each is `main`, `wip`, `done`, or a name in `branches` of `.eli.yml`.
@@ -119,3 +124,7 @@ global:
 ```
 
 - `regions`: when set, each heading must be a region of it, and `required: true` makes a region required. A region can set its own limit, which overrides the file's.
+
+## More
+
+Other checks, such as `eli skill`, come with the npm eli on the PATH: https://github.com/limadelic/eli/blob/main/NPM.md. `eli agent`, a folder or file that is not a CLAUDE.md or a local, and a `.eli.yml` with `patterns:` need it too.
