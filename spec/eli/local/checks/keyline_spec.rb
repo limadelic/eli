@@ -31,6 +31,10 @@ RSpec.describe Eli::Local::Scan do
     expect(hits("## Rules\n- role: core\n", mode: 'role')).to eq([])
   end
 
+  it 'leaves an idol with a role line in role mode' do
+    expect(hits("## Rules\n- role: idol\n", mode: 'role')).to eq([])
+  end
+
   it 'flags a gig line in a fork' do
     expect(fork("## Riley\n- gig: sol\n")).to eq(
       [[2, 'local/gig', 'a fork has no gig']]
