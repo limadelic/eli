@@ -13,8 +13,9 @@ module Eli
         'exist'
       end
 
-      def initialize(document, _rule)
+      def initialize(document, _rule, miss = 'is not there')
         @document = document
+        @miss = miss
       end
 
       def faults
@@ -40,7 +41,7 @@ module Eli
       end
 
       def fault(link, file)
-        Fault.new(link.line, link.region, "link #{file} is not there")
+        Fault.new(link.line, link.region, "link #{file} #{@miss}")
       end
     end
   end

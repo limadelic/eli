@@ -4,9 +4,9 @@ module Eli
     CLOSE = /\A\s*(`{3,}|~{3,})\s*\z/
     BARE = /\A[ #]*\z/
 
-    def initialize(rows)
+    def initialize(rows, front: true)
       @rows = rows
-      @front = front
+      @front = front ? top : 0
     end
 
     def rows
@@ -38,7 +38,7 @@ module Eli
       mark[0] == fence[0] && mark.size >= fence.size
     end
 
-    def front
+    def top
       rest = @rows.drop(1).index { |row| row.chomp == '---' }
       @rows.first&.chomp == '---' && rest ? rest + 2 : 0
     end

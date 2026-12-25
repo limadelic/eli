@@ -2,6 +2,7 @@ Feature: Claude
 
   Rule: a CLAUDE.md is read as an md
 
+    @gem
     Scenario: a CLAUDE.md obeys the md rules
       * > touch moon/CLAUDE.md
         """
@@ -15,6 +16,7 @@ Feature: Claude
         moon/CLAUDE.md:3 link pluto.md does not exist
         """
 
+    @gem
     Scenario: a CLAUDE.md that opens with a rule pair is read in full
       * > touch moon/CLAUDE.md
         """
@@ -48,6 +50,7 @@ Feature: Claude
         """
         """
 
+    @gem
     Scenario: a CLAUDE.md is read as one from its own folder
       * > touch moon/CLAUDE.md
         """

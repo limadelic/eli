@@ -20,6 +20,9 @@ module Eli
       return Rulebook.new(@argv.drop(1)).code if rules?
       return Local::Run.new(local_argv, @dir).code if local?
 
+      files = Claude::Files.new(@argv, @dir).list
+      return Claude::Run.new(files).code if files
+
       checks? ? report : Npm.new(@argv).run
     end
 
@@ -44,7 +47,7 @@ module Eli
     end
 
     def named?
-      Template.exist?(@argv[0].to_s)
+      @argv[0] != 'claude' && Template.exist?(@argv[0].to_s)
     end
 
     def report
