@@ -78,13 +78,6 @@ When(/^> mac (.+)$/) do |path|
   File.binwrite(file, File.binread(file).gsub("\n", "\r"))
 end
 
-When(/^> lines (\d+) (.+)$/) do |count, path, *top|
-  file = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
-  FileUtils.mkdir_p(File.dirname(file))
-  head = (top.first || '# Core rules').lines(chomp: true)
-  File.write(file, "#{(head + [''] * (count.to_i - head.size)).join("\n")}\n")
-end
-
 When(/^> chmod (\d+) (.+)$/) do |mode, path|
   File.chmod(Integer(mode.to_s, 8), File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills')))
 end

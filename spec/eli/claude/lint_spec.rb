@@ -32,6 +32,14 @@ RSpec.describe Eli::Claude::Lint do
     expect(lint("x\n" * 201)).to eq(['201 size 201 > 200'])
   end
 
+  it 'gives no size fault at 200' do
+    expect(lint("x\n" * 200)).to eq([])
+  end
+
+  it 'counts the lines of a front pair in the size' do
+    expect(lint("---\n---\n#{"x\n" * 199}")).to eq(['201 size 201 > 200'])
+  end
+
   it 'reads a front pair in full' do
     expect(lint("---\n* one\n---\n")).to eq(['2 bullet * > -'])
   end
