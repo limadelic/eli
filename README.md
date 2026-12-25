@@ -1,186 +1,126 @@
 # eli
 
+<a href="https://github.com/orgs/limadelic/projects/1?filterQuery=label%3A%22%F0%9F%8D%8B+eli%22"><img align="left" alt="board" src="https://img.shields.io/badge/board-eli-blue?logo=github"></a>
+
 <!-- badges-start -->
 
 [![cukes](https://img.shields.io/endpoint?url=https%3A%2F%2Flimadelic.github.io%2Feli%2Fmain%2Fcukes%2Fbadge.json&cacheSeconds=60&v=50633351842)](https://limadelic.github.io/eli/main/cukes/report.html)
 
 <!-- badges-end -->
 
-The md linter for Claude skills and elita agents.
-
-## Words
-
-```
-eli [paths]                  lint files and folders
-eli skill <paths>            lint skills
-eli local [paths]            lint locals; with no path, the local of this folder
-eli local fork <name>        lint CLAUDE.local.<name>.md
-eli rules core|fork|local    print the rules of a kind
-eli <pattern> <folder>...    check folders against a pattern
-```
-
-eli takes no flags. An argument that starts with `-` is a usage error. A path that starts with `-` is given with `./`, as `./-x.md`. `fork` is a word only right after `local`. Any other first word is a path, or a pattern name.
-
-## Config
-
-eli lints the files you pass. A dir is searched recursively. `SKILL.md` is a skill. A `.md` file directly in an `agents` dir is an agent, for example `.claude/agents/x.md`. `eli <folder>` also reads each `CLAUDE.md`, with only the link check, the bullet marker `-` and a size limit of 200 lines. Other `.md` files are skipped.
-
-Config is a `.eli.yml` file with four keys:
-
-```yaml
-sections: 7
-steps: 7
-step: 255
-bullet: "-"
-```
-
-| Key        | Counts                                                         | Default |
-| ---------- | -------------------------------------------------------------- | ------- |
-| `sections` | `##` sections in a file                                        | 7       |
-| `steps`    | top-level items in a section, bullets and paragraphs alike     | 7       |
-| `step`     | characters in one top-level item, a link counts its label only | 255     |
-| `bullet`   | the list marker, `-`, `*` or `+`                               | `"-"`   |
-
-Each numeric key takes a number N. A count over N is a finding at N. `bullet` takes one marker, `"-"`, `"*"` or `"+"`, and a bullet with another marker is a finding. Any other value is invalid.
-
-Lookup: the first value set wins per key. The order is each `.eli.yml` from the current dir up to the root, nearest first, then `~/.claude/skills/.eli.yml`, then the defaults.
-
-Output is `<path>:<line> <id> <actual> > <max>`:
-
-```
-wide/SKILL.md:21 sections 8 > 7
-wide/SKILL.md:13 steps 8 > 7
-```
-
-Frontmatter is checked on every skill and agent. `name` is required, max 64 characters in a skill and 256 in an agent. In a `SKILL.md`, `name` is the name of its folder and uses only `a-z`, `0-9` and `-`. In an agent, `name` has no colon and does not start with a dash. `description` is required, max 1024 characters. A missing field is a finding, as `<path>:1 name missing`. Frontmatter that does not parse is a finding, as `<path>:1 frontmatter does not parse`. Config cannot set or turn these off.
-
-Each name in an agent's `skills` must have a `SKILL.md` in `.claude/skills/<name>` of the agent's folder or of a folder above it, or in `~/.claude/skills`, and a missing one is a finding, as `<path>:<line> skills <name> does not exist`. A skill built into Claude Code is not known to eli, so it is reported too.
-
-A markdown link to a file or folder that does not exist is a finding, as `<path>:<line> link <target> does not exist`. A reference definition is checked the same way, and so is a link in a footnote definition. A target that ends in `/` must be a folder. A web link, a `#heading`, a `mailto:` link and an image are not checked.
-
-Exit codes:
-
-- `0`: clean
-- `1`: a finding
-- `2`: an unknown key (for example `width` or `skill`) or an invalid value (for example `[warn, 2]`). With an invalid value, eli checks no files. A flag (for example `--bogus`) is a usage error, as `usage: eli takes no flags, use local, rules, skill or <pattern>`, and it is checked before the config is read.
-
-## Local
-
-- `eli local <paths>` and `eli skill <paths>` check each file with its kind of rules. `eli skill` with no path is a usage error, as `usage: skill needs a path`.
-- With `local`, `CLAUDE.local.<x>.md` gets the fork rules and any other file gets the core rules. `eli skill` gives every file the skill rules.
-- Output is `<file>:<line> <rule> <message>`, sorted by file, then line.
-- Exit codes: `0` clean, `1` a finding, `2` a usage error or no file.
-- `eli local` checks the local of this folder. Each finding starts with the full path of the file, and a clean file gives `<full path> is clean`. With no local there, it gives `no file <full path>`.
-- `eli local fork <name>` checks `CLAUDE.local.<name>.md` the same way. A missing or bad name is a usage error, as `usage: eli local [fork <name>]`.
-- Lines inside code fences are skipped.
-- `eli rules core|fork|local` prints the rules of that kind as plain lines.
-
-Rules:
-
-- `local/keyed`: a `- ` line that is not `- <key>: <words>`.
-- `local/nodate`: a `- ` line with a date, such as `2026-12-08`, `Dec 8` or `8 Dec`.
-- `local/nohuman`: a `- ` line that names the human, in any case.
-- `local/swear`: a `- ` line with a swear word.
-- `local/dupkey`: a key that repeats an earlier key in its section. The hit is the repeat.
-- `local/keylen`: a key of more than 3 words. The hit is the ruling line.
-- `local/linelen`: a `## Todo` or `## Rules` row of more than 200 characters. The hit is the row.
-- `local/cap`: a `## Todo` section with more than 10 `- ` rows, or a `## Rules` section with more than 50. The hit is the first row over the limit.
-- `local/shape`: a heading that is not a section of its kind, a section out of order, or a `- ` row under no section. The hit is the heading or the first such row. A core (`CLAUDE.local.md`) may start with `## Locals`, which must be its first section, then `## Riley`, `## Todo` and `## Rules`, in that order. A fork (`CLAUDE.local.<x>.md`) has no `## Locals`. It starts with `## Riley`, then `## Todo` and `## Rules`, in that order. Each section is used one time: a second heading of a known section is a hit, `"## Riley" is already at line <n>`. A H1 first heading is a title.
-- `local/index`: a row under `## Locals` that is not `- <fork name>: <abs path>`.
-
-## Patterns
-
-`eli <name> <folder>...` checks each folder against the files of a pattern, for a pattern name that is not `local`, `rules` or `skill`. For `solo` and `idol`, `{name}` is the basename of the folder, so `eli solo moon` checks the folder `moon` as the solo `moon`. For `fork`, `{name}` is each row name under `## Locals`.
-
-The built-in patterns:
-
-```yaml
-idol:
-  claude: CLAUDE.md
-  agent: ~/dude/silos/{name}/.claude/agents/{name}.md
-fork:
-  local: CLAUDE.local.{name}.md
-solo:
-  claude: CLAUDE.md
-  skill: .claude/skills/{name}/SKILL.md
-  agent: .claude/agents/{name}.md
-```
-
-A `patterns:` key in a `.eli.yml` adds a pattern, or replaces the pattern of the same name as a whole. The nearest config wins, in the same order as the config lookup:
-
-```yaml
-patterns:
-  duo:
-    claude: NOTES.md
-```
-
-A fork `local` path must have `{name}` exactly one time. This is checked when the config loads:
-
-```
-.eli.yml patterns: fork.local must have {name} one time
-```
-
-A path that starts with `~/` expands to your home dir, in a pattern path only. A folder argument never expands: `eli solo "~/notes"` is a usage error.
-
-A fork is a row `- <name>: <path>` under `## Locals` in `<folder>/CLAUDE.local.md`. The path must be absolute. `~/` is not expanded in a row.
-
-Output kinds, one sample each. The samples run in `/work`:
-
-```
-moon solo/skill has no file .claude/skills/moon/SKILL.md
-moon fork/local nova is /moon/nova.md, not /work/moon/CLAUDE.local.nova.md
-moon fork/local CLAUDE.local.sol.md has no row
-moon cannot be read
-```
-
-- `has no file`: a pattern path that is missing.
-- `is <path>, not <expected>`: a fork row that does not point to its fork local.
-- `has no row`: a fork local with no row under `## Locals`.
-- `cannot be read`: a folder that cannot be listed.
-
-Usage errors:
-
-```
-usage: moon/CLAUDE.md is not a folder
-usage: solo needs a folder
-usage: solo needs a named folder
-```
-
-Exit codes: `1` a finding, `2` a usage error, a config error or a folder that cannot be read.
-
-## JS projects
-
-For a new JS project, use the shared lint config.
-
-Install the dev dependencies:
+eli lints the Markdown that steers Claude Code: your global `~/.claude/CLAUDE.md` and a session's `CLAUDE.local.md`. It also checks the branches of a repo. Rules files grow a line each time the agent annoys you, and eli keeps them short and straight, so the agent reads every line. It counts and measures, and never edits a file.
 
 ```sh
-npm install -D eslint @stylistic/eslint-plugin prettier jscpd github:limadelic/eli
+gem install elint
+eli global    # no output means clean
 ```
 
-Add these keys to `package.json`:
+See it in use in [The Dude's Guide to Extreme Vibe Coding](https://xvcd.org/), Chapter 3.
 
-```json
-{
-  "type": "module",
-  "scripts": {
-    "lint": "prettier --check . && eslint . && jscpd --threshold 0 --min-lines 3 --min-tokens 20 --format javascript --reporters console --ignore \"**/node_modules/**\" ."
-  }
-}
+## Install
+
+Ruby 3.3 or later. The gem installs the command `eli`.
+
+`eli help` prints `usage: eli global | pr | local | rules`.
+
+## eli global
+
+Checks the global `~/.claude/CLAUDE.md`.
+
+- lines: 200 at most.
+- bullets: mark `-`, 7 top-level bullets per region at most, 255 characters at most.
+- links: the target of a relative link must exist.
+- headings: any heading is a region.
+
+Sample output, for a file with a bullet mark `*` and a missing link:
+
+```text
+~/.claude/CLAUDE.md:5 Git mark * is not -
+~/.claude/CLAUDE.md:6 Git link moon.md is not there
 ```
 
-Then make `eslint.config.js` one line:
+Be strict with regions: a `global` key in `~/.claude/.eli.yml` sets the regions and the limits. Without it, any heading is a region and no region is required. See Templates.
 
-```js
-export { default } from "@elita/eli/eslint";
+## eli pr
+
+Checks the git repo of the current folder. Run it on the `wip` branch. It expects one flow: work on `wip`, merge into `main`.
+
+- branch: `wip`. A detached HEAD is a finding.
+- branches: each is `main`, `wip`, `done`, or a name in `branches` of `.eli.yml`.
+- size: `wip` has 100 files and 5000 added lines at most against `origin/main`, else `main`, unless there is a `done`. `done` has 100 files and 5000 added lines at most, and is a finding unless it has more than 50 files or more than 2000 added lines.
+- repo: a `main` branch and a work tree are needed.
+
+Sample output, for a repo with a branch `moon` and a `wip` of 101 files:
+
+```text
+pr/branches moon is not main, wip or done
+pr/size wip has 101 files and no done
 ```
 
-The shared config enforces:
+Add names to `branches` in `.eli.yml`, in the folder, a parent folder or `~/.claude/skills`. A name from `branches` is not sized:
 
-- functions of 5 lines or fewer, files of 100 lines or fewer, lines of 80 characters or fewer
-- complexity 1: no `if`, ternary, `&&`, `||` or `??`
-- nesting depth 2, at most 5 parameters, one-word lowercase names
-- no comments, no inline eslint config
-- no negated conditions, debugger, unused expressions or unused vars, self-compare, constant conditions
-- `local/noalias`: a rename is reported, except an import whose name is not one lowercase word
-- `local/noqualified`: a call through a namespace import, or a default or `default as` import of a built-in, with or without `node:`, such as `fs.readFileSync()`
+```yaml
+branches: [mars, moon]
+```
+
+## eli local
+
+Checks the session local `CLAUDE.local.md` of the current folder, or the files and folders you name. The forms are `eli local`, `eli local FILE...`, `eli local fork NAME`, `eli local role FILE...` and `eli local gig FILE...`. A folder is walked for its lintable files: `SKILL.md`, `agents/*.md`, `CLAUDE.md` and `CLAUDE.local*.md`.
+
+- keys: each ruling is `- <key>: <words>`, and a key has 3 words at most.
+- todo: the `## Todo` section has 10 rows at most, and 200 characters at most per row. The mark is `-`.
+- rules: the `## Rules` section has 50 rows at most, and 200 characters at most per row. The mark is `-`.
+- swears: a row has no swear word of the list.
+- dates: a row has no date.
+
+Sample output, for a file `sol/CLAUDE.local.md` with a ruling that has no colon under `## Rules`:
+
+```text
+sol/CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
+```
+
+## eli CLAUDE.md
+
+`eli CLAUDE.md` runs in ruby. It checks a `CLAUDE.md` for size 200, bullets with mark `-`, and links that exist. A `.eli.yml` in the folder, a parent or `~/.claude/skills` is checked for its keys only: an unknown key is named and exit 2, a bad value stops the lint, exit 2.
+
+## eli rules
+
+Prints the rule texts of a list, one line each: `eli rules core`, `eli rules fork` or `eli rules local`. `eli rules` with no name prints nothing. An unknown name is an error, exit 2. The bullet mark is checked by `eli local` too, but is not in the texts.
+
+## Exit codes
+
+All commands use the same codes:
+
+- `0`: clean, no output. `eli local` with no file, or `eli local fork NAME`, prints `<file> is clean`
+- `1`: a finding, one line for each; or a word eli does not run, with the line `eli does not run "WORD"`
+- `2`: an error on stderr, e.g. `no ~/.claude/CLAUDE.md` or `.eli.yml branches: invalid value 5`
+
+## Templates
+
+`eli global`, `eli pr` and `eli local` read a yaml template from the gem: `global.yml`, `pr.yml` and `local.yml`. The global shape, with generic names:
+
+```yaml
+file: ~/.claude/CLAUDE.md
+lines: 200
+bullets:
+  mark: "-"
+  max: 7
+  chars: 255
+links: exist
+```
+
+- `file`: the file to check. `~/` is your home folder.
+- `lines`, `bullets` and `links`: the limits. `links: exist` checks the relative links.
+
+The templates are in the gem; you cannot give your own. To be strict, add a `global` key to `~/.claude/.eli.yml`. It has the same keys as the template, except `file`, and goes on top of it. Only the keys you set change:
+
+```yaml
+global:
+  bullets:
+    max: 9
+  regions:
+    Moon: { required: true }
+    Sol: { bullets: { max: 20 } }
+```
+
+- `regions`: when set, each heading must be a region of it, and `required: true` makes a region required. A region can set its own limit, which overrides the file's.

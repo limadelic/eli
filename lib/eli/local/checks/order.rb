@@ -1,0 +1,42 @@
+module Eli
+  module Local
+    module Checks
+      class Order
+        def initialize(sections, kind)
+          @sections = sections
+          @ordered = kind == 'fork' ? sections.drop(2) : sections
+        end
+
+        def pairs(heads)
+          kept = Heads.unique(heads)
+          links = kept.filter_map { |head| link(kept, head) }
+          links.map { |head, prev| [head.line, message(head, prev)] }
+        end
+
+        private
+
+        def link(kept, head)
+          return unless @ordered.include?(head.text)
+
+          earlier = kept.take_while { |other| !other.equal?(head) }
+          prev = earlier.find { |other| rank(other.text) > rank(head.text) }
+          [head, prev] if prev
+        end
+
+        def rank(text)
+          @sections.index(text) || -1
+        end
+
+        def message(head, prev)
+          return %("#{head.shown}" must be the first section) if first?(head)
+
+          %("#{head.shown}" must be before "#{prev.shown}")
+        end
+
+        def first?(head)
+          head.text == Check::LOCALS
+        end
+      end
+    end
+  end
+end

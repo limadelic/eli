@@ -1,0 +1,40 @@
+require 'pathname'
+require 'tmpdir'
+require_relative '../spec_helper'
+
+RSpec.describe Eli::Layer do
+  def layer_of(text)
+    Dir.mktmpdir do |dir|
+      path = Pathname.new(dir) + '.eli.yml'
+      File.write(path, text)
+      described_class.new(path, Pathname.new(dir))
+    end
+  end
+
+  it 'reads a map' do
+    layer = layer_of("bullet: '*'\n")
+    expect([layer.ok?, layer.map]).to eq([true, { 'bullet' => '*' }])
+  end
+
+  it 'reads an empty file as an empty map' do
+    expect(layer_of('').map).to eq({})
+  end
+
+  it 'says a list is not a map' do
+    expect(layer_of("- one\n").note).to eq('.eli.yml is not a map')
+  end
+
+  it 'says broken yaml is invalid' do
+    expect(layer_of("a: [\n").note).to eq('.eli.yml: invalid yaml')
+  end
+
+  it 'says a file that cannot be read' do
+    Dir.mktmpdir do |dir|
+      path = Pathname.new(dir) + '.eli.yml'
+      File.write(path, "a: 1\n")
+      File.chmod(0, path)
+      expect(described_class.new(path, Pathname.new(dir)).note).to eq('.eli.yml cannot be read')
+      File.chmod(0o644, path)
+    end
+  end
+end

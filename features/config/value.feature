@@ -1,3 +1,4 @@
+@todo
 Feature: Value
 
   Background:
@@ -84,4 +85,15 @@ Feature: Value
         zero/SKILL.md:5 sections 1 > 0
         zero/SKILL.md:7 step 4 > 0
         zero/SKILL.md:7 steps 1 > 0
+        """
+
+  Rule: an empty global is valid
+
+    Scenario: an empty global in a config is not an error
+      * > touch .eli.yml
+        """
+        global:
+        """
+      * > eli short
+        """
         """

@@ -12,7 +12,7 @@ Feature: Obey
         """
       * > eli local
         """
-        CLAUDE.local.md:3 bullet * > -
+        $HOME/.claude/skills/CLAUDE.local.md:3 bullet * > -
         """
 
     Scenario: the config does not reach a local

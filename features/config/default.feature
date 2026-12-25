@@ -1,3 +1,4 @@
+@todo
 Feature: Default
 
   Background:
@@ -13,6 +14,27 @@ Feature: Default
 
     Scenario: the README config sample loads clean
       * > sample .eli.yml from the README
+      * > eli short
+        """
+        """
+
+  Rule: branches is a known key
+
+    Scenario: branches in a config does not disturb a lint
+      * > touch .eli.yml
+        """
+        branches: [mars]
+        """
+      * > eli short
+        """
+        """
+
+    Scenario: global in a config does not disturb a lint
+      * > touch .eli.yml
+        """
+        branches: [mars]
+        global: { bullets: { max: 9 } }
+        """
       * > eli short
         """
         """

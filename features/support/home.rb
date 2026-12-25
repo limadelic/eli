@@ -8,16 +8,19 @@ module Home
   def run(args)
     output, status = Open3.capture2e(run_env, "eli #{args}", chdir: workdir)
     @status = status.exitstatus
-    @path = nil
-    output
+    output.force_encoding(Encoding::UTF_8)
   end
 
   def run_env
-    { 'HOME' => @home_env || home, 'PATH' => search_path }
+    { 'HOME' => @home_env || home, 'PATH' => search_path }.merge(Nest.env, lc_env)
+  end
+
+  def lc_env
+    @locale ? { 'LC_ALL' => @locale } : {}
   end
 
   def search_path
-    @path || ENV.fetch('PATH')
+    Nest.path(ENV.fetch('PATH'))
   end
 
   def home
@@ -29,7 +32,7 @@ module Home
   end
 
   def fresh_home
-    @home = Dir.mktmpdir
+    @home = File.realpath(Dir.mktmpdir)
     FileUtils.mkdir_p(workdir)
   end
 end

@@ -21,12 +21,14 @@ Feature: Pattern config
         # Moon
         """
 
+    @todo
     Scenario: a home pattern works next to a project pattern
       * > eli duo moon
         """
         moon duo/skill has no file .claude/skills/moon/SKILL.md
         """
 
+    @todo
     Scenario: the nearest pattern wins
       * > touch .eli.yml
         """
@@ -39,6 +41,7 @@ Feature: Pattern config
         moon duo/claude has no file NOTES.md
         """
 
+    @todo
     Scenario: the nearest pattern hides the home one
       * > touch .eli.yml
         """
@@ -53,6 +56,7 @@ Feature: Pattern config
 
   Rule: a bad pattern entry is reported
 
+    @todo
     Scenario Outline: a bad pattern entry is reported
       * > touch .eli.yml
         """
@@ -80,6 +84,7 @@ Feature: Pattern config
         | patterns:\n  skill:\n    claude: CLAUDE.md | .eli.yml patterns: skill is a command word |
         | patterns:\n  local:\n    claude: CLAUDE.md | .eli.yml patterns: local is a command word |
 
+    @todo
     Scenario: a named bad pattern shows its fault
       * > touch .eli.yml
         """

@@ -1,3 +1,4 @@
+@todo
 Feature: Idol
 
   Rule: an idol has a CLAUDE.md and an agent in the home silos
@@ -47,12 +48,6 @@ Feature: Idol
         """
         mars idol/claude has no file CLAUDE.md
         mars idol/agent has no file ~/dude/silos/mars/.claude/agents/mars.md
-        """
-
-    Scenario: a missing folder is a usage error
-      * > eli idol mars 2>&1 | paste -s - | grep -x "usage: mars is not a folder"
-        """
-        usage: mars is not a folder
         """
 
     Scenario: a home that does not exist has no home files

@@ -1,0 +1,59 @@
+module Eli
+  module Local
+    module Checks
+      class Check
+        LOCALS = '## Locals'.freeze
+        RILEY = '## Riley'.freeze
+        TODO = '## Todo'.freeze
+        RULES = '## Rules'.freeze
+        PLANS = '## Plans'.freeze
+        SINGLE = '# Locals'.freeze
+        BEFORE = '(?<![a-z0-9_])'.freeze
+        AFTER = '(?![a-z0-9_])'.freeze
+
+        def self.word(words)
+          /#{BEFORE}(?:#{words})#{AFTER}/
+        end
+
+        def self.rule(_rules = nil)
+          self::RULE
+        end
+
+        def initialize(rules, kind = nil, file = nil)
+          @rules = rules
+          @kind = kind
+          @file = file
+        end
+
+        def lines(rows, key)
+          rows.select { |row| row.ruled? && row.text.match?(/\A- #{key}: \S/) }
+        end
+
+        def choice(list)
+          quoted = list.map { |name| %("#{name}") }
+          "#{quoted[0...-1].join(', ')} or #{quoted.last}"
+        end
+
+        def hits(rows)
+          rulings(rows).filter_map do |row|
+            hit(row, message(row)) if flag?(row)
+          end
+        end
+
+        private
+
+        def rulings(rows)
+          rows.select(&:ruled?).reject { |row| row.owner == LOCALS }
+        end
+
+        def folded(row)
+          row.text.downcase(:ascii)
+        end
+
+        def hit(row, text)
+          Hit.new(line: row.line, id: self.class::ID, text:)
+        end
+      end
+    end
+  end
+end

@@ -23,6 +23,10 @@ Feature: Fork plans
         """
 
     Scenario: plans that are not right after the riley are reported
+      * > touch plans/mars/cut.md
+        """
+        # Cut
+        """
       * > touch CLAUDE.local.mars.md
         """
         ## Riley

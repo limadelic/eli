@@ -11,7 +11,7 @@ Feature: Keyed
         """
       * > eli local
         """
-        CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
         """
 
     Scenario: a ruling with no words is reported
@@ -23,7 +23,7 @@ Feature: Keyed
         """
       * > eli local
         """
-        CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
         """
 
     Scenario: a bare dash row is reported
@@ -36,7 +36,7 @@ Feature: Keyed
         """
       * > eli local
         """
-        CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
         """
 
   Rule: local/keyed

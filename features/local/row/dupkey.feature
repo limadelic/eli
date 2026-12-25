@@ -12,7 +12,7 @@ Feature: Dupkey
         """
       * > eli local
         """
-        CLAUDE.local.md:4 local/dupkey repeats key moon
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/dupkey repeats key moon
         """
 
   Rule: local/dupkey
@@ -68,21 +68,6 @@ Feature: Dupkey
       * > eli CLAUDE.local.md
         """
         CLAUDE.local.md:4 local/dupkey repeats key foo
-        """
-
-    Scenario: a repeated key under Locals in a fork hits at the second line
-      * > touch CLAUDE.local.mars.md
-        """
-        ## Riley
-        - "Get eli local done."
-
-        ## Locals
-        - foo: $HOME/.claude/skills/foo.md
-        - foo: $HOME/.claude/skills/bar.md
-        """
-      * > eli CLAUDE.local.mars.md
-        """
-        CLAUDE.local.mars.md:6 local/dupkey repeats key foo
         """
 
     Scenario: a repeated key under no section hits

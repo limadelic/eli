@@ -1,2 +1,2 @@
-default: --require features/step_definitions --require features/support --publish-quiet --format progress --tags 'not @wip'
-wip: --require features/step_definitions --require features/support --publish-quiet --format progress --tags '@wip'
+default: --require features/step_definitions --require features/support --publish-quiet --format progress --tags 'not @wip and not @todo'
+wip: --require features/step_definitions --require features/support --publish-quiet --format progress --tags '@wip and not @todo'

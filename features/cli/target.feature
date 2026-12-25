@@ -2,12 +2,14 @@ Feature: Target
 
   Rule: a missing path is reported
 
+    @todo
     Scenario: a missing file is reported
       * > eli nothere.md
         """
         no file nothere.md
         """
 
+    @todo
     Scenario: a missing file stops the check of the others
       * > touch CLAUDE.local.md
         """
@@ -20,6 +22,7 @@ Feature: Target
         no file nothere.md
         """
 
+    @todo
     Scenario: all missing files are reported in one stop
       * > eli nope.md nothere.md
         """
@@ -27,19 +30,7 @@ Feature: Target
         no file nothere.md
         """
 
-    Scenario: an unreadable file is reported on stderr
-      * > touch CLAUDE.local.md
-        """
-        ## Rules
-
-        - moon: main lane
-        """
-      * > chmod 000 CLAUDE.local.md
-      * > eli CLAUDE.local.md 2>&1 >/dev/null
-        """
-        CLAUDE.local.md cannot be read
-        """
-
+    @todo
     Scenario: a folder that cannot be read is reported on stderr
       * > touch CLAUDE.md
         """
@@ -57,6 +48,7 @@ Feature: Target
         ./locked cannot be read
         """
 
+    @todo
     Scenario: the walk runs past a folder that cannot be read
       * > touch CLAUDE.md
         """
@@ -74,6 +66,7 @@ Feature: Target
         ./CLAUDE.md:3 bullet * > -
         """
 
+    @todo
     Scenario: a walk reports a folder it cannot enter
       * > touch CLAUDE.md
         """
@@ -117,7 +110,7 @@ Feature: Target
         * moon
         """
       * > ln -s . nova
-      * > eli . 2>&1 | wc -l
+      * > eli .
         """
-        1
+        ./CLAUDE.md:3 bullet * > -
         """

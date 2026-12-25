@@ -19,7 +19,7 @@ Feature: Shape
         """
       * > eli local
         """
-        skills/CLAUDE.local.md is clean
+        $HOME/.claude/skills/CLAUDE.local.md is clean
         """
 
     Scenario: a local with no todo passes
@@ -35,7 +35,7 @@ Feature: Shape
         """
       * > eli local
         """
-        skills/CLAUDE.local.md is clean
+        $HOME/.claude/skills/CLAUDE.local.md is clean
         """
 
     Scenario: a section in the wrong order is reported
@@ -51,7 +51,7 @@ Feature: Shape
         """
       * > eli local
         """
-        CLAUDE.local.md:5 local/shape "## Riley" must be before "## Rules"
+        $HOME/.claude/skills/CLAUDE.local.md:5 local/shape "## Riley" must be before "## Rules"
         """
 
     Scenario: an unknown section is reported
@@ -71,7 +71,7 @@ Feature: Shape
         """
       * > eli local
         """
-        CLAUDE.local.md:5 local/shape "## Lanes" is not a section, use "## Locals", "## Riley", "## Todo" or "## Rules"
+        $HOME/.claude/skills/CLAUDE.local.md:5 local/shape "## Lanes" is not a section, use "## Locals", "## Riley", "## Todo" or "## Rules"
         """
 
     Scenario: rows under no section is reported
@@ -88,7 +88,7 @@ Feature: Shape
         """
       * > eli local
         """
-        CLAUDE.local.md:3 local/shape row is under no section, use "## Locals", "## Riley", "## Todo" or "## Rules"
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/shape row is under no section, use "## Locals", "## Riley", "## Todo" or "## Rules"
         """
 
   Rule: local/shape
@@ -225,7 +225,7 @@ Feature: Shape
       * > eli CLAUDE.local.md
         """
         CLAUDE.local.md:3 local/keylen key has more than 3 words
-        CLAUDE.local.md:4 local/shape "## Heading" is not a section
+        CLAUDE.local.md:4 local/shape "## Heading" is not a section, use "## Locals", "## Riley", "## Todo" or "## Rules"
         """
 
     Scenario: a fence with CR-only line ends hides its rows
@@ -280,7 +280,7 @@ Feature: Shape
         | case                            | heading    | row                 | result                                          |
         | a closed heading                | ## Todo ## | - mars: second lane | $HOME/.claude/skills/CLAUDE.local.md is clean   |
         | an underlined heading           | Todo\n---- | - mars: second lane | $HOME/.claude/skills/CLAUDE.local.md is clean   |
-        | a row with a tab after the dash | ## Todo    | -	moon: again       | CLAUDE.local.md:4 local/dupkey repeats key moon |
+        | a row with a tab after the dash | ## Todo    | -	moon: again       | $HOME/.claude/skills/CLAUDE.local.md:4 local/dupkey repeats key moon |
 
     Scenario: a row with a 1 space indent is read as a row
       * > touch CLAUDE.local.md
@@ -292,5 +292,5 @@ Feature: Shape
         """
       * > eli local
         """
-        CLAUDE.local.md:4 local/dupkey repeats key moon
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/dupkey repeats key moon
         """

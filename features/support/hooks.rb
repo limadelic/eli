@@ -9,12 +9,11 @@ end
 
 World(Home)
 
-BeforeAll do
-  Nest.nest
-end
-
-Before do
+Before do |scenario|
   fresh_home
+  Nest.gem!
+  Repos.install(home, scenario.source_tag_names)
+  Globals.install(home, scenario.source_tag_names)
 end
 
 After do

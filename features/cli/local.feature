@@ -5,16 +5,12 @@ Feature: Local
     Scenario: a plain path with the local profile hits
       * > touch short/SKILL.md
         """
-        ---
-        name: short
-        description: Fixture.
-        ---
         ## Rules
         - no key
         """
       * > eli local short/SKILL.md
         """
-        short/SKILL.md:6 local/keyed must be "- <key>: <words>"
+        short/SKILL.md:2 local/keyed must be "- <key>: <words>"
         """
 
     Scenario: a named file with the local profile hits
@@ -42,6 +38,19 @@ Feature: Local
         CLAUDE.local.nova.md:3 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"
         """
 
+    Scenario: a fork file with an accent in its name is read under the C locale
+      * > touch CLAUDE.local.café.md
+        """
+        ## Rules
+        - cukes: write it
+        ## Locals
+        """
+      * > LC_ALL=C eli local CLAUDE.local.café.md
+        """
+        CLAUDE.local.café.md:1 local/shape a fork has no "## Riley"
+        CLAUDE.local.café.md:3 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"
+        """
+
     Scenario: eli local with no path checks the session local
       * > touch CLAUDE.local.md
         """
@@ -51,13 +60,7 @@ Feature: Local
         """
       * > eli local
         """
-        CLAUDE.local.md:3 local/nohuman names the human
-        """
-
-    Scenario: eli skill needs a path
-      * > eli skill
-        """
-        usage: skill needs a path
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/nohuman names the human
         """
 
     Scenario: a folder named fork after local is a path

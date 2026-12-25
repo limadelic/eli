@@ -1,26 +1,60 @@
 # frozen_string_literal: true
 
+require 'English'
 require 'fileutils'
 
 module Nest
   ROOT = File.expand_path('../..', __dir__)
   TMP = File.join(ROOT, 'tmp')
-  PREFIX = File.join(TMP, 'eli')
+  GEMS = File.join(TMP, 'elint')
+  GEM_BIN = File.join(GEMS, 'bin')
+  RUN_ENV = {
+    'GEM_HOME' => GEMS,
+    'GEM_PATH' => GEMS,
+    'RUBYOPT' => nil,
+    'BUNDLER_SETUP' => nil,
+    'BUNDLER_VERSION' => nil,
+    'BUNDLE_GEMFILE' => nil,
+    'BUNDLE_LOCKFILE' => nil,
+    'BUNDLE_BIN_PATH' => nil
+  }.freeze
 
-  def self.nest
+  def self.gem!
+    return if @gem
+
     FileUtils.mkdir_p(TMP)
-    stage(pack)
-    ENV['PATH'] = "#{File.join(PREFIX, 'bin')}:#{ENV.fetch('PATH')}"
+    install(build)
+    @gem = true
   end
 
-  def self.pack
-    tgz = `cd #{ROOT} && npm pack --silent --pack-destination #{TMP}`.strip
-    raise 'npm pack failed' unless $CHILD_STATUS.success?
-
-    File.join(TMP, tgz)
+  def self.path(base)
+    [GEM_BIN, without_eli(base)].join(':')
   end
 
-  def self.stage(tgz)
-    system('npm', 'install', '-g', '--silent', '--prefix', PREFIX, tgz) || raise('npm install failed')
+  def self.without_eli(base)
+    base.split(':').reject { |dir| File.exist?(File.join(dir, 'eli')) }.join(':')
+  end
+
+  def self.env
+    RUN_ENV
+  end
+
+  def self.stop(message)
+    warn(message)
+    exit!(1)
+  end
+
+  def self.build
+    gem = File.join(TMP, 'elint.gem')
+    ok = system(env, 'gem', 'build', 'elint.gemspec', '--output', gem, chdir: ROOT)
+    stop('gem build failed') unless ok
+
+    gem
+  end
+
+  def self.install(gem)
+    dirs = ['--install-dir', GEMS, '--bindir', GEM_BIN]
+    ok = system(env, 'gem', 'install', '--local', '--no-document', *dirs, gem)
+    stop('gem install failed') unless ok
   end
 end

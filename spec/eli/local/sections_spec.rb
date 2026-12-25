@@ -1,0 +1,107 @@
+RSpec.describe Eli::Local::Scan do
+  def hits(text, file = 'CLAUDE.local.md', mode: nil)
+    described_class.new(text, file:, mode:).hits.map do |hit|
+      [hit.line, hit.id, hit.text]
+    end
+  end
+
+  def fork(text, mode: nil)
+    hits(text, 'CLAUDE.local.moon.md', mode:)
+  end
+
+  it 'leaves a core in its order' do
+    expect(hits("## Locals\n## Riley\n## Todo\n## Rules\n")).to eq([])
+  end
+
+  it 'flags a section that is out of order' do
+    expect(hits("## Todo\n## Riley\n")).to eq(
+      [[2, 'local/shape', '"## Riley" must be before "## Todo"']]
+    )
+  end
+
+  it 'flags locals that is not first' do
+    expect(hits("## Riley\n## Locals\n")).to eq(
+      [[2, 'local/shape', '"## Locals" must be the first section']]
+    )
+  end
+
+  it 'flags a section used twice' do
+    expect(hits("## Todo\n## Todo\n")).to eq(
+      [[2, 'local/shape', '"## Todo" is already at line 1']]
+    )
+  end
+
+  it 'leaves a title and a riley in a fork' do
+    expect(fork("# mars\n## Riley\n- \"Get eli local done.\"\n")).to eq([])
+  end
+
+  it 'flags each locals heading in a fork' do
+    expect(fork("## Riley\n- \"Get eli local done.\"\n\n## Locals\n- pluto: /x/pluto.md\n\n## Locals\n- nova: /x/nova.md\n")).to eq(
+      [[4, 'local/shape', '"## Locals" is not for a fork, use ' \
+       '"## Riley", "## Todo" or "## Rules"'],
+       [7, 'local/shape', '"## Locals" is not for a fork, use ' \
+       '"## Riley", "## Todo" or "## Rules"']]
+    )
+  end
+
+  it 'flags a heading that is not a section' do
+    expect(hits("## Plans\n")).to eq(
+      [[1, 'local/shape', '"## Plans" is not a section, use ' \
+       '"## Locals", "## Riley", "## Todo" or "## Rules"']]
+    )
+  end
+
+  it 'flags a single hash locals heading' do
+    expect(hits("# Locals\n")).to eq(
+      [[1, 'local/shape', '"# Locals" is not a section, use "## Locals"']]
+    )
+  end
+
+  it 'leaves a title above the sections' do
+    expect(hits("# Mars\n## Rules\n")).to eq([])
+  end
+
+  it 'flags a row under no section once' do
+    expect(hits("- mars: moon\n- sol: moon\n")).to eq(
+      [[1, 'local/shape', 'row is under no section, use ' \
+       '"## Locals", "## Riley", "## Todo" or "## Rules"']]
+    )
+  end
+
+  it 'flags a locals heading in a fork' do
+    expect(fork("## Locals\n")).to eq(
+      [[1, 'local/shape', '"## Locals" is not for a fork, use ' \
+       '"## Riley", "## Todo" or "## Rules"'],
+       [1, 'local/shape', 'a fork has no "## Riley"']]
+    )
+  end
+
+  it 'flags a fork heading that is not a section' do
+    expect(fork("## Riley\n- moon: /x/mars.md\n## Mars\n")).to eq(
+      [[3, 'local/shape', '"## Mars" is not a section, use ' \
+       '"## Riley", "## Todo" or "## Rules"']]
+    )
+  end
+
+  it 'flags riley that is not the first section of a fork' do
+    expect(fork("## Todo\n## Riley\n")).to eq(
+      [[2, 'local/shape', '"## Riley" must be the first section of a fork']]
+    )
+  end
+
+  it 'flags a fork with no riley' do
+    expect(fork("## Todo\n")).to eq(
+      [[1, 'local/shape', 'a fork has no "## Riley"']]
+    )
+  end
+
+  it 'flags plans that does not follow riley in a fork' do
+    expect(fork("## Riley\n## Todo\n## Plans\n")).to eq(
+      [[3, 'local/shape', '"## Plans" must come right after "## Riley"']]
+    )
+  end
+
+  it 'leaves plans that follows riley in a fork' do
+    expect(fork("## Riley\n## Plans\n")).to eq([])
+  end
+end

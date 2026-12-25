@@ -1,0 +1,83 @@
+require 'stringio'
+require 'tmpdir'
+
+RSpec.describe Eli::Local::Run do
+  def run(argv, dir)
+    out = StringIO.new
+    err = StringIO.new
+    code = Dir.chdir(dir) { described_class.new(argv, out:, err:).code }
+    [code, out.string, err.string]
+  end
+
+
+  it 'prints the hits of a named file and returns 1' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'notes.md'), "## Rules\n- mars moon\n")
+
+      expect(run(['notes.md'], dir)).to eq([1, "notes.md:2 local/keyed must be \"- <key>: <words>\"\n", ''])
+    end
+  end
+
+  it 'prints a bullet hit on stdout and returns 1' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n\n* moon: main lane\n")
+
+      expect(run(['CLAUDE.local.md'], dir)).to eq([1, "CLAUDE.local.md:3 bullet * > -\n", ''])
+    end
+  end
+
+  it 'reports an unreadable file on stderr and returns 2' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n\n- moon: main lane\n")
+      File.chmod(0o000, File.join(dir, 'CLAUDE.local.md'))
+
+      expect(run(['CLAUDE.local.md'], dir)).to eq([2, '', "CLAUDE.local.md cannot be read\n"])
+    end
+  end
+
+  it 'says the file is clean and returns 0 with no file given' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- mars: moon\n")
+      real = File.realpath(dir)
+
+      expect(run([], dir)).to eq([0, "#{real}/CLAUDE.local.md is clean\n", ''])
+    end
+  end
+
+  it 'reports a missing file on stderr and returns 2' do
+    Dir.mktmpdir do |dir|
+      expect(run(['nope.md'], dir)).to eq([2, '', "no file nope.md\n"])
+    end
+  end
+
+  it 'reports a missing fork on stderr and returns 2' do
+    Dir.mktmpdir do |dir|
+      expect(run(%w[fork mars], dir)[0]).to eq(2)
+    end
+  end
+
+  it 'checks a fork with its name' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.mars.md'), "## Rules\n- mars: moon\n")
+
+      expect(run(%w[fork mars], dir)[1]).to include('CLAUDE.local.mars.md')
+    end
+  end
+
+  it 'walks a folder for its lintable files' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'fork'))
+      File.write(File.join(dir, 'fork', 'CLAUDE.local.md'), "## Rules\n- mars moon\n")
+
+      expect(run(['./fork'], dir)[1]).to eq("./fork/CLAUDE.local.md:2 local/keyed must be \"- <key>: <words>\"\n")
+    end
+  end
+
+  it 'raises an error for a broken .eli.yml' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, '.eli.yml'), "a: [\n")
+
+      expect { run([], dir) }.to raise_error(Eli::Error, '.eli.yml: invalid yaml')
+    end
+  end
+end
