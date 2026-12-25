@@ -6,10 +6,8 @@ require 'fileutils'
 module Nest
   ROOT = File.expand_path('../..', __dir__)
   TMP = File.join(ROOT, 'tmp')
-  PREFIX = File.join(TMP, 'eli')
   GEMS = File.join(TMP, 'elint')
   GEM_BIN = File.join(GEMS, 'bin')
-  NPM_BIN = File.join(PREFIX, 'bin')
   RUN_ENV = {
     'GEM_HOME' => GEMS,
     'GEM_PATH' => GEMS,
@@ -22,27 +20,15 @@ module Nest
   }.freeze
 
   def self.gem!
-    @bins = [GEM_BIN]
-    build_gem
-  end
+    return if @gem
 
-  def self.npm!
-    @bins = [NPM_BIN]
-    stage_npm
-  end
-
-  def self.both!
-    @bins = [GEM_BIN, NPM_BIN]
-    build_gem
-    stage_npm
-  end
-
-  def self.bin_path
-    @bins.first
+    FileUtils.mkdir_p(TMP)
+    install(build)
+    @gem = true
   end
 
   def self.path(base)
-    [*@bins, without_eli(base)].join(':')
+    [GEM_BIN, without_eli(base)].join(':')
   end
 
   def self.without_eli(base)
@@ -53,35 +39,9 @@ module Nest
     RUN_ENV
   end
 
-  def self.build_gem
-    return if @gem
-
-    FileUtils.mkdir_p(TMP)
-    install(build)
-    @gem = true
-  end
-
-  def self.stage_npm
-    return if @npm
-
-    FileUtils.mkdir_p(TMP)
-    stage(pack)
-    FileUtils.ln_sf(node, File.join(NPM_BIN, 'node'))
-    @npm = true
-  end
-
-  def self.node
-    dir = ENV.fetch('PATH').split(':').find { |d| exe?(File.join(d, 'node')) }
-    dir ? File.join(dir, 'node') : stop('no node on the PATH')
-  end
-
   def self.stop(message)
     warn(message)
     exit!(1)
-  end
-
-  def self.exe?(file)
-    File.file?(file) && File.executable?(file)
   end
 
   def self.build
@@ -96,16 +56,5 @@ module Nest
     dirs = ['--install-dir', GEMS, '--bindir', GEM_BIN]
     ok = system(env, 'gem', 'install', '--local', '--no-document', *dirs, gem)
     stop('gem install failed') unless ok
-  end
-
-  def self.pack
-    tgz = `cd #{ROOT} && npm pack --silent --pack-destination #{TMP}`.strip
-    stop('npm pack failed') unless $CHILD_STATUS.success?
-
-    File.join(TMP, tgz)
-  end
-
-  def self.stage(tgz)
-    system('npm', 'install', '-g', '--silent', '--prefix', PREFIX, tgz) || stop('npm install failed')
   end
 end

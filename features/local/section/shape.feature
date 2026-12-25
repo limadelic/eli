@@ -1,4 +1,3 @@
-@gem
 Feature: Shape
 
   Rule: what shape a local has

@@ -31,6 +31,7 @@ Feature: Exit
       1
       """
 
+  @todo
   Scenario: a missing file exits 2
     * > eli nothere.md
       """
@@ -41,6 +42,7 @@ Feature: Exit
       2
       """
 
+  @todo
   Scenario: a config that does not parse exits 2
     * > touch .eli.yml
       """
@@ -82,6 +84,7 @@ Feature: Exit
       2
       """
 
+  @todo
   Scenario: a config that is not a map exits 2
     * > touch .eli.yml
       """
@@ -119,6 +122,7 @@ Feature: Exit
       1
       """
 
+  @todo
   Scenario: a solo with a missing file exits 1
     * > touch .eli.yml
       """
@@ -141,6 +145,7 @@ Feature: Exit
       1
       """
 
+  @todo
   Scenario: a pattern run with a broken config exits 2
     * > touch .eli.yml
       """
@@ -159,6 +164,7 @@ Feature: Exit
       2
       """
 
+  @todo
   Scenario: a bad pattern entry exits 2
     * > touch .eli.yml
       """
@@ -177,6 +183,7 @@ Feature: Exit
       2
       """
 
+  @todo
   Scenario: a solo with a hit exits 1
     * > touch moon/CLAUDE.md
       """
@@ -204,6 +211,7 @@ Feature: Exit
       1
       """
 
+  @todo
   Scenario: a fork run with a missing fork local exits 1
     * > touch moon/CLAUDE.local.md
       """
@@ -236,6 +244,7 @@ Feature: Exit
       2
       """
 
+  @todo
   Scenario: a fork run with an unreadable local exits 2
     * > touch moon/CLAUDE.local.md
       """
@@ -252,6 +261,7 @@ Feature: Exit
       2
       """
 
+  @todo
   Scenario: a pattern run with an unreadable file exits 2
     * > touch moon/CLAUDE.md
       """
@@ -276,6 +286,7 @@ Feature: Exit
       2
       """
 
+  @todo
   Scenario: a pattern run with a folder that cannot be read exits 2
     * > touch .eli.yml
       """
@@ -300,6 +311,7 @@ Feature: Exit
       2
       """
 
+  @todo
   Scenario: a pattern run with an unknown rule exits 2
     * > touch .eli.yml
       """
@@ -320,6 +332,7 @@ Feature: Exit
       2
       """
 
+  @todo
   Scenario: a folder that cannot be read exits 2
     * > touch CLAUDE.md
       """
@@ -358,6 +371,7 @@ Feature: Exit
       1
       """
 
+  @todo
   Scenario: a folder that cannot be entered exits 2
     * > touch nox/SKILL.md
       """

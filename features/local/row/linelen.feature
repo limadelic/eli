@@ -1,4 +1,3 @@
-@gem
 Feature: Linelen
 
   Rule: what shape a local has

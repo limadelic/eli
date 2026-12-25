@@ -1,4 +1,3 @@
-@gem
 Feature: Swear
 
   Rule: what a local must pass

@@ -81,7 +81,7 @@ sol/CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
 
 ## eli CLAUDE.md
 
-`eli CLAUDE.md` runs in ruby. It checks a `CLAUDE.md` for size 200, bullets with mark `-`, and links that exist. A `.eli.yml` in the folder, a parent or `~/.claude/skills` is checked for its keys only: an unknown key is named and exit 2, a bad value stops the lint, exit 2. A config with `patterns:` runs in the npm eli.
+`eli CLAUDE.md` runs in ruby. It checks a `CLAUDE.md` for size 200, bullets with mark `-`, and links that exist. A `.eli.yml` in the folder, a parent or `~/.claude/skills` is checked for its keys only: an unknown key is named and exit 2, a bad value stops the lint, exit 2.
 
 ## eli rules
 
@@ -92,7 +92,7 @@ Prints the rule texts of a list, one line each: `eli rules core`, `eli rules for
 All commands use the same codes:
 
 - `0`: clean, no output. `eli local` with no file, or `eli local fork NAME`, prints `<file> is clean`
-- `1`: a finding, one line for each
+- `1`: a finding, one line for each; or a word eli does not run, with the line `eli does not run "WORD"`
 - `2`: an error on stderr, e.g. `no ~/.claude/CLAUDE.md` or `.eli.yml branches: invalid value 5`
 
 ## Templates
@@ -124,7 +124,3 @@ global:
 ```
 
 - `regions`: when set, each heading must be a region of it, and `required: true` makes a region required. A region can set its own limit, which overrides the file's.
-
-## More
-
-Other commands come with the [npm eli](https://github.com/limadelic/eli/blob/main/NPM.md) on the PATH: `eli skill`, `eli FILE` on a skill or an agent file, `eli FOLDER` and `eli PATTERN`. A `.eli.yml` with `patterns:` needs it too.

@@ -33,7 +33,6 @@ module Eli
   require_relative 'eli/claude/hit'
   require_relative 'eli/claude/lint'
   require_relative 'eli/claude/run'
-  require_relative 'eli/npm'
   require_relative 'eli/local/text'
   require_relative 'eli/local/marks'
   require_relative 'eli/local/html'

@@ -1,4 +1,3 @@
-@gem
 Feature: Global bullets
 
   Rule: the global CLAUDE.md bullets follow the yaml

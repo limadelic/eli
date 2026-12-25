@@ -5,13 +5,12 @@ module Eli
     class Files
       NAME = %r{(\A|/)CLAUDE\.md\z}
 
-      def initialize(argv, dir)
+      def initialize(argv)
         @argv = argv
-        @dir = dir
       end
 
       def list
-        return if @argv.empty? || Stack.new(@dir).patterns?
+        return if @argv.empty?
 
         files = @argv.map { |arg| arg_files(arg) }
         files.flatten unless files.any?(&:nil?)

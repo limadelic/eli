@@ -1,4 +1,3 @@
-@gem
 Feature: Fork
 
   Rule: which local is checked

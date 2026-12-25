@@ -1,4 +1,3 @@
-@gem
 Feature: Riley
 
   Rule: a riley has no cap

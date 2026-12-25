@@ -1,4 +1,3 @@
-@gem
 Feature: Core shape
 
   Rule: "## Locals" is the first section of a core local

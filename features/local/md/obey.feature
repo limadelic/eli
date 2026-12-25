@@ -1,4 +1,3 @@
-@gem
 Feature: Obey
 
   Rule: a local obeys the md rules

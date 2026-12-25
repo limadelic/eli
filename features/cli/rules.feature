@@ -1,4 +1,3 @@
-@gem
 Feature: Rules
 
   Rule: eli rules <kind>

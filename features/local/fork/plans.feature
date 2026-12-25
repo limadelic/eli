@@ -1,4 +1,3 @@
-@gem
 Feature: Fork plans
 
   Rule: a fork local can have "## Plans" right after "## Riley"

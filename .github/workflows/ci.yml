@@ -17,19 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
-          cache: npm
-
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: "3.3"
           bundler-cache: true
 
-      - run: npm ci
-
-      - run: npm run lint
+      - run: bundle exec rubocop
 
   test:
     if: ${{ github.event_name != 'delete' && github.event.action != 'closed' }}
@@ -37,19 +30,12 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
-          cache: npm
-
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: "3.3"
           bundler-cache: true
 
-      - run: npm ci
-
-      - run: npm test
+      - run: bundle exec rake spec features
 
   pr:
     if: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}

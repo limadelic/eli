@@ -1,4 +1,3 @@
-@gem
 Feature: Role
 
   Rule: a core local with a role runs the role check

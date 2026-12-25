@@ -2,7 +2,8 @@
 
 ## 0.0.2
 
-- `eli CLAUDE.md` runs in ruby, also with a `.eli.yml` in the folder, a parent or `~/.claude/skills`; `patterns:` still runs in the npm eli.
+- `eli CLAUDE.md` runs in ruby, also with a `.eli.yml` in the folder, a parent or `~/.claude/skills`.
+- eli is ruby only: a word it does not run gives one line and exit 1
 - `eli rules` prints the local rules in ruby: `eli rules core`, `eli rules fork` and `eli rules local`. An unknown name is an error on stderr, exit 2.
 - `eli local` runs in ruby: `eli local`, `eli local FILE...`, `eli local fork NAME`, `eli local role FILE...` and `eli local gig FILE...`.
 - `eli global` takes any section by default. 0.0.1 required the Core rules and refused other names.

@@ -34,12 +34,11 @@ RSpec.describe 'a CLAUDE.md with a config' do
     end
   end
 
-  it 'hands a config with patterns to the npm eli' do
+  it 'accepts patterns in a config and still lints' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, '.eli.yml'), "patterns: {}\n")
       File.write(File.join(dir, 'CLAUDE.md'), "- one\n")
-      expect(Eli::Npm).to receive(:new).and_return(double(run: 0))
-      run_in(dir, ['CLAUDE.md'])
+      expect(run_in(dir, ['CLAUDE.md'])).to eq([0, '', ''])
     end
   end
 end

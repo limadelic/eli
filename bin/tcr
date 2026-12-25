@@ -7,14 +7,14 @@ if [ "$branch" = "main" ]; then
   exit 1
 fi
 
-if ! npm test; then
+if ! bundle exec rake spec features; then
   echo "TCR: test failed, reverting."
   git checkout -- .
   git clean -fd -e bin/tcr
   exit 1
 fi
 
-if ! npm run lint; then
+if ! bundle exec rubocop; then
   echo "TCR: lint failed, reverting."
   git checkout -- .
   git clean -fd -e bin/tcr

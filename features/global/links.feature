@@ -1,4 +1,3 @@
-@gem
 Feature: Global links
 
   Rule: a relative link in the global CLAUDE.md is a file that exists

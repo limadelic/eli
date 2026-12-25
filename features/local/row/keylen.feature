@@ -1,4 +1,3 @@
-@gem
 Feature: Keylen
 
   Rule: what a local must pass

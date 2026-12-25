@@ -9,10 +9,6 @@ module Eli
       bool: 'true or false', list: 'a list'
     }
 
-    def self.exist?(name)
-      name.match?(/\A\w+\z/) && File.file?(path(name))
-    end
-
     def self.path(name)
       File.join(DIR, "#{name}.yml")
     end

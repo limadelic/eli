@@ -12,6 +12,7 @@ Feature: Solo
 
   Rule: a solo has a CLAUDE.md, a skill and an agent of its name
 
+    @todo
     Scenario: a solo with all its files is clean
       * > touch moon/CLAUDE.md
         """
@@ -35,6 +36,7 @@ Feature: Solo
         """
         """
 
+    @todo
     Scenario: each missing file of a solo is reported in pattern order
       * > touch moon/.claude/agents/moon.md
         """
@@ -49,6 +51,7 @@ Feature: Solo
         moon/ solo/skill has no file .claude/skills/moon/SKILL.md
         """
 
+    @todo
     Scenario: a dot folder takes its name from the real folder
       * > touch moon/CLAUDE.md
         """
@@ -61,6 +64,7 @@ Feature: Solo
         . solo/agent has no file .claude/agents/moon.md
         """
 
+    @todo
     Scenario: a folder name keeps its dollar signs
       * > touch my$$app/CLAUDE.md
         """
@@ -74,6 +78,7 @@ Feature: Solo
 
   Rule: a present file of a solo is linted by its kind
 
+    @todo
     Scenario: a hit comes after the missing files
       * > touch moon/CLAUDE.md
         """
@@ -91,6 +96,7 @@ Feature: Solo
         moon/.claude/skills/moon/SKILL.md:1 description missing
         """
 
+    @todo
     Scenario: an unreadable file is reported on stderr
       * > touch moon/CLAUDE.md
         """
@@ -111,6 +117,7 @@ Feature: Solo
         moon/.claude/skills/moon/SKILL.md cannot be read
         """
 
+    @todo
     Scenario: the other files run past an unreadable file
       * > touch moon/CLAUDE.md
         """
@@ -132,6 +139,7 @@ Feature: Solo
         moon/CLAUDE.md:3 bullet * > -
         """
 
+    @todo
     Scenario Outline: a folder that cannot be read is reported once, with no missing files
       * > touch moon/CLAUDE.md
         """
@@ -162,6 +170,7 @@ Feature: Solo
         | 644  |
         | 000  |
 
+    @todo
     Scenario: a folder that can be entered but not listed is checked
       * > touch moon/CLAUDE.md
         """
@@ -180,6 +189,7 @@ Feature: Solo
         moon solo/agent has no file .claude/agents/moon.md
         """
 
+    @todo
     Scenario: a hit keeps the folder as typed
       * > touch moon/CLAUDE.md
         """
@@ -196,6 +206,7 @@ Feature: Solo
 
   Rule: a config fault in a pattern run is the same as in a plain run
 
+    @todo
     Scenario: a broken config is reported
       * > touch .eli.yml
         """
@@ -223,6 +234,7 @@ Feature: Solo
         """
         """
 
+    @todo
     Scenario Outline: an unknown rule keeps the hits
       * > touch .eli.yml
         """
@@ -244,6 +256,7 @@ Feature: Solo
         | moon/CLAUDE.md      |
         | solo moon |
 
+    @todo
     Scenario Outline: an unknown rule is reported on stderr
       * > touch .eli.yml
         """

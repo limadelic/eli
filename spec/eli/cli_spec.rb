@@ -3,8 +3,6 @@ require 'tmpdir'
 
 RSpec.describe Eli::CLI do
   it 'prints the usage and returns 0 for help' do
-    expect(Eli::Npm).not_to receive(:new)
-
     expect { expect(described_class.new(%w[help]).run).to eq(0) }
       .to output("usage: eli global | pr | local | rules\n").to_stdout
   end
@@ -25,15 +23,13 @@ RSpec.describe Eli::CLI do
     expect(Gem::Specification.load(path).files).to include('README.md')
   end
 
-  it 'runs local in ruby without the npm eli' do
-    expect(Eli::Npm).not_to receive(:new)
+  it 'runs local in ruby' do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) { expect(described_class.new(%w[local nope.md]).run).to eq(2) }
     end
   end
 
-  it 'runs local files in ruby without the npm eli' do
-    expect(Eli::Npm).not_to receive(:new)
+  it 'runs local files in ruby' do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do
         expect(described_class.new(%w[CLAUDE.local.md CLAUDE.local.mars.md]).run).to eq(2)
@@ -41,23 +37,7 @@ RSpec.describe Eli::CLI do
     end
   end
 
-  it 'hands a mix of local and other files to the npm eli' do
-    npm = instance_double(Eli::Npm, run: 3)
-    allow(Eli::Npm).to receive(:new).with(%w[CLAUDE.local.md SKILL.md]).and_return(npm)
-
-    expect(described_class.new(%w[CLAUDE.local.md SKILL.md]).run).to eq(3)
-  end
-
-  it 'hands a file that only ends in CLAUDE.local.md to the npm eli' do
-    npm = instance_double(Eli::Npm, run: 0)
-    allow(Eli::Npm).to receive(:new).with(%w[xCLAUDE.local.md]).and_return(npm)
-
-    expect(described_class.new(%w[xCLAUDE.local.md]).run).to eq(0)
-  end
-
-  it 'prints the rules in ruby without the npm eli' do
-    expect(Eli::Npm).not_to receive(:new)
-
+  it 'prints the rules in ruby' do
     expect { expect(described_class.new(%w[rules core]).run).to eq(0) }
       .to output(/\A- Each ruling is one line/).to_stdout
   end
@@ -93,54 +73,66 @@ RSpec.describe Eli::CLI do
       .and output(".eli.yml branches: invalid value 5\n").to_stderr
   end
 
-  it 'hands a word that is not in the table to the npm eli' do
-    npm = instance_double(Eli::Npm, run: 4)
-    allow(Eli::Npm).to receive(:new).with(%w[SKILL.md]).and_return(npm)
-
-    expect(described_class.new(%w[SKILL.md]).run).to eq(4)
-  end
-
-  it 'hands a word with a slash to the npm eli' do
-    npm = instance_double(Eli::Npm, run: 6)
-    allow(Eli::Npm).to receive(:new).with(%w[../global]).and_return(npm)
-
-    expect(described_class.new(%w[../global]).run).to eq(6)
-  end
-
-  it 'hands no word to the npm eli' do
-    npm = instance_double(Eli::Npm, run: 5)
-    allow(Eli::Npm).to receive(:new).with([]).and_return(npm)
-
-    expect(described_class.new([]).run).to eq(5)
-  end
-
-  it 'prints the npm eli error to stderr and returns 2' do
-    npm = instance_double(Eli::Npm)
-    allow(npm).to receive(:run).and_raise(Eli::Error, 'no npm eli on the PATH')
-    allow(Eli::Npm).to receive(:new).with(%w[SKILL.md]).and_return(npm)
-    cli = described_class.new(%w[SKILL.md])
-
-    expect { expect(cli.run).to eq(2) }
+  it 'names a word that ruby does not run on stderr and returns 1' do
+    expect { expect(described_class.new(%w[agent]).run).to eq(1) }
       .to output('').to_stdout
-      .and output("no npm eli on the PATH\n").to_stderr
+      .and output("eli does not run \"agent\"\n").to_stderr
   end
 
-  context 'with a template that has an unknown key' do
-    let(:dir) { Dir.mktmpdir }
+  it 'names a file that ruby does not run and returns 1' do
+    expect { expect(described_class.new(%w[SKILL.md]).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("eli does not run \"SKILL.md\"\n").to_stderr
+  end
 
-    before do
-      File.write(File.join(dir, 'moon.yml'), "file: ~/moon.md\nbulets: 1\n")
-      stub_const('Eli::Template::DIR', dir)
+  it 'names a word with a slash that ruby does not run' do
+    expect { expect(described_class.new(%w[../global]).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("eli does not run \"../global\"\n").to_stderr
+  end
+
+  it 'names the first file that ruby does not run in a mix with a CLAUDE.md' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.md'), "- one\n")
+      File.write(File.join(dir, 'SKILL.md'), "x\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[CLAUDE.md SKILL.md]).run).to eq(1) }
+          .to output('').to_stdout
+          .and output("eli does not run \"SKILL.md\"\n").to_stderr
+      end
     end
+  end
 
-    after { FileUtils.remove_entry(dir) }
+  it 'names a folder with a SKILL.md and returns 1' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'mars'))
+      File.write(File.join(dir, 'mars', 'SKILL.md'), "x\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[mars]).run).to eq(1) }
+          .to output('').to_stdout
+          .and output("eli does not run \"mars\"\n").to_stderr
+      end
+    end
+  end
 
-    it 'prints the unknown key to stderr and returns 2' do
-      cli = described_class.new(%w[moon])
+  it 'prints the usage to stderr and returns 1 with no word' do
+    expect { expect(described_class.new([]).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("usage: eli global | pr | local | rules\n").to_stderr
+  end
 
-      expect { expect(cli.run).to eq(2) }
-        .to output('').to_stdout
-        .and output("moon.yml bulets: unknown key\n").to_stderr
+  it 'runs only global, pr and local of the templates' do
+    names = Dir[File.join(Eli::Template::DIR, '*.yml')].map { |path| File.basename(path, '.yml') }
+    expect(names - %w[global pr local]).not_to be_empty
+
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        (names - %w[global pr local]).each do |name|
+          expect { expect(described_class.new([name]).run).to eq(1) }
+            .to output('').to_stdout
+            .and output("eli does not run \"#{name}\"\n").to_stderr
+        end
+      end
     end
   end
 
@@ -158,7 +150,6 @@ RSpec.describe Eli::CLI do
     allow(Eli::Lint).to receive(:new).with('global').and_return(lint)
     cli = described_class.new(%w[global])
 
-    expect(Eli::Npm).not_to receive(:new)
     expect { expect(cli.run).to eq(0) }.to output('').to_stdout
   end
 

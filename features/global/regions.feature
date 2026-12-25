@@ -1,4 +1,3 @@
-@gem
 Feature: Global regions
 
   Rule: the global CLAUDE.md has the regions of the .eli.yml

@@ -1,4 +1,3 @@
-@gem
 Feature: Global strict
 
   Rule: a global key in the .eli.yml of the global folder sets the regions and limits

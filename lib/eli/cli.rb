@@ -21,10 +21,19 @@ module Eli
       return Rulebook.new(@argv.drop(1)).code if rules?
       return Local::Run.new(local_argv, @dir).code if local?
 
-      files = Claude::Files.new(@argv, @dir).list
+      files = Claude::Files.new(@argv).list
       return Claude::Run.new(files).code if files
 
-      checks? ? report : Npm.new(@argv).run
+      checks? ? report : unrun
+    end
+
+    def unrun
+      warn(@argv.empty? ? USAGE : %(eli does not run "#{word}"))
+      1
+    end
+
+    def word
+      @argv.find { |arg| Claude::Files.new([arg]).list.nil? }
     end
 
     def help?
@@ -53,11 +62,7 @@ module Eli
     end
 
     def checks?
-      @argv[0] == 'pr' || (named? && @argv[0] != 'local')
-    end
-
-    def named?
-      @argv[0] != 'claude' && Template.exist?(@argv[0].to_s)
+      %w[pr global].include?(@argv[0])
     end
 
     def report

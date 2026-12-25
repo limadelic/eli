@@ -2,19 +2,6 @@ require 'fileutils'
 require 'tmpdir'
 
 RSpec.describe Eli::Template do
-  it 'exists for a template in the templates folder' do
-    expect(described_class.exist?('global')).to be true
-  end
-
-  it 'does not exist for an unknown name' do
-    expect(described_class.exist?('nope')).to be false
-  end
-
-  it 'does not exist for a name with a slash or a dot' do
-    expect(described_class.exist?('../global')).to be false
-    expect(described_class.exist?('a/b')).to be false
-  end
-
   describe '#limit' do
     let(:dir) { Dir.mktmpdir }
     let(:base) { { 'mark' => '-', 'max' => 7 } }

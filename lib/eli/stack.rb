@@ -21,10 +21,6 @@ module Eli
       unknown.any?
     end
 
-    def patterns?
-      ok.any? { |layer| layer.map.key?('patterns') }
-    end
-
     private
 
     def sources(home)

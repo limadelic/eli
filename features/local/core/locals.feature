@@ -1,4 +1,3 @@
-@gem
 Feature: Locals
 
   Rule: what a local must pass

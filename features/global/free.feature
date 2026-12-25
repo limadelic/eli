@@ -1,4 +1,3 @@
-@gem
 Feature: Global free
 
   Rule: without a global key any heading is a region

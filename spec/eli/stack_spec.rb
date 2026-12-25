@@ -41,13 +41,6 @@ RSpec.describe Eli::Stack do
     end
   end
 
-  it 'sees patterns in a layer' do
-    with_tree do |_root, home, cwd|
-      File.write(File.join(cwd, '.eli.yml'), "patterns: {}\n")
-      expect(described_class.new(cwd, home).patterns?).to be true
-    end
-  end
-
   it 'skips a folder named .eli.yml' do
     with_tree do |_root, home, cwd|
       FileUtils.mkdir_p(File.join(cwd, '.eli.yml'))

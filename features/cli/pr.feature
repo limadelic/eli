@@ -1,4 +1,3 @@
-@gem
 Feature: PR
 
   Rule: eli pr runs on wip, with main, wip and done only

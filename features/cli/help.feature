@@ -1,4 +1,3 @@
-@gem
 Feature: Help
 
   Rule: eli help

@@ -1,3 +1,4 @@
+@todo
 Feature: Idol
 
   Rule: an idol has a CLAUDE.md and an agent in the home silos

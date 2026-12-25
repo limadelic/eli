@@ -2,14 +2,14 @@ require 'tmpdir'
 require_relative '../../spec_helper'
 
 RSpec.describe Eli::Claude::Files do
-  def list(args, dir)
-    described_class.new(args, dir).list
+  def list(args)
+    described_class.new(args).list
   end
 
   it 'takes a CLAUDE.md file' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'CLAUDE.md'), "x\n")
-      expect(list(['CLAUDE.md'], dir)).to eq(['CLAUDE.md'])
+      expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
     end
   end
 
@@ -17,7 +17,7 @@ RSpec.describe Eli::Claude::Files do
     Dir.mktmpdir do |dir|
       Dir.mkdir(File.join(dir, 'moon'))
       File.write(File.join(dir, 'moon', 'CLAUDE.md'), "x\n")
-      Dir.chdir(dir) { expect(list(['moon'], dir)).to eq(['moon/CLAUDE.md']) }
+      Dir.chdir(dir) { expect(list(['moon'])).to eq(['moon/CLAUDE.md']) }
     end
   end
 
@@ -26,14 +26,14 @@ RSpec.describe Eli::Claude::Files do
       Dir.mkdir(File.join(dir, 'mars'))
       File.write(File.join(dir, 'mars', 'CLAUDE.md'), "x\n")
       File.symlink(File.join(dir, 'mars', 'CLAUDE.md'), File.join(dir, 'CLAUDE.md'))
-      Dir.chdir(dir) { expect(list(['CLAUDE.md'], dir)).to eq(['CLAUDE.md']) }
+      Dir.chdir(dir) { expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md']) }
     end
   end
 
   it 'takes a dangling CLAUDE.md link so it is named missing' do
     Dir.mktmpdir do |dir|
       File.symlink(File.join(dir, 'sol'), File.join(dir, 'CLAUDE.md'))
-      Dir.chdir(dir) { expect(list(['CLAUDE.md'], dir)).to eq(['CLAUDE.md']) }
+      Dir.chdir(dir) { expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md']) }
     end
   end
 
@@ -44,7 +44,7 @@ RSpec.describe Eli::Claude::Files do
       File.write(File.join(dir, 'moon', 'CLAUDE.md'), "x\n")
       File.write(File.join(dir, 'mars', 'CLAUDE.md'), "x\n")
       File.symlink(File.join(dir, 'mars'), File.join(dir, 'moon', 'sol'))
-      Dir.chdir(dir) { expect(list(['moon'], dir)).to eq(['moon/CLAUDE.md', 'moon/sol/CLAUDE.md']) }
+      Dir.chdir(dir) { expect(list(['moon'])).to eq(['moon/CLAUDE.md', 'moon/sol/CLAUDE.md']) }
     end
   end
 
@@ -53,41 +53,41 @@ RSpec.describe Eli::Claude::Files do
       Dir.mkdir(File.join(dir, 'moon'))
       File.write(File.join(dir, 'moon', 'CLAUDE.md'), "x\n")
       File.symlink(File.join(dir, 'moon'), File.join(dir, 'moon', 'moon'))
-      Dir.chdir(dir) { expect(list(['moon'], dir)).to eq(['moon/CLAUDE.md']) }
+      Dir.chdir(dir) { expect(list(['moon'])).to eq(['moon/CLAUDE.md']) }
     end
   end
 
-  it 'leaves a skill to npm' do
+  it 'leaves a skill out of the list' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'SKILL.md'), "x\n")
       File.write(File.join(dir, 'CLAUDE.md'), "x\n")
-      expect(list(['SKILL.md', 'CLAUDE.md'], dir)).to be_nil
+      expect(list(['SKILL.md', 'CLAUDE.md'])).to be_nil
     end
   end
 
-  it 'leaves a folder with a skill to npm' do
+  it 'leaves a folder with a skill out of the list' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'SKILL.md'), "x\n")
-      expect(list([dir], dir)).to be_nil
+      expect(list([dir])).to be_nil
     end
   end
 
-  it 'leaves a folder with an unreadable part to npm' do
+  it 'leaves a folder with an unreadable part out of the list' do
     Dir.mktmpdir do |dir|
       locked = File.join(dir, 'locked')
       Dir.mkdir(locked)
       File.chmod(0o000, locked)
-      expect(list([dir], dir)).to be_nil
+      expect(list([dir])).to be_nil
     ensure
       File.chmod(0o755, locked)
     end
   end
 
-  it 'leaves a run with patterns in a config to npm' do
+  it 'takes a CLAUDE.md with patterns in a config' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, '.eli.yml'), "patterns: {}\n")
       File.write(File.join(dir, 'CLAUDE.md'), "x\n")
-      expect(list(['CLAUDE.md'], dir)).to be_nil
+      expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
     end
   end
 end

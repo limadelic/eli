@@ -3,8 +3,8 @@ require 'tmpdir'
 require_relative '../../spec_helper'
 
 RSpec.describe 'a CLAUDE.md that cannot be read' do
-  def files(args, dir)
-    Eli::Claude::Files.new(args, dir).list
+  def files(args)
+    Eli::Claude::Files.new(args).list
   end
 
   def run_in(dir, args)
@@ -27,7 +27,7 @@ RSpec.describe 'a CLAUDE.md that cannot be read' do
       file = File.join(dir, 'CLAUDE.md')
       File.write(file, "* one\n")
       File.chmod(0o000, file)
-      expect(files(['CLAUDE.md'], dir)).to eq(['CLAUDE.md'])
+      Dir.chdir(dir) { expect(files(['CLAUDE.md'])).to eq(['CLAUDE.md']) }
     ensure
       File.chmod(0o644, file)
     end
@@ -48,7 +48,7 @@ RSpec.describe 'a CLAUDE.md that cannot be read' do
     Dir.mktmpdir do |dir|
       folder = File.join(dir, 'CLAUDE.md')
       Dir.mkdir(folder)
-      expect(files([folder], dir)).to eq([])
+      expect(files([folder])).to eq([])
     end
   end
 

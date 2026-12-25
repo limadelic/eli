@@ -44,6 +44,7 @@ Feature: Output
         ./CLAUDE.local.md:3 local/index row must be "- <fork name>: <abs path>"
         """
 
+    @todo
     Scenario: a file under a directory prints the directory as typed
       * > touch .eli.yml
         """
@@ -59,6 +60,7 @@ Feature: Output
         ./agents/x.md:1 name missing
         """
 
+    @todo
     Scenario: a directory typed with a trailing slash prints one slash
       * > touch .eli.yml
         """

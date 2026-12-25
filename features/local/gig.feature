@@ -1,4 +1,3 @@
-@gem
 Feature: Gig
 
   Rule: a solo local with a gig runs the gig check
