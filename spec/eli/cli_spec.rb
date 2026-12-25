@@ -107,6 +107,23 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'leaves a local alone under the steps and bullet config' do
+    Dir.mktmpdir do |dir|
+      File.write(
+        File.join(dir, 'CLAUDE.local.md'),
+        "## Rules\n\n- moon: main lane for the moon work\n- mars: second lane\n"
+      )
+      File.write(
+        File.join(dir, '.eli.yml'), "steps: 1\nstep: 10\nbullet: \"*\"\n"
+      )
+      Dir.chdir(dir) do
+        expect { described_class.new(%w[CLAUDE.local.md]).run }
+          .to output('').to_stdout
+          .and output('').to_stderr
+      end
+    end
+  end
+
   it 'names a file that ruby does not run and returns 1' do
     expect { expect(described_class.new(%w[SKILL.md]).run).to eq(1) }
       .to output('').to_stdout
