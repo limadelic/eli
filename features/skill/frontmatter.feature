@@ -1,4 +1,3 @@
-@todo
 Feature: Frontmatter
 
   Rule: a skill has a name and a description

@@ -1,0 +1,46 @@
+require 'fileutils'
+require 'tmpdir'
+require_relative '../../spec_helper'
+
+RSpec.describe Eli::Claude::Skills do
+  def skill(dir, name, *lines)
+    path = File.join(dir, name, 'SKILL.md')
+    FileUtils.mkdir_p(File.dirname(path))
+    File.write(path, "---\n#{lines.join("\n")}\n---\n")
+  end
+
+  def check(dir, args)
+    Dir.chdir(dir) { described_class.new(args).code }
+  end
+
+  it 'prints each fault sorted by path and checks past a broken file' do
+    Dir.mktmpdir do |dir|
+      skill(dir, 'mars', 'name: [mars', 'description: Fixture.')
+      skill(dir, 'moon', 'description: Fixture.')
+      skill(dir, 'pluto', 'name: *mars', 'description: Fixture.')
+      expect { expect(check(dir, %w[pluto moon mars])).to eq(1) }
+        .to output(
+          "mars/SKILL.md:1 frontmatter does not parse\n" \
+          "moon/SKILL.md:1 name missing\n" \
+          "pluto/SKILL.md:1 frontmatter does not parse\n"
+        ).to_stdout
+    end
+  end
+
+  it 'walks a folder for SKILL.md files and leaves the others out' do
+    Dir.mktmpdir do |dir|
+      skill(dir, 'mars/sub', 'description: Fixture.')
+      File.write(File.join(dir, 'mars', 'CLAUDE.md'), "* one\n")
+      expect { expect(check(dir, %w[mars])).to eq(1) }
+        .to output("mars/sub/SKILL.md:1 name missing\n").to_stdout
+    end
+  end
+
+  it 'returns 0 for a clean skill' do
+    Dir.mktmpdir do |dir|
+      skill(dir, 'moon', 'name: moon', 'description: Fixture.')
+      expect { expect(check(dir, %w[moon])).to eq(0) }
+        .to output('').to_stdout
+    end
+  end
+end

@@ -24,7 +24,11 @@ module Eli
       files = Claude::Files.new(@argv).list
       return Claude::Run.new(files).code if files
 
-      checks? ? report : unrun
+      checks? ? report : rest
+    end
+
+    def rest
+      folders? ? Claude::Skills.new(@argv).code : unrun
     end
 
     def unrun
@@ -59,6 +63,10 @@ module Eli
 
     def local_files?
       @argv.any? && @argv.all? { |arg| arg.match?(LOCAL) }
+    end
+
+    def folders?
+      @argv.any? && @argv.all? { |arg| File.directory?(arg) }
     end
 
     def checks?

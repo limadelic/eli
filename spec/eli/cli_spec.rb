@@ -158,14 +158,16 @@ RSpec.describe Eli::CLI do
     end
   end
 
-  it 'names a folder with a SKILL.md and returns 1' do
+  it 'checks the SKILL.md of a folder and returns 1' do
     Dir.mktmpdir do |dir|
       Dir.mkdir(File.join(dir, 'mars'))
       File.write(File.join(dir, 'mars', 'SKILL.md'), "x\n")
       Dir.chdir(dir) do
         expect { expect(described_class.new(%w[mars]).run).to eq(1) }
-          .to output('').to_stdout
-          .and output("eli does not run \"mars\"\n").to_stderr
+          .to output(
+            "mars/SKILL.md:1 description missing\n" \
+            "mars/SKILL.md:1 name missing\n"
+          ).to_stdout
       end
     end
   end

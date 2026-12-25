@@ -1,9 +1,17 @@
 require_relative '../spec_helper'
 
 RSpec.describe Eli::Agent::Front do
-  def faults(text)
-    described_class.new(text).faults
+  def faults(text, kind = 'agent')
+    described_class.new(text, kind).faults
       .map { |fault| "#{fault.line} #{fault.text}" }
+  end
+
+  let(:bomb) do
+    [
+      'a: &a [x, x, x, x, x, x, x, x, x, x]',
+      'b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]',
+      'c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]'
+    ]
   end
 
   def front(*lines)
@@ -159,5 +167,63 @@ RSpec.describe Eli::Agent::Front do
   it 'ignores the body after the front matter' do
     expect(faults(front('name: mars', 'description: Fixture.') + "# Mars\n"))
       .to eq([])
+  end
+
+  it 'reports a map name as not a string' do
+    expect(faults(front('name:', '  first: moon', 'description: Fixture.')))
+      .to eq(['2 name is not a string'])
+  end
+
+  it 'reports a list description as not a string' do
+    expect(faults(front('name: moon', 'description: [mars, pluto]')))
+      .to eq(['3 description is not a string'])
+  end
+
+  it 'reports an alias bomb name as not a string' do
+    expect(faults(front(*bomb, 'name: *c', 'description: Fixture.')))
+      .to eq(['5 name is not a string'])
+  end
+
+  it 'reports an alias bomb description as not a string' do
+    expect(faults(front(*bomb, 'name: moon', 'description: *c')))
+      .to eq(['6 description is not a string'])
+  end
+
+  it 'keeps the line of a quoted name key' do
+    expect(faults("---\ndescription: Fixture.\n\"name\": {}\n---\n"))
+      .to eq(['3 name is not a string'])
+  end
+
+  it 'keeps the line of a spaced description key' do
+    expect(faults(front('name: moon', 'description : [mars]')))
+      .to eq(['3 description is not a string'])
+  end
+
+  it 'counts a long description with a quoted key' do
+    expect(faults(front('name: moon', "\"description\": #{'d' * 1100}")))
+      .to eq(['3 description 1100 > 1024'])
+  end
+
+  it 'accepts windows line ends' do
+    expect(faults("---\r\nname: moon\r\ndescription: Fixture.\r\n---\r\n"))
+      .to eq([])
+  end
+
+  it 'reads a byte order mark and reports the missing description' do
+    expect(faults("\uFEFF#{front('name: sun')}"))
+      .to eq(['1 description missing'])
+  end
+
+  it 'reports a skill description of 1100 characters' do
+    expect(
+      faults(front('name: wide', "description: #{'d' * 1100}"), 'skill')
+    )
+      .to eq(['3 description 1100 > 1024'])
+  end
+
+  it 'reports a skill name of 65 characters' do
+    name = "name: #{'mars' * 16}s"
+    expect(faults(front(name, 'description: Fixture.'), 'skill'))
+      .to eq(['2 name 65 > 64'])
   end
 end
