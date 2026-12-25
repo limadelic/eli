@@ -4,7 +4,9 @@ module Eli
       def self.keys(_data)
         {
           'frontmatter' => { 'name' => :number, 'description' => :number },
-          'sections' => :number
+          'sections' => :number,
+          'steps' => :number,
+          'step' => :number
         }
       end
     end

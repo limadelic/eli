@@ -6,14 +6,29 @@ module Eli
       end
 
       def faults(limits)
-        Sections.new(self, limits.value('sections')).faults
+        Sections.new(self, limits.value('sections')).faults +
+          Steps.new(self, limits.value('steps')).faults +
+          Chars.new(self, limits.value('step')).faults
       end
 
       def headings
         @nodes.select { |node| level2?(node) }
       end
 
+      def groups
+        sections.map { |part| part.drop(1) }
+      end
+
+      def steps
+        groups.flatten
+      end
+
       private
+
+      def sections
+        @nodes.slice_before { |node| level2?(node) }
+          .select { |part| level2?(part.first) }
+      end
 
       def lines(text)
         Local::Reader::Text.lines(text).join("\n")

@@ -1,0 +1,25 @@
+module Eli
+  module Agent
+    class Chars
+      def initialize(body, max)
+        @body = body
+        @max = max
+      end
+
+      def faults
+        @body.steps.select { |step| size(step) > @max }
+          .map { |step| fault(step) }
+      end
+
+      private
+
+      def size(step)
+        Local::Reader::Text.squeeze(step.plain).size
+      end
+
+      def fault(step)
+        Fault.new(step.line, nil, "step #{size(step)} > #{@max}")
+      end
+    end
+  end
+end

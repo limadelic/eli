@@ -1,0 +1,30 @@
+require_relative '../spec_helper'
+
+RSpec.describe Eli::Agent::Chars do
+  def faults(body, max)
+    text = "---\nname: mars\ndescription: Fixture.\n---\n" + body
+    described_class.new(Eli::Agent::Body.new(text), max).faults
+      .map { |fault| [fault.line, fault.text] }
+  end
+
+  it 'reports a step split over two lines past the limit' do
+    expect(faults("## a\naaaaaaaaaa\nbbbbbbbbbbbbbbb\n", 20))
+      .to eq([[6, 'step 26 > 20']])
+  end
+
+  it 'counts a link as its label only' do
+    text = "## a\nSee [aaaaaaaaaa](https://example.com/a/very/long/address" \
+           "/that/must/not/count/at/all).\n"
+    expect(faults(text, 14)).to eq([[6, 'step 15 > 14']])
+  end
+
+  it 'counts inline code as its text' do
+    expect(faults("## a\nSee `bbbbbbbbbbbbbbb`.\n", 19))
+      .to eq([[6, 'step 20 > 19']])
+  end
+
+  it 'counts a hard line break as one space' do
+    expect(faults("## a\nx  \ny\n\nz\\\nw\n", 2))
+      .to eq([[6, 'step 3 > 2'], [9, 'step 3 > 2']])
+  end
+end
