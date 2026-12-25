@@ -1,4 +1,3 @@
-@todo
 Feature: Name
 
   Rule: a skill name is its folder name

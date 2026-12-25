@@ -1,9 +1,13 @@
 require_relative '../spec_helper'
 
 RSpec.describe Eli::Agent::Front do
-  def faults(text, kind = 'agent')
-    described_class.new(text, kind).faults
+  def faults(text, kind = 'agent', file = 'mars/SKILL.md')
+    described_class.new(text, kind, file).faults
       .map { |fault| "#{fault.line} #{fault.text}" }
+  end
+
+  def skill(name, file)
+    faults(front("name: #{name}", 'description: Fixture.'), 'skill', file)
   end
 
   let(:bomb) do
@@ -215,15 +219,43 @@ RSpec.describe Eli::Agent::Front do
   end
 
   it 'reports a skill description of 1100 characters' do
-    expect(
-      faults(front('name: wide', "description: #{'d' * 1100}"), 'skill')
-    )
+    text = front('name: wide', "description: #{'d' * 1100}")
+    expect(faults(text, 'skill', 'wide/SKILL.md'))
       .to eq(['3 description 1100 > 1024'])
   end
 
   it 'reports a skill name of 65 characters' do
-    name = "name: #{'mars' * 16}s"
-    expect(faults(front(name, 'description: Fixture.'), 'skill'))
+    name = "#{'mars' * 16}s"
+    text = front("name: #{name}", 'description: Fixture.')
+    expect(faults(text, 'skill', "#{name}/SKILL.md"))
       .to eq(['2 name 65 > 64'])
+  end
+
+  it 'reports a skill name that is not its folder name' do
+    expect(skill('pluto', 'mars/SKILL.md'))
+      .to eq(['2 name pluto is not its folder mars'])
+  end
+
+  it 'reports a skill name with a capital' do
+    expect(skill('Mars', 'Mars/SKILL.md'))
+      .to eq(['2 name Mars has a character other than a-z, 0-9 and dash'])
+  end
+
+  it 'reports a skill name with a space' do
+    expect(skill('mars sun', 'mars sun/SKILL.md'))
+      .to eq(['2 name mars sun has a character other than a-z, 0-9 and dash'])
+  end
+
+  it 'reports a skill name with a dot' do
+    expect(skill('mars.sun', 'mars.sun/SKILL.md'))
+      .to eq(['2 name mars.sun has a character other than a-z, 0-9 and dash'])
+  end
+
+  it 'reads the folder of a path with a dot segment' do
+    expect(skill('mars', './mars/SKILL.md')).to eq([])
+  end
+
+  it 'reads the folder of an absolute path' do
+    expect(skill('mars', '/home/moon/mars/SKILL.md')).to eq([])
   end
 end

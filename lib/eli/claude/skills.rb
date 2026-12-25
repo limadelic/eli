@@ -25,7 +25,7 @@ module Eli
       end
 
       def faults(file)
-        Agent::Front.new(Utf8.read(file), 'skill').faults.map do |fault|
+        Agent::Front.new(Utf8.read(file), 'skill', file).faults.map do |fault|
           Hit.new(file, fault)
         end
       end

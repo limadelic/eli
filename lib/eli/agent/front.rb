@@ -4,9 +4,10 @@ module Eli
       HEAD = /\A---\n([\s\S]*?)\n---(?=\n|\z)/
       FIELDS = %w[name description].freeze
 
-      def initialize(text, kind = 'agent')
+      def initialize(text, kind = 'agent', file = nil)
         @text = Utf8.of(text).delete_prefix("\uFEFF").gsub("\r\n", "\n")
         @kind = kind
+        @file = file
       end
 
       def faults
@@ -32,7 +33,11 @@ module Eli
       end
 
       def names
-        @kind == 'agent' ? Naming.new(doc).faults : []
+        case @kind
+        when 'agent' then Naming.new(doc).faults
+        when 'skill' then SkillName.new(doc, @file).faults
+        else []
+        end
       end
 
       def sorted(faults)
