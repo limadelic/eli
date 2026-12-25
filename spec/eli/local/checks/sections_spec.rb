@@ -40,8 +40,25 @@ RSpec.describe Eli::Local::Scan do
     )
   end
 
+  it 'flags a locals heading used twice' do
+    text = "## Locals\n- pluto: /x/pluto.md\n\n## Locals\n- nova: /x/nova.md\n"
+
+    expect(hits(text)).to eq(
+      [[4, 'local/shape', '"## Locals" is already at line 1']]
+    )
+  end
+
   it 'leaves a title and a riley in a fork' do
     expect(fork("# mars\n## Riley\n- \"Get eli local done.\"\n")).to eq([])
+  end
+
+  it 'flags a rules heading used twice in a fork' do
+    expect(
+      fork(
+        "## Riley\n- \"Get eli local done.\"\n\n## Rules\n" \
+        "- kld: say the result first\n\n## Rules\n- mond: keep it small\n"
+      )
+    ).to eq([[7, 'local/shape', '"## Rules" is already at line 4']])
   end
 
   it 'flags each locals heading in a fork' do
@@ -94,6 +111,14 @@ RSpec.describe Eli::Local::Scan do
                '"## Locals", "## Riley", "## Todo" or "## Rules"'
         ]
       ]
+    )
+  end
+
+  it 'flags an h1 locals heading next to a h2 locals section' do
+    text = "# Locals\n- pluto: /x/pluto.md\n\n## Locals\n- nova: /x/nova.md\n"
+
+    expect(hits(text)).to eq(
+      [[1, 'local/shape', '"# Locals" is not a section, use "## Locals"']]
     )
   end
 
