@@ -58,6 +58,11 @@ RSpec.describe Eli::Local::Reader::Inline do
     expect(described_class.plain(text)).to eq(text)
   end
 
+  it 'drops the two single stars of a pair of globs' do
+    expect(described_class.plain('run rm src/*.rb and src/**/*.js'))
+      .to eq('run rm src/.rb and src/**/.js')
+  end
+
   it 'keeps a star that opens no emphasis' do
     expect(described_class.plain('mars *moon sol*')).to eq('mars moon sol')
   end
