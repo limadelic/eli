@@ -114,4 +114,22 @@ RSpec.describe Eli::Local::Walk do
       end
     end
   end
+
+  it 'gives a SKILL.md link to a missing file' do
+    Dir.mktmpdir do |dir|
+      File.symlink(File.join(dir, 'nowhere.md'), File.join(dir, 'SKILL.md'))
+
+      expect(described_class.new.targets([dir]))
+        .to eq([File.join(dir, 'SKILL.md')])
+    end
+  end
+
+  it 'gives a SKILL.md link to itself' do
+    Dir.mktmpdir do |dir|
+      link = File.join(dir, 'SKILL.md')
+      File.symlink(link, link)
+
+      expect(described_class.new.targets([dir])).to eq([link])
+    end
+  end
 end

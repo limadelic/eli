@@ -31,6 +31,14 @@ RSpec.describe 'a CLAUDE.md that cannot be read' do
     end
   end
 
+  it 'returns 2 and names a SKILL.md link to a missing file' do
+    Dir.mktmpdir do |dir|
+      File.symlink(File.join(dir, 'nowhere.md'), File.join(dir, 'SKILL.md'))
+      expect(run_in(dir, ['SKILL.md']))
+        .to eq([2, '', "SKILL.md cannot be read\n"])
+    end
+  end
+
   it 'takes a folder named CLAUDE.md that holds no file' do
     Dir.mktmpdir do |dir|
       folder = File.join(dir, 'CLAUDE.md')

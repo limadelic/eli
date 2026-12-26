@@ -12,7 +12,7 @@ module Eli
       end
 
       def code
-        missing = @files.reject { |file| File.exist?(file) }
+        missing = @files.reject { |file| Local::Walk.present?(file) }
         return absent(missing) if missing.any?
 
         warn_notes

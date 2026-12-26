@@ -13,6 +13,10 @@ module Eli
         File.readable?(path) && File.executable?(path)
       end
 
+      def self.present?(path)
+        File.exist?(path) || File.symlink?(path)
+      end
+
       def targets(args)
         args.flat_map { |arg| top(arg) }
       end
@@ -33,11 +37,13 @@ module Eli
       end
 
       def entry(path, seen)
-        return [] unless File.exist?(path)
+        return [] unless Walk.present?(path)
         return [] if skipped?(path)
         return enter(path, seen) if File.directory?(path)
 
-        lintable?(path) && File.file?(path) ? [path] : []
+        return [] unless lintable?(path)
+
+        File.file?(path) || File.symlink?(path) ? [path] : []
       end
 
       def skipped?(path)
