@@ -30,6 +30,13 @@ RSpec.describe Eli::Local::Scan do
       )
   end
 
+  it 'flags a role line in a core in gig mode' do
+    expect(hits("## Rules\n- role: core\n- gig: solo\n", mode: 'gig'))
+      .to eq(
+        [[2, 'local/role', 'a role line needs eli local role']]
+      )
+  end
+
   it 'needs a role line in role mode' do
     text = "## Rules\n- mars: moon\n"
     msg = 'needs a role line, add "- role: <words>" to "## Rules"'

@@ -242,4 +242,16 @@ RSpec.describe Eli::Settings::Stack do
       expect([stack.notes, stack.merged]).to eq([[], {}])
     end
   end
+
+  {
+    "branches: [sol]\n" => 'branches',
+    "global:\n  lines: 1\n" => 'global',
+    "patterns:\n  duo:\n    claude: CLAUDE.md\n" => 'patterns'
+  }.each do |text, key|
+    it "gives no note and is not halted for a valid #{key}" do
+      put('cwd/sub/.eli.yml', text)
+      expect(make(cwd, home).notes).to eq([])
+      expect(make(cwd, home).halted?).to be false
+    end
+  end
 end

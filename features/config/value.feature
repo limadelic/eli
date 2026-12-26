@@ -39,3 +39,16 @@ Feature: Value
       * > eli CLAUDE.local.md
         """
         """
+
+  Rule: a bad value stops solo too
+
+    @local:soloval
+    Scenario: a bad value stops eli solo
+      * > cat .eli.yml
+        """
+        sections: off
+        """
+      * > eli solo moon
+        """
+        .eli.yml sections: invalid value "off"
+        """
