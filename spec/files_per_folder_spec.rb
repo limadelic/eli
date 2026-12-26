@@ -4,7 +4,7 @@ require 'fileutils'
 require 'tmpdir'
 require_relative '../cops/files_per_folder'
 
-RSpec.describe RuboCop::Cop::Eli::FilesPerFolder, :config do
+RSpec.describe RuboCop::Cop::Eli::FilesPerFolder do
   include RuboCop::RSpec::ExpectOffense
 
   let(:cop_config) do
@@ -15,6 +15,10 @@ RSpec.describe RuboCop::Cop::Eli::FilesPerFolder, :config do
       'Max' => 15
     }
   end
+  let(:config) do
+    RuboCop::Config.new({ 'Eli/FilesPerFolder' => cop_config }, '.rubocop.yml')
+  end
+  let(:cop) { described_class.new(config) }
 
   around do |example|
     Dir.mktmpdir { |dir| Dir.chdir(dir) { example.run } }

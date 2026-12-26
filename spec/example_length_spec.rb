@@ -2,10 +2,12 @@ require 'rubocop'
 require 'rubocop/rspec/support'
 require_relative '../cops/example_length'
 
-RSpec.describe RuboCop::Cop::Eli::ExampleLength, :config do
+RSpec.describe RuboCop::Cop::Eli::ExampleLength do
   include RuboCop::RSpec::ExpectOffense
 
   let(:cop_config) { { 'Max' => 5, 'Warn' => 3 } }
+  let(:config) { RuboCop::Config.new('Eli/ExampleLength' => cop_config) }
+  let(:cop) { described_class.new(config) }
 
   def found(source)
     inspect_source(source).map { |o| [o.message, o.severity.name] }

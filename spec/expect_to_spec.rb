@@ -2,11 +2,12 @@ require 'rubocop'
 require 'rubocop/rspec/support'
 require_relative '../cops/expect_to'
 
-RSpec.describe RuboCop::Cop::Eli::ExpectTo, :config do
+RSpec.describe RuboCop::Cop::Eli::ExpectTo do
   include RuboCop::RSpec::ExpectOffense
 
   let(:cop_config) { { 'Max' => 80 } }
-  let(:cop) { RuboCop::Cop::Eli::ExpectTo }
+  let(:config) { RuboCop::Config.new('Eli/ExpectTo' => cop_config) }
+  let(:cop) { described_class.new(config) }
   let(:call_text) do
     'lines_of(folder_one_more_time, folder_two_more_time_here_now)'
   end
@@ -20,7 +21,7 @@ RSpec.describe RuboCop::Cop::Eli::ExpectTo, :config do
   end
 
   def fault(max = 80)
-    format(cop::MESSAGE, max)
+    format(described_class::MESSAGE, max)
   end
 
   it 'accepts a statement that fits on one line' do

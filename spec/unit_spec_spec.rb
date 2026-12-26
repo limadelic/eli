@@ -2,8 +2,11 @@ require 'rubocop'
 require 'rubocop/rspec/support'
 require_relative '../cops/unit_spec'
 
-RSpec.describe RuboCop::Cop::Eli::UnitSpec, :config do
+RSpec.describe RuboCop::Cop::Eli::UnitSpec do
   include RuboCop::RSpec::ExpectOffense
+
+  let(:config) { RuboCop::Config.new('Eli/UnitSpec' => {}) }
+  let(:cop) { described_class.new(config) }
 
   def found(source)
     inspect_source(source).map(&:message)

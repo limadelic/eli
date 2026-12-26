@@ -2,8 +2,11 @@ require 'rubocop'
 require 'rubocop/rspec/support'
 require_relative '../cops/one_class_per_file'
 
-RSpec.describe RuboCop::Cop::Eli::OneClassPerFile, :config do
+RSpec.describe RuboCop::Cop::Eli::OneClassPerFile do
   include RuboCop::RSpec::ExpectOffense
+
+  let(:config) { RuboCop::Config.new('Eli/OneClassPerFile' => {}) }
+  let(:cop) { described_class.new(config) }
 
   def mark(column, width)
     "#{' ' * column}#{'^' * width} One class or module per file."
