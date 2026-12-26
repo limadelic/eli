@@ -1,7 +1,17 @@
 RSpec.describe Eli::Git do
+  let(:c_locale) { { 'LC_ALL' => 'C' } }
+
+  it 'asks git in the C locale so its messages stay in English' do
+    allow(Open3).to receive(:capture3)
+      .with(c_locale, 'git', '-C', '/moon', 'branch', '--show-current')
+      .and_return(["wip\n", '', nil])
+
+    expect(described_class.new('/moon').branch).to eq('wip')
+  end
+
   it 'gives the current branch' do
     allow(Open3).to receive(:capture3)
-      .with('git', '-C', '/moon', 'branch', '--show-current')
+      .with(c_locale, 'git', '-C', '/moon', 'branch', '--show-current')
       .and_return(["wip\n", '', nil])
 
     expect(described_class.new('/moon').branch).to eq('wip')
@@ -9,7 +19,7 @@ RSpec.describe Eli::Git do
 
   it 'gives a branch name with an accent as UTF-8' do
     allow(Open3).to receive(:capture3)
-      .with('git', '-C', '/moon', 'branch', '--show-current')
+      .with(c_locale, 'git', '-C', '/moon', 'branch', '--show-current')
       .and_return(["caf\u00e9\n".b, '', nil])
 
     expect(described_class.new('/moon').branch).to eq('café')
@@ -17,7 +27,7 @@ RSpec.describe Eli::Git do
 
   it 'gives an empty name on a detached HEAD' do
     allow(Open3).to receive(:capture3)
-      .with('git', '-C', '/moon', 'branch', '--show-current')
+      .with(c_locale, 'git', '-C', '/moon', 'branch', '--show-current')
       .and_return(["\n", '', nil])
 
     expect(described_class.new('/moon').branch).to eq('')
@@ -25,7 +35,7 @@ RSpec.describe Eli::Git do
 
   it 'gives the local branch names' do
     allow(Open3).to receive(:capture3)
-      .with('git', '-C', '/moon', 'for-each-ref', 'refs/heads',
+      .with(c_locale, 'git', '-C', '/moon', 'for-each-ref', 'refs/heads',
         '--format=%(refname:short)'
       )
       .and_return(["main\nwip\n", '', nil])
@@ -35,7 +45,7 @@ RSpec.describe Eli::Git do
 
   def rev_parse(success)
     allow(Open3).to receive(:capture3)
-      .with('git', '-C', '/moon', 'rev-parse', '--verify', '--quiet',
+      .with(c_locale, 'git', '-C', '/moon', 'rev-parse', '--verify', '--quiet',
         'refs/remotes/origin/main'
       )
       .and_return(['', '', instance_double(Process::Status, success?: success)])
@@ -55,7 +65,9 @@ RSpec.describe Eli::Git do
 
   it 'is not a repo when git says false in a .git folder or a bare repo' do
     allow(Open3).to receive(:capture3)
-      .with('git', '-C', '/moon', 'rev-parse', '--is-inside-work-tree')
+      .with(c_locale, 'git', '-C', '/moon',
+        'rev-parse', '--is-inside-work-tree'
+      )
       .and_return(
         ["false\n", '', instance_double(Process::Status, success?: true)]
       )
@@ -65,7 +77,9 @@ RSpec.describe Eli::Git do
 
   def inside(out, err, success)
     allow(Open3).to receive(:capture3)
-      .with('git', '-C', '/moon', 'rev-parse', '--is-inside-work-tree')
+      .with(c_locale, 'git', '-C', '/moon',
+        'rev-parse', '--is-inside-work-tree'
+      )
       .and_return(
         [out, err, instance_double(Process::Status, success?: success)]
       )
@@ -134,7 +148,9 @@ RSpec.describe Eli::Git do
   it 'gives the numstat from base to tip' do
     status = instance_double(Process::Status, success?: true)
     allow(Open3).to receive(:capture3)
-      .with('git', '-C', '/moon', 'diff', '--numstat', 'origin/main...wip')
+      .with(c_locale, 'git', '-C', '/moon', 'diff', '--numstat',
+        'origin/main...wip'
+      )
       .and_return(["3\t0\tmoon.md\n", '', status])
 
     expect(described_class.new('/moon').numstat('origin/main', 'wip'))

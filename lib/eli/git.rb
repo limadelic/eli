@@ -42,7 +42,7 @@ module Eli
     end
 
     def capture(*args)
-      Open3.capture3('git', '-C', @dir, *args)
+      Open3.capture3({ 'LC_ALL' => 'C' }, 'git', '-C', @dir, *args)
     rescue Errno::ENOENT
       raise Error, 'git is not installed'
     end
@@ -54,9 +54,7 @@ module Eli
     end
 
     def probe(*args)
-      Open3.capture3('git', '-C', @dir, *args).last.success?
-    rescue Errno::ENOENT
-      raise Error, 'git is not installed'
+      capture(*args).last.success?
     end
   end
 end
