@@ -18,4 +18,18 @@ RSpec.describe Eli::Local::Checks::Row::Dupkey do
     expect(hits("## Rules\n\n- error exit: a\n- error exit: b\n"))
       .to eq([[4, 'local/dupkey', 'repeats key error exit, keep one']])
   end
+
+  it 'leaves a repeated dated key' do
+    expect(hits("## Rules\n- Dec 21: a\n- Dec 21: b\n")).to eq([])
+  end
+
+  it 'leaves a repeated timed key' do
+    expect(hits("## Rules\n- 2025-12-21 10:30: a\n- 2025-12-21 10:30: b\n"))
+      .to eq([])
+  end
+
+  it 'flags a repeated key past a dated row' do
+    expect(hits("## Rules\n- moon: a\n- Dec 21: b\n- moon: c\n"))
+      .to eq([[4, 'local/dupkey', 'repeats key moon, keep one']])
+  end
 end

@@ -20,7 +20,7 @@ module Eli
 
           def entry(row)
             key = Key.of(row.text)
-            [row, key] if key
+            [row, key] if key && !Key.dated?(row.text)
           end
 
           def seen?(before, row, key)
