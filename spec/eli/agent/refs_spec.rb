@@ -8,6 +8,7 @@ RSpec.describe Eli::Agent::Refs do
   before do
     skill('sol', '/a/moon')
     skill('pluto')
+    skill('mars')
     skill('venus', '/a')
     skill('nova', '/h')
   end
@@ -47,7 +48,8 @@ RSpec.describe Eli::Agent::Refs do
     'finds a skill in home' => ['skills: nova', []],
     'does not check a skills value that is a number' => ['skills: 5', []],
     'checks each name of a skills string split by commas' => [
-      'skills: sol , pluto', ['4 skills pluto does not exist']
+      'skills: pluto , mars',
+      ['4 skills pluto does not exist', '4 skills mars does not exist']
     ],
     'does not check a list item that is not a string' => [
       "skills:\n  - 5\n  - pluto", ['6 skills pluto does not exist']
