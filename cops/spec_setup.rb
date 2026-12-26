@@ -16,27 +16,12 @@ module RuboCop
           check_set(node, node.children[1])
         end
 
-        def on_send(node)
-          return unless bare_new?(node) && in_example?(node)
-
-          add_offense(node, message: format(MESSAGE, node.receiver.source))
-        end
-
         private
 
         def check_set(node, name)
           return unless in_example?(node)
 
           add_offense(node, message: format(MESSAGE, name))
-        end
-
-        def bare_new?(node)
-          node.method?(:new) && node.receiver&.const_type? && statement?(node)
-        end
-
-        def statement?(node)
-          parent = node.parent
-          parent.nil? || parent.begin_type? || parent.block_type?
         end
 
         def in_example?(node)

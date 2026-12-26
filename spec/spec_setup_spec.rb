@@ -82,8 +82,20 @@ RSpec.describe RuboCop::Cop::Eli::SpecSetup, :config do
     expect(found("it('x') { @mars ||= 1 }")).to eq([msg('@mars')])
   end
 
-  it 'finds a bare new' do
-    expect(found("it('x') { Mars.new(1) }")).to eq([msg('Mars')])
+  it 'accepts a bare new' do
+    expect(found("it('x') { Mars.new(1) }")).to eq([])
+  end
+
+  it 'finds a set in an if' do
+    expect(found("it('x') { if true then mars = 1 end }")).to eq([msg('mars')])
+  end
+
+  it 'finds a set in an expect' do
+    expect(found("it('x') { expect { mars = 1 } }")).to eq([msg('mars')])
+  end
+
+  it 'finds a set in a lambda' do
+    expect(found("it('x') { -> { mars = 1 } }")).to eq([msg('mars')])
   end
 
   it 'accepts a new inside an expect' do
