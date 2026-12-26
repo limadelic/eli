@@ -181,6 +181,15 @@ RSpec.describe Eli::Template do
       end
     end
 
+    context 'with an open key' do
+      let(:user) { { 'open' => true } }
+      let(:message) { '.eli.yml moon.open: unknown key' }
+
+      it 'raises' do
+        expect { section }.to raise_error(Eli::Error, message)
+      end
+    end
+
     context 'with a bullets key that is not a limit' do
       let(:user) { { 'bullets' => { 'maxx' => 9 } } }
       let(:message) { '.eli.yml moon.bullets.maxx: unknown key' }
