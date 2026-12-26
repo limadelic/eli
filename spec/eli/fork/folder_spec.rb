@@ -336,7 +336,7 @@ RSpec.describe Eli::Fork::Folder do
     end
   end
 
-  def claude_only_config(root)
+  def only_claude(root)
     File.write(File.join(root, '.eli.yml'), <<~YAML)
       patterns:
         fork:
@@ -347,7 +347,7 @@ RSpec.describe Eli::Fork::Folder do
   it 'a fork pattern with only a claude file is clean when it is there' do
     in_folder do |folder|
       root = File.dirname(folder)
-      claude_only_config(root)
+      only_claude(root)
       locals(folder, row('nova', "#{folder}/CLAUDE.local.nova.md"))
       write(folder, 'CLAUDE.md')
       expect(run_in(root, %w[fork moon])).to eq([0, '', ''])
@@ -357,7 +357,7 @@ RSpec.describe Eli::Fork::Folder do
   it 'a fork pattern with only a claude file names it when it is missing' do
     in_folder do |folder|
       root = File.dirname(folder)
-      claude_only_config(root)
+      only_claude(root)
       locals(folder, row('nova', "#{folder}/CLAUDE.local.nova.md"))
       expect(run_in(root, %w[fork moon]))
         .to eq([1, "moon fork/claude has no file CLAUDE.md\n", ''])
