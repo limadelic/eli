@@ -1,0 +1,4 @@
+patterns:
+  fork:
+    local: locals/{name}
+    claude: CLAUDE.md

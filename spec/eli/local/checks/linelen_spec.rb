@@ -17,6 +17,15 @@ RSpec.describe Eli::Local::Checks::Row::Linelen do
       )
   end
 
+  it 'flags a todo row of 201 characters at its line' do
+    expect(hits("## Todo\n- mars: #{'moon ' * 38}moons\n"))
+      .to eq([[2, 'local/linelen', 'over 200 characters, cut 1']])
+  end
+
+  it 'leaves a todo row of 200 characters' do
+    expect(hits("## Todo\n- mars: #{'moon ' * 38}moon\n")).to eq([])
+  end
+
   it 'leaves a long riley line' do
     expect(hits("## Riley\n- \"#{'x' * 300}\"\n")).to eq([])
   end
@@ -34,6 +43,21 @@ RSpec.describe Eli::Local::Checks::Row::Linelen do
       )
   end
 
+  context 'with a section that has no chars' do
+    let(:rules) { Object.new }
+    let(:row) { Object.new }
+
+    before do
+      stub(rules).bulleted { { '## Rules' => { 'mark' => '-' } } }
+      stub(row).ruled? { true }
+      stub(row).owner { '## Rules' }
+    end
+
+    it 'leaves a row of any length' do
+      expect(described_class.new(rules).hits([row])).to eq([])
+    end
+  end
+
   it 'states each limit when todo and rules differ' do
     user = { 'sections' => { 'Todo' => { 'bullets' => { 'chars' => 150 } } } }
     template = Eli::Template.new('local', Eli::Local::Rules, user)
@@ -44,5 +68,22 @@ RSpec.describe Eli::Local::Checks::Row::Linelen do
         '- A row in Todo has 150 characters or fewer. ' \
           'A row in Plans or Cards or Rules has 200 characters or fewer.'
       )
+  end
+
+  let(:nested) { "## Rules\n- kld: main lane\n  - sol: #{'x' * 300}\n" }
+  let(:plan) { "## Riley\n## Plans\n- d: plans/moon/#{'a' * 300}.md\n" }
+
+  it 'flags a plans row over 200 characters at its line' do
+    expect(hits(plan))
+      .to eq([[3, 'local/linelen', 'over 200 characters, cut 117']])
+  end
+
+  it 'leaves a nested row out of the rules' do
+    expect(hits(nested)).to eq([])
+  end
+
+  it 'flags a cards row of 201 characters at its line' do
+    expect(hits("## Cards\n- 7: #{'x' * 198}\n"))
+      .to eq([[2, 'local/linelen', 'over 200 characters, cut 1']])
   end
 end

@@ -2,22 +2,23 @@ require 'rubocop'
 require 'rubocop/rspec/support'
 require_relative '../cops/method_name'
 
-RSpec.describe RuboCop::Cop::Eli::MethodName, :config do
+RSpec.describe RuboCop::Cop::Eli::MethodName do
   include RuboCop::RSpec::ExpectOffense
 
   let(:cop_config) { { 'Allowed' => [] } }
-  let(:cop) { RuboCop::Cop::Eli::MethodName }
+  let(:config) { RuboCop::Config.new('Eli/MethodName' => cop_config) }
+  let(:cop) { described_class.new(config) }
 
   def found(source)
     inspect_source(source).map { |o| [o.message, o.severity.name] }
   end
 
   def long(name)
-    [format(cop::LONG, name, name.length), :warning]
+    [format(described_class::LONG, name, name.length), :warning]
   end
 
   def many(name)
-    [format(cop::WORDS, name, name.count('_') + 1), :error]
+    [format(described_class::WORDS, name, name.count('_') + 1), :error]
   end
 
   it 'accepts one word at any length' do

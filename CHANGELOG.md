@@ -18,6 +18,7 @@
 - `eli help` prints the usage line in ruby, exit 0.
 - `eli FILE` and `eli FOLDER` check skill files: frontmatter, sections, steps, bullets and links.
 - `eli agents/NAME.md` checks an agent file.
+- `Eli::Template.sections('local')` gives the section names of a template to other gems.
 - A broken or looping link to a `SKILL.md` gives a finding: `SKILL.md cannot be read`, exit 2.
 - `eli solo`, `eli idol` and `eli fork` check that a folder has the files of the pattern; your own patterns go in `patterns` of `.eli.yml`.
 - The limits are keys in `.eli.yml`.
@@ -32,6 +33,7 @@
 - `eli pr` says when its `git diff` fails: one line on stderr, exit 2, not a clean PR.
 - `eli pr` gives the reason when git refuses a repo, as `git: <reason>`, exit 2. Only "not a git repository" is "not a git repo".
 - `eli pr` compares the branches, not a tag with the same name as `main`, `wip` or `done`.
+- A pattern file is linted by the kind of its slot: the slot kind is for patterns, not any path.
 
 ## 0.0.1
 

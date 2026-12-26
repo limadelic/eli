@@ -1,136 +1,216 @@
 RSpec.describe Eli::Local::Rows do
-  def rows(text)
-    described_class.new(text).to_a.map { |row| [row.line, row.text] }
+  subject(:rows) do
+    stub(Eli::Local::Reader::Blocks).new(lines) { parser }
+    described_class.new(text)
   end
 
-  def item(text)
-    described_class.new(text).to_a.last
+  let(:parser) { Object.new }
+  let(:text) { "# mars\n\n- moon\n- sol\n" }
+  let(:lines) { text.split("\n", -1) }
+  let(:nodes) { [heading, extra, moon, sol] }
+  let(:got) { rows.to_a.map { |row| [row.line, row.text] } }
+  let(:extra_kind) { :para }
+  let(:moon_kids) { [moon_words] }
+  let(:moon_plain) { 'moon' }
+  let(:heading) { Object.new }
+  let(:extra) { Object.new }
+  let(:moon) { Object.new }
+  let(:sol) { Object.new }
+  let(:moon_words) { Object.new }
+  let(:sol_words) { Object.new }
+
+  before do
+    stub(parser).nodes { nodes }
+    stub(heading).kind { :heading }
+    stub(heading).label { '# mars' }
+    stub(heading).shown { '# mars' }
+    stub(heading).line { 1 }
+    stub(extra).kind { extra_kind }
+    stub(extra).line { 2 }
+    stub(moon).kind { :item }
+    stub(moon).line { 3 }
+    stub(moon).text { '- moon' }
+    stub(moon).mark { '-' }
+    stub(moon).children { moon_kids }
+    stub(moon_words).kind { :para }
+    stub(moon_words).plain { moon_plain }
+    stub(sol).kind { :item }
+    stub(sol).line { 4 }
+    stub(sol).text { '- sol' }
+    stub(sol).mark { '-' }
+    stub(sol).children { [sol_words] }
+    stub(sol_words).kind { :para }
+    stub(sol_words).plain { 'sol' }
   end
 
-  it 'counts a star that is no emphasis' do
-    expect(item('- call foo(*args, **kwargs) now').size).to eq(29)
+  it 'gives headings and items in line order' do
+    expect(got).to eq([[1, '# mars'], [3, '- moon'], [4, '- sol']])
   end
 
-  it 'counts the stars of a glob that are no emphasis' do
-    expect(item('- run rm src/*.rb and src/**/*.js').size).to eq(29)
+  it 'gives the last heading before a row as its owner' do
+    expect(rows.to_a.map(&:owner)).to eq([nil, '# mars', '# mars'])
   end
 
-  it 'gives headings and top-level items in line order' do
-    expect(rows("# mars\n\n- moon\n- sol\n"))
-      .to eq([[1, '# mars'], [3, '- moon'], [4, '- sol']])
+  it 'marks the row of the first text line as top' do
+    expect(rows.to_a.first.top).to be(true)
   end
 
-  it 'gives the last heading before a list as owner' do
-    expect(rows("# a\n- x\n## b\n- y\n").map(&:last))
-      .to eq(['# a', '- x', '## b', '- y'])
+  context 'with a second heading before the last item' do
+    let(:nodes) { [heading, moon, heading_two, sol] }
+    let(:heading_two) { Object.new }
+
+    before do
+      stub(heading_two).kind { :heading }
+      stub(heading_two).label { '## sol' }
+      stub(heading_two).shown { '## sol' }
+      stub(heading_two).line { 2 }
+    end
+
+    it 'gives the second heading as owner of the row after it' do
+      expect(rows.to_a.map(&:owner)).to eq([nil, '# mars', nil, '## sol'])
+    end
   end
 
-  it 'gives no row for a nested item' do
-    expect(rows("- mars\n  - moon\n")).to eq([[1, '- mars']])
+  %i[para code quote html].each do |kind|
+    context "with a #{kind} node" do
+      let(:extra_kind) { kind }
+
+      it 'gives no row for it' do
+        expect(got.map(&:first)).to eq([1, 3, 4])
+      end
+
+      it 'gives a block row at its line' do
+        expect(rows.blocks.map(&:line)).to eq([2])
+      end
+    end
   end
 
-  it 'gives no row inside a fence' do
-    expect(rows("```\n- moon\n```\n- sol\n")).to eq([[4, '- sol']])
+  it 'gives the heading before a block as its owner' do
+    expect(rows.blocks.first.owner).to eq('# mars')
   end
 
-  it 'gives no row inside an indented code block' do
-    expect(rows("    - moon\n\n- sol\n")).to eq([[3, '- sol']])
+  shared_context 'nested node in an item' do
+    let(:moon_kids) { [moon_words, nested] }
+    let(:nested) { Object.new }
+
+    before do
+      stub(nested).kind { nested_kind }
+      stub(nested).line { 2 }
+      stub(nested).text { '- nest' }
+      stub(nested).mark { '-' }
+      stub(nested).children { [] }
+    end
   end
 
-  it 'gives no row inside a blockquote' do
-    expect(rows("> - moon\n- sol\n")).to eq([[2, '- sol']])
+  context 'with a nested node in an item' do
+    include_context 'nested node in an item'
+    let(:nested_kind) { :para }
+
+    it 'gives a block row at the file line of the first nested node' do
+      expect(rows.blocks.map(&:line)).to eq([2, 4])
+    end
+
+    it 'leaves the nested node out of the size of the item' do
+      expect(rows.to_a[1].size).to eq(4)
+    end
   end
 
-  it 'gives no row inside an html comment' do
-    expect(rows("<!--\n- moon\n-->\n- sol\n")).to eq([[4, '- sol']])
+  context 'with a nested item in an item' do
+    include_context 'nested node in an item'
+    let(:nested_kind) { :item }
+
+    it 'gives no row of its own for the nested item' do
+      expect(got.map(&:first)).to eq([1, 3, 4])
+    end
   end
 
-  it 'gives no row inside a details block after a paragraph' do
-    expect(rows("mars\n<details>\n- moon\n\n- sol\n")).to eq([[5, '- sol']])
+  [
+    ['a star call', 'mars(*moon, **sol) now', 22],
+    ['a tab', "mars:\tmoon", 10],
+    ['a run of tabs', "mars:\t\tmoon", 10],
+    ['a line separator', "mars\u2028moon", 9],
+    ['a run of line separators', "mars\u2028\u2028moon", 9]
+  ].each do |name, plain, size|
+    context "with #{name} in the words" do
+      let(:moon_plain) { plain }
+
+      it 'counts the squeezed words of the item' do
+        expect(rows.to_a[1].size).to eq(size)
+      end
+    end
   end
 
-  it 'gives a setext heading as a row' do
-    expect(rows("mars\n====\n")).to eq([[1, '# mars']])
+  it 'gives the lines of the rows and then the blocks of a text' do
+    expect(rows.both.map { |list| list.map(&:line) }).to eq([[1, 3, 4], [2]])
   end
 
-  it 'gives the closed atx heading without its marks' do
-    expect(described_class.new("## mars ##\n").to_a.first.text).to eq('## mars')
+  context 'with both lists' do
+    before { mock(Eli::Local::Reader::Blocks).new(lines) { parser }.once }
+
+    it 'parses the lines one time for both lists' do
+      described_class.new(text).both
+    end
   end
 
-  it 'leaves the words of a nested item out of its size' do
-    expect(item("- mars\n  - moon sol\n").size).to eq(4)
+  def rows_of(source)
+    described_class.new(source).to_a.map do |row|
+      [row.line, row.text, row.shown, row.top]
+    end
   end
 
-  it 'gives the mark of an ordered item' do
-    expect(item("1) mars\n").mark).to eq('1)')
+  {
+    'a heading after empty lines is the top row' => [
+      "\n\n# Mars\n## Rules\n",
+      [[3, '# Mars', '# Mars', true], [4, '## Rules', '## Rules', false]]
+    ],
+    'a heading after text is not the top row' => [
+      "some text\n# Moon\n",
+      [[2, '# Moon', '# Moon', false]]
+    ],
+    'an empty heading shows its hashes' => ["## \n", [[1, '##', '##', true]]],
+    'a heading with markup shows the markup' => [
+      "## *Todo*\n", [[1, '##', '## *Todo*', true]]
+    ],
+    'a heading with a line separator shows a space' => [
+      "## To\u2028do\n", [[1, "## To\u2028do", '## To do', true]]
+    ],
+    'a heading with trailing spaces is trimmed' => [
+      "## Rules   \n", [[1, '## Rules', '## Rules', true]]
+    ],
+    'a heading in a fence is no row' => ["```\n## Lanes\n```\n", []]
+  }.each do |title, (source, expected)|
+    it "gives the rows of #{title}" do
+      expect(rows_of(source)).to eq(expected)
+    end
   end
 
-  it 'reads a crlf text as lf' do
-    expect(rows("# mars\r\n- moon\r\n")).to eq([[1, '# mars'], [2, '- moon']])
+  def owned_rows(source)
+    described_class.new(source).to_a.map { |row| [row.owner, row.text] }
   end
 
-  it 'reads a bom as nothing' do
-    expect(rows("\uFEFF# mars\n")).to eq([[1, '# mars']])
-  end
-
-  it 'reads a dash tab item as a dash space item' do
-    expect(item("-\tmars\n").text).to eq('- mars')
-  end
-
-  it 'counts a tab between the words of a row as a space' do
-    expect(item("- mars:\tmoon\n").size).to eq(10)
-  end
-
-  it 'keeps a tab between the words of a row in its text' do
-    expect(item("- mars:\tmoon\n").text).to eq("- mars:\tmoon")
-  end
-
-  it 'reads a line separator as a space' do
-    expect(item("- mars\u2028moon\n").size).to eq(9)
-  end
-
-  it 'counts an entity as its character' do
-    expect(item("- mars &amp; moon\n").size).to eq(11)
-  end
-
-  it 'leaves a tab nested item out of its size' do
-    expect(item("- mars\n\t- moon\n").size).to eq(4)
-  end
-
-  it 'gives no fence for a backtick in its info' do
-    expect(rows("```a`b\n- moon\n")).to eq([[2, '- moon']])
-  end
-
-  it 'gives the rows after a fence in a list item' do
-    expect(rows("## Rules\n- item\n\n  ```\n- one\n  ```\n- five\n"))
-      .to eq([[1, '## Rules'], [2, '- item'], [5, '- one'], [7, '- five']])
-  end
-
-  it 'gives a row with one space of indent' do
-    expect(rows("## Rules\n- moon: main lane\n - moon: again\n"))
-      .to eq(
-        [[1, '## Rules'], [2, '- moon: main lane'], [3, '- moon: again']]
-      )
-  end
-
-  it 'gives a sibling item its own row' do
-    expect(rows("1. mars\n2. moon\n")).to eq([[1, '1. mars'], [2, '2. moon']])
-  end
-
-  it 'counts a link inside a link label as its words' do
-    expect(item('- [a [b] c](d) e').size).to eq(9)
-  end
-
-  it 'counts a strong run with no spaces as its words' do
-    expect(item('- __a__b').size).to eq(6)
-  end
-
-  it 'parses the lines one time for both lists' do
-    text = "# mars\n- moon\n"
-    lines = Eli::Local::Reader::Text.lines(text)
-    allow(Eli::Local::Reader::Blocks).to receive(:new).and_call_original
-    described_class.new(text).both
-    expect(Eli::Local::Reader::Blocks)
-      .to have_received(:new).with(lines).once
+  {
+    'a locals and a rules section' => [
+      "## Locals\n- nova: /a/nova.md\n\n## Rules\n- moon: /b.md\n",
+      [
+        [nil, '## Locals'], ['## Locals', '- nova: /a/nova.md'],
+        [nil, '## Rules'], ['## Rules', '- moon: /b.md']
+      ]
+    ],
+    'a top heading and a rules section' => [
+      "# Top\n## Rules\n- moon: /b.md\n",
+      [[nil, '# Top'], [nil, '## Rules'], ['## Rules', '- moon: /b.md']]
+    ],
+    'two rows of one name' => [
+      "## Locals\n- nova: /a.md\n- nova: /b.md\n",
+      [
+        [nil, '## Locals'], ['## Locals', '- nova: /a.md'],
+        ['## Locals', '- nova: /b.md']
+      ]
+    ],
+    'an empty text' => ['', []]
+  }.each do |title, (source, expected)|
+    it "gives the owner and text of the rows of #{title}" do
+      expect(owned_rows(source)).to eq(expected)
+    end
   end
 end

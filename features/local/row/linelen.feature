@@ -2,7 +2,7 @@ Feature: Linelen
 
   Rule: a row is short
 
-    @local:longrows
+    @local:rows/longrows
     Scenario: a long row is reported
       * > cat CLAUDE.local.md
         """

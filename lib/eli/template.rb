@@ -1,4 +1,6 @@
 require 'yaml'
+require_relative 'error'
+require_relative 'utf8'
 
 module Eli
   class Template
@@ -9,9 +11,11 @@ module Eli
       bool: 'true or false', list: 'a list'
     }
 
-    def self.path(name)
-      File.join(DIR, "#{name}.yml")
-    end
+    def self.path(name) = File.join(DIR, "#{name}.yml")
+
+    def self.data(name) = YAML.safe_load(Utf8.read(path(name)))
+
+    def self.sections(name) = data(name)['sections'].keys
 
     def initialize(name, schema = Checks, user = {}, label = '.eli.yml')
       @name = name

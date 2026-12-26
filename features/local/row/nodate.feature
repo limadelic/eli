@@ -2,7 +2,7 @@ Feature: Nodate
 
   Rule: a ruling has no date
 
-    @local:dates
+    @local:rows/dates
     Scenario: a ruling with a date is reported
       * > cat CLAUDE.local.md
         """

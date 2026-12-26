@@ -1,0 +1,85 @@
+Feature: Files
+
+  Rule: a file that eli does not run is named
+
+    @local:moon
+    Scenario: a file that eli does not run is named
+      * > eli notes.md
+        """
+        eli does not run "notes.md"
+        """
+      * > eli notes.md other.md
+        """
+        eli does not run "notes.md"
+        eli does not run "other.md"
+        """
+
+    @local:moon
+    Scenario: a file with no rules beside one that runs is silent
+      * > eli CLAUDE.md notes.md
+        """
+        """
+      * > eli notes.md CLAUDE.md
+        """
+        """
+      * > eli notes.md mars
+        """
+        """
+
+    @local:moon
+    Scenario: a missing file is named
+      * > eli notes.md nope.md
+        """
+        no file nope.md
+        """
+      * > eli CLAUDE.md nope.md nothere.md
+        """
+        no file nope.md
+        no file nothere.md
+        """
+
+  Rule: a folder with no md file is checked
+
+    @local:moon
+    Scenario: solo names the files that an empty folder lacks
+      * > eli solo moon
+        """
+        moon solo/claude has no file CLAUDE.md
+        moon solo/skill has no file .claude/skills/moon/SKILL.md
+        moon solo/agent has no file .claude/agents/moon.md
+        """
+
+    @local:moon
+    Scenario: a folder with no md file is silent
+      * > eli agents
+        """
+        """
+
+    @local:moon
+    Scenario: a clean folder is silent
+      * > eli ./solo
+        """
+        """
+
+  Rule: an agent with no name is named
+
+    @local:agentfolder
+    Scenario: an agent with no name is named
+      * > eli ./agents
+        """
+        ./agents/mars.md:1 name missing
+        """
+      * > eli agents/
+        """
+        agents/mars.md:1 name missing
+        """
+
+  Rule: a skill with no name or description is named
+
+    @local:moon
+    Scenario: a skill with no name or description is named
+      * > eli CLAUDE.md SKILL.md
+        """
+        SKILL.md:1 description missing
+        SKILL.md:1 name missing
+        """

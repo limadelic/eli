@@ -58,6 +58,11 @@ RSpec.describe Eli::Local::Reader::Inline do
     expect(described_class.plain(text)).to eq(text)
   end
 
+  it 'drops the two single stars of a pair of globs' do
+    expect(described_class.plain('run rm src/*.rb and src/**/*.js'))
+      .to eq('run rm src/.rb and src/**/.js')
+  end
+
   it 'keeps a star that opens no emphasis' do
     expect(described_class.plain('mars *moon sol*')).to eq('mars moon sol')
   end
@@ -82,6 +87,18 @@ RSpec.describe Eli::Local::Reader::Inline do
 
   it 'keeps a bracket that opens no link after accents' do
     expect(described_class.plain('é [mars moon')).to eq('é [mars moon')
+  end
+
+  it 'gives the words of a link label with brackets' do
+    expect(described_class.plain('[a [b] c](d) e')).to eq('a [b] c e')
+  end
+
+  it 'keeps a strong run with no spaces as its marks' do
+    expect(described_class.plain('__a__b')).to eq('__a__b')
+  end
+
+  it 'turns a backslash line break into a space' do
+    expect(described_class.plain("z\\\nw")).to eq('z w')
   end
 
   it 'reads a line of many plain words fast' do

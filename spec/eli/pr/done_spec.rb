@@ -1,71 +1,98 @@
 RSpec.describe Eli::Pr::Done do
-  def done(files, added)
-    diff = instance_double(Eli::Pr::Diff, files: files, added: added)
+  subject(:lines) { described_class.new(names, diff, rules).lines }
 
-    described_class.new(%w[main done], diff).lines
-  end
+  let(:names) { %w[main done] }
+  let(:files) { 51 }
+  let(:added) { 0 }
+  let(:min) { 'min is over 50 files or over 2000 lines' }
+  let(:diff) { Object.new }
+  let(:rules) { Object.new }
 
-  it 'is clean at 100 files' do
-    expect(done(100, 0)).to eq([])
-  end
-
-  it 'reports 101 files over the max' do
-    expect(done(101, 0)).to eq(['pr/size done has 101 files, max is 100'])
-  end
-
-  it 'is clean at 5000 lines' do
-    expect(done(1, 5000)).to eq([])
-  end
-
-  it 'reports 5001 lines over the max' do
-    expect(done(1, 5001)).to eq(['pr/size done has 5001 lines, max is 5000'])
+  before do
+    stub(diff).files { files }
+    stub(diff).added { added }
+    stub(rules).max { { 'files' => 100, 'lines' => 5000 } }
+    stub(rules).min { { 'files' => 50, 'lines' => 2000 } }
   end
 
   it 'is clean at 51 files' do
-    expect(done(51, 0)).to eq([])
+    expect(lines).to eq([])
   end
 
-  it 'is clean at 2001 lines' do
-    expect(done(1, 2001)).to eq([])
+  context 'with files at the max' do
+    let(:files) { 100 }
+
+    it 'is clean at 100 files' do
+      expect(lines).to eq([])
+    end
   end
 
-  it 'reports 50 files under the min' do
-    expect(done(50, 50))
-      .to eq(
-        [
-          'pr/size done has 50 files and 50 lines, ' \
-                        'min is over 50 files or over 2000 lines'
-        ]
-      )
+  context 'with files over the max' do
+    let(:files) { 101 }
+
+    it 'reports 101 files over the max' do
+      expect(lines).to eq(['pr/size done has 101 files, max is 100'])
+    end
   end
 
-  it 'reports 2000 lines under the min' do
-    expect(done(1, 2000))
-      .to eq(
-        [
-          'pr/size done has 1 files and 2000 lines, ' \
-                        'min is over 50 files or over 2000 lines'
-        ]
-      )
+  context 'with lines at the max' do
+    let(:added) { 5000 }
+
+    it 'is clean at 5000 lines' do
+      expect(lines).to eq([])
+    end
   end
 
-  it 'flags a done of 18 files and 225 lines' do
-    expect(done(18, 225))
-      .to eq(
-        [
-          'pr/size done has 18 files and 225 lines, ' \
-                        'min is over 50 files or over 2000 lines'
-        ]
-      )
+  context 'with lines over the max' do
+    let(:added) { 5001 }
+
+    it 'reports 5001 lines over the max' do
+      expect(lines).to eq(['pr/size done has 5001 lines, max is 5000'])
+    end
   end
 
-  it 'is clean with no difference from main' do
-    expect(done(0, 0)).to eq([])
+  context 'with lines over the min' do
+    let(:files) { 1 }
+    let(:added) { 2001 }
+
+    it 'is clean at 2001 lines' do
+      expect(lines).to eq([])
+    end
   end
 
-  it 'is clean with no done' do
-    diff = instance_double(Eli::Pr::Diff, files: 18, added: 225)
+  context 'with files and lines under the min' do
+    let(:files) { 50 }
+    let(:added) { 50 }
 
-    expect(described_class.new(%w[main wip], diff).lines).to eq([])
+    it 'reports 50 files and 50 lines under the min' do
+      expect(lines).to eq(["pr/size done has 50 files and 50 lines, #{min}"])
+    end
+  end
+
+  context 'with lines at the min' do
+    let(:files) { 1 }
+    let(:added) { 2000 }
+
+    it 'reports 2000 lines under the min' do
+      expect(lines).to eq(["pr/size done has 1 files and 2000 lines, #{min}"])
+    end
+  end
+
+  context 'with no difference from main' do
+    let(:files) { 0 }
+
+    it 'is clean with no difference from main' do
+      expect(lines).to eq([])
+    end
+  end
+
+  context 'without done in the names' do
+    let(:names) { %w[main wip] }
+    let(:files) { 18 }
+    let(:added) { 225 }
+
+    it 'is clean with no done' do
+      expect(lines).to eq([])
+    end
   end
 end

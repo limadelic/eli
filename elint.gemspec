@@ -11,4 +11,5 @@ Gem::Specification.new do |spec|
   spec.required_ruby_version = '>= 3.3'
   spec.metadata['rubygems_mfa_required'] = 'true'
   spec.metadata['source_code_uri'] = 'https://github.com/limadelic/eli'
+  spec.add_development_dependency 'rr'
 end

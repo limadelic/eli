@@ -4,9 +4,9 @@ module Eli
     USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
             'PATH...'
 
-    def initialize(argv, home = Dir.home)
+    def initialize(argv, home = Dir.home, dir = Dir.pwd)
       @argv = argv.map { |arg| Utf8.of(arg) }
-      @dir = Utf8.of(Dir.pwd)
+      @dir = Utf8.of(dir)
       @home = home
     end
 

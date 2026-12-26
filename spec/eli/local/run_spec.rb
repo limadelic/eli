@@ -1,467 +1,207 @@
-require 'stringio'
-require 'tmpdir'
-
 RSpec.describe Eli::Local::Run do
-  def run(argv, dir)
-    out = StringIO.new
-    err = StringIO.new
-    code = Dir.chdir(dir) { described_class.new(argv, out:, err:).code }
+  let(:out) { StringIO.new }
+  let(:err) { StringIO.new }
+  let(:walk) { Object.new }
+
+  before do
+    stub(Eli::Settings::Stack).new { stub!.check { 0 } }
+    stub(Eli::Local::Order).memo do
+      Hash.new(0).merge('sol.md' => 0, 'mars.md' => 1)
+    end
+    stub(Eli::Local::Walk).new { walk }
+    lay('notes.md', hit(2, 'local/keyed', 'x'))
+    lay('/sol/a.md', hit(2, 'local/keyed', 'x'))
+    lay('CLAUDE.local.md', hit(3, 'bullet', 'x'))
+    lay('short/SKILL.md', hit(2, 'local/keyed', 'x'))
+    lay('/moon/notes.md', hit(2, 'local/keyed', 'x'))
+    lay('lines.md', hit(5, 'bullet', 'y'), hit(2, 'local/keyed', 'x'))
+    lay('mars.md', hit(2, 'local/keyed', 'x'))
+    lay('sol.md', hit(2, 'local/keyed', 'x'))
+    lay('nul.md', hit(4, 'local/nul', "a\0b"))
+    lay('/moon/CLAUDE.local.md', modes: [nil, 'role', 'gig'])
+    role = hit(1, 'local/role', 'needs role')
+    gig = hit(1, 'local/gig', 'needs gig')
+    lay('/r/CLAUDE.local.md', role, modes: ['role'])
+    lay('/g/CLAUDE.local.md', gig, modes: ['gig'])
+    lay('/moon/CLAUDE.local.mars.md', hit(5, 'local/nohuman', 'x'))
+    lay('silent/CLAUDE.local.mars.md')
+    lay('beside/CLAUDE.local.md', hit(2, 'local/keyed', 'x'))
+    lay('sun/CLAUDE.local.md', hit(2, 'bullet', 'x'))
+    lay('locked.md', open: false)
+    ask('wide.md', open: true)
+    stub(Eli::Utf8).read('wide.md') { raise Eli::Wide }
+    gone('nope.md')
+    gone('CLAUDE.local.md/')
+    gone('/moon/CLAUDE.local.nope.md')
+    gone('/bare/CLAUDE.local.md')
+    shelf('/shelf/CLAUDE.local.md')
+    shelf('dry')
+    shelf('slash/')
+    shelf('bak', 'bak/CLAUDE.local.md.bak')
+    shelf('claude', 'claude/CLAUDE.md')
+    shelf('skill', 'skill/SKILL.md')
+    folder('silent', 'silent/CLAUDE.local.mars.md')
+    folder('beside', 'beside/CLAUDE.local.md', 'beside/SKILL.md')
+    stub(File).directory?('beside/SKILL.md') { false }
+    folder('sun', 'sun/CLAUDE.local.md')
+  end
+
+  def run(*argv, dir: '/moon')
+    code = described_class.new(argv, dir, out:, err:).code
     [code, out.string, err.string]
   end
 
-  it 'prints the hits of a named file and returns 1' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'notes.md'), "## Rules\n- mars moon\n")
+  def hit(line, id, text) = Eli::Local::Hit.new(line:, id:, text:)
 
-      expect(run(['notes.md'], dir))
-        .to eq([1, "notes.md:2 local/keyed must be \"- <key>: <words>\"\n", ''])
+  def lay(path, *hits, modes: [nil], open: true)
+    ask(path, open:)
+    scan_text(path, hits, modes)
+  end
+
+  def ask(path, open:)
+    stub(File).directory?(path) { false }
+    stub(File).exist?(path) { true }
+    stub(Eli::Local::Walk).open?(path) { open }
+    stub(walk).targets([path]) { [path] }
+  end
+
+  def scan_text(path, hits, modes)
+    src = "text of #{path}"
+    stub(Eli::Utf8).read(path) { src }
+    modes.each do |mode|
+      stub(Eli::Local::Scan).new(src, file: path, mode:) { stub!.hits { hits } }
     end
   end
 
-  it 'prints a bullet hit on stdout and returns 1' do
-    Dir.mktmpdir do |dir|
-      File.write(
-        File.join(dir, 'CLAUDE.local.md'), "## Rules\n\n* moon: main lane\n"
+  def folder(path, *found)
+    stub(File).directory?(path) { true }
+    stub(File).exist?(path) { true }
+    stub(walk).targets([path]) { found }
+  end
+
+  def shelf(path, *found)
+    folder(path, *found)
+    found.each { |file| stub(File).directory?(file) { false } }
+  end
+
+  def gone(path)
+    stub(File).directory?(path) { false }
+    stub(File).exist?(path) { false }
+  end
+
+  {
+    'a named file' => [%w[notes.md], "notes.md:2 local/keyed x\n"],
+    'an absolute path' => [%w[/sol/a.md], "/sol/a.md:2 local/keyed x\n"],
+    'a bullet' => [%w[CLAUDE.local.md], "CLAUDE.local.md:3 bullet x\n"],
+    'a SKILL.md path' =>
+      [%w[short/SKILL.md], "short/SKILL.md:2 local/keyed x\n"],
+    'a path in a folder' =>
+      [%w[/moon/notes.md], "/moon/notes.md:2 local/keyed x\n"]
+  }.each do |name, (argv, out)|
+    it "prints the hits of #{name}" do
+      expect(run(*argv)).to eq([1, out, ''])
+    end
+  end
+
+  {
+    'a bare local' => [[], "/moon/CLAUDE.local.md is clean\n"],
+    'a bare role' => [%w[role], "/moon/CLAUDE.local.md is clean\n"],
+    'a bare gig' => [%w[gig], "/moon/CLAUDE.local.md is clean\n"],
+    'a silent folder with only a fork local' => [%w[silent], '']
+  }.each do |name, (argv, out)|
+    it "is clean for #{name} and returns 0" do
+      expect(run(*argv)).to eq([0, out, ''])
+    end
+  end
+
+  {
+    'a missing path' => [%w[nope.md], "no file nope.md\n"],
+    'a missing path with a slash' =>
+      [%w[CLAUDE.local.md/], "no file CLAUDE.local.md/\n"],
+    'a missing fork' => [%w[fork nope], "no file /moon/CLAUDE.local.nope.md\n"],
+    'a missing bare local' => [[], "no file /bare/CLAUDE.local.md\n", '/bare'],
+    'a folder named like a local' =>
+      [[], "no file /shelf/CLAUDE.local.md\n", '/shelf'],
+    'an empty folder' => [%w[dry], "no file dry/CLAUDE.local.md\n"],
+    'a slash folder' => [%w[slash/], "no file slash/CLAUDE.local.md\n"],
+    'a folder with only a .bak' => [%w[bak], "no file bak/CLAUDE.local.md\n"],
+    'a folder with only a CLAUDE.md' =>
+      [%w[claude], "no file claude/CLAUDE.local.md\n"],
+    'a folder with only a SKILL.md' =>
+      [%w[skill], "no file skill/CLAUDE.local.md\n"]
+  }.each do |name, (argv, out, dir)|
+    it "reports no file for #{name} on stderr and returns 2" do
+      expect(run(*argv, dir: dir || '/moon')).to eq([2, '', out])
+    end
+  end
+
+  {
+    'a file that cannot be read' =>
+      [%w[locked.md], "locked.md cannot be read\n"],
+    'a file that is not UTF-8' => [%w[wide.md], "wide.md is not UTF-8\n"]
+  }.each do |name, (argv, out)|
+    it "reports #{name} on stderr and returns 2" do
+      expect(run(*argv)).to eq([2, '', out])
+    end
+  end
+
+  it 'prints the hits in line order' do
+    expect(run('lines.md'))
+      .to eq([1, "lines.md:2 local/keyed x\nlines.md:5 bullet y\n", ''])
+  end
+
+  it 'prints the need line of a bare role and returns 1' do
+    expect(run('role', dir: '/r'))
+      .to eq([1, "/r/CLAUDE.local.md:1 local/role needs role\n", ''])
+  end
+
+  it 'prints the need line of a bare gig and returns 1' do
+    expect(run('gig', dir: '/g'))
+      .to eq([1, "/g/CLAUDE.local.md:1 local/gig needs gig\n", ''])
+  end
+
+  it 'checks the fork file with its name and text' do
+    expect(run('fork', 'mars'))
+      .to eq([1, "/moon/CLAUDE.local.mars.md:5 local/nohuman x\n", ''])
+  end
+
+  it 'shows the null byte as \0' do
+    expect(run('nul.md')).to eq([1, "nul.md:4 local/nul a\\0b\n", ''])
+  end
+
+  it 'prints the hit and reports the missing file' do
+    expect(run('nope.md', 'CLAUDE.local.md'))
+      .to eq([2, "CLAUDE.local.md:3 bullet x\n", "no file nope.md\n"])
+  end
+
+  it 'prints the hit of a folder beside an empty one' do
+    expect(run('dry', 'sun'))
+      .to eq(
+        [2, "sun/CLAUDE.local.md:2 bullet x\n", "no file dry/CLAUDE.local.md\n"]
       )
-
-      expect(run(['CLAUDE.local.md'], dir))
-        .to eq([1, "CLAUDE.local.md:3 bullet * must be -\n", ''])
-    end
   end
 
-  it 'reports an unreadable file on stderr and returns 2' do
-    Dir.mktmpdir do |dir|
-      File.write(
-        File.join(dir, 'CLAUDE.local.md'), "## Rules\n\n- moon: main lane\n"
-      )
-      File.chmod(0o000, File.join(dir, 'CLAUDE.local.md'))
-
-      expect(run(['CLAUDE.local.md'], dir))
-        .to eq([2, '', "CLAUDE.local.md cannot be read\n"])
-    end
+  it 'sorts the hits by the order of the file, then by line' do
+    expect(run('mars.md', 'sol.md'))
+      .to eq([1, "sol.md:2 local/keyed x\nmars.md:2 local/keyed x\n", ''])
   end
 
-  it 'reports a UTF-16 file as not UTF-8 on stderr and returns 2' do
-    Dir.mktmpdir do |dir|
-      File.binwrite(
-        File.join(dir, 'CLAUDE.local.md'),
-        "\uFEFF## Rules\n\n- moon: main lane\n".encode('UTF-16LE')
-      )
-
-      expect(run(['CLAUDE.local.md'], dir))
-        .to eq([2, '', "CLAUDE.local.md is not UTF-8\n"])
-    end
+  it 'drops the SKILL.md and checks the local beside it' do
+    expect(run('beside'))
+      .to eq([1, "beside/CLAUDE.local.md:2 local/keyed x\n", ''])
   end
 
-  it 'says the file is clean and returns 0 with no file given' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- mars: moon\n")
-      real = File.realpath(dir)
-
-      expect(run([], dir)).to eq([0, "#{real}/CLAUDE.local.md is clean\n", ''])
-    end
-  end
-
-  it 'checks the role of the local with no file given' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- mars: moon\n")
-      real = File.realpath(dir)
-
-      expect(run(['role'], dir))
-        .to eq(
-          [
-            1,
-            "#{real}/CLAUDE.local.md:1 local/role needs a role line, " \
-            "add \"- role: <words>\" to \"## Rules\"\n",
-            ''
-          ]
-        )
-    end
-  end
-
-  it 'says the role line is there with no file given' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- role: core\n")
-      real = File.realpath(dir)
-
-      expect(run(['role'], dir))
-        .to eq([0, "#{real}/CLAUDE.local.md is clean\n", ''])
-    end
-  end
-
-  it 'checks the gig of the local with no file given' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- mars: moon\n")
-      real = File.realpath(dir)
-
-      expect(run(['gig'], dir))
-        .to eq(
-          [
-            1,
-            "#{real}/CLAUDE.local.md:1 local/gig needs a gig line, " \
-            "add \"- gig: <words>\" to \"## Rules\"\n",
-            ''
-          ]
-        )
-    end
-  end
-
-  it 'says the gig line is there with no file given' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- gig: solo\n")
-      real = File.realpath(dir)
-
-      expect(run(['gig'], dir))
-        .to eq([0, "#{real}/CLAUDE.local.md is clean\n", ''])
-    end
-  end
-
-  it 'reports a missing local for role and gig with no file given' do
-    Dir.mktmpdir do |dir|
-      real = File.realpath(dir)
-
-      %w[role gig].each do |mode|
-        expect(run([mode], dir))
-          .to eq([2, '', "no file #{real}/CLAUDE.local.md\n"])
+  context 'with a config fault' do
+    before do
+      stub(Eli::Settings::Stack).new('/fault') do
+        stub!.check { raise Eli::Error, '.eli.yml does not parse' }
       end
+      dont_allow(Eli::Local::Scan).new
     end
-  end
 
-  it 'says a role line needs the role run in a gig run of a file' do
-    Dir.mktmpdir do |dir|
-      File.write(
-        File.join(dir, 'CLAUDE.local.md'),
-        "## Rules\n- role: core\n- gig: solo\n"
-      )
-
-      expect(run(%w[gig CLAUDE.local.md], dir))
-        .to eq(
-          [
-            1,
-            "CLAUDE.local.md:2 local/role a role line needs eli local role\n",
-            ''
-          ]
-        )
-    end
-  end
-
-  it 'says a role line needs the role run in a plain run' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- role: core\n")
-
-      expect(run(['CLAUDE.local.md'], dir))
-        .to eq(
-          [
-            1,
-            "CLAUDE.local.md:2 local/role a role line needs eli local role\n",
-            ''
-          ]
-        )
-    end
-  end
-
-  it 'leaves a folder with the name of a local out' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'CLAUDE.local.md'))
-      File.write(
-        File.join(dir, 'CLAUDE.local.md', 'notes.md'), "- moon: main lane\n"
-      )
-      real = File.realpath(dir)
-
-      expect(run([], dir))
-        .to eq([2, '', "no file #{real}/CLAUDE.local.md\n"])
-    end
-  end
-
-  it 'reports a missing file on stderr and returns 2' do
-    Dir.mktmpdir do |dir|
-      expect(run(['nope.md'], dir)).to eq([2, '', "no file nope.md\n"])
-    end
-  end
-
-  it 'reports a missing file beside a finding and returns 2' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- mars moon\n")
-
-      expect(run(%w[nope.md CLAUDE.local.md], dir))
-        .to eq(
-          [
-            2,
-            "CLAUDE.local.md:2 local/keyed must be \"- <key>: <words>\"\n",
-            "no file nope.md\n"
-          ]
-        )
-    end
-  end
-
-  it 'says no file for a folder with no local and returns 2' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'moon'))
-
-      expect(run(['moon'], dir))
-        .to eq([2, '', "no file moon/CLAUDE.local.md\n"])
-    end
-  end
-
-  it 'says no file for a folder with only a clean CLAUDE.md and returns 2' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'moon'))
-      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "# Moon\n")
-
-      expect(run(['moon'], dir))
-        .to eq([2, '', "no file moon/CLAUDE.local.md\n"])
-    end
-  end
-
-  it 'says no file for a folder with only a clean SKILL.md and returns 2' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'moon'))
-      File.write(
-        File.join(dir, 'moon', 'SKILL.md'),
-        "---\nname: moon\n---\n# Moon\n\n## Steps\n- mars: moon\n"
-      )
-
-      expect(run(['moon'], dir))
-        .to eq([2, '', "no file moon/CLAUDE.local.md\n"])
-    end
-  end
-
-  it 'checks only the local of a folder with other lintable files' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'moon'))
-      Dir.mkdir(File.join(dir, 'moon', 'agents'))
-      File.write(
-        File.join(dir, 'moon', 'SKILL.md'),
-        "---\nname: moon\n---\n# Moon\n\n## Steps\n- mars: moon\n"
-      )
-      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "# Moon\n")
-      File.write(File.join(dir, 'moon', 'agents', 'moon.md'), "# Moon\n")
-      File.write(
-        File.join(dir, 'moon', 'CLAUDE.local.md'), "## Rules\n- mars moon\n"
-      )
-
-      expect(run(['moon'], dir))
-        .to eq(
-          [
-            1,
-            "moon/CLAUDE.local.md:2 local/keyed must be \"- <key>: <words>\"\n",
-            ''
-          ]
-        )
-    end
-  end
-
-  it 'says no file for a folder with only a local backup and returns 2' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'moon'))
-      File.write(
-        File.join(dir, 'moon', 'CLAUDE.local.md.bak'), "## Rules\n- mars moon\n"
-      )
-
-      expect(run(['moon'], dir))
-        .to eq([2, '', "no file moon/CLAUDE.local.md\n"])
-    end
-  end
-
-  it 'prints the findings of a folder beside an empty one' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'moon'))
-      Dir.mkdir(File.join(dir, 'mars'))
-      File.write(
-        File.join(dir, 'mars', 'CLAUDE.local.md'), "## Rules\n- mars moon\n"
-      )
-
-      expect(run(%w[moon mars], dir))
-        .to eq(
-          [
-            2,
-            "mars/CLAUDE.local.md:2 local/keyed must be \"- <key>: <words>\"\n",
-            "no file moon/CLAUDE.local.md\n"
-          ]
-        )
-    end
-  end
-
-  it 'gives one slash for a folder typed with a slash' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'moon'))
-
-      expect(run(['moon/'], dir))
-        .to eq([2, '', "no file moon/CLAUDE.local.md\n"])
-    end
-  end
-
-  it 'holds a folder with only a fork local' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'moon'))
-      File.write(
-        File.join(dir, 'moon', 'CLAUDE.local.mars.md'),
-        "## Riley\n- \"Get eli local done.\"\n\n## Rules\n- mars: moon\n"
-      )
-
-      expect(run(['moon'], dir)).to eq([0, '', ''])
-    end
-  end
-
-  it 'reports a missing fork on stderr and returns 2' do
-    Dir.mktmpdir do |dir|
-      real = File.realpath(dir)
-
-      expect(run(%w[fork mars], dir))
-        .to eq([2, '', "no file #{real}/CLAUDE.local.mars.md\n"])
-    end
-  end
-
-  it 'checks a fork with its name' do
-    Dir.mktmpdir do |dir|
-      File.write(
-        File.join(dir, 'CLAUDE.local.mars.md'),
-        "## Riley\n- \"Get eli local done.\"\n\n" \
-        "## Rules\n- mars: the human asked\n"
-      )
-      real = File.realpath(dir)
-
-      expect(run(%w[fork mars], dir)[1])
-        .to eq(
-          "#{real}/CLAUDE.local.mars.md:5 local/nohuman " \
-          "names the human, cut the name\n"
-        )
-    end
-  end
-
-  it 'walks a folder for its lintable files' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'fork'))
-      File.write(
-        File.join(dir, 'fork', 'CLAUDE.local.md'), "## Rules\n- mars moon\n"
-      )
-
-      expect(run(['./fork'], dir)[1])
-        .to eq(
-          "./fork/CLAUDE.local.md:2 local/keyed must be \"- <key>: <words>\"\n"
-        )
-    end
-  end
-
-  it 'prints the hits of a path in a folder as it is given' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'short'))
-      File.write(File.join(dir, 'short', 'SKILL.md'), "## Rules\n- no key\n")
-
-      expect(run(['short/SKILL.md'], dir)[1])
-        .to eq("short/SKILL.md:2 local/keyed must be \"- <key>: <words>\"\n")
-    end
-  end
-
-  it 'prints the hits of an absolute path as absolute' do
-    Dir.mktmpdir do |dir|
-      file = File.join(dir, 'notes.md')
-      File.write(file, "## Rules\n- mars moon\n")
-
-      expect(run([file], dir)[1])
-        .to eq("#{file}:2 local/keyed must be \"- <key>: <words>\"\n")
-    end
-  end
-
-  it 'shows a null byte in a plan path as \0' do
-    Dir.mktmpdir do |dir|
-      File.write(
-        File.join(dir, 'CLAUDE.local.mars.md'),
-        "## Riley\n- \"Cut it.\"\n## Plans\n- nul: plans/mars/a\0b.md\n"
-      )
-      real = File.realpath(dir)
-
-      expect(run(%w[fork mars], dir)[1])
-        .to eq(
-          "#{real}/CLAUDE.local.mars.md:4 " \
-          "local/plans nul has no file plans/mars/a\\0b.md\n"
-        )
-    end
-  end
-
-  it 'sorts the hits by file, then by line' do
-    Dir.mktmpdir do |dir|
-      text = "## Rules\n- mars moon\n#{"\n" * 7}* moon: main lane\n"
-      File.write(File.join(dir, 'mars.md'), text)
-      File.write(File.join(dir, 'sol.md'), text)
-
-      expect(run(%w[sol.md mars.md], dir)[1].lines)
-        .to eq(
-          [
-            "mars.md:2 local/keyed must be \"- <key>: <words>\"\n",
-            "mars.md:10 bullet * must be -\n",
-            "sol.md:2 local/keyed must be \"- <key>: <words>\"\n",
-            "sol.md:10 bullet * must be -\n"
-          ]
-        )
-    end
-  end
-
-  def tree(dir, text)
-    File.write(File.join(dir, '.eli.yml'), text)
-    File.write(
-      File.join(dir, 'CLAUDE.local.md'), "## Rules\n\n* moon: main lane\n"
-    )
-    Dir.mkdir(File.join(dir, 'sub'))
-  end
-
-  def lint(text, argv = ['CLAUDE.local.md'], sub = '')
-    Dir.mktmpdir do |dir|
-      tree(dir, text)
-      run(argv, File.join(dir, sub))
-    end
-  end
-
-  it 'raises an error for a broken .eli.yml' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, '.eli.yml'), "a: [\n")
-
-      expect { run([], dir) }
+    it 'stops with the fault and lints nothing' do
+      expect { run('notes.md', dir: '/fault') }
         .to raise_error(Eli::Error, '.eli.yml does not parse')
     end
-  end
-
-  it 'names an invalid value in .eli.yml and lints nothing' do
-    expect { lint("sections: off\n") }
-      .to raise_error(Eli::Error, '.eli.yml sections: invalid value "off"')
-  end
-
-  it 'names a pattern local with no {name} and lints nothing' do
-    expect { lint("patterns:\n  solo:\n    local: CLAUDE.local.md\n") }
-      .to raise_error(
-        Eli::Error, '.eli.yml patterns: solo.local must have {name} one time'
-      )
-  end
-
-  it 'names a .eli.yml that does not parse and lints nothing' do
-    expect { lint("sections: [\n") }
-      .to raise_error(Eli::Error, '.eli.yml does not parse')
-  end
-
-  it 'names a .eli.yml that is a list and lints nothing' do
-    expect { lint("- sol\n") }
-      .to raise_error(Eli::Error, '.eli.yml is not a map')
-  end
-
-  it 'names a .eli.yml fault for solo too' do
-    expect { lint("sections: off\n", %w[solo mars]) }
-      .to raise_error(Eli::Error, '.eli.yml sections: invalid value "off"')
-  end
-
-  it 'names a parent .eli.yml fault with its full path outside home' do
-    Dir.mktmpdir do |dir|
-      tree(dir, "sections: off\n")
-      file = File.join(File.realpath(dir), '.eli.yml')
-      expect { run(['CLAUDE.local.md'], File.join(dir, 'sub')) }
-        .to raise_error(Eli::Error, "#{file} sections: invalid value \"off\"")
-    end
-  end
-
-  it 'lints a file with branches, global and patterns' do
-    text = "branches: [sol]\nglobal:\n  lines: 1\n" \
-           "patterns:\n  duo:\n    claude: CLAUDE.md\n"
-
-    expect(lint(text))
-      .to eq([1, "CLAUDE.local.md:3 bullet * must be -\n", ''])
   end
 end

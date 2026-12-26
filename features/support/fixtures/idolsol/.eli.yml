@@ -1,0 +1,4 @@
+patterns:
+  idol:
+    claude: CLAUDE.md
+    agent: sol/{name}.md

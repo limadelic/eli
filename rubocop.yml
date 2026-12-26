@@ -1,0 +1,224 @@
+require:
+  - ./cops/one_class_per_file.rb
+  - ./cops/step_list.rb
+  - ./cops/files_per_folder.rb
+  - ./cops/few_files.rb
+  - ./cops/file_prefix.rb
+  - ./cops/method_name.rb
+  - ./cops/example_length.rb
+  - ./cops/expect_to.rb
+  - ./cops/unit_spec.rb
+  - ./cops/spec_setup.rb
+  - ./cops/hand_stub.rb
+  - ./cops/real_object.rb
+
+AllCops:
+  TargetRubyVersion: 3.3
+  NewCops: disable
+  SuggestExtensions: false
+
+Metrics/MethodLength:
+  Max: 5
+  CountAsOne:
+    - array
+    - hash
+    - heredoc
+    - method_call
+
+Metrics/ClassLength:
+  Max: 100
+
+Metrics/ModuleLength:
+  Max: 100
+
+Metrics/BlockLength:
+  Enabled: false
+
+Metrics/ParameterLists:
+  Enabled: false
+
+Eli/OneClassPerFile:
+  Enabled: true
+  Include:
+    - lib/**/*.rb
+
+Eli/StepList:
+  Enabled: true
+  Steps:
+    - keyword: When
+      pattern: '^> (.+)$'
+
+Eli/MethodName:
+  Enabled: true
+  Include:
+    - lib/**/*.rb
+    - spec/**/*.rb
+    - cops/**/*.rb
+    - features/**/*.rb
+    - bin/**/*
+    - Rakefile
+
+Eli/ExpectTo:
+  Enabled: true
+  Severity: error
+  Include:
+    - spec/**/*.rb
+  Max: 80
+
+Eli/ExampleLength:
+  Enabled: true
+  Include:
+    - spec/**/*_spec.rb
+  Warn: 1
+  Max: 5
+
+Eli/UnitSpec:
+  Enabled: true
+  Severity: error
+  Include:
+    - spec/**/*.rb
+
+Eli/SpecSetup:
+  Enabled: true
+  Severity: error
+  Include:
+    - spec/**/*.rb
+
+Eli/HandStub:
+  Enabled: true
+  Severity: error
+  Include:
+    - spec/**/*.rb
+
+Eli/RealObject:
+  Enabled: true
+  Severity: error
+  Include:
+    - spec/**/*.rb
+
+Eli/FilesPerFolder:
+  Enabled: true
+  Severity: error
+  Include:
+    - Rakefile
+  Roots:
+    - lib
+    - spec
+    - features
+  Max: 15
+
+Eli/FewFiles:
+  Enabled: true
+  Severity: error
+  Include:
+    - Rakefile
+  Roots:
+    - lib
+    - features
+  Skip: []
+  Min: 3
+
+Eli/FilePrefix:
+  Enabled: true
+  Severity: error
+  Include:
+    - Rakefile
+  Roots:
+    - lib
+    - spec
+  Max: 2
+
+Layout:
+  Enabled: true
+
+Layout/LineLength:
+  Max: 80
+  AllowURI: false
+  AllowQualifiedName: false
+
+Layout/MultilineMethodCallIndentation:
+  EnforcedStyle: indented
+
+Layout/MultilineOperationIndentation:
+  EnforcedStyle: indented
+
+Layout/ArgumentAlignment:
+  EnforcedStyle: with_fixed_indentation
+
+Layout/ParameterAlignment:
+  EnforcedStyle: with_fixed_indentation
+
+Layout/ArrayAlignment:
+  EnforcedStyle: with_fixed_indentation
+
+Layout/HashAlignment:
+  EnforcedHashRocketStyle: key
+  EnforcedColonStyle: key
+
+Layout/FirstArgumentIndentation:
+  EnforcedStyle: consistent
+
+Layout/FirstParameterIndentation:
+  EnforcedStyle: consistent
+
+Layout/FirstHashElementIndentation:
+  EnforcedStyle: consistent
+
+Layout/FirstArrayElementIndentation:
+  EnforcedStyle: consistent
+
+Layout/MultilineHashBraceLayout:
+  EnforcedStyle: new_line
+
+Layout/MultilineArrayBraceLayout:
+  EnforcedStyle: new_line
+
+Layout/MultilineMethodCallBraceLayout:
+  EnforcedStyle: new_line
+
+Layout/FirstHashElementLineBreak:
+  Enabled: true
+
+Layout/FirstArrayElementLineBreak:
+  Enabled: true
+
+Layout/FirstMethodArgumentLineBreak:
+  Enabled: true
+
+Lint:
+  Enabled: false
+
+Naming:
+  Enabled: false
+
+Naming/FileName:
+  Enabled: true
+  Exclude:
+    - "spec/**/*"
+    - "bin/**/*"
+    - "features/**/*_steps.rb"
+    - ".simplecov"
+  ExpectMatchingDefinition: true
+  CheckDefinitionPathHierarchy: true
+  CheckDefinitionPathHierarchyRoots:
+    - lib
+
+Style:
+  Enabled: false
+
+Style/DisableCopsWithinSourceCodeDirective:
+  Enabled: true
+  Severity: error
+
+Style/ClassAndModuleChildren:
+  Enabled: true
+  EnforcedStyle: nested
+
+Bundler:
+  Enabled: false
+
+Gemspec:
+  Enabled: false
+
+Security:
+  Enabled: false

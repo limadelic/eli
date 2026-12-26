@@ -27,6 +27,14 @@ Feature: PR
         pr/size wip has 5050 lines and no done
         """
 
+    @repo:sol
+    Scenario: a tag named main is not the base, the branch main is
+      * > eli pr
+        """
+        pr/size wip has 101 files and no done
+        pr/size wip has 5050 lines and no done
+        """
+
     @repo:bigdone
     Scenario: a done over the max is reported
       * > eli pr

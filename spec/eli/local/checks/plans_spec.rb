@@ -1,357 +1,191 @@
-require 'tmpdir'
-
 RSpec.describe Eli::Local::Checks::Plans do
-  def hits(text, file = 'CLAUDE.local.moon.md')
-    Eli::Local::Scan.new(text, file:).hits.map(&:text)
+  subject(:texts) do
+    described_class.new(nil, kind, file).hits(rows).map(&:text)
   end
 
-  it 'keeps the slash of a path that names a folder' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('plans')
-        Dir.mkdir('plans/moon')
-        File.write('plans/moon/ok.md', '')
+  let(:kind) { 'fork' }
+  let(:file) { '/mars/CLAUDE.local.moon.md' }
+  let(:riley) { Object.new }
+  let(:plans) { Object.new }
+  let(:rows) { [riley, plans] }
+  let(:owner) { '## Riley' }
+  let(:riley_text) { '- ship: it' }
+  let(:plan) { "- cut: #{rest}" }
+  let(:rest) { raw }
+  let(:raw) { 'plans/moon/cut.md' }
+  let(:clean_to) { raw }
+  let(:full) { '/mars/plans/moon/cut.md' }
+  let(:there) { true }
+  let(:want) { [] }
 
-        expect(hits("## Riley\n## Plans\n- d: plans/moon/\n"))
-          .to eq(['d has no file plans/moon/'])
+  before do
+    stub(riley).owner { owner }
+    stub(riley).text { riley_text }
+    stub(riley).line { 2 }
+    stub(plans).owner { '## Plans' }
+    stub(plans).text { plan }
+    stub(plans).line { 4 }
+    stub(Eli::Disk).expand('~') { '/home' }
+    stub(Eli::Disk).clean(raw) { clean_to }
+    stub(Eli::Disk).file?(full) { there }
+  end
+
+  context 'when the file is not a fork' do
+    let(:kind) { 'core' }
+
+    it 'gives no fault outside a fork' do
+      expect(texts).to eq([])
+    end
+  end
+
+  context 'when a riley key has no plan' do
+    let(:riley_text) { '- ship: [cut] now' }
+    let(:plan) { '' }
+
+    it 'flags the key with no plan' do
+      expect(texts).to eq(['[cut] has no plan'])
+    end
+  end
+
+  context 'when a riley key has a plan' do
+    let(:riley_text) { '- "Cut [cut]."' }
+
+    it 'leaves a mark with a plan file' do
+      expect(texts).to eq([])
+    end
+  end
+
+  context 'when a todo row has a checkbox' do
+    let(:owner) { '## Todo' }
+    let(:riley_text) { '- [x] ship: it' }
+    let(:plan) { '' }
+
+    it 'leaves a checkbox in the todo' do
+      expect(texts).to eq([])
+    end
+  end
+
+  context 'when a todo row has a link' do
+    let(:owner) { '## Todo' }
+    let(:riley_text) { '- read: [cut](https://x.y/cut)' }
+    let(:plan) { '' }
+
+    it 'leaves a link in the todo' do
+      expect(texts).to eq([])
+    end
+  end
+
+  context 'when the local is in a folder of the home' do
+    let(:file) { '/home/mars/CLAUDE.local.moon.md' }
+    let(:raw) { '~/mars/plans/moon/cut.md' }
+    let(:full) { '/home/mars/plans/moon/cut.md' }
+
+    it 'reads a ~/ plan path from the home' do
+      expect(texts).to eq([])
+    end
+  end
+
+  context 'when the fork name has dots' do
+    let(:file) { '/mars/CLAUDE.local.a.b.md' }
+    let(:raw) { 'plans/a.b/cut.md' }
+    let(:full) { '/mars/plans/a.b/cut.md' }
+
+    it 'keeps the plans folder of a dotted fork name' do
+      expect(texts).to eq([])
+    end
+  end
+
+  context 'when a plan is only in the folder where you stand' do
+    let(:there) { false }
+    let(:want) { ['cut has no file plans/moon/cut.md'] }
+
+    before { stub(Eli::Disk).file?(raw) { true } }
+
+    it 'gives the exact fault' do
+      expect(texts).to eq(want)
+    end
+  end
+
+  table = {
+    'keeps the slash of a folder' => {
+      raw: 'plans/moon/', clean_to: 'plans/moon', full: '/mars/plans/moon/',
+      there: false, want: ['cut has no file plans/moon/']
+    },
+    'keeps the slash of a file' => {
+      raw: 'plans/moon/ok.md/', clean_to: 'plans/moon/ok.md',
+      full: '/mars/plans/moon/ok.md/', there: false,
+      want: ['cut has no file plans/moon/ok.md/']
+    },
+    'flags a path that climbs out' => {
+      raw: 'plans/moon/../sol/cut.md', clean_to: 'plans/sol/cut.md',
+      full: '/mars/plans/sol/cut.md', want: ['cut is not in plans/moon/']
+    },
+    'flags a relative path out to a file' => {
+      raw: 'plans/moon/../../x.md', clean_to: 'x.md', full: '/mars/x.md',
+      want: ['cut is not in plans/moon/']
+    },
+    'flags a full path out to a file' => {
+      raw: '/mars/plans/moon/../../x.md', clean_to: '/x.md', full: '/x.md',
+      want: ['cut is not in plans/moon/']
+    },
+    'flags a ~/ path out to a file' => {
+      raw: '~/mars/plans/moon/../../x.md', clean_to: '~/mars/x.md',
+      full: '/home/mars/x.md', want: ['cut is not in plans/moon/']
+    },
+    'flags a home plan in another folder' => {
+      raw: '~/other/cut.md', full: '/home/other/cut.md',
+      want: ['cut is not in plans/moon/']
+    },
+    'flags a home path out of home plans' => {
+      raw: '~/.claude/plans/../x.md', clean_to: '~/.claude/x.md',
+      full: '/home/.claude/x.md', want: ['cut is not in plans/moon/']
+    },
+    'keeps a .. that stays in the folder' => {
+      raw: 'plans/moon/a/../cut.md', clean_to: 'plans/moon/cut.md'
+    },
+    'reads a home plan in the home plans' => {
+      raw: '~/.claude/plans/cut.md', full: '/home/.claude/plans/cut.md'
+    },
+    'reads a full plan path as it is' => {
+      raw: '/mars/plans/moon/cut.md'
+    },
+    'reads the path after a comma' => {
+      rest: 'what it is, plans/moon/cut.md', clean_to: 'plans/moon/cut.md'
+    },
+    'reads the path after the last comma' => {
+      rest: 'a, b, plans/moon/cut.md', clean_to: 'plans/moon/cut.md'
+    },
+    'reads a plan row with no comma' => {},
+    'reads a path with a space after the comma' => {
+      rest: 'what it is, plans/moon/my cut.md', raw: 'plans/moon/my cut.md',
+      clean_to: 'plans/moon/my cut.md', full: '/mars/plans/moon/my cut.md'
+    },
+    'flags a plan missing beside the local' => {
+      there: false, want: ['cut has no file plans/moon/cut.md']
+    },
+    'flags a home plan with no file' => {
+      raw: '~/.claude/plans/gone.md', full: '/home/.claude/plans/gone.md',
+      there: false, want: ['cut has no file ~/.claude/plans/gone.md']
+    },
+    'names the path after a comma when missing' => {
+      rest: 'what it is, plans/moon/gone.md', raw: 'plans/moon/gone.md',
+      clean_to: 'plans/moon/gone.md',
+      full: '/mars/plans/moon/gone.md', there: false,
+      want: ['cut has no file plans/moon/gone.md']
+    },
+    'gives a fault for a null byte' => {
+      raw: "plans/moon/a\0b.md", full: "/mars/plans/moon/a\0b.md",
+      there: false, want: ["cut has no file plans/moon/a\0b.md"]
+    }
+  }
+
+  table.each do |name, row|
+    context name do
+      row.each { |key, value| let(key) { value } }
+
+      it 'gives the exact fault or none' do
+        expect(texts).to eq(want)
       end
     end
-  end
-
-  it 'keeps the slash of a path to a file' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('plans')
-        Dir.mkdir('plans/moon')
-        File.write('plans/moon/ok.md', '')
-
-        expect(hits("## Riley\n## Plans\n- a: plans/moon/ok.md/\n"))
-          .to eq(['a has no file plans/moon/ok.md/'])
-      end
-    end
-  end
-
-  it 'flags a plan path that climbs out of the plans folder' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('plans')
-        Dir.mkdir('plans/sol')
-        File.write('plans/sol/cut.md', '')
-
-        text = "## Riley\n## Plans\n- cut: plans/moon/../sol/cut.md\n"
-        expect(hits(text)).to eq(['cut is not in plans/moon/'])
-      end
-    end
-  end
-
-  it 'flags a relative plan path that leaves the folder to a file' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('plans')
-        Dir.mkdir('plans/moon')
-        File.write('x.md', '')
-
-        text = "## Riley\n## Plans\n- cut: plans/moon/../../x.md\n"
-        expect(hits(text)).to eq(['cut is not in plans/moon/'])
-      end
-    end
-  end
-
-  it 'flags a full plan path that leaves the folder to a file' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir("#{dir}/plans")
-      Dir.mkdir("#{dir}/plans/moon")
-      File.write("#{dir}/x.md", '')
-
-      text = "## Riley\n## Plans\n- cut: #{dir}/plans/moon/../../x.md\n"
-      expect(hits(text, "#{dir}/CLAUDE.local.moon.md"))
-        .to eq(['cut is not in plans/moon/'])
-    end
-  end
-
-  it 'flags a ~/ plan path that leaves the folder to a file' do
-    Dir.mktmpdir do |home|
-      Dir.mkdir("#{home}/mars")
-      Dir.mkdir("#{home}/mars/plans")
-      Dir.mkdir("#{home}/mars/plans/moon")
-      File.write("#{home}/mars/x.md", '')
-
-      with_home(home) do
-        text = "## Riley\n## Plans\n- cut: ~/mars/plans/moon/../../x.md\n"
-        expect(hits(text, "#{home}/mars/CLAUDE.local.moon.md"))
-          .to eq(['cut is not in plans/moon/'])
-      end
-    end
-  end
-
-  it 'leaves a plan path with a .. that stays in the folder' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('plans')
-        Dir.mkdir('plans/moon')
-        File.write('plans/moon/cut.md', '')
-
-        text = "## Riley\n## Plans\n- cut: plans/moon/a/../cut.md\n"
-        expect(hits(text)).to eq([])
-      end
-    end
-  end
-
-  it 'flags a plan path the file system cannot stat' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        name = "#{'a' * 300}.md"
-
-        text = "## Riley\n## Plans\n- d: plans/moon/#{name}\n"
-        expect(hits(text))
-          .to eq(
-            ['over 200 characters, cut 117', "d has no file plans/moon/#{name}"]
-          )
-      end
-    end
-  end
-
-  it 'gives a fault for a plan path with a null byte' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('plans')
-        Dir.mkdir('plans/moon')
-
-        text = "## Riley\n## Plans\n- d: plans/moon/a\0b.md\n"
-        expect(hits(text)).to eq(["d has no file plans/moon/a\0b.md"])
-      end
-    end
-  end
-
-  it 'keeps the plans folder of a dotted fork name' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('plans')
-        Dir.mkdir('plans/a.b')
-        File.write('plans/a.b/cut.md', '')
-
-        text = "## Riley\n## Plans\n- cut: plans/a.b/cut.md\n"
-        expect(hits(text, 'CLAUDE.local.a.b.md')).to eq([])
-      end
-    end
-  end
-
-  it 'leaves a mark with a plan file' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('plans')
-        Dir.mkdir('plans/moon')
-        File.write('plans/moon/cut.md', '')
-
-        text = "## Riley\n- \"Cut [cut].\"\n## Plans\n- cut: plans/moon/cut.md"
-        expect(hits("#{text}\n")).to eq([])
-      end
-    end
-  end
-
-  it 'leaves a checkbox in the todo' do
-    expect(hits("## Riley\n## Todo\n- [x] ship: it\n")).to eq([])
-  end
-
-  it 'leaves a link in the todo' do
-    text = "## Riley\n## Todo\n- read: [cut](https://x.y/cut)\n"
-    expect(hits(text)).to eq([])
-  end
-
-  it 'reads a plan beside the local from another folder' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('mars')
-        Dir.mkdir('mars/plans')
-        Dir.mkdir('mars/plans/moon')
-        File.write('mars/plans/moon/cut.md', '')
-
-        text = "## Riley\n## Plans\n- cut: plans/moon/cut.md\n"
-        expect(hits(text, 'mars/CLAUDE.local.moon.md')).to eq([])
-      end
-    end
-  end
-
-  it 'flags a plan that is missing beside the local' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('mars')
-
-        text = "## Riley\n## Plans\n- cut: plans/moon/cut.md\n"
-        expect(hits(text, 'mars/CLAUDE.local.moon.md'))
-          .to eq(['cut has no file plans/moon/cut.md'])
-      end
-    end
-  end
-
-  it 'reads a home plan in the home plans folder' do
-    Dir.mktmpdir do |home|
-      Dir.mkdir("#{home}/.claude")
-      Dir.mkdir("#{home}/.claude/plans")
-      File.write("#{home}/.claude/plans/cut.md", '')
-      Dir.mkdir("#{home}/mars")
-
-      with_home(home) do
-        text = "## Riley\n## Plans\n- cut: ~/.claude/plans/cut.md\n"
-        expect(hits(text, "#{home}/mars/CLAUDE.local.moon.md")).to eq([])
-      end
-    end
-  end
-
-  it 'flags a home plan with no file' do
-    Dir.mktmpdir do |home|
-      Dir.mkdir("#{home}/.claude")
-      Dir.mkdir("#{home}/.claude/plans")
-      Dir.mkdir("#{home}/mars")
-
-      with_home(home) do
-        text = "## Riley\n## Plans\n- cut: ~/.claude/plans/gone.md\n"
-        expect(hits(text, "#{home}/mars/CLAUDE.local.moon.md"))
-          .to eq(['cut has no file ~/.claude/plans/gone.md'])
-      end
-    end
-  end
-
-  it 'flags a plan in another folder of the home' do
-    Dir.mktmpdir do |home|
-      Dir.mkdir("#{home}/other")
-      File.write("#{home}/other/cut.md", '')
-      Dir.mkdir("#{home}/mars")
-
-      with_home(home) do
-        text = "## Riley\n## Plans\n- cut: ~/other/cut.md\n"
-        expect(hits(text, "#{home}/mars/CLAUDE.local.moon.md"))
-          .to eq(['cut is not in plans/moon/'])
-      end
-    end
-  end
-
-  it 'flags a home plan path that climbs out of the home plans folder' do
-    Dir.mktmpdir do |home|
-      Dir.mkdir("#{home}/.claude")
-      Dir.mkdir("#{home}/.claude/plans")
-      File.write("#{home}/x.md", '')
-      Dir.mkdir("#{home}/mars")
-
-      with_home(home) do
-        text = "## Riley\n## Plans\n- cut: ~/.claude/plans/../x.md\n"
-        expect(hits(text, "#{home}/mars/CLAUDE.local.moon.md"))
-          .to eq(['cut is not in plans/moon/'])
-      end
-    end
-  end
-
-  it 'flags a plan that is only in the folder where the person stands' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('plans')
-        Dir.mkdir('plans/moon')
-        File.write('plans/moon/cut.md', '')
-        Dir.mkdir('mars')
-
-        text = "## Riley\n## Plans\n- cut: plans/moon/cut.md\n"
-        expect(hits(text, 'mars/CLAUDE.local.moon.md'))
-          .to eq(['cut has no file plans/moon/cut.md'])
-      end
-    end
-  end
-
-  it 'reads a ~/ plan path from the home' do
-    Dir.mktmpdir do |home|
-      Dir.mkdir("#{home}/mars")
-      Dir.mkdir("#{home}/mars/plans")
-      Dir.mkdir("#{home}/mars/plans/moon")
-      File.write("#{home}/mars/plans/moon/cut.md", '')
-
-      with_home(home) do
-        text = "## Riley\n## Plans\n- cut: ~/mars/plans/moon/cut.md\n"
-        expect(hits(text, "#{home}/mars/CLAUDE.local.moon.md")).to eq([])
-      end
-    end
-  end
-
-  it 'reads a full plan path as it is' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir("#{dir}/mars")
-      Dir.mkdir("#{dir}/mars/plans")
-      Dir.mkdir("#{dir}/mars/plans/moon")
-      File.write("#{dir}/mars/plans/moon/cut.md", '')
-
-      text = "## Riley\n## Plans\n- cut: #{dir}/mars/plans/moon/cut.md\n"
-      expect(hits(text, "#{dir}/mars/CLAUDE.local.moon.md")).to eq([])
-    end
-  end
-
-  it 'reads the path after the comma of a plan row' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('plans')
-        Dir.mkdir('plans/moon')
-        File.write('plans/moon/cut.md', '')
-
-        text = "## Riley\n## Plans\n- cut: what it is, plans/moon/cut.md\n"
-        expect(hits(text)).to eq([])
-      end
-    end
-  end
-
-  it 'reads the path after the last comma of a plan row' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('plans')
-        Dir.mkdir('plans/moon')
-        File.write('plans/moon/cut.md', '')
-
-        text = "## Riley\n## Plans\n- cut: a, b, plans/moon/cut.md\n"
-        expect(hits(text)).to eq([])
-      end
-    end
-  end
-
-  it 'reads a plan row with no comma as before' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('plans')
-        Dir.mkdir('plans/moon')
-        File.write('plans/moon/cut.md', '')
-
-        text = "## Riley\n## Plans\n- cut: plans/moon/cut.md\n"
-        expect(hits(text)).to eq([])
-      end
-    end
-  end
-
-  it 'names the path after the comma when that file is missing' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('plans')
-        Dir.mkdir('plans/moon')
-
-        text = "## Riley\n## Plans\n- cut: what it is, plans/moon/gone.md\n"
-        expect(hits(text))
-          .to eq(['cut has no file plans/moon/gone.md'])
-      end
-    end
-  end
-
-  it 'reads a path with a space after the comma' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        Dir.mkdir('plans')
-        Dir.mkdir('plans/moon')
-        File.write('plans/moon/my cut.md', '')
-
-        text = "## Riley\n## Plans\n- cut: what it is, plans/moon/my cut.md\n"
-        expect(hits(text)).to eq([])
-      end
-    end
-  end
-
-  def with_home(home)
-    was = ENV.fetch('HOME', nil)
-    ENV['HOME'] = home
-    yield
-  ensure
-    ENV['HOME'] = was
   end
 end

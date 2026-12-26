@@ -20,6 +20,14 @@ RSpec.describe Eli::Settings::Keys do
     expect(described_class.valid?(:map, nil)).to be true
   end
 
+  it 'takes a name list of strings' do
+    expect(described_class.valid?(:names, ['sol'])).to be true
+  end
+
+  it 'takes a map of settings' do
+    expect(described_class.valid?(:map, { 'lines' => 1 })).to be true
+  end
+
   it 'takes a limit only as a whole number from 0 up' do
     values = [0, 1, 2.5, -1]
     expect(values.map { |value| described_class.valid?(:number, value) })

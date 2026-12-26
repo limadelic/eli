@@ -1,0 +1,47 @@
+RSpec.describe Eli::Agent::Chars do
+  subject(:faults) do
+    described_class.new(body, max).faults.map do |fault|
+      [fault.line, fault.region, fault.text]
+    end
+  end
+
+  let(:body) { Object.new }
+  let(:step) { Object.new }
+  let(:max) { 9 }
+
+  before do
+    stub(body).steps { [step] }
+    stub(step).line { 6 }
+    stub(Eli::Local::Reader::Text).squeeze('mars  moon') { 'mars moon' }
+  end
+
+  context 'when the step is a table of mars and moon' do
+    before do
+      stub(Eli::Agent::Table).plain(step) { 'mars  moon' }
+    end
+
+    it 'gives no fault for a step within the limit' do
+      expect(faults).to eq([])
+    end
+
+    context 'when the step is over the limit' do
+      let(:max) { 8 }
+
+      it 'gives the line, region and count of the step' do
+        expect(faults).to eq([[6, nil, 'step 9 > 8, cut 1']])
+      end
+    end
+  end
+
+  context 'when the table text of the step is read' do
+    let(:max) { 8 }
+
+    before do
+      mock(Eli::Agent::Table).plain(step) { 'mars  moon' }.once
+    end
+
+    it 'reads it once' do
+      faults
+    end
+  end
+end

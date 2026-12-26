@@ -2,7 +2,7 @@ Feature: Shape
 
   Rule: a local has Riley, Todo and Rules, in that order
 
-    @local:badsections
+    @local:shape/badsections
     Scenario: an unknown section and a section out of order are reported
       * > cat CLAUDE.local.md
         """
@@ -24,7 +24,7 @@ Feature: Shape
         $HOME/.claude/skills/CLAUDE.local.md:9 local/shape "## Riley" must be before "## Rules"
         """
 
-    @local:cards
+    @local:shape/cards
     Scenario: plans and cards are sections, an unknown one is reported
       * > cat CLAUDE.local.md
         """
@@ -49,7 +49,7 @@ Feature: Shape
         $HOME/.claude/skills/CLAUDE.local.md:13 local/shape "## Zebra" is not a section, use "## Locals", "## Riley", "## Todo", "## Plans", "## Cards" or "## Rules"
         """
 
-    @local:crlf
+    @local:shape/crlf
     Scenario: a local with Windows line ends is checked
       * > cat CLAUDE.local.md
         """

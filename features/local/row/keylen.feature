@@ -2,7 +2,7 @@ Feature: Keylen
 
   Rule: a key is short
 
-    @local:longkey
+    @local:rows/longkey
     Scenario: a long key is reported
       * > cat CLAUDE.local.md
         """

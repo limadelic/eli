@@ -71,4 +71,14 @@ RSpec.describe Eli::Local::Checks::Nodate do
     expect(hits("## Rules\n\n- Dec 21 2025: the human said keep\n"))
       .to eq([[3, 'local/nodate', 'key has a date, use "- <key>: <words>"']])
   end
+
+  let(:iso) { "## Rules\n- mars: 2026-12-24\n" }
+
+  it 'flags an iso date in the words at its line' do
+    expect(hits(iso)).to eq([[2, 'local/nodate', 'has a date, cut it']])
+  end
+
+  it 'leaves a nested row out of the rules' do
+    expect(hits("## Rules\n- mars: main lane\n  - sol: on 12 dec\n")).to eq([])
+  end
 end

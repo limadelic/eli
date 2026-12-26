@@ -47,4 +47,57 @@ RSpec.describe Eli::Local::Checks::Swear do
     expect(hits("## Rules\n- moon: the wind\n    pingas today\n"))
       .to eq([[2, 'local/swear', 'has a swear word, cut it']])
   end
+
+  context 'with no swears in the rules' do
+    let(:rules) { Object.new }
+    let(:row) { Object.new }
+
+    before do
+      stub(rules).swears { [] }
+      stub(row).ruled? { true }
+      stub(row).owner { '## Rules' }
+    end
+
+    it 'leaves a ruling with a swear word' do
+      expect(described_class.new(rules).hits([row])).to eq([])
+    end
+  end
+
+  it 'leaves a nested row out of the rules' do
+    expect(hits("## Rules\n- mars: main lane\n  - sol: shit\n")).to eq([])
+  end
+
+  context 'with a swear word of the rules' do
+    let(:rules) { Object.new }
+    let(:row) { Object.new }
+
+    before do
+      stub(rules).swears { %w[moon] }
+      stub(row).ruled? { true }
+      stub(row).owner { '## Rules' }
+      stub(row).whole { '- mars: moon' }
+      stub(row).line { 2 }
+    end
+
+    it 'flags the word at its line' do
+      expect(described_class.new(rules).hits([row]).map(&:line)).to eq([2])
+    end
+  end
+
+  context 'with a swear word in capitals in the rules' do
+    let(:rules) { Object.new }
+    let(:row) { Object.new }
+
+    before do
+      stub(rules).swears { %w[FUCK] }
+      stub(row).ruled? { true }
+      stub(row).owner { '## Rules' }
+      stub(row).whole { '- mars: fuck' }
+      stub(row).line { 2 }
+    end
+
+    it 'flags the lowercase text at its line' do
+      expect(described_class.new(rules).hits([row]).map(&:line)).to eq([2])
+    end
+  end
 end

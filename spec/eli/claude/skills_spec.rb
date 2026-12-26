@@ -3,276 +3,205 @@ require 'tmpdir'
 require_relative '../../spec_helper'
 
 RSpec.describe Eli::CLI do
-  def skill(dir, name, *lines)
-    path = File.join(dir, name, 'SKILL.md')
+  include Capture
+
+  around do |example|
+    Dir.mktmpdir { |tmp| Dir.chdir(File.realpath(tmp)) { example.run } }
+  end
+
+  def dir = Dir.pwd
+
+  def run(args) = run_in(dir, args)
+
+  def put(path, text)
     FileUtils.mkdir_p(File.dirname(path))
-    File.write(path, "---\n#{lines.join("\n")}\n---\n")
+    File.write(path, text)
   end
 
-  def check(dir, args)
-    Dir.chdir(dir) { described_class.new(args).run }
+  def skill(name, body = '')
+    text = "---\nname: #{name}\ndescription: Fixture.\n---\n#{body}"
+    put("#{name}/SKILL.md", text)
   end
 
-  it 'prints each fault sorted by path and checks past a broken file' do
-    Dir.mktmpdir do |dir|
-      skill(dir, 'mars', 'name: [mars', 'description: Fixture.')
-      skill(dir, 'moon', 'description: Fixture.')
-      skill(dir, 'pluto', 'name: *mars', 'description: Fixture.')
-      expect { expect(check(dir, %w[pluto moon mars])).to eq(1) }
-        .to output(
-          "mars/SKILL.md:1 frontmatter does not parse\n" \
-          "moon/SKILL.md:1 name missing\n" \
-          "pluto/SKILL.md:1 frontmatter does not parse\n"
-        ).to_stdout
-    end
+  def nameless(name)
+    put("#{name}/SKILL.md", "---\ndescription: Fixture.\n---\n")
   end
 
-  it 'walks a folder for every kind of file it checks' do
-    Dir.mktmpdir do |dir|
-      skill(dir, 'mars/sub', 'description: Fixture.')
-      File.write(File.join(dir, 'mars', 'CLAUDE.md'), "* one\n")
-      expect { expect(check(dir, %w[mars])).to eq(1) }
-        .to output(
-          "mars/CLAUDE.md:1 bullet * must be -\n" \
-          "mars/sub/SKILL.md:1 name missing\n"
-        ).to_stdout
-    end
+  def row(file, line, text) = "#{file}:#{line} #{text}\n"
+
+  def miss(name) = row("#{name}/SKILL.md", 1, 'name missing')
+
+  it 'prints the faults of all files by path and exits 1' do
+    put('pluto/SKILL.md', "---\nname: [pluto\ndescription: Fixture.\n---\n")
+    nameless('mars')
+    faults = miss('mars') +
+      row('pluto/SKILL.md', 1, 'frontmatter does not parse')
+    expect(run(%w[pluto mars])).to eq([1, faults, ''])
+  end
+
+  it 'prints the frontmatter fault of a broken file' do
+    put('mars/SKILL.md', "---\nname: [mars\ndescription: Fixture.\n---\n")
+    expect(run(%w[mars]))
+      .to eq([1, row('mars/SKILL.md', 1, 'frontmatter does not parse'), ''])
+  end
+
+  it 'prints the frontmatter fault of an alias' do
+    put('pluto/SKILL.md', "---\nname: *mars\ndescription: Fixture.\n---\n")
+    expect(run(%w[pluto]))
+      .to eq([1, row('pluto/SKILL.md', 1, 'frontmatter does not parse'), ''])
+  end
+
+  it 'prints the name fault of a skill without a name' do
+    nameless('moon')
+    expect(run(%w[moon])).to eq([1, miss('moon'), ''])
+  end
+
+  it 'prints the faults sorted by path' do
+    %w[pluto moon mars].each { |name| nameless(name) }
+    rows = %w[mars moon pluto].map { |name| miss(name) }.join
+    expect(run(%w[pluto moon mars])).to eq([1, rows, ''])
+  end
+
+  it 'walks a folder and prints its faults' do
+    nameless('mars/sub')
+    put('mars/CLAUDE.md', "* one\n")
+    faults = row('mars/CLAUDE.md', 1, 'bullet * must be -') + miss('mars/sub')
+    expect(run(%w[mars])).to eq([1, faults, ''])
   end
 
   it 'reports a link to a file that is not there in a skill' do
-    Dir.mktmpdir do |dir|
-      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
-      File.write(
-        File.join(dir, 'mars', 'SKILL.md'),
-        "---\nname: mars\ndescription: Fixture.\n---\nSee [a](pluto.md).\n"
-      )
-      expect { expect(check(dir, %w[mars])).to eq(1) }
-        .to output("mars/SKILL.md:5 link pluto.md does not exist\n").to_stdout
-    end
+    skill('mars', "See [a](pluto.md).\n")
+    expect(run(%w[mars]))
+      .to eq([1, row('mars/SKILL.md', 5, 'link pluto.md does not exist'), ''])
   end
 
   it 'returns 0 for a skill whose link is there' do
-    Dir.mktmpdir do |dir|
-      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
-      File.write(File.join(dir, 'mars', 'notes.md'), '')
-      File.write(
-        File.join(dir, 'mars', 'SKILL.md'),
-        "---\nname: mars\ndescription: Fixture.\n---\nSee [a](notes.md).\n"
-      )
-      expect { expect(check(dir, %w[mars])).to eq(0) }
-        .to output('').to_stdout
-    end
+    put('mars/notes.md', '')
+    skill('mars', "See [a](notes.md).\n")
+    expect(run(%w[mars])).to eq([0, '', ''])
   end
 
   it 'reports a skill with more sections than the limit' do
-    Dir.mktmpdir do |dir|
-      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
-      File.write(
-        File.join(dir, 'mars', 'SKILL.md'),
-        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
-      )
-      expect { expect(check(dir, %w[mars])).to eq(1) }
-        .to output("mars/SKILL.md:12 sections 8 > 7\n").to_stdout
-    end
+    skill('mars', "## a\n" * 8)
+    expect(run(%w[mars]))
+      .to eq([1, row('mars/SKILL.md', 12, 'sections 8 > 7'), ''])
   end
 
   it 'takes the section limit from the config over the template' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, '.eli.yml'), "sections: 2\n")
-      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
-      File.write(
-        File.join(dir, 'mars', 'SKILL.md'),
-        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 3
-      )
-      expect { expect(check(dir, %w[mars])).to eq(1) }
-        .to output("mars/SKILL.md:7 sections 3 > 2\n").to_stdout
-    end
+    put('.eli.yml', "sections: 2\n")
+    skill('mars', "## a\n" * 3)
+    expect(run(%w[mars]))
+      .to eq([1, row('mars/SKILL.md', 7, 'sections 3 > 2'), ''])
   end
 
   it 'takes a whole float limit as its number' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, '.eli.yml'), "sections: 2.0\n")
-      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
-      File.write(
-        File.join(dir, 'mars', 'SKILL.md'),
-        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 3
-      )
-      expect { expect(check(dir, %w[mars])).to eq(1) }
-        .to output("mars/SKILL.md:7 sections 3 > 2\n").to_stdout
-    end
+    put('.eli.yml', "sections: 2.0\n")
+    skill('mars', "## a\n" * 3)
+    expect(run(%w[mars]))
+      .to eq([1, row('mars/SKILL.md', 7, 'sections 3 > 2'), ''])
   end
 
   it 'keeps the template limit for a key the config does not set' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, '.eli.yml'), "steps: 1\n")
-      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
-      File.write(
-        File.join(dir, 'mars', 'SKILL.md'),
-        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
-      )
-      expect { expect(check(dir, %w[mars])).to eq(1) }
-        .to output("mars/SKILL.md:12 sections 8 > 7\n").to_stdout
-    end
+    put('.eli.yml', "steps: 1\n")
+    skill('mars', "## a\n" * 8)
+    out = row('mars/SKILL.md', 12, 'sections 8 > 7')
+    expect(run(%w[mars])).to eq([1, out, ''])
   end
 
   it 'halts on a limit that is not a whole number' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, '.eli.yml'), "steps: 2.5\n")
-      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
-      File.write(
-        File.join(dir, 'mars', 'SKILL.md'),
-        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
-      )
-      expect { expect(check(dir, %w[mars])).to eq(2) }
-        .to output(".eli.yml steps: invalid value 2.5\n").to_stderr
-        .and output('').to_stdout
-    end
+    put('.eli.yml', "steps: 2.5\n")
+    skill('mars', "## a\n" * 8)
+    expect(run(%w[mars])).to eq([2, '', ".eli.yml steps: invalid value 2.5\n"])
   end
 
   it 'halts on a negative limit' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, '.eli.yml'), "steps: -1\n")
-      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
-      File.write(
-        File.join(dir, 'mars', 'SKILL.md'),
-        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
-      )
-      expect { expect(check(dir, %w[mars])).to eq(2) }
-        .to output(".eli.yml steps: invalid value -1\n").to_stderr
-        .and output('').to_stdout
-    end
+    put('.eli.yml', "steps: -1\n")
+    skill('mars', "## a\n" * 8)
+    expect(run(%w[mars])).to eq([2, '', ".eli.yml steps: invalid value -1\n"])
   end
 
   it 'takes 0 as a limit' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, '.eli.yml'), "sections: 0\n")
-      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
-      File.write(
-        File.join(dir, 'mars', 'SKILL.md'),
-        "---\nname: mars\ndescription: Fixture.\n---\n## a\n"
-      )
-      expect { expect(check(dir, %w[mars])).to eq(1) }
-        .to output("mars/SKILL.md:5 sections 1 > 0\n").to_stdout
-    end
+    put('.eli.yml', "sections: 0\n")
+    skill('mars', "## a\n")
+    out = row('mars/SKILL.md', 5, 'sections 1 > 0')
+    expect(run(%w[mars])).to eq([1, out, ''])
   end
 
   it 'halts on a config that does not parse and lints nothing' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, '.eli.yml'), "a: [unclosed\n")
-      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
-      File.write(
-        File.join(dir, 'mars', 'SKILL.md'),
-        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
-      )
-      expect { expect(check(dir, %w[mars])).to eq(2) }
-        .to output(".eli.yml does not parse\n").to_stderr
-        .and output('').to_stdout
-    end
+    put('.eli.yml', "a: [unclosed\n")
+    skill('mars', "## a\n" * 8)
+    expect(run(%w[mars])).to eq([2, '', ".eli.yml does not parse\n"])
   end
 
   it 'halts on a config key written two times' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, '.eli.yml'), "sections: 2\nsections: 3\n")
-      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
-      File.write(
-        File.join(dir, 'mars', 'SKILL.md'),
-        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
-      )
-      expect { expect(check(dir, %w[mars])).to eq(2) }
-        .to output(".eli.yml does not parse\n").to_stderr
-        .and output('').to_stdout
-    end
+    put('.eli.yml', "sections: 2\nsections: 3\n")
+    skill('mars', "## a\n" * 8)
+    expect(run(%w[mars])).to eq([2, '', ".eli.yml does not parse\n"])
   end
 
   it 'reports a skill name written two times as a broken frontmatter' do
-    Dir.mktmpdir do |dir|
-      skill(dir, 'mars', 'name: mars', 'name: mars', 'description: Fixture.')
-      expect { expect(check(dir, %w[mars])).to eq(1) }
-        .to output("mars/SKILL.md:1 frontmatter does not parse\n").to_stdout
-    end
+    text = "---\nname: mars\nname: mars\ndescription: Fixture.\n---\n"
+    put('mars/SKILL.md', text)
+    expect(run(%w[mars]))
+      .to eq([1, row('mars/SKILL.md', 1, 'frontmatter does not parse'), ''])
   end
 
   it 'halts on a bad value, prints it and lints nothing' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, '.eli.yml'), "sections: of\n")
-      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
-      File.write(
-        File.join(dir, 'mars', 'SKILL.md'),
-        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
-      )
-      expect { expect(check(dir, %w[mars])).to eq(2) }
-        .to output(%(.eli.yml sections: invalid value "of"\n)).to_stderr
-        .and output('').to_stdout
-    end
+    put('.eli.yml', "sections: of\n")
+    skill('mars', "## a\n" * 8)
+    expect(run(%w[mars]))
+      .to eq([2, '', %(.eli.yml sections: invalid value "of"\n)])
   end
 
   it 'lints a skill and exits 2 for an unknown key' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, '.eli.yml'), "width: 80\n")
-      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
-      File.write(
-        File.join(dir, 'mars', 'SKILL.md'),
-        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
-      )
-      expect { expect(check(dir, %w[mars])).to eq(2) }
-        .to output("mars/SKILL.md:12 sections 8 > 7\n").to_stdout
-        .and output(".eli.yml unknown rule width\n").to_stderr
-    end
+    put('.eli.yml', "width: 80\n")
+    skill('mars', "## a\n" * 8)
+    out = row('mars/SKILL.md', 12, 'sections 8 > 7')
+    expect(run(%w[mars])).to eq([2, out, ".eli.yml unknown rule width\n"])
   end
 
   describe 'the default limits' do
-    include Capture
-
-    def lint_body(body)
-      Dir.mktmpdir do |dir|
-        skill(dir, 'mars', 'name: mars', 'description: Fixture.')
-        File.write(
-          File.join(dir, 'mars', 'SKILL.md'),
-          "---\nname: mars\ndescription: Fixture.\n---\n#{body}"
-        )
-        run_in(dir, %w[mars])
-      end
-    end
-
     it 'gives no fault for 7 sections' do
-      expect(lint_body("## a\n" * 7)).to eq([0, '', ''])
+      skill('mars', "## a\n" * 7)
+      expect(run(%w[mars])).to eq([0, '', ''])
     end
 
     it 'gives no fault for 7 steps' do
-      expect(lint_body("## a\n" + "One.\n\n" * 7)).to eq([0, '', ''])
+      skill('mars', "## a\n" + "One.\n\n" * 7)
+      expect(run(%w[mars])).to eq([0, '', ''])
     end
 
     it 'reports 8 steps past the limit of 7' do
-      expect(lint_body("## a\n" + "One.\n\n" * 8))
-        .to eq(
-          [1, "mars/SKILL.md:20 steps 8 > 7, cut 1 or split the section\n", '']
-        )
+      skill('mars', "## a\n" + "One.\n\n" * 8)
+      out = row('mars/SKILL.md', 20, 'steps 8 > 7, cut 1 or split the section')
+      expect(run(%w[mars])).to eq([1, out, ''])
     end
 
     it 'gives no fault for a step of 255 characters' do
-      expect(lint_body("## a\n#{'a' * 255}\n")).to eq([0, '', ''])
+      skill('mars', "## a\n#{'a' * 255}\n")
+      expect(run(%w[mars])).to eq([0, '', ''])
     end
 
     it 'reports a step of 256 characters' do
-      expect(lint_body("## a\n#{'a' * 256}\n"))
-        .to eq([1, "mars/SKILL.md:6 step 256 > 255, cut 1\n", ''])
+      skill('mars', "## a\n#{'a' * 256}\n")
+      out = row('mars/SKILL.md', 6, 'step 256 > 255, cut 1')
+      expect(run(%w[mars])).to eq([1, out, ''])
     end
 
     it 'gives no fault for a dash bullet' do
-      expect(lint_body("## a\n- one\n")).to eq([0, '', ''])
+      skill('mars', "## a\n- one\n")
+      expect(run(%w[mars])).to eq([0, '', ''])
     end
 
     it 'reports a star bullet with the dash limit' do
-      expect(lint_body("## a\n* one\n"))
-        .to eq([1, "mars/SKILL.md:6 bullet * must be -\n", ''])
+      skill('mars', "## a\n* one\n")
+      out = row('mars/SKILL.md', 6, 'bullet * must be -')
+      expect(run(%w[mars])).to eq([1, out, ''])
     end
   end
 
   it 'returns 0 for a clean skill' do
-    Dir.mktmpdir do |dir|
-      skill(dir, 'moon', 'name: moon', 'description: Fixture.')
-      expect { expect(check(dir, %w[moon])).to eq(0) }
-        .to output('').to_stdout
-    end
+    skill('moon')
+    expect(run(%w[moon])).to eq([0, '', ''])
   end
 end

@@ -37,8 +37,32 @@ RSpec.describe Eli::Local::Checks::Cap do
     expect(hits("#{rows('## Todo', 10)}* mars: moon\n")).to eq([])
   end
 
+  it 'flags the eleventh keyed todo' do
+    expect(hits(rows('## Todo', 11)))
+      .to eq([[12, 'local/cap', 'over 10 todos']])
+  end
+
   it 'counts a bare dash row in the todos' do
     expect(hits("#{rows('## Todo', 10)}-\n"))
       .to eq([[12, 'local/cap', 'over 10 todos']])
+  end
+
+  it 'leaves ten todos' do
+    expect(hits(rows('## Todo', 10))).to eq([])
+  end
+
+  it 'leaves eleven rows in riley' do
+    expect(hits(rows('## Riley', 11))).to eq([])
+  end
+
+  context 'with a section that has no max' do
+    let(:rules) { Object.new }
+    let(:todos) { Array.new(11) { Object.new } }
+
+    before { stub(rules).bulleted { { '## Todo' => { 'mark' => '-' } } } }
+
+    it 'leaves the todos of it' do
+      expect(described_class.new(rules).hits(todos)).to eq([])
+    end
   end
 end

@@ -2,7 +2,7 @@ Feature: Twice
 
   Rule: each section is used one time
 
-    @local:twice
+    @local:lines/twice
     Scenario: a second riley and a second rules are reported
       * > cat CLAUDE.local.md
         """

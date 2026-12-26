@@ -2,7 +2,7 @@ Feature: Locals
 
   Rule: a Locals row is a fork name and a path
 
-    @local:badlocals
+    @local:lines/badlocals
     Scenario: a Locals row that is not a name and a path is reported
       * > cat CLAUDE.local.md
         """

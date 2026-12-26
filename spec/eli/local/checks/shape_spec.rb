@@ -1,0 +1,183 @@
+require_relative '../../../support/headings'
+
+RSpec.describe Eli::Local::Checks::Shape do
+  include_context 'with headings'
+
+  fork = '"## Riley", "## Todo", "## Plans", "## Cards" or "## Rules"'
+  core = %("## Locals", #{fork})
+
+  let(:rules) { Object.new.tap { |found| stub(found).sections { sections } } }
+
+  let(:order) { [] }
+  let(:once) { [] }
+  let(:forked) { [] }
+
+  before do
+    %w[core fork].each { |kind| judges(kind, order:, once:, forked:) }
+  end
+
+  def judges(kind, order:, once:, forked:)
+    judge(Eli::Local::Checks::Order, [sections, kind], order)
+    judge(Eli::Local::Checks::Once, [sections, kind], once)
+    judge(Eli::Local::Checks::Fork, [sections], forked)
+  end
+
+  def judge(type, given, found)
+    pairs = Object.new
+    stub(pairs).pairs do |heads|
+      heads.all?(&:heading?) ? found : [[0, 'row']]
+    end
+    stub(type).new(*given) { pairs }
+  end
+
+  def hits(kind, list)
+    described_class.new(rules, kind).hits(list)
+      .map { |hit| [hit.line, hit.id, hit.text] }
+  end
+
+  def shown_hits(text, shown)
+    hits('core', [row(text, 1, shown:)])
+  end
+
+  {
+    'flags a heading that is not a section' => [
+      ['## Zebra'],
+      [[1, 'local/shape', %("## Zebra" is not a section, use #{core})]]
+    ],
+    'flags a single hash locals heading' => [
+      ['# Locals'],
+      [[1, 'local/shape', '"# Locals" is not a section, use "## Locals"']]
+    ],
+    'leaves a title above rules' => [['# Mars', '## Rules'], []],
+    'flags a title lower down' => [
+      ['some text', '# Moon', '## Rules', '- kld: say it'],
+      [[2, 'local/shape', %("# Moon" is not a section, use #{core})]]
+    ],
+    'flags a second title' => [
+      ['# mars', '# sol', '## Rules', '- kld: say it'],
+      [[2, 'local/shape', %("# sol" is not a section, use #{core})]]
+    ],
+    'flags a title after rules' => [
+      ['## Rules', '- kld: say it', '', '# sol'],
+      [[4, 'local/shape', %("# sol" is not a section, use #{core})]]
+    ],
+    'flags a row under no section once' => [
+      ['- mars: moon', '- sol: moon'],
+      [[1, 'local/shape', "row is under no section, use #{core}"]]
+    ],
+    'flags a row under a title' => [
+      ['# mars', '- sol: moon'],
+      [[2, 'local/shape', "row is under no section, use #{core}"]]
+    ],
+    'leaves rules with a row' => [['## Rules', '- kld: say it'], []],
+    'leaves all six sections in order' => [
+      ['## Locals', '## Riley', '## Todo', '## Plans', '## Cards', '## Rules'],
+      []
+    ],
+    'leaves riley, plans, cards and rules' => [
+      ['## Riley', '## Plans', '## Cards', '## Rules'],
+      []
+    ],
+    'leaves a title and blank lines above rules' => [
+      ['', '', '# Mars', '## Rules', '- kld: say it'],
+      []
+    ],
+    'leaves a title with all sections and rows' => [
+      [
+        '# mars', '', '## Locals', '- pluto: /x', '', '## Riley', '- "go"',
+        '', '## Rules', '- kld: say it'
+      ],
+      []
+    ],
+    'leaves an empty list' => [[], []],
+    'flags a hash locals above a real one' => [
+      ['# Locals', '- pluto: /x', '', '## Locals', '- nova: /x'],
+      [[1, 'local/shape', '"# Locals" is not a section, use "## Locals"']]
+    ]
+  }.each do |title, (texts, found)|
+    it(title) { expect(hits('core', rows(*texts))).to eq(found) }
+  end
+
+  {
+    'leaves an unknown heading in a fork' => [['## Zebra'], []],
+    'flags a row under no section in a fork' => [
+      ['- mars: moon'],
+      [[1, 'local/shape', "row is under no section, use #{fork}"]]
+    ],
+    'leaves riley, a row, plans, cards, todo and rules' => [
+      [
+        '## Riley', '- "go"', '', '## Plans', '## Cards', '## Todo',
+        '## Rules', '- kld: say it'
+      ],
+      []
+    ],
+    'leaves riley and plans' => [['## Riley', '## Plans'], []],
+    'leaves riley, plans, todo and rules' => [
+      ['## Riley', '## Plans', '## Todo', '## Rules'],
+      []
+    ],
+    'leaves riley, plans, cards, todo and rules' => [
+      ['## Riley', '## Plans', '## Cards', '## Todo', '## Rules'],
+      []
+    ],
+    'leaves riley, cards, todo and rules' => [
+      ['## Riley', '## Cards', '## Todo', '## Rules'],
+      []
+    ],
+    'leaves riley, todo and rules' => [['## Riley', '## Todo', '## Rules'], []],
+    'leaves a title, riley and a row' => [['# mars', '## Riley', '- "go"'], []]
+  }.each do |title, (texts, found)|
+    it(title) { expect(hits('fork', rows(*texts))).to eq(found) }
+  end
+
+  {
+    'shows a bare hash head' => [
+      '##', '##', %("##" is not a section, use #{core})
+    ],
+    'shows markup as written' => [
+      '##', '## *Todo*', %("## *Todo*" is not a section, use #{core})
+    ],
+    'shows a line break as a space' => [
+      "## To\u2028do", '## To do', %("## To do" is not a section, use #{core})
+    ]
+  }.each do |title, (text, shown, message)|
+    it(title) do
+      expect(shown_hits(text, shown)).to eq([[1, 'local/shape', message]])
+    end
+  end
+
+  context 'with an order pair' do
+    let(:order) { [[2, 'late']] }
+
+    it 'gives the order pair as a hit' do
+      expect(hits('core', rows('## Rules')))
+        .to eq([[2, 'local/shape', 'late']])
+    end
+  end
+
+  context 'with a once pair' do
+    let(:once) { [[2, 'late']] }
+
+    it 'gives the once pair as a hit' do
+      expect(hits('core', rows('## Rules')))
+        .to eq([[2, 'local/shape', 'late']])
+    end
+  end
+
+  context 'with a fork pair' do
+    let(:forked) { [[2, 'late']] }
+
+    it 'gives the fork pair as a hit' do
+      expect(hits('fork', rows('## Rules')))
+        .to eq([[2, 'local/shape', 'late']])
+    end
+  end
+
+  context 'with a fork pair in a core' do
+    let(:forked) { [[2, 'late']] }
+
+    it 'leaves the fork pair out of a core' do
+      expect(hits('core', rows('## Rules'))).to eq([])
+    end
+  end
+end

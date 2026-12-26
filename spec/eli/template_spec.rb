@@ -1,239 +1,340 @@
-require 'fileutils'
-require 'tmpdir'
-
 RSpec.describe Eli::Template do
-  describe '#limit' do
-    let(:dir) { Dir.mktmpdir }
-    let(:base) { { 'mark' => '-', 'max' => 7 } }
+  subject(:template) { described_class.new('moon') }
 
-    before do
-      File.write(File.join(dir, 'moon.yml'), <<~YAML)
-        file: ~/moon.md
-        bullets:
-          mark: "-"
-          max: 7
-        regions:
-          Mars:
-            required: true
-          Moon:
-            bullets:
-              max: 20
-          Sol:
-      YAML
-      stub_const('Eli::Template::DIR', dir)
-    end
+  let(:base) { { 'mark' => '-', 'max' => 7 } }
 
-    after { FileUtils.remove_entry(dir) }
+  let(:shape) do
+    {
+      'file' => :text,
+      'lines' => :number,
+      'links' => 'exist',
+      'branches' => :list,
+      'bullets' => { 'mark' => :text, 'max' => :number, 'chars' => :number },
+      'regions' => {
+        'Mars' => { 'required' => :bool },
+        'Moon' => { 'bullets' => { 'max' => :number } },
+        'Sol' => {}
+      }
+    }
+  end
 
-    def limit(name)
-      described_class.new('moon').limit(name, 'bullets', base)
-    end
+  let(:text) do
+    <<~YAML
+      file: ~/moon.md
+      bullets:
+        mark: "-"
+        max: 7
+      regions:
+        Mars:
+          required: true
+        Moon:
+          bullets:
+            max: 20
+        Sol:
+    YAML
+  end
 
-    it 'overrides a limit key by key for its region' do
-      expect(limit('Moon')).to eq('mark' => '-', 'max' => 20)
-    end
+  before do
+    stub(Eli::Utf8).read { text }
+    stub(Eli::Checks).keys { shape }
+  end
 
-    it 'matches a region name without case' do
-      expect(limit('MOON')).to eq('mark' => '-', 'max' => 20)
-    end
+  describe '.sections' do
+    let(:text) { "sections:\n  Mars:\n  Moon:\n  Sol:\n" }
 
-    it 'keeps the limits of the file for a region with no override' do
-      expect(limit('Mars')).to eq(base)
-      expect(limit('Sol')).to eq(base)
-    end
-
-    it 'keeps the limits of the file for a region with no name' do
-      expect(limit(nil)).to eq(base)
+    it 'gives the section names in order' do
+      expect(described_class.sections('moon')).to eq(%w[Mars Moon Sol])
     end
   end
 
-  it 'gives the file and the checks of a template' do
-    template = described_class.new('global')
+  describe '#file' do
+    it 'gives the file of the template' do
+      expect(template.file).to eq('~/moon.md')
+    end
+  end
 
-    expect(template.file).to eq('~/.claude/CLAUDE.md')
-    expect(template.checks)
-      .to include(
-        'lines' => 200,
-        'bullets' => { 'mark' => '-', 'max' => 7, 'chars' => 255 }
-      )
-    expect(template.checks).not_to have_key('regions')
+  describe '#checks' do
+    let(:text) { "file: ~/moon.md\nlines: 200\nbullets:\n  chars: 255\n" }
+
+    it 'gives the lines' do
+      expect(template.checks['lines']).to eq(200)
+    end
+
+    it 'gives the chars' do
+      expect(template.checks['bullets']).to eq('chars' => 255)
+    end
+
+    context 'with a region limit and no top bullets' do
+      let(:text) do
+        "file: ~/moon.md\nregions:\n  Moon:\n    bullets:\n      max: 2\n"
+      end
+
+      it 'gives the region its limit' do
+        expect(template.limit('Moon', 'bullets', template.checks['bullets']))
+          .to eq('max' => 2)
+      end
+    end
+  end
+
+  describe '#limit' do
+    subject(:limit) { template.limit(region, 'bullets', base) }
+
+    context 'with a region that overrides a key' do
+      let(:region) { 'Moon' }
+
+      it 'overrides a limit key for its region' do
+        expect(limit).to eq('mark' => '-', 'max' => 20)
+      end
+    end
+
+    context 'with a region name in other case' do
+      let(:region) { 'MOON' }
+
+      it 'matches a region name without case' do
+        expect(limit).to eq('mark' => '-', 'max' => 20)
+      end
+    end
+
+    context 'with a region with no override' do
+      let(:region) { 'Sol' }
+
+      it 'keeps the file limits for a region with no override' do
+        expect(limit).to eq(base)
+      end
+    end
+
+    context 'with another region with no override' do
+      let(:region) { 'Mars' }
+
+      it 'keeps the file limits for another region with no override' do
+        expect(limit).to eq(base)
+      end
+    end
+
+    context 'with no region name' do
+      let(:region) { nil }
+
+      it 'keeps the file limits for no region name' do
+        expect(limit).to eq(base)
+      end
+    end
   end
 
   describe 'a user section' do
-    def strict(section)
-      described_class.new('global', Eli::Checks, section).checks
+    subject(:section) { described_class.new('moon', Eli::Checks, user) }
+
+    context 'with one number' do
+      let(:user) { { 'bullets' => { 'max' => 9 } } }
+
+      it 'overrides one number' do
+        expect(section.checks['bullets']).to eq('mark' => '-', 'max' => 9)
+      end
     end
 
-    it 'overrides one number and keeps the other limits' do
-      expect(strict('bullets' => { 'max' => 9 })['bullets'])
-        .to eq('mark' => '-', 'max' => 9, 'chars' => 255)
+    context 'with a top limit and a region that has its own limit' do
+      subject(:limit) do
+        section.limit('Moon', 'bullets', section.checks['bullets'])
+      end
+
+      let(:text) do
+        "file: ~/moon.md\nbullets:\n  mark: \"-\"\n  max: 7\n" \
+          "regions:\n  Moon:\n    bullets:\n      max: 20\n"
+      end
+      let(:user) { { 'bullets' => { 'max' => 9 } } }
+
+      it 'drops the region limit for the user max' do
+        expect(limit).to eq('mark' => '-', 'max' => 9)
+      end
     end
 
-    it 'sets the regions with their own limits' do
-      regions = { 'Moon' => { 'bullets' => { 'max' => 2 } } }
-      expect(strict('regions' => regions)['regions'])
-        .to eq('Moon' => { 'bullets' => { 'max' => 2 } })
+    context 'with one number and the chars limit of the file' do
+      subject(:bullets) { section.checks['bullets'] }
+
+      let(:text) do
+        "file: ~/moon.md\nbullets:\n  mark: \"-\"\n  max: 7\n  chars: 255\n"
+      end
+      let(:user) { { 'bullets' => { 'max' => 9 } } }
+
+      it 'keeps the other limits' do
+        expect(bullets).to eq('mark' => '-', 'max' => 9, 'chars' => 255)
+      end
     end
 
-    it 'raises for a key that is not a limit' do
-      expect { strict('bullets' => { 'maxx' => 9 }) }
-        .to raise_error(Eli::Error, '.eli.yml global.bullets.maxx: unknown key')
+    context 'with regions' do
+      subject(:regions) { section.checks['regions'] }
+
+      let(:user) do
+        { 'regions' => { 'Moon' => { 'bullets' => { 'max' => 2 } } } }
+      end
+
+      it 'sets the regions' do
+        expect(regions).to eq('Moon' => { 'bullets' => { 'max' => 2 } })
+      end
     end
 
-    it 'raises for a file key' do
-      expect { strict('file' => '~/x.md') }
-        .to raise_error(Eli::Error, '.eli.yml global.file: unknown key')
+    context 'with a file key' do
+      let(:user) { { 'file' => '~/x.md' } }
+      let(:message) { '.eli.yml moon.file: unknown key' }
+
+      it 'raises' do
+        expect { section }.to raise_error(Eli::Error, message)
+      end
     end
 
-    it 'raises for a section that is not a map' do
-      expect { strict(5) }
-        .to raise_error(Eli::Error, '.eli.yml global: wants a map')
+    context 'with an open key' do
+      let(:user) { { 'open' => true } }
+      let(:message) { '.eli.yml moon.open: unknown key' }
+
+      it 'raises' do
+        expect { section }.to raise_error(Eli::Error, message)
+      end
     end
 
-    it 'raises for regions that is not a map' do
-      expect { strict('regions' => 5) }
-        .to raise_error(Eli::Error, '.eli.yml global.regions: wants a map')
+    context 'with a bullets key that is not a limit' do
+      let(:user) { { 'bullets' => { 'maxx' => 9 } } }
+      let(:message) { '.eli.yml moon.bullets.maxx: unknown key' }
+
+      it 'raises' do
+        expect { section }.to raise_error(Eli::Error, message)
+      end
     end
 
-    it 'raises for a limit that is not a number' do
-      expect { strict('bullets' => { 'max' => 'nine' }) }
-        .to raise_error(
-          Eli::Error, '.eli.yml global.bullets.max: wants a number'
-        )
+    context 'with a section that is not a map' do
+      let(:user) { 5 }
+      let(:message) { '.eli.yml moon: wants a map' }
+
+      it 'raises' do
+        expect { section }.to raise_error(Eli::Error, message)
+      end
+    end
+
+    context 'with regions that is not a map' do
+      let(:user) { { 'regions' => 5 } }
+      let(:message) { '.eli.yml moon.regions: wants a map' }
+
+      it 'raises' do
+        expect { section }.to raise_error(Eli::Error, message)
+      end
+    end
+
+    context 'with a limit that is not a number' do
+      let(:user) { { 'bullets' => { 'max' => 'nine' } } }
+      let(:message) { '.eli.yml moon.bullets.max: wants a number' }
+
+      it 'raises' do
+        expect { section }.to raise_error(Eli::Error, message)
+      end
     end
   end
 
-  it 'accepts both shipped templates' do
-    expect { described_class.new('global') }.not_to raise_error
-    expect { described_class.new('pr', Eli::Pr::Rules) }.not_to raise_error
+  describe 'an open template' do
+    context 'with regions' do
+      let(:text) { "open: true\nregions:\n  Moon:\n" }
+
+      it 'leaves the regions out of the checks' do
+        expect(template.checks).not_to have_key('regions')
+      end
+    end
+  end
+
+  describe 'good values' do
+    context 'with links that exist' do
+      let(:text) { "links: exist\n" }
+
+      it('accepts it') { expect { template }.not_to raise_error }
+    end
+
+    context 'with a list' do
+      let(:text) { "branches: [main]\n" }
+
+      it('accepts it') { expect { template }.not_to raise_error }
+    end
   end
 
   describe 'unknown keys' do
-    let(:dir) { Dir.mktmpdir }
+    {
+      "bulets: 1\n" => 'moon.yml bulets: unknown key',
+      "bullets:\n  maxx: 7\n" => 'moon.yml bullets.maxx: unknown key',
+      "regions:\n  Moon:\n    max: 20\n" =>
+        'moon.yml regions.Moon.max: unknown key',
+      "regions:\n  Moon:\n    bullets:\n      maxx: 20\n" =>
+        'moon.yml regions.Moon.bullets.maxx: unknown key'
+    }.each do |yaml, message|
+      context message do
+        let(:text) { yaml }
 
-    before { stub_const('Eli::Template::DIR', dir) }
-
-    after { FileUtils.remove_entry(dir) }
-
-    def build(text, name = 'global', schema = Eli::Checks)
-      File.write(File.join(dir, "#{name}.yml"), text)
-      described_class.new(name, schema)
+        it('raises') { expect { template }.to raise_error(Eli::Error, message) }
+      end
     end
 
-    it 'raises for a top key that eli does not know' do
-      expect { build("file: ~/x.md\nbulets: 1\n") }
-        .to raise_error(Eli::Error, 'global.yml bulets: unknown key')
-    end
+    context 'with a done min key that is not known' do
+      let(:shape) { { 'done' => { 'min' => { 'files' => :number } } } }
+      let(:text) { "done:\n  min: { file: 50 }\n" }
+      let(:message) { 'moon.yml done.min.file: unknown key' }
 
-    it 'raises for a bullets key that eli does not know' do
-      expect { build("file: ~/x.md\nbullets:\n  maxx: 7\n") }
-        .to raise_error(Eli::Error, 'global.yml bullets.maxx: unknown key')
-    end
-
-    it 'raises for a region key that is not a region rule' do
-      text = "file: ~/x.md\nregions:\n  Shortcuts:\n    max: 20\n"
-
-      expect { build(text) }
-        .to raise_error(
-          Eli::Error, 'global.yml regions.Shortcuts.max: unknown key'
-        )
-    end
-
-    it 'raises for a bullets key in a region' do
-      text = "file: ~/x.md\nregions:\n  Shortcuts:\n" \
-             "    bullets:\n      maxx: 20\n"
-
-      expect { build(text) }
-        .to raise_error(
-          Eli::Error, 'global.yml regions.Shortcuts.bullets.maxx: unknown key'
-        )
-    end
-
-    it 'raises for a done min key that eli does not know' do
-      text = "branches: [main]\ndone:\n  min: { file: 50, lines: 2000 }\n"
-
-      expect { build(text, 'pr', Eli::Pr::Rules) }
-        .to raise_error(Eli::Error, 'pr.yml done.min.file: unknown key')
+      it('raises') { expect { template }.to raise_error(Eli::Error, message) }
     end
   end
 
   describe 'wrong values' do
-    let(:dir) { Dir.mktmpdir }
+    {
+      "bullets:\n" => 'moon.yml bullets: wants a map',
+      "links: nope\n" => 'moon.yml links: wants exist',
+      "lines:\n" => 'moon.yml lines: wants a number',
+      "lines: -1\n" => 'moon.yml lines: wants a number',
+      "lines: 1.5\n" => 'moon.yml lines: wants a number',
+      "file: 3\n" => 'moon.yml file: wants a text',
+      "bullets:\n  mark: 3\n" => 'moon.yml bullets.mark: wants a text',
+      "bullets:\n  max: -1\n" => 'moon.yml bullets.max: wants a number',
+      "regions: 3\n" => 'moon.yml regions: wants a map',
+      "regions:\n  Moon: 3\n" => 'moon.yml regions.Moon: wants a map',
+      "regions:\n  Moon:\n    bullets: 3\n" =>
+        'moon.yml regions.Moon.bullets: wants a map',
+      "regions:\n  Mars:\n    required: x\n" =>
+        'moon.yml regions.Mars.required: wants true or false',
+      "branches: main\n" => 'moon.yml branches: wants a list',
+      "regions:\n  \"\": 3\n" => 'moon.yml regions."": unknown key',
+      "- a\n" => 'moon.yml: wants a map',
+      "" => 'moon.yml: wants a map'
+    }.each do |yaml, message|
+      context message do
+        let(:text) { yaml }
 
-    before { stub_const('Eli::Template::DIR', dir) }
-
-    after { FileUtils.remove_entry(dir) }
-
-    def stored(name, text)
-      File.write(File.join(dir, "#{name}.yml"), text)
-      schema = name == 'pr' ? Eli::Pr::Rules : Eli::Checks
-      described_class.new(name, schema)
-    end
-
-    [
-      ['global', "file: ~/x.md\nbullets:\n", 'global.yml bullets: wants a map'],
-      ['global', "file: ~/x.md\nlines:\n", 'global.yml lines: wants a number'],
-      [
-        'global', "file: ~/x.md\nlines: 1.5\n",
-        'global.yml lines: wants a number'
-      ],
-      [
-        'global', "file: ~/x.md\nbullets:\n  max: -1\n",
-        'global.yml bullets.max: wants a number'
-      ],
-      [
-        'global', "file: ~/x.md\nbullets:\n  mark: 3\n",
-        'global.yml bullets.mark: wants a text'
-      ],
-      [
-        'global', "file: ~/x.md\nlinks: nope\n",
-        'global.yml links: wants exist'
-      ],
-      ['global', "file: 3\n", 'global.yml file: wants a text'],
-      [
-        'global', "file: ~/x.md\nregions: 3\n",
-        'global.yml regions: wants a map'
-      ],
-      [
-        'global', "file: ~/x.md\nregions:\n  Shortcuts: 3\n",
-        'global.yml regions.Shortcuts: wants a map'
-      ],
-      [
-        'global', "file: ~/x.md\nregions:\n  Shortcuts:\n    required: x\n",
-        'global.yml regions.Shortcuts.required: wants true or false'
-      ],
-      [
-        'global', "file: ~/x.md\nregions:\n  Shortcuts:\n    bullets:\n",
-        'global.yml regions.Shortcuts.bullets: wants a map'
-      ],
-      [
-        'global', "file: ~/x.md\nregions:\n  \"\": 3\n",
-        'global.yml regions."": wants a map'
-      ],
-      ['global', "- a\n", 'global.yml: wants a map'],
-      ['global', '', 'global.yml: wants a map'],
-      ['pr', "branches: main\n", 'pr.yml branches: wants a list'],
-      [
-        'pr', "branches: [main]\ndone:\n  min: { files: x, lines: 2000 }\n",
-        'pr.yml done.min.files: wants a number'
-      ]
-    ].each do |name, text, message|
-      it "raises #{message.inspect}" do
-        expect { stored(name, text) }.to raise_error(Eli::Error, message)
+        it('raises') { expect { template }.to raise_error(Eli::Error, message) }
       end
     end
 
-    it 'accepts a region with no value' do
-      text = "file: ~/x.md\nregions:\n  Shortcuts:\n"
-      expect { stored('global', text) }
-        .not_to raise_error
+    context 'with a region that has no value' do
+      let(:text) { "regions:\n  Sol:\n" }
+
+      it 'accepts it' do
+        expect { template }.not_to raise_error
+      end
     end
 
-    it 'raises for a markdown template with no file' do
-      template = stored('global', "lines: 200\n")
+    context 'with a region with no name' do
+      let(:shape) { { 'regions' => { '' => {} } } }
+      let(:text) { "regions:\n  \"\": 3\n" }
+      let(:message) { 'moon.yml regions."": wants a map' }
 
-      expect { template.file }
-        .to raise_error(Eli::Error, 'global.yml file: wants a text')
+      it('raises') { expect { template }.to raise_error(Eli::Error, message) }
+    end
+
+    context 'with a done min files that is not a number' do
+      let(:shape) { { 'done' => { 'min' => { 'files' => :number } } } }
+      let(:text) { "done:\n  min: { files: x }\n" }
+      let(:message) { 'moon.yml done.min.files: wants a number' }
+
+      it('raises') { expect { template }.to raise_error(Eli::Error, message) }
+    end
+
+    context 'with no file' do
+      let(:text) { "lines: 200\n" }
+      let(:message) { 'moon.yml file: wants a text' }
+
+      it 'raises for the file' do
+        expect { template.file }.to raise_error(Eli::Error, message)
+      end
     end
   end
 end

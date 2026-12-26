@@ -22,7 +22,8 @@ module Eli
       private
 
       def parts
-        Disk.basename(@rel).split('{name}').map { |part| Regexp.escape(part) }
+        Disk.basename(@rel).split('{name}', -1)
+          .map { |part| Regexp.escape(part) }
       end
     end
   end

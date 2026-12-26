@@ -2,7 +2,7 @@ Feature: Nohuman
 
   Rule: a ruling does not name the human
 
-    @local:human
+    @local:rows/human
     Scenario: a ruling that names the human is reported
       * > cat CLAUDE.local.md
         """

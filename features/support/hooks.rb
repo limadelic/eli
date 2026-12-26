@@ -15,9 +15,11 @@ Before do |scenario|
   Repos.install(home, scenario.source_tag_names)
   Globals.install(home, scenario.source_tag_names)
   Fixtures.install(home, scenario.source_tag_names)
+  Modes.install(home, scenario.source_tag_names)
 end
 
-After do
+After do |scenario|
+  Modes.restore(home, scenario.source_tag_names)
   FileUtils.chmod_R('u+rwx', home)
   FileUtils.remove_entry(home)
   FileUtils.rm_f(pwd_file)

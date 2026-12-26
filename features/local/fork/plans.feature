@@ -96,3 +96,21 @@ Feature: Fork plans
         """
         CLAUDE.local.mars.md:6 local/plans trim has no file plans/mars/gone.md
         """
+
+  Rule: a plan name too long for the file system is reported
+
+    @local:lengthy
+    Scenario: a plan with a name too long is reported
+      * > cat CLAUDE.local.mars.md
+        """
+        ## Riley
+        - "Cut [cut]."
+
+        ## Plans
+        - cut: plans/mars/marsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmars.md
+        """
+      * > eli CLAUDE.local.mars.md
+        """
+        CLAUDE.local.mars.md:5 local/linelen over 200 characters, cut 119
+        CLAUDE.local.mars.md:5 local/plans cut has no file plans/mars/marsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmars.md
+        """

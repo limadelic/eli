@@ -5,232 +5,154 @@ require_relative '../../spec_helper'
 RSpec.describe Eli::CLI do
   include Capture
 
+  around do |example|
+    Dir.mktmpdir { |tmp| Dir.chdir(File.realpath(tmp)) { example.run } }
+  end
+
+  def dir = Dir.pwd
+
+  def run(args) = run_in(dir, args)
+
+  def put(path, text)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.write(path, text)
+  end
+
+  def row(file, line, text) = "#{file}:#{line} #{text}\n"
+
+  def star(file) = row(file, 1, 'bullet * must be -')
+
+  def alien(file, name, folder)
+    row(file, 2, "name #{name} is not its folder #{folder}")
+  end
+
+  def keyed(file, line)
+    row(file, line, 'local/keyed must be "- <key>: <words>"')
+  end
+
+  def needy(name, skill)
+    "---\nname: #{name}\ndescription: x\nskills:\n  - #{skill}\n---\n"
+  end
+
+  def write_kinds
+    put('mars/SKILL.md', "---\nname: moon\ndescription: x\n---\n")
+    put('mars/CLAUDE.md', "* one\n")
+    put('mars/CLAUDE.local.md', "## Rules\n\n- main lane here\n")
+  end
+
   it 'runs a CLAUDE.md in ruby' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.md'), "* one\n")
-      expect(run_in(dir, ['CLAUDE.md']))
-        .to eq([1, "CLAUDE.md:1 bullet * must be -\n", ''])
-    end
+    put('CLAUDE.md', "* one\n")
+    expect(run(%w[CLAUDE.md]))
+      .to eq([1, row('CLAUDE.md', 1, 'bullet * must be -'), ''])
   end
 
   it 'reads a CLAUDE.md from its own folder' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'moon'))
-      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "* one\n")
-      expect(run_in(File.join(dir, 'moon'), ['CLAUDE.md']))
-        .to eq([1, "CLAUDE.md:1 bullet * must be -\n", ''])
-    end
+    put('moon/CLAUDE.md', "* one\n")
+    expect(run_in("#{dir}/moon", %w[CLAUDE.md]))
+      .to eq([1, row('CLAUDE.md', 1, 'bullet * must be -'), ''])
   end
 
   it 'returns 0 for a clean CLAUDE.md' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.md'), "- one\n")
-      expect(run_in(dir, ['CLAUDE.md'])).to eq([0, '', ''])
-    end
+    put('CLAUDE.md', "- one\n")
+    expect(run(%w[CLAUDE.md])).to eq([0, '', ''])
   end
 
   it 'returns 2 and names a missing CLAUDE.md' do
-    Dir.mktmpdir do |dir|
-      expect(run_in(dir, ['CLAUDE.md'])).to eq([2, '', "no file CLAUDE.md\n"])
-    end
+    expect(run(%w[CLAUDE.md])).to eq([2, '', "no file CLAUDE.md\n"])
   end
 
   it 'reads the files in path order, ignoring case' do
-    Dir.mktmpdir do |dir|
-      %w[Moon mars].each do |name|
-        Dir.mkdir(File.join(dir, name))
-        File.write(File.join(dir, name, 'CLAUDE.md'), "* one\n")
-      end
-      expect(run_in(dir, ['Moon/CLAUDE.md', 'mars/CLAUDE.md']))
-        .to eq(
-          [
-            1,
-            "mars/CLAUDE.md:1 bullet * must be -\n" \
-            "Moon/CLAUDE.md:1 bullet * must be -\n",
-            ''
-          ]
-        )
-    end
+    put('Moon/CLAUDE.md', "* one\n")
+    put('mars/CLAUDE.md', "* one\n")
+    expect(run(%w[Moon/CLAUDE.md mars/CLAUDE.md]))
+      .to eq([1, star('mars/CLAUDE.md') + star('Moon/CLAUDE.md'), ''])
   end
 
   it 'reads a file given twice with its hits sorted by line and rule' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.md'), "* a [x](mars.md)\n")
-      expect(run_in(dir, ['CLAUDE.md', 'CLAUDE.md']))
-        .to eq(
-          [
-            1,
-            "CLAUDE.md:1 bullet * must be -\nCLAUDE.md:1 bullet * must be -\n" \
-            "CLAUDE.md:1 link mars.md does not exist\n" \
-            "CLAUDE.md:1 link mars.md does not exist\n",
-            ''
-          ]
-        )
-    end
+    put('CLAUDE.md', "* a [x](mars.md)\n")
+    bullet = row('CLAUDE.md', 1, 'bullet * must be -')
+    link = row('CLAUDE.md', 1, 'link mars.md does not exist')
+    expect(run(%w[CLAUDE.md CLAUDE.md]))
+      .to eq([1, bullet * 2 + link * 2, ''])
   end
 
   it 'checks a skill, a CLAUDE.md and a local in a folder, by path' do
-    Dir.mktmpdir do |dir|
-      write_kinds(dir)
-      expect(run_in(dir, ['mars']))
-        .to eq(
-          [
-            1,
-            "mars/CLAUDE.local.md:3 " \
-            "local/keyed must be \"- <key>: <words>\"\n" \
-            "mars/CLAUDE.md:1 bullet * must be -\n" \
-            "mars/SKILL.md:2 name moon is not its folder mars\n",
-            ''
-          ]
-        )
-    end
+    write_kinds
+    out = keyed('mars/CLAUDE.local.md', 3) + star('mars/CLAUDE.md') +
+      alien('mars/SKILL.md', 'moon', 'mars')
+    expect(run(%w[mars])).to eq([1, out, ''])
   end
 
-  it 'checks the skill, CLAUDE.md and local given as two words' do
-    Dir.mktmpdir do |dir|
-      write_kinds(dir)
-      expect(run_in(dir, ['mars/SKILL.md', 'mars/CLAUDE.md']))
-        .to eq(
-          [
-            1,
-            "mars/CLAUDE.md:1 bullet * must be -\n" \
-            "mars/SKILL.md:2 name moon is not its folder mars\n",
-            ''
-          ]
-        )
-    end
+  it 'checks a skill and a CLAUDE.md given as two words' do
+    write_kinds
+    out = star('mars/CLAUDE.md') + alien('mars/SKILL.md', 'moon', 'mars')
+    expect(run(%w[mars/SKILL.md mars/CLAUDE.md])).to eq([1, out, ''])
   end
 
   it 'halts a folder of three kinds on a bad .eli.yml' do
-    Dir.mktmpdir do |dir|
-      write_kinds(dir)
-      File.write(File.join(dir, '.eli.yml'), "a: [unclosed\n")
-      expect(run_in(dir, ['mars'])).to eq([2, '', ".eli.yml does not parse\n"])
-    end
+    write_kinds
+    put('.eli.yml', "a: [unclosed\n")
+    expect(run(%w[mars])).to eq([2, '', ".eli.yml does not parse\n"])
   end
 
   it 'checks an agent file given by its path with the agent name rules' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'agents'))
-      File.write(
-        File.join(dir, 'agents', 'mars.md'),
-        "---\nname: mars:sol\ndescription: Fixture.\n---\n"
-      )
-      expect(run_in(dir, ['agents/mars.md']))
-        .to eq([1, "agents/mars.md:2 name mars:sol has a colon\n", ''])
-    end
+    put('agents/mars.md', "---\nname: mars:sol\ndescription: Fixture.\n---\n")
+    expect(run(%w[agents/mars.md]))
+      .to eq([1, row('agents/mars.md', 2, 'name mars:sol has a colon'), ''])
   end
 
   it 'checks a SKILL.md in an agents folder with the skill name rules' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'agents'))
-      File.write(
-        File.join(dir, 'agents', 'SKILL.md'),
-        "---\nname: pluto\ndescription: Fixture.\n---\n"
-      )
-      expect(run_in(dir, ['agents/SKILL.md']))
-        .to eq(
-          [1, "agents/SKILL.md:2 name pluto is not its folder agents\n", '']
-        )
-    end
+    put('agents/SKILL.md', "---\nname: pluto\ndescription: Fixture.\n---\n")
+    expect(run(%w[agents/SKILL.md]))
+      .to eq([1, alien('agents/SKILL.md', 'pluto', 'agents'), ''])
   end
 
   it 'returns 0 for a folder of three clean kinds' do
-    Dir.mktmpdir do |dir|
-      mars = File.join(dir, 'mars')
-      Dir.mkdir(mars)
-      File.write(
-        File.join(mars, 'SKILL.md'), "---\nname: mars\ndescription: x\n---\n"
-      )
-      File.write(File.join(mars, 'CLAUDE.md'), "- one\n")
-      File.write(File.join(mars, 'CLAUDE.local.md'), "## Rules\n\n- moon: a\n")
-      expect(run_in(dir, ['mars'])).to eq([0, '', ''])
-    end
-  end
-
-  def put(dir, name, body)
-    FileUtils.mkdir_p(dir)
-    File.write(File.join(dir, name), body)
+    put('mars/SKILL.md', "---\nname: mars\ndescription: x\n---\n")
+    put('mars/CLAUDE.md', "- one\n")
+    put('mars/CLAUDE.local.md', "## Rules\n\n- moon: a\n")
+    expect(run(%w[mars])).to eq([0, '', ''])
   end
 
   it 'checks an agent md file beside it and skips other md files' do
-    Dir.mktmpdir do |dir|
-      put(File.join(dir, 'agents'), 'x.md', "---\ndescription: x\n---\n")
-      put(File.join(dir, 'notes'), 'x.md', '')
-      Dir.chdir(dir) do
-        files = Eli::Claude::Files.new(%w[.]).list
-        expect { expect(Eli::Claude::Run.new(files, dir, dir).code).to eq(1) }
-          .to output("agents/x.md:1 name missing\n").to_stdout
-      end
-    end
+    put('agents/x.md', "---\ndescription: x\n---\n")
+    put('notes/x.md', '')
+    expect(run(%w[.])).to eq([1, row('agents/x.md', 1, 'name missing'), ''])
   end
 
   it 'skips a folder named like an md file in an agents folder' do
-    Dir.mktmpdir do |dir|
-      agents = File.join(dir, 'agents')
-      put(agents, 'mars.md', "---\nname: mars\ndescription: x\n---\n")
-      put(File.join(agents, 'pluto.md'), 'notes.txt', '')
-      Dir.chdir(dir) do
-        files = Eli::Claude::Files.new(%w[agents]).list
-        expect { expect(Eli::Claude::Run.new(files, dir, dir).code).to eq(0) }
-          .to output('').to_stdout
-      end
-    end
+    put('agents/mars.md', "---\nname: mars\ndescription: x\n---\n")
+    put('agents/pluto.md/notes.txt', '')
+    expect(run(%w[agents])).to eq([0, '', ''])
   end
 
   it 'checks the skills of an agent from its own folder' do
-    Dir.mktmpdir do |root|
-      agents = File.join(root, 'moon', '.claude', 'agents')
-      body = "---\nname: mars\ndescription: x\nskills:\n  - pluto\n---\n"
-      put(agents, 'mars.md', body)
-      Dir.chdir(agents) do
-        run = Eli::Claude::Run.new(%w[mars.md], agents, root)
-        expect { expect(run.code).to eq(1) }
-          .to output("mars.md:5 skills pluto does not exist\n").to_stdout
-      end
-    end
+    put('moon/.claude/agents/mars.md', needy('mars', 'pluto'))
+    expect(run_in("#{dir}/moon/.claude/agents", %w[mars.md]))
+      .to eq([1, row('mars.md', 5, 'skills pluto does not exist'), ''])
   end
 
   it 'does not check the skills of a skill' do
-    Dir.mktmpdir do |root|
-      body = "---\nname: moon\ndescription: x\nskills:\n  - pluto\n---\n"
-      put(File.join(root, 'moon'), 'SKILL.md', body)
-      Dir.chdir(root) do
-        run = Eli::Claude::Run.new(%w[moon/SKILL.md], root, root)
-        expect { expect(run.code).to eq(0) }.to output('').to_stdout
-      end
-    end
+    put('moon/SKILL.md', needy('moon', 'pluto'))
+    expect(run(%w[moon/SKILL.md])).to eq([0, '', ''])
   end
 
-  it 'checks a SKILL.md in an agents folder as a skill' do
-    Dir.mktmpdir do |root|
-      agents = File.join(root, 'moon', '.claude', 'agents')
-      body = "---\nname: agents\ndescription: x\nskills:\n  - pluto\n---\n"
-      put(agents, 'SKILL.md', body)
-      Dir.chdir(agents) do
-        run = Eli::Claude::Run.new(%w[SKILL.md], agents, root)
-        expect { expect(run.code).to eq(0) }.to output('').to_stdout
-      end
-    end
+  it 'does not check the skills of a SKILL.md in an agents folder' do
+    put('moon/.claude/agents/SKILL.md', needy('agents', 'pluto'))
+    expect(run_in("#{dir}/moon/.claude/agents", %w[SKILL.md]))
+      .to eq([0, '', ''])
   end
 
   it 'shows a null byte in a link target as \0' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.md'), "- [a](a\0b.md)\n")
-      expect(run_in(dir, ['CLAUDE.md']))
-        .to eq([1, "CLAUDE.md:1 link a\\0b.md does not exist\n", ''])
-    end
+    put('CLAUDE.md', "- [a](a\0b.md)\n")
+    expect(run(%w[CLAUDE.md]))
+      .to eq([1, row('CLAUDE.md', 1, 'link a\\0b.md does not exist'), ''])
   end
 
-  def write_kinds(dir)
-    mars = File.join(dir, 'mars')
-    Dir.mkdir(mars)
-    File.write(
-      File.join(mars, 'SKILL.md'), "---\nname: moon\ndescription: x\n---\n"
-    )
-    File.write(File.join(mars, 'CLAUDE.md'), "* one\n")
-    File.write(
-      File.join(mars, 'CLAUDE.local.md'), "## Rules\n\n- main lane here\n"
-    )
+  it 'lints a skill at any path as a skill by its slot' do
+    put('notes.md', "---\nname: #{File.basename(dir)}\n---\n")
+    slot = [:skill, "#{dir}/notes.md"]
+    found = Eli::Claude::Run.new([], dir, dir).hits([slot])
+    expect(found.map(&:to_s)).to eq(["#{dir}/notes.md:1 description missing"])
   end
 end
