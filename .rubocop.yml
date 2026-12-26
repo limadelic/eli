@@ -44,7 +44,14 @@ Eli/MethodName:
   Enabled: true
   Include:
     - lib/**/*.rb
-  Allowed: []
+    - spec/**/*.rb
+    - cops/**/*.rb
+    - features/**/*.rb
+    - bin/**/*
+    - Rakefile
+  Allowed:
+    - on_new_investigation
+    - external_dependency_checksum
 
 Eli/FilesPerFolder:
   Enabled: true

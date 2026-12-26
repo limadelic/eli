@@ -122,7 +122,7 @@ RSpec.describe Eli::Pattern::Word do
     put(File.join(home, '.claude', 'skills', '.eli.yml'), text)
   end
 
-  def project_config(proj, text)
+  def proj_config(proj, text)
     put(File.join(proj, '.eli.yml'), text)
   end
 
@@ -136,7 +136,7 @@ RSpec.describe Eli::Pattern::Word do
   it 'works a home pattern next to a project pattern' do
     with_dirs do |home, proj|
       home_config(home, DUO_HOME)
-      project_config(proj, "patterns:\n  trio:\n    claude: CLAUDE.md\n")
+      proj_config(proj, "patterns:\n  trio:\n    claude: CLAUDE.md\n")
       put('moon/CLAUDE.md')
       expect(described_class.new('duo', ['moon'], proj, home).lines).to eq(
         ['moon duo/skill has no file .claude/skills/moon/SKILL.md']
@@ -147,7 +147,7 @@ RSpec.describe Eli::Pattern::Word do
   it 'the nearest pattern wins over the one above it' do
     with_dirs do |home, proj|
       home_config(home, DUO_HOME)
-      project_config(proj, "patterns:\n  duo:\n    claude: NOTES.md\n")
+      proj_config(proj, "patterns:\n  duo:\n    claude: NOTES.md\n")
       put('moon/CLAUDE.md')
       expect(described_class.new('duo', ['moon'], proj, home).lines)
         .to include('moon duo/claude has no file NOTES.md')
@@ -157,7 +157,7 @@ RSpec.describe Eli::Pattern::Word do
   it 'the nearest pattern hides the home one' do
     with_dirs do |home, proj|
       home_config(home, DUO_HOME)
-      project_config(proj, "patterns:\n  duo:\n    claude: NOTES.md\n")
+      proj_config(proj, "patterns:\n  duo:\n    claude: NOTES.md\n")
       expect(described_class.new('duo', ['moon'], proj, home).lines).to eq(
         ['moon duo/claude has no file NOTES.md']
       )
@@ -166,7 +166,7 @@ RSpec.describe Eli::Pattern::Word do
 
   it 'a config idol gives another path for the agent' do
     with_dirs do |home, proj|
-      project_config(proj, <<~YAML)
+      proj_config(proj, <<~YAML)
         patterns:
           idol:
             claude: CLAUDE.md
@@ -198,7 +198,7 @@ RSpec.describe Eli::Pattern::Word do
 
   it 'a home that does not exist has no home files' do
     with_dirs do |home, proj|
-      project_config(proj, <<~YAML)
+      proj_config(proj, <<~YAML)
         patterns:
           idol:
             claude: CLAUDE.md
@@ -214,7 +214,7 @@ RSpec.describe Eli::Pattern::Word do
   it 'an empty home has no home files' do
     with_dirs do |home, proj|
       FileUtils.mkdir_p(home)
-      project_config(proj, <<~YAML)
+      proj_config(proj, <<~YAML)
         patterns:
           idol:
             claude: CLAUDE.md
@@ -271,7 +271,7 @@ RSpec.describe Eli::Pattern::Word do
 
   it 'a config fork local is linted by the fork rules' do
     with_dirs do |home, proj|
-      project_config(proj, <<~YAML)
+      proj_config(proj, <<~YAML)
         patterns:
           fork:
             local: "L-{name}.md"
@@ -295,7 +295,7 @@ RSpec.describe Eli::Pattern::Word do
 
   it 'a fork slot file is a fork whatever its name' do
     with_dirs do |home, proj|
-      project_config(proj, <<~YAML)
+      proj_config(proj, <<~YAML)
         patterns:
           fork:
             local: "{name}.md"
@@ -310,7 +310,7 @@ RSpec.describe Eli::Pattern::Word do
 
   it 'a name like a fork is a fork in a local slot of another word' do
     with_dirs do |home, proj|
-      project_config(proj, <<~YAML)
+      proj_config(proj, <<~YAML)
         patterns:
           duo:
             local: "CLAUDE.local.{name}.md"
@@ -324,7 +324,7 @@ RSpec.describe Eli::Pattern::Word do
 
   it 'a name like a core is a core in a local slot of another word' do
     with_dirs do |home, proj|
-      project_config(proj, <<~YAML)
+      proj_config(proj, <<~YAML)
         patterns:
           duo:
             local: "L-{name}.md"
