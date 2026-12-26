@@ -20,7 +20,7 @@
 - `eli local` reads a row over more than one line to its end.
 - `eli local`: text that is not a row under `## Todo`, `## Rules` or a fork's `## Plans` is a finding.
 - `eli local`: a key with a date gives one finding, unless its words have a date too.
-- `eli local FOLDER` with no lintable file says `no file FOLDER/CLAUDE.local.md`, exit 2.
+- `eli local FOLDER` with no local says `no file FOLDER/CLAUDE.local.md`, exit 2.
 - The findings of `eli local` say the repair, for example `has a date, cut it`.
 
 ## 0.0.1
