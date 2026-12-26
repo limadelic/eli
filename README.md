@@ -64,7 +64,7 @@ branches: [mars, moon]
 
 ## eli local
 
-Checks the session local `CLAUDE.local.md` of the current folder, or the files and folders you name. The forms are `eli local`, `eli local FILE...`, `eli local fork NAME`, `eli local role`, `eli local role FILE...`, `eli local gig` and `eli local gig FILE...`. A folder is walked for its lintable files: `SKILL.md`, `agents/*.md`, `CLAUDE.md` and `CLAUDE.local*.md`. The walk does not go into `.git`, `.trash` and `node_modules`.
+Checks the session local `CLAUDE.local.md` of the current folder, or the files and folders you name. The forms are `eli local`, `eli local FILE...`, `eli local fork NAME`, `eli local role`, `eli local role FILE...`, `eli local gig` and `eli local gig FILE...`. A folder is walked for its locals: `CLAUDE.local.md` and `CLAUDE.local.NAME.md`. The walk does not go into `.git`, `.trash` and `node_modules`.
 
 - keys: each ruling is `- <key>: <words>`, and a key has 3 words at most. Plain text, a nested row, a table, a code block, a quote or a comment under `## Todo`, `## Rules` or a fork's `## Plans` gives `local/keyed`.
 - todo: the `## Todo` section has 10 rows at most, and 200 characters at most per row. The mark is `-`.

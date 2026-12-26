@@ -86,7 +86,9 @@ module Eli
 
       def walked(name)
         @walked ||= {}
-        @walked[name] ||= Walk.new.targets([name])
+        @walked[name] ||= Walk.new.targets([name]).select do |path|
+          path == name || File.directory?(path) || path.match?(CLI::LOCAL)
+        end
       end
 
       def missing
@@ -94,19 +96,13 @@ module Eli
       end
 
       def present?(name)
-        return local?(name) if !bare? && File.directory?(name)
+        return walked(name).any? if !bare? && File.directory?(name)
 
         exists?(name)
       end
 
       def exists?(name)
         File.exist?(name) && !(bare? && File.directory?(name))
-      end
-
-      def local?(name)
-        walked(name).any? do |path|
-          File.basename(path).start_with?('CLAUDE.local')
-        end
       end
 
       def names

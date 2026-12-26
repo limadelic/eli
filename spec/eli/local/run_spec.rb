@@ -201,19 +201,53 @@ RSpec.describe Eli::Local::Run do
     end
   end
 
-  it 'prints the finding and says no file for a folder with no local' do
+  it 'says no file for a folder with only a clean SKILL.md and returns 2' do
     Dir.mktmpdir do |dir|
       Dir.mkdir(File.join(dir, 'moon'))
-      File.write(File.join(dir, 'moon', 'SKILL.md'), "## Rules\n- mars moon\n")
+      File.write(
+        File.join(dir, 'moon', 'SKILL.md'),
+        "---\nname: moon\n---\n# Moon\n\n## Steps\n- mars: moon\n"
+      )
+
+      expect(run(['moon'], dir))
+        .to eq([2, '', "no file moon/CLAUDE.local.md\n"])
+    end
+  end
+
+  it 'checks only the local of a folder with other lintable files' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      Dir.mkdir(File.join(dir, 'moon', 'agents'))
+      File.write(
+        File.join(dir, 'moon', 'SKILL.md'),
+        "---\nname: moon\n---\n# Moon\n\n## Steps\n- mars: moon\n"
+      )
+      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "# Moon\n")
+      File.write(File.join(dir, 'moon', 'agents', 'moon.md'), "# Moon\n")
+      File.write(
+        File.join(dir, 'moon', 'CLAUDE.local.md'), "## Rules\n- mars moon\n"
+      )
 
       expect(run(['moon'], dir))
         .to eq(
           [
-            2,
-            "moon/SKILL.md:2 local/keyed must be \"- <key>: <words>\"\n",
-            "no file moon/CLAUDE.local.md\n"
+            1,
+            "moon/CLAUDE.local.md:2 local/keyed must be \"- <key>: <words>\"\n",
+            ''
           ]
         )
+    end
+  end
+
+  it 'says no file for a folder with only a local backup and returns 2' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      File.write(
+        File.join(dir, 'moon', 'CLAUDE.local.md.bak'), "## Rules\n- mars moon\n"
+      )
+
+      expect(run(['moon'], dir))
+        .to eq([2, '', "no file moon/CLAUDE.local.md\n"])
     end
   end
 
