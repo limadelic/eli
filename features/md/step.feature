@@ -22,3 +22,37 @@ Feature: Step
         """
         long/SKILL.md:6 step 26 > 20, cut 6
         """
+
+    @local:tables
+    Scenario: a table counts its cells joined by one space
+      * > cat .eli.yml
+        """
+        step: 20
+        """
+      * > cat mars/SKILL.md
+        """
+        ---
+        name: mars
+        description: Fixture.
+        ---
+        ## a
+        | mars | moon |
+        | --- | --- |
+        | sol | aaaaaaa |
+        """
+      * > cat moon/SKILL.md
+        """
+        ---
+        name: moon
+        description: Fixture.
+        ---
+        ## a
+        - sol
+
+          | moon | aaaaaaaaaaa |
+          | --- | --- |
+        """
+      * > eli mars moon
+        """
+        mars/SKILL.md:6 step 21 > 20, cut 1
+        """
