@@ -14,6 +14,6 @@ Feature: Locals
         """
       * > eli local
         """
-        $HOME/.claude/skills/CLAUDE.local.md:3 local/index row is not a path
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/index must be the full path of an .md file
         $HOME/.claude/skills/CLAUDE.local.md:4 local/index row must be "- <fork name>: <abs path>"
         """

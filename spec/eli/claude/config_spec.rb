@@ -12,7 +12,7 @@ RSpec.describe 'a CLAUDE.md with a config' do
         .to eq(
           [
             2,
-            "CLAUDE.md:1 bullet * > -\n",
+            "CLAUDE.md:1 bullet * must be -\n",
             ".eli.yml unknown rule foo\n"
           ]
         )

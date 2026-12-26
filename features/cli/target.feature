@@ -13,8 +13,8 @@ Feature: Target
       * > ln -s moon pluto
       * > eli .
         """
-        moon/CLAUDE.md:3 bullet * > -
-        pluto/CLAUDE.md:3 bullet * > -
+        moon/CLAUDE.md:3 bullet * must be -
+        pluto/CLAUDE.md:3 bullet * must be -
         """
 
   Rule: a walk skips .git and node_modules
@@ -25,5 +25,5 @@ Feature: Target
       * > cp -R moon node_modules
       * > eli .
         """
-        moon/CLAUDE.md:3 bullet * > -
+        moon/CLAUDE.md:3 bullet * must be -
         """

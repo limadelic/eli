@@ -9,7 +9,7 @@ RSpec.describe Eli::CLI do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'CLAUDE.md'), "* one\n")
       expect(run_in(dir, ['CLAUDE.md']))
-        .to eq([1, "CLAUDE.md:1 bullet * > -\n", ''])
+        .to eq([1, "CLAUDE.md:1 bullet * must be -\n", ''])
     end
   end
 
@@ -18,7 +18,7 @@ RSpec.describe Eli::CLI do
       Dir.mkdir(File.join(dir, 'moon'))
       File.write(File.join(dir, 'moon', 'CLAUDE.md'), "* one\n")
       expect(run_in(File.join(dir, 'moon'), ['CLAUDE.md']))
-        .to eq([1, "CLAUDE.md:1 bullet * > -\n", ''])
+        .to eq([1, "CLAUDE.md:1 bullet * must be -\n", ''])
     end
   end
 
@@ -45,8 +45,8 @@ RSpec.describe Eli::CLI do
         .to eq(
           [
             1,
-            "mars/CLAUDE.md:1 bullet * > -\n" \
-            "Moon/CLAUDE.md:1 bullet * > -\n",
+            "mars/CLAUDE.md:1 bullet * must be -\n" \
+            "Moon/CLAUDE.md:1 bullet * must be -\n",
             ''
           ]
         )
@@ -60,7 +60,7 @@ RSpec.describe Eli::CLI do
         .to eq(
           [
             1,
-            "CLAUDE.md:1 bullet * > -\nCLAUDE.md:1 bullet * > -\n" \
+            "CLAUDE.md:1 bullet * must be -\nCLAUDE.md:1 bullet * must be -\n" \
             "CLAUDE.md:1 link mars.md does not exist\n" \
             "CLAUDE.md:1 link mars.md does not exist\n",
             ''
@@ -78,7 +78,7 @@ RSpec.describe Eli::CLI do
             1,
             "mars/CLAUDE.local.md:3 " \
             "local/keyed must be \"- <key>: <words>\"\n" \
-            "mars/CLAUDE.md:1 bullet * > -\n" \
+            "mars/CLAUDE.md:1 bullet * must be -\n" \
             "mars/SKILL.md:2 name moon is not its folder mars\n",
             ''
           ]
@@ -93,7 +93,7 @@ RSpec.describe Eli::CLI do
         .to eq(
           [
             1,
-            "mars/CLAUDE.md:1 bullet * > -\n" \
+            "mars/CLAUDE.md:1 bullet * must be -\n" \
             "mars/SKILL.md:2 name moon is not its folder mars\n",
             ''
           ]

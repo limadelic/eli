@@ -310,7 +310,7 @@ RSpec.describe Eli::CLI do
       Dir.chdir(dir) do
         unlocked(skill, 0o000) do
           expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
-            .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+            .to output("moon/CLAUDE.md:3 bullet * must be -\n").to_stdout
             .and output("moon/.claude/skills/moon/SKILL.md cannot be read\n")
             .to_stderr
         end
@@ -326,7 +326,7 @@ RSpec.describe Eli::CLI do
         [0o000, 0o644].each do |mode|
           unlocked(claude, mode) do
             expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
-              .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+              .to output("moon/CLAUDE.md:3 bullet * must be -\n").to_stdout
               .and output("moon/.claude cannot be read\n").to_stderr
           end
         end
@@ -341,7 +341,7 @@ RSpec.describe Eli::CLI do
       Dir.chdir(dir) do
         unlocked(claude, 0o311) do
           expect { expect(described_class.new(%w[solo moon]).run).to eq(1) }
-            .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+            .to output("moon/CLAUDE.md:3 bullet * must be -\n").to_stdout
             .and output('').to_stderr
         end
       end
@@ -355,7 +355,7 @@ RSpec.describe Eli::CLI do
       Dir.chdir(dir) do
         unlocked(File.join(dir, 'locked'), 0o000) do
           expect { expect(described_class.new(%w[.]).run).to eq(2) }
-            .to output("CLAUDE.md:3 bullet * > -\n").to_stdout
+            .to output("CLAUDE.md:3 bullet * must be -\n").to_stdout
             .and output("locked cannot be read\n").to_stderr
         end
       end
@@ -370,7 +370,7 @@ RSpec.describe Eli::CLI do
       Dir.chdir(dir) do
         unlocked(File.join(dir, 'nox'), 0o644) do
           expect { expect(described_class.new(%w[.]).run).to eq(2) }
-            .to output("CLAUDE.md:3 bullet * > -\n").to_stdout
+            .to output("CLAUDE.md:3 bullet * must be -\n").to_stdout
             .and output("nox cannot be read\n").to_stderr
         end
       end
@@ -424,8 +424,8 @@ RSpec.describe Eli::CLI do
       put_file(dir, '.eli.yml', "colour: red\n")
       Dir.chdir(dir) do
         {
-          %w[local CLAUDE.local.md] => "CLAUDE.local.md:3 bullet * > -\n",
-          %w[CLAUDE.local.md] => "CLAUDE.local.md:3 bullet * > -\n",
+          %w[local CLAUDE.local.md] => "CLAUDE.local.md:3 bullet * must be -\n",
+          %w[CLAUDE.local.md] => "CLAUDE.local.md:3 bullet * must be -\n",
           %w[pr] => "pr/repo is not a git repo\n"
         }.each do |argv, out|
           expect { expect(described_class.new(argv).run).to eq(2) }
@@ -465,7 +465,7 @@ RSpec.describe Eli::CLI do
       File.write(File.join(dir, '.eli.yml'), "bogus: 1\n")
       Dir.chdir(dir) do
         expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
-          .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+          .to output("moon/CLAUDE.md:3 bullet * must be -\n").to_stdout
           .and output(".eli.yml unknown rule bogus\n").to_stderr
       end
     end

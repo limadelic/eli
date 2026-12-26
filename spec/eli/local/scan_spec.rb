@@ -91,11 +91,13 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'flags a todo row with a mark that is not a dash' do
-    expect(hits("## Todo\n* mars: moon\n")).to eq([[2, 'bullet', '* > -']])
+    expect(hits("## Todo\n* mars: moon\n"))
+      .to eq([[2, 'bullet', '* must be -']])
   end
 
   it 'flags a numbered todo row with its mark' do
-    expect(hits("## Todo\n1. mars: moon\n")).to eq([[2, 'bullet', '1. > -']])
+    expect(hits("## Todo\n1. mars: moon\n"))
+      .to eq([[2, 'bullet', '1. must be -']])
   end
 
   it 'gives the hits in line order' do

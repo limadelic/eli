@@ -67,7 +67,7 @@ RSpec.describe Eli::Pattern::Word do
             [
               'moon solo/skill has no file .claude/skills/moon/SKILL.md',
               'moon solo/agent has no file .claude/agents/moon.md',
-              'moon/CLAUDE.md:1 bullet * > -'
+              'moon/CLAUDE.md:1 bullet * must be -'
             ]
           )
       end
@@ -82,7 +82,10 @@ RSpec.describe Eli::Pattern::Word do
         expect(described_class.new('solo', %w[moon mars]).lines)
           .to eq(
             missing('moon')[1..] + missing('mars')[1..] +
-              ['mars/CLAUDE.md:1 bullet * > -', 'moon/CLAUDE.md:1 bullet * > -']
+              [
+                'mars/CLAUDE.md:1 bullet * must be -',
+                'moon/CLAUDE.md:1 bullet * must be -'
+              ]
           )
       end
     end
@@ -93,7 +96,7 @@ RSpec.describe Eli::Pattern::Word do
       Dir.chdir(dir) do
         put('moon/CLAUDE.md', "* moon\n")
         expect(described_class.new('solo', ['./moon']).lines)
-          .to include('./moon/CLAUDE.md:1 bullet * > -')
+          .to include('./moon/CLAUDE.md:1 bullet * must be -')
       end
     end
   end

@@ -94,7 +94,7 @@ eli .
 ```
 
 ```text
-moon/SKILL.md:8 bullet * > -
+moon/SKILL.md:8 bullet * must be -
 sol/CLAUDE.md:3 link mars.md does not exist
 ```
 

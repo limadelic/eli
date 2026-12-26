@@ -33,7 +33,7 @@ RSpec.describe Eli::CLI do
       File.write(File.join(dir, 'mars', 'CLAUDE.md'), "* one\n")
       expect { expect(check(dir, %w[mars])).to eq(1) }
         .to output(
-          "mars/CLAUDE.md:1 bullet * > -\n" \
+          "mars/CLAUDE.md:1 bullet * must be -\n" \
           "mars/sub/SKILL.md:1 name missing\n"
         ).to_stdout
     end
@@ -262,7 +262,7 @@ RSpec.describe Eli::CLI do
 
     it 'reports a star bullet with the dash limit' do
       expect(lint_body("## a\n* one\n"))
-        .to eq([1, "mars/SKILL.md:6 bullet * > -\n", ''])
+        .to eq([1, "mars/SKILL.md:6 bullet * must be -\n", ''])
     end
   end
 

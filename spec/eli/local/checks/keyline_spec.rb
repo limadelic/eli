@@ -91,7 +91,7 @@ RSpec.describe Eli::Local::Scan do
   it 'flags a locals row that is not a path' do
     expect(hits("## Locals\n- mars: moon\n"))
       .to eq(
-        [[2, 'local/index', 'row is not a path']]
+        [[2, 'local/index', 'must be the full path of an .md file']]
       )
   end
 

@@ -27,7 +27,7 @@ Feature: Merge
       * > cd proj
       * > eli mix
         """
-        mix/SKILL.md:7 bullet - > *
-        mix/SKILL.md:8 bullet - > *
+        mix/SKILL.md:7 bullet - must be *
+        mix/SKILL.md:8 bullet - must be *
         mix/SKILL.md:8 steps 2 > 1
         """

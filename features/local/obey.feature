@@ -13,5 +13,5 @@ Feature: Obey
         """
       * > eli local
         """
-        $HOME/.claude/skills/CLAUDE.local.md:3 bullet * > -
+        $HOME/.claude/skills/CLAUDE.local.md:3 bullet * must be -
         """

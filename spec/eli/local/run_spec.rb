@@ -25,7 +25,7 @@ RSpec.describe Eli::Local::Run do
       )
 
       expect(run(['CLAUDE.local.md'], dir))
-        .to eq([1, "CLAUDE.local.md:3 bullet * > -\n", ''])
+        .to eq([1, "CLAUDE.local.md:3 bullet * must be -\n", ''])
     end
   end
 
@@ -240,9 +240,9 @@ RSpec.describe Eli::Local::Run do
         .to eq(
           [
             "mars.md:2 local/keyed must be \"- <key>: <words>\"\n",
-            "mars.md:10 bullet * > -\n",
+            "mars.md:10 bullet * must be -\n",
             "sol.md:2 local/keyed must be \"- <key>: <words>\"\n",
-            "sol.md:10 bullet * > -\n"
+            "sol.md:10 bullet * must be -\n"
           ]
         )
     end
@@ -313,6 +313,6 @@ RSpec.describe Eli::Local::Run do
            "patterns:\n  duo:\n    claude: CLAUDE.md\n"
 
     expect(lint(text))
-      .to eq([1, "CLAUDE.local.md:3 bullet * > -\n", ''])
+      .to eq([1, "CLAUDE.local.md:3 bullet * must be -\n", ''])
   end
 end

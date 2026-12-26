@@ -36,7 +36,7 @@ module Eli
 
       def bullets
         scan.items.reject { |item| item.mark == want }.map do |item|
-          Fault.new(item.line, nil, "bullet #{item.mark} > #{want}")
+          Fault.new(item.line, nil, "bullet #{item.mark} must be #{want}")
         end
       end
 
