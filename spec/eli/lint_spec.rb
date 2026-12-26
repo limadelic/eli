@@ -213,4 +213,64 @@ RSpec.describe Eli::Lint do
         Eli::Error, '~/.claude/.eli.yml global.bullets.maxx: unknown key'
       )
   end
+
+  describe 'the shipped Shortcuts limit' do
+    def bullets(heading, count)
+      write("# #{heading}\n" + "- a\n" * count)
+      described_class.new('global', home).lines
+    end
+
+    it 'gives no lines for Shortcuts with 20 bullets' do
+      expect(bullets('Shortcuts', 20)).to eq([])
+    end
+
+    it 'gives the bullets fault for Shortcuts with 21 bullets' do
+      expect(bullets('Shortcuts', 21))
+        .to eq(['~/.claude/CLAUDE.md:22 Shortcuts bullets 21 > 20'])
+    end
+
+    it 'keeps 7 bullets for any other section' do
+      expect(bullets('Sol', 8))
+        .to eq(['~/.claude/CLAUDE.md:9 Sol bullets 8 > 7'])
+    end
+
+    it 'gives no lines for a section Mars with no Core rules' do
+      write("# Mars\n- a\n")
+
+      expect(described_class.new('global', home).lines).to eq([])
+    end
+
+    it 'keeps 7 bullets for Shortcuts when the user sets a global key' do
+      write('')
+      yml("global:\n  bullets:\n    max: 9\n")
+
+      expect(bullets('Shortcuts', 10))
+        .to eq(['~/.claude/CLAUDE.md:11 Shortcuts bullets 10 > 9'])
+    end
+
+    it 'gives a fault for Shortcuts when user regions have no Shortcuts' do
+      write("# Mars\n# Shortcuts\n")
+      yml("global:\n  regions:\n    Mars:\n")
+
+      expect(described_class.new('global', home, dir).lines)
+        .to eq(['~/.claude/CLAUDE.md:2 Shortcuts is not a region'])
+    end
+
+    it 'refuses a user open key as an unknown key' do
+      write('')
+      yml("global:\n  open: true\n")
+
+      expect { described_class.new('global', home, dir).lines }
+        .to raise_error(
+          Eli::Error, '~/.claude/.eli.yml global.open: unknown key'
+        )
+    end
+
+    it 'gives no fault for an unlisted heading in an open template' do
+      template("file: ~/moon.md\nopen: true\nregions:\n  Mars:\n")
+      File.write(File.join(home, 'moon.md'), "# Pluto\n")
+
+      expect(described_class.new('moon', home).lines).to eq([])
+    end
+  end
 end

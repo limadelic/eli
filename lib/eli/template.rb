@@ -29,7 +29,7 @@ module Eli
     end
 
     def checks
-      base = @data.reject { |key, _| key == 'file' }
+      base = @data.except('file', *('regions' if @open))
       defaults = Checks.per_region.keys.to_h { |name| [name, {}] }
       base.merge(defaults) { |_, own, _| own }
     end
@@ -48,6 +48,7 @@ module Eli
       data = YAML.safe_load(Utf8.read(self.class.path(name)))
       raise Error, "#{name}.yml: wants a map" unless data.is_a?(Hash)
 
+      @open = data.delete('open') == true
       fill(data)
     end
 
@@ -56,7 +57,8 @@ module Eli
 
       data = fill(user)
       check(@label, data, schema.keys(data).except('file'), @name)
-      @data = deep(@data, data)
+      @open &&= user == {}
+      @data = deep(user == {} ? @data : @data.except('regions'), data)
     end
 
     def check(label, data, shape, path = nil)

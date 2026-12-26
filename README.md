@@ -28,7 +28,7 @@ Ruby 3.3 or later. The gem installs the command `eli`.
 Checks the global `~/.claude/CLAUDE.md`.
 
 - lines: 200 at most.
-- bullets: mark `-`, 7 top-level bullets per region at most, 255 characters at most. The count is the text after `- `; the mark is not counted.
+- bullets: mark `-`, 7 top-level bullets per region at most, 20 in `Shortcuts`, 255 characters at most. The count is the text after `- `; the mark is not counted.
 - links: the target of a relative link must exist.
 - headings: any heading is a region.
 
