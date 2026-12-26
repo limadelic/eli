@@ -8,7 +8,8 @@ module Eli
     }.freeze
 
     def self.of(path)
-      ROWS.find { |_, pattern| pattern.match?(path) }&.first
+      full = File.expand_path(path)
+      ROWS.find { |_, pattern| pattern.match?(full) }&.first
     end
   end
 end

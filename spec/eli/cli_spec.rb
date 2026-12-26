@@ -217,6 +217,32 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'checks an agent given as its file name from its own folder' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'agents'))
+      File.write(
+        File.join(dir, 'agents', 'mars.md'), "---\ndescription: Fixture.\n---\n"
+      )
+      Dir.chdir(File.join(dir, 'agents')) do
+        expect { expect(described_class.new(%w[mars.md]).run).to eq(1) }
+          .to output("mars.md:1 name missing\n").to_stdout
+      end
+    end
+  end
+
+  it 'checks the agents of its own agents folder given as a dot' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'agents'))
+      File.write(
+        File.join(dir, 'agents', 'mars.md'), "---\ndescription: Fixture.\n---\n"
+      )
+      Dir.chdir(File.join(dir, 'agents')) do
+        expect { expect(described_class.new(%w[.]).run).to eq(1) }
+          .to output("mars.md:1 name missing\n").to_stdout
+      end
+    end
+  end
+
   it 'prints the usage to stderr and returns 1 with no word' do
     expect { expect(described_class.new([]).run).to eq(1) }
       .to output('').to_stdout
