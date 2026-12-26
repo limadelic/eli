@@ -62,6 +62,10 @@ RSpec.describe Eli::Local::Reader::Inline do
     expect(described_class.plain('mars *moon sol*')).to eq('mars moon sol')
   end
 
+  it 'closes a star emphasis before a letter' do
+    expect(described_class.plain('*mars*moon')).to eq('marsmoon')
+  end
+
   it 'reads a line of many stars and underscores fast' do
     text = '*_' * 20_000
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)

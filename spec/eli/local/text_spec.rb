@@ -19,6 +19,10 @@ RSpec.describe Eli::Local::Reader::Text do
     expect(described_class.row("-\tsol")).to eq('- sol')
   end
 
+  it 'turns a tab after two spaces into a stop at four' do
+    expect(described_class.indent("  \tmars")).to eq('    mars')
+  end
+
   it 'reads bytes that are not utf-8 as replacement characters' do
     expect(described_class.lines("a\xffb".b)).to eq(["a\uFFFDb"])
   end

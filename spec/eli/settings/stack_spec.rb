@@ -76,6 +76,16 @@ RSpec.describe Eli::Settings::Stack do
     end
   end
 
+  it 'reads a config that two paths reach once' do
+    with_tree do |root, home, cwd|
+      target = File.join(root, 'cwd', '.eli.yml')
+      File.write(target, "foo: 1\n")
+      File.symlink(target, File.join(home, '.claude', 'skills', '.eli.yml'))
+      expect(described_class.new(cwd, home).notes)
+        .to eq(["#{target} unknown rule foo"])
+    end
+  end
+
   it 'lets the folder config win over the home config' do
     with_tree do |_root, home, cwd|
       home_file = File.join(home, '.claude', 'skills', '.eli.yml')

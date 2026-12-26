@@ -45,6 +45,10 @@ RSpec.describe Eli::Local::Rows do
     expect(rows("<!--\n- moon\n-->\n- sol\n")).to eq([[4, '- sol']])
   end
 
+  it 'gives no row inside a details block after a paragraph' do
+    expect(rows("mars\n<details>\n- moon\n\n- sol\n")).to eq([[5, '- sol']])
+  end
+
   it 'gives a setext heading as a row' do
     expect(rows("mars\n====\n")).to eq([[1, '# mars']])
   end

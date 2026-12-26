@@ -355,6 +355,11 @@ RSpec.describe Eli::Agent::Front do
       .to eq(['2 name mars.sun has a character other than a-z, 0-9 and dash'])
   end
 
+  it 'reports a skill name with an underscore' do
+    expect(skill('mars_sun', 'mars_sun/SKILL.md'))
+      .to eq(['2 name mars_sun has a character other than a-z, 0-9 and dash'])
+  end
+
   it 'reads the folder of a path with a dot segment' do
     expect(skill('mars', './mars/SKILL.md')).to eq([])
   end

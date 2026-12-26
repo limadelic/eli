@@ -263,6 +263,16 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'prints nothing and returns 0 for an agents folder with no md' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'agents/notes.txt', "# Notes\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[agents]).run).to eq(0) }
+          .to output('').to_stdout
+      end
+    end
+  end
+
   it 'prints the files of a folder typed with ./ with the ./' do
     Dir.mktmpdir do |dir|
       put_file(dir, 'agents/x.md', "---\ndescription: Fixture.\n---\n")
