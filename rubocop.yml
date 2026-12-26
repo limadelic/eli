@@ -67,7 +67,7 @@ Eli/ExampleLength:
   Enabled: true
   Include:
     - spec/**/*_spec.rb
-  Warn: 3
+  Warn: 1
   Max: 5
 
 Eli/UnitSpec:

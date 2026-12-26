@@ -5,7 +5,7 @@ require_relative '../cops/example_length'
 RSpec.describe RuboCop::Cop::Eli::ExampleLength do
   include RuboCop::RSpec::ExpectOffense
 
-  let(:cop_config) { { 'Max' => 5, 'Warn' => 3 } }
+  let(:cop_config) { { 'Max' => 5, 'Warn' => 1 } }
   let(:config) { RuboCop::Config.new('Eli/ExampleLength' => cop_config) }
   let(:cop) { described_class.new(config) }
 
@@ -23,15 +23,15 @@ RSpec.describe RuboCop::Cop::Eli::ExampleLength do
   end
 
   def info(count)
-    ["Example has #{count} lines; more than 3 is rare.", :info]
+    ["Example has #{count} lines; more than 1 is rare.", :info]
   end
 
-  it 'accepts an example of 3 lines' do
-    expect(found(block(3))).to eq([])
+  it 'accepts an example of 1 line' do
+    expect(found(block(1))).to eq([])
   end
 
-  it 'gives an info on 4 lines' do
-    expect(found(block(4))).to eq([info(4)])
+  it 'gives an info on 2 lines' do
+    expect(found(block(2))).to eq([info(2)])
   end
 
   it 'gives an info on 5 lines' do
@@ -43,8 +43,7 @@ RSpec.describe RuboCop::Cop::Eli::ExampleLength do
   end
 
   it 'does not count blank and comment lines' do
-    source = "it 'mars' do\n  mars = 1\n\n  # moon\n  sol = 2\n\n  # sol\n  " \
-             "moon = 3\n\n  # mars\nend"
+    source = "it 'mars' do\n  mars = 1\n\n  # moon\n  # sol\n\n  # mars\nend"
     expect(found(source)).to eq([])
   end
 
