@@ -24,7 +24,9 @@ RSpec.describe Eli::Local::Scan do
   end
 
   context 'with a file that is no fork path' do
-    it 'gives it the core kind' do
+    before { mock(Eli::Local::Checks::Swear).new(rules, 'core', nil) { check } }
+
+    it 'gives the swear check the core kind' do
       expect(scan.hits).to eq([])
     end
   end
@@ -33,7 +35,11 @@ RSpec.describe Eli::Local::Scan do
     let(:file) { 'CLAUDE.local.mars.md' }
     let(:kind) { 'fork' }
 
-    it 'gives it the fork kind' do
+    before do
+      mock(Eli::Local::Checks::Swear).new(rules, 'fork', file) { check }
+    end
+
+    it 'gives the swear check the fork kind' do
       expect(scan.hits).to eq([])
     end
   end
@@ -42,7 +48,27 @@ RSpec.describe Eli::Local::Scan do
     let(:given) { 'fork' }
     let(:kind) { 'fork' }
 
-    it 'keeps the kind it is given' do
+    before { mock(Eli::Local::Checks::Swear).new(rules, 'fork', nil) { check } }
+
+    it 'keeps the kind it is given for the swear check' do
+      expect(scan.hits).to eq([])
+    end
+  end
+
+  context 'with a text block under rules' do
+    let(:swear) { Object.new }
+    let(:nodate) { Object.new }
+
+    before do
+      stub(Eli::Local::Checks::Swear).new(rules, kind, file) { swear }
+      stub(Eli::Local::Checks::Nodate).new(rules, kind, file) { nodate }
+      stub(swear).hits(anything) { [] }
+      stub(nodate).hits(anything) { [] }
+      mock(swear).hits([:row]) { [] }
+      mock(nodate).hits([:row]) { [] }
+    end
+
+    it 'feeds the swear and date checks no text block' do
       expect(scan.hits).to eq([])
     end
   end
