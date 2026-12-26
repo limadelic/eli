@@ -32,7 +32,7 @@ module Eli
       end
 
       def nodes
-        Reader::Blocks.new(@lines).nodes
+        @nodes ||= Reader::Blocks.new(@lines).nodes
       end
 
       def row(node)

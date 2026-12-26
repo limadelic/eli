@@ -116,4 +116,13 @@ RSpec.describe Eli::Local::Rows do
   it 'counts a strong run with no spaces as its words' do
     expect(item('- __a__b').size).to eq(6)
   end
+
+  it 'parses the lines one time for both lists' do
+    text = "# mars\n- moon\n"
+    lines = Eli::Local::Reader::Text.lines(text)
+    allow(Eli::Local::Reader::Blocks).to receive(:new).and_call_original
+    described_class.new(text).both
+    expect(Eli::Local::Reader::Blocks)
+      .to have_received(:new).with(lines).once
+  end
 end
