@@ -172,16 +172,17 @@ RSpec.describe Eli::Settings::Stack do
     expect([stack.notes, stack.halted?]).to eq([[kind_note('duo')], true])
   end
 
-  it 'lists the value faults before the unknown rules' do
-    put('cwd/sub/.eli.yml', "moon: 1\nsections: moon\n")
-    expect(make(cwd, home).notes)
-      .to eq(notes_for('sections: invalid value "moon"', 'unknown rule moon'))
+  it 'lists the value faults, then the unknown rules, in file order' do
+    put('cwd/sub/.eli.yml', "moon: 1\nsections: moon\nbullet: mars\nmars: 1\n")
+    values = ['sections: invalid value "moon"', 'bullet: invalid value "mars"']
+    rules = ['unknown rule moon', 'unknown rule mars']
+    expect(make(cwd, home).notes).to eq(notes_for(*values, *rules))
   end
 
   it 'lists the unknown rules in file order' do
-    put('cwd/sub/.eli.yml', "mars: 1\nmoon: 1\n")
+    put('cwd/sub/.eli.yml', "moon: 1\nmars: 1\n")
     expect(make(cwd, home).notes)
-      .to eq(notes_for('unknown rule mars', 'unknown rule moon'))
+      .to eq(notes_for('unknown rule moon', 'unknown rule mars'))
   end
 
   it 'lists the pattern fault after the unknown rules' do
