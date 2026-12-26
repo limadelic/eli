@@ -30,7 +30,7 @@ RSpec.describe Eli::Pattern::Word do
   end
 
   def pattern(dir, word, slots)
-    rows = slots.map { |slot, path| "    #{slot}: \"#{path}\"\n" }
+    rows = slots.map { |slot, path| "    #{slot}: #{path}\n" }
     put("#{dir}/.eli.yml", "patterns:\n  #{word}:\n#{rows.join}")
   end
 
@@ -46,7 +46,7 @@ RSpec.describe Eli::Pattern::Word do
   end
 
   def home_gap
-    'kent idol/agent has no file ~/kent/kent.md'
+    'kent idol/agent has no file ~/.kent/kent.md'
   end
 
   def no_locals(file, line)
@@ -114,15 +114,15 @@ RSpec.describe Eli::Pattern::Word do
   end
 
   it 'works a home pattern next to a project pattern' do
-    pattern(skills, 'duo', claude: 'CLAUDE.md', skill: 'skills/{name}.md')
+    pattern(skills, 'duo', claude: 'CLAUDE.md', skill: '.{name}/SKILL.md')
     pattern(proj, 'trio', claude: 'CLAUDE.md')
     put('moon/CLAUDE.md')
     expect(described_class.new('duo', ['moon'], proj, home).lines)
-      .to eq(['moon duo/skill has no file skills/moon.md'])
+      .to eq(['moon duo/skill has no file .moon/SKILL.md'])
   end
 
   it 'the nearest pattern wins over the one above it' do
-    pattern(skills, 'duo', claude: 'CLAUDE.md', skill: 'skills/{name}.md')
+    pattern(skills, 'duo', claude: 'CLAUDE.md', skill: '.{name}/SKILL.md')
     pattern(proj, 'duo', claude: 'NOTES.md')
     put('moon/CLAUDE.md')
     expect(described_class.new('duo', ['moon'], proj, home).lines)
@@ -130,7 +130,7 @@ RSpec.describe Eli::Pattern::Word do
   end
 
   it 'the nearest pattern hides the home one' do
-    pattern(skills, 'duo', claude: 'CLAUDE.md', skill: 'skills/{name}.md')
+    pattern(skills, 'duo', claude: 'CLAUDE.md', skill: '.{name}/SKILL.md')
     pattern(proj, 'duo', claude: 'NOTES.md')
     expect(described_class.new('duo', ['moon'], proj, home).lines)
       .to eq(['moon duo/claude has no file NOTES.md'])
@@ -152,14 +152,14 @@ RSpec.describe Eli::Pattern::Word do
   end
 
   it 'a home that does not exist has no home files' do
-    pattern(proj, 'idol', claude: 'CLAUDE.md', agent: '~/{name}/{name}.md')
+    pattern(proj, 'idol', claude: 'CLAUDE.md', agent: '~/.{name}/{name}.md')
     put('kent/CLAUDE.md')
     expect(described_class.new('idol', ['kent'], proj, "#{home}/none").lines)
       .to eq([home_gap])
   end
 
   it 'an empty home has no home files' do
-    pattern(proj, 'idol', claude: 'CLAUDE.md', agent: '~/{name}/{name}.md')
+    pattern(proj, 'idol', claude: 'CLAUDE.md', agent: '~/.{name}/{name}.md')
     put('kent/CLAUDE.md')
     expect(described_class.new('idol', ['kent'], proj, home).lines)
       .to eq([home_gap])
@@ -188,7 +188,7 @@ RSpec.describe Eli::Pattern::Word do
   end
 
   it 'a fork slot file is a fork whatever its name' do
-    pattern(proj, 'fork', local: '{name}.md')
+    pattern(proj, 'fork', local: '"{name}.md"')
     put('moon/CLAUDE.local.md', locals('nova.md'))
     put('moon/nova.md', "## Rules\n- nova: Fixture.\n")
     expect(fork_lines).to eq([no_riley('moon/nova.md', 1)])
