@@ -71,6 +71,12 @@ RSpec.describe Eli::Local::Checks::Row::Linelen do
   end
 
   let(:nested) { "## Rules\n- kld: main lane\n  - sol: #{'x' * 300}\n" }
+  let(:plan) { "## Riley\n## Plans\n- d: plans/moon/#{'a' * 300}.md\n" }
+
+  it 'flags a plans row over 200 characters at its line' do
+    expect(hits(plan))
+      .to eq([[3, 'local/linelen', 'over 200 characters, cut 117']])
+  end
 
   it 'leaves a nested row out of the rules' do
     expect(hits(nested)).to eq([])

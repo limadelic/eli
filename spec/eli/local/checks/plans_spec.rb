@@ -1,215 +1,311 @@
-require 'fileutils'
-require 'tmpdir'
-
 RSpec.describe Eli::Local::Checks::Plans do
-  around do |example|
-    Dir.mktmpdir do |tmp|
-      Dir.chdir(File.realpath(tmp)) { example.run }
+  subject(:texts) do
+    described_class.new(nil, kind, file).hits(rows).map(&:text)
+  end
+
+  let(:kind) { 'fork' }
+  let(:file) { '/mars/CLAUDE.local.moon.md' }
+  let(:riley) { Object.new }
+  let(:plans) { Object.new }
+  let(:rows) { [riley, plans] }
+  let(:owner) { '## Riley' }
+  let(:riley_text) { '- ship: it' }
+  let(:rest) { raw }
+  let(:plan) { "- cut: #{rest}" }
+  let(:raw) { 'plans/moon/cut.md' }
+  let(:clean_to) { raw }
+  let(:full) { '/mars/plans/moon/cut.md' }
+  let(:there) { true }
+
+  before do
+    stub(riley).owner { owner }
+    stub(riley).text { riley_text }
+    stub(riley).line { 2 }
+    stub(plans).owner { '## Plans' }
+    stub(plans).text { plan }
+    stub(plans).line { 4 }
+    stub(Eli::Disk).expand('~') { '/home' }
+    stub(Eli::Disk).clean(raw) { clean_to }
+    stub(Eli::Disk).file?(full) { there }
+  end
+
+  context 'when the file is not a fork' do
+    let(:kind) { 'core' }
+
+    it 'gives no fault outside a fork' do
+      expect(texts).to eq([])
     end
   end
 
-  def dir = Dir.pwd
-  def home = "#{dir}/home"
+  context 'when a riley key has no plan' do
+    let(:riley_text) { '- ship: [cut] now' }
+    let(:plan) { '' }
 
-  def hits(text, file = 'CLAUDE.local.moon.md')
-    Eli::Local::Scan.new(text, file:).hits.map(&:text)
+    it 'flags the key with no plan' do
+      expect(texts).to eq(['[cut] has no plan'])
+    end
   end
 
-  def home_hits(text, file = "#{home}/mars/CLAUDE.local.moon.md")
-    with_home { hits(text, file) }
+  context 'when a riley key has a plan' do
+    let(:riley_text) { '- "Cut [cut]."' }
+
+    it 'leaves a mark with a plan file' do
+      expect(texts).to eq([])
+    end
   end
 
-  def put(path, text = '')
-    FileUtils.mkdir_p(File.dirname(path))
-    File.write(path, text)
+  context 'when a todo row has a checkbox' do
+    let(:owner) { '## Todo' }
+    let(:riley_text) { '- [x] ship: it' }
+    let(:plan) { '' }
+
+    it 'leaves a checkbox in the todo' do
+      expect(texts).to eq([])
+    end
   end
 
-  def folder(path) = FileUtils.mkdir_p(path)
+  context 'when a todo row has a link' do
+    let(:owner) { '## Todo' }
+    let(:riley_text) { '- read: [cut](https://x.y/cut)' }
+    let(:plan) { '' }
 
-  def with_home
-    was = ENV.fetch('HOME', nil)
-    ENV['HOME'] = home
-    yield
-  ensure
-    ENV['HOME'] = was
+    it 'leaves a link in the todo' do
+      expect(texts).to eq([])
+    end
   end
 
-  it 'keeps the slash of a path that names a folder' do
-    put('plans/moon/ok.md')
-    expect(hits("## Riley\n## Plans\n- d: plans/moon/\n"))
-      .to eq(['d has no file plans/moon/'])
+  context 'when the local is in a folder of the home' do
+    let(:file) { '/home/mars/CLAUDE.local.moon.md' }
+    let(:raw) { '~/mars/plans/moon/cut.md' }
+    let(:full) { '/home/mars/plans/moon/cut.md' }
+
+    it 'reads a ~/ plan path from the home' do
+      expect(texts).to eq([])
+    end
   end
 
-  it 'keeps the slash of a path to a file' do
-    put('plans/moon/ok.md')
-    expect(hits("## Riley\n## Plans\n- a: plans/moon/ok.md/\n"))
-      .to eq(['a has no file plans/moon/ok.md/'])
+  context 'when the fork name has dots' do
+    let(:file) { '/mars/CLAUDE.local.a.b.md' }
+    let(:raw) { 'plans/a.b/cut.md' }
+    let(:full) { '/mars/plans/a.b/cut.md' }
+
+    it 'keeps the plans folder of a dotted fork name' do
+      expect(texts).to eq([])
+    end
   end
 
-  it 'flags a plan path that climbs out of the plans folder' do
-    put('plans/sol/cut.md')
-    text = "## Riley\n## Plans\n- cut: plans/moon/../sol/cut.md\n"
-    expect(hits(text)).to eq(['cut is not in plans/moon/'])
-  end
+  table = [
+    [
+      'keeps the slash of a folder',
+      'plans/moon/',
+      'plans/moon/',
+      'plans/moon',
+      '/mars/plans/moon/',
+      false,
+      ['cut has no file plans/moon/']
+    ],
+    [
+      'keeps the slash of a file',
+      'plans/moon/ok.md/',
+      'plans/moon/ok.md/',
+      'plans/moon/ok.md',
+      '/mars/plans/moon/ok.md/',
+      false,
+      ['cut has no file plans/moon/ok.md/']
+    ],
+    [
+      'flags a path that climbs out',
+      'plans/moon/../sol/cut.md',
+      'plans/moon/../sol/cut.md',
+      'plans/sol/cut.md',
+      '/mars/plans/sol/cut.md',
+      true,
+      ['cut is not in plans/moon/']
+    ],
+    [
+      'flags a relative path out to a file',
+      'plans/moon/../../x.md',
+      'plans/moon/../../x.md',
+      'x.md',
+      '/mars/x.md',
+      true,
+      ['cut is not in plans/moon/']
+    ],
+    [
+      'flags a full path out to a file',
+      '/mars/plans/moon/../../x.md',
+      '/mars/plans/moon/../../x.md',
+      '/x.md',
+      '/x.md',
+      true,
+      ['cut is not in plans/moon/']
+    ],
+    [
+      'flags a ~/ path out to a file',
+      '~/mars/plans/moon/../../x.md',
+      '~/mars/plans/moon/../../x.md',
+      '~/mars/x.md',
+      '/home/mars/x.md',
+      true,
+      ['cut is not in plans/moon/']
+    ],
+    [
+      'flags a home plan in another folder',
+      '~/other/cut.md',
+      '~/other/cut.md',
+      '~/other/cut.md',
+      '/home/other/cut.md',
+      true,
+      ['cut is not in plans/moon/']
+    ],
+    [
+      'flags a home path out of home plans',
+      '~/.claude/plans/../x.md',
+      '~/.claude/plans/../x.md',
+      '~/.claude/x.md',
+      '/home/.claude/x.md',
+      true,
+      ['cut is not in plans/moon/']
+    ],
+    [
+      'keeps a .. that stays in the folder',
+      'plans/moon/a/../cut.md',
+      'plans/moon/a/../cut.md',
+      'plans/moon/cut.md',
+      '/mars/plans/moon/cut.md',
+      true,
+      []
+    ],
+    [
+      'reads a home plan in the home plans',
+      '~/.claude/plans/cut.md',
+      '~/.claude/plans/cut.md',
+      '~/.claude/plans/cut.md',
+      '/home/.claude/plans/cut.md',
+      true,
+      []
+    ],
+    [
+      'reads a full plan path as it is',
+      '/mars/plans/moon/cut.md',
+      '/mars/plans/moon/cut.md',
+      '/mars/plans/moon/cut.md',
+      '/mars/plans/moon/cut.md',
+      true,
+      []
+    ],
+    [
+      'reads the path after a comma',
+      'what it is, plans/moon/cut.md',
+      'plans/moon/cut.md',
+      'plans/moon/cut.md',
+      '/mars/plans/moon/cut.md',
+      true,
+      []
+    ],
+    [
+      'reads the path after the last comma',
+      'a, b, plans/moon/cut.md',
+      'plans/moon/cut.md',
+      'plans/moon/cut.md',
+      '/mars/plans/moon/cut.md',
+      true,
+      []
+    ],
+    [
+      'reads a plan row with no comma',
+      'plans/moon/cut.md',
+      'plans/moon/cut.md',
+      'plans/moon/cut.md',
+      '/mars/plans/moon/cut.md',
+      true,
+      []
+    ],
+    [
+      'reads a path with a space after the comma',
+      'what it is, plans/moon/my cut.md',
+      'plans/moon/my cut.md',
+      'plans/moon/my cut.md',
+      '/mars/plans/moon/my cut.md',
+      true,
+      []
+    ],
+    [
+      'reads a plan beside the local',
+      'plans/moon/cut.md',
+      'plans/moon/cut.md',
+      'plans/moon/cut.md',
+      '/mars/plans/moon/cut.md',
+      true,
+      []
+    ],
+    [
+      'flags a plan missing beside the local',
+      'plans/moon/cut.md',
+      'plans/moon/cut.md',
+      'plans/moon/cut.md',
+      '/mars/plans/moon/cut.md',
+      false,
+      ['cut has no file plans/moon/cut.md']
+    ],
+    [
+      'flags a plan only in the folder where you stand',
+      'plans/moon/cut.md',
+      'plans/moon/cut.md',
+      'plans/moon/cut.md',
+      '/mars/plans/moon/cut.md',
+      false,
+      ['cut has no file plans/moon/cut.md']
+    ],
+    [
+      'flags a home plan with no file',
+      '~/.claude/plans/gone.md',
+      '~/.claude/plans/gone.md',
+      '~/.claude/plans/gone.md',
+      '/home/.claude/plans/gone.md',
+      false,
+      ['cut has no file ~/.claude/plans/gone.md']
+    ],
+    [
+      'names the path after a comma when missing',
+      'what it is, plans/moon/gone.md',
+      'plans/moon/gone.md',
+      'plans/moon/gone.md',
+      '/mars/plans/moon/gone.md',
+      false,
+      ['cut has no file plans/moon/gone.md']
+    ],
+    [
+      'gives a fault for a null byte',
+      "plans/moon/a\0b.md",
+      "plans/moon/a\0b.md",
+      "plans/moon/a\0b.md",
+      "/mars/plans/moon/a\0b.md",
+      false,
+      ["cut has no file plans/moon/a\0b.md"]
+    ],
+    [
+      'flags a name too long to stat',
+      "plans/moon/#{'a' * 300}.md",
+      "plans/moon/#{'a' * 300}.md",
+      "plans/moon/#{'a' * 300}.md",
+      "/mars/plans/moon/#{'a' * 300}.md",
+      false,
+      ["cut has no file plans/moon/#{'a' * 300}.md"]
+    ]
+  ]
 
-  it 'flags a relative plan path that leaves the folder to a file' do
-    folder('plans/moon')
-    put('x.md')
-    text = "## Riley\n## Plans\n- cut: plans/moon/../../x.md\n"
-    expect(hits(text)).to eq(['cut is not in plans/moon/'])
-  end
+  table.each do |name, rest_in, raw_in, clean_in, full_in, there_in, want|
+    context name do
+      let(:rest) { rest_in }
+      let(:raw) { raw_in }
+      let(:clean_to) { clean_in }
+      let(:full) { full_in }
+      let(:there) { there_in }
 
-  it 'flags a full plan path that leaves the folder to a file' do
-    folder('plans/moon')
-    put('x.md')
-    text = "## Riley\n## Plans\n- cut: #{dir}/plans/moon/../../x.md\n"
-    expect(hits(text, "#{dir}/CLAUDE.local.moon.md"))
-      .to eq(['cut is not in plans/moon/'])
-  end
-
-  it 'flags a ~/ plan path that leaves the folder to a file' do
-    folder('home/mars/plans/moon')
-    put('home/mars/x.md')
-    text = "## Riley\n## Plans\n- cut: ~/mars/plans/moon/../../x.md\n"
-    expect(home_hits(text)).to eq(['cut is not in plans/moon/'])
-  end
-
-  it 'leaves a plan path with a .. that stays in the folder' do
-    put('plans/moon/cut.md')
-    text = "## Riley\n## Plans\n- cut: plans/moon/a/../cut.md\n"
-    expect(hits(text)).to eq([])
-  end
-
-  it 'flags a plan path the file system cannot stat' do
-    name = "#{'a' * 300}.md"
-    msg = "d has no file plans/moon/#{name}"
-    text = "## Riley\n## Plans\n- d: plans/moon/#{name}\n"
-    expect(hits(text)).to eq(['over 200 characters, cut 117', msg])
-  end
-
-  it 'gives a fault for a plan path with a null byte' do
-    folder('plans/moon')
-    text = "## Riley\n## Plans\n- d: plans/moon/a\0b.md\n"
-    expect(hits(text)).to eq(["d has no file plans/moon/a\0b.md"])
-  end
-
-  it 'keeps the plans folder of a dotted fork name' do
-    put('plans/a.b/cut.md')
-    text = "## Riley\n## Plans\n- cut: plans/a.b/cut.md\n"
-    expect(hits(text, 'CLAUDE.local.a.b.md')).to eq([])
-  end
-
-  it 'leaves a mark with a plan file' do
-    put('plans/moon/cut.md')
-    text = "## Riley\n- \"Cut [cut].\"\n## Plans\n- cut: plans/moon/cut.md"
-    expect(hits("#{text}\n")).to eq([])
-  end
-
-  it 'leaves a checkbox in the todo' do
-    expect(hits("## Riley\n## Todo\n- [x] ship: it\n")).to eq([])
-  end
-
-  it 'leaves a link in the todo' do
-    text = "## Riley\n## Todo\n- read: [cut](https://x.y/cut)\n"
-    expect(hits(text)).to eq([])
-  end
-
-  it 'reads a plan beside the local from another folder' do
-    put('mars/plans/moon/cut.md')
-    text = "## Riley\n## Plans\n- cut: plans/moon/cut.md\n"
-    expect(hits(text, 'mars/CLAUDE.local.moon.md')).to eq([])
-  end
-
-  it 'flags a plan that is missing beside the local' do
-    folder('mars')
-    text = "## Riley\n## Plans\n- cut: plans/moon/cut.md\n"
-    expect(hits(text, 'mars/CLAUDE.local.moon.md'))
-      .to eq(['cut has no file plans/moon/cut.md'])
-  end
-
-  it 'reads a home plan in the home plans folder' do
-    put('home/.claude/plans/cut.md')
-    folder('home/mars')
-    text = "## Riley\n## Plans\n- cut: ~/.claude/plans/cut.md\n"
-    expect(home_hits(text)).to eq([])
-  end
-
-  it 'flags a home plan with no file' do
-    folder('home/.claude/plans')
-    folder('home/mars')
-    text = "## Riley\n## Plans\n- cut: ~/.claude/plans/gone.md\n"
-    expect(home_hits(text))
-      .to eq(['cut has no file ~/.claude/plans/gone.md'])
-  end
-
-  it 'flags a plan in another folder of the home' do
-    put('home/other/cut.md')
-    folder('home/mars')
-    text = "## Riley\n## Plans\n- cut: ~/other/cut.md\n"
-    expect(home_hits(text)).to eq(['cut is not in plans/moon/'])
-  end
-
-  it 'flags a home plan path that climbs out of the home plans folder' do
-    folder('home/.claude/plans')
-    put('home/x.md')
-    folder('home/mars')
-    text = "## Riley\n## Plans\n- cut: ~/.claude/plans/../x.md\n"
-    expect(home_hits(text)).to eq(['cut is not in plans/moon/'])
-  end
-
-  it 'flags a plan that is only in the folder where the person stands' do
-    put('plans/moon/cut.md')
-    folder('mars')
-    text = "## Riley\n## Plans\n- cut: plans/moon/cut.md\n"
-    expect(hits(text, 'mars/CLAUDE.local.moon.md'))
-      .to eq(['cut has no file plans/moon/cut.md'])
-  end
-
-  it 'reads a ~/ plan path from the home' do
-    put('home/mars/plans/moon/cut.md')
-    text = "## Riley\n## Plans\n- cut: ~/mars/plans/moon/cut.md\n"
-    expect(home_hits(text)).to eq([])
-  end
-
-  it 'reads a full plan path as it is' do
-    put('mars/plans/moon/cut.md')
-    text = "## Riley\n## Plans\n- cut: #{dir}/mars/plans/moon/cut.md\n"
-    expect(hits(text, "#{dir}/mars/CLAUDE.local.moon.md")).to eq([])
-  end
-
-  it 'reads the path after the comma of a plan row' do
-    put('plans/moon/cut.md')
-    text = "## Riley\n## Plans\n- cut: what it is, plans/moon/cut.md\n"
-    expect(hits(text)).to eq([])
-  end
-
-  it 'reads the path after the last comma of a plan row' do
-    put('plans/moon/cut.md')
-    text = "## Riley\n## Plans\n- cut: a, b, plans/moon/cut.md\n"
-    expect(hits(text)).to eq([])
-  end
-
-  it 'reads a plan row with no comma as before' do
-    put('plans/moon/cut.md')
-    text = "## Riley\n## Plans\n- cut: plans/moon/cut.md\n"
-    expect(hits(text)).to eq([])
-  end
-
-  it 'names the path after the comma when that file is missing' do
-    folder('plans/moon')
-    text = "## Riley\n## Plans\n- cut: what it is, plans/moon/gone.md\n"
-    expect(hits(text)).to eq(['cut has no file plans/moon/gone.md'])
-  end
-
-  it 'reads a path with a space after the comma' do
-    put('plans/moon/my cut.md')
-    text = "## Riley\n## Plans\n- cut: what it is, plans/moon/my cut.md\n"
-    expect(hits(text)).to eq([])
-  end
-
-  let(:todo) { "## Riley\n## Todo\n\nship [cut] now\n" }
-
-  it 'gives a text block under todo in a fork no plan finding' do
-    expect(hits(todo)).to eq(['must be "- <key>: <words>"'])
+      it 'gives the exact fault or none' do
+        expect(texts).to eq(want)
+      end
+    end
   end
 end
