@@ -1,7 +1,8 @@
 module Eli
   class CLI
     LOCAL = %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}
-    USAGE = 'usage: eli global | pr | local | rules'
+    USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
+            'PATH...'
 
     def initialize(argv, home = Dir.home)
       @argv = argv.map { |arg| Utf8.of(arg) }

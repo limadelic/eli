@@ -6,9 +6,13 @@ require 'tmpdir'
 RSpec.describe Eli::CLI do
   include Capture
 
+  let(:usage) do
+    "usage: eli global | pr | local | rules | solo | idol | fork | PATH...\n"
+  end
+
   it 'prints the usage and returns 0 for help' do
     expect { expect(described_class.new(%w[help]).run).to eq(0) }
-      .to output("usage: eli global | pr | local | rules\n").to_stdout
+      .to output(usage).to_stdout
   end
 
   it 'prints the usage for help when a file named help is in the folder' do
@@ -16,7 +20,7 @@ RSpec.describe Eli::CLI do
       File.write(File.join(dir, 'help'), '')
       Dir.chdir(dir) do
         expect { expect(described_class.new(%w[help]).run).to eq(0) }
-          .to output("usage: eli global | pr | local | rules\n").to_stdout
+          .to output(usage).to_stdout
       end
     end
   end
@@ -521,7 +525,7 @@ RSpec.describe Eli::CLI do
   it 'prints the usage to stderr and returns 1 with no word' do
     expect { expect(described_class.new([]).run).to eq(1) }
       .to output('').to_stdout
-      .and output("usage: eli global | pr | local | rules\n").to_stderr
+      .and output(usage).to_stderr
   end
 
   it 'runs only global, pr and local of the templates' do
