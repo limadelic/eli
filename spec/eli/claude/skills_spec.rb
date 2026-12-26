@@ -170,6 +170,28 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'halts on a config key written two times' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, '.eli.yml'), "sections: 2\nsections: 3\n")
+      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
+      File.write(
+        File.join(dir, 'mars', 'SKILL.md'),
+        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
+      )
+      expect { expect(check(dir, %w[mars])).to eq(2) }
+        .to output(".eli.yml does not parse\n").to_stderr
+        .and output('').to_stdout
+    end
+  end
+
+  it 'reports a skill name written two times as a broken frontmatter' do
+    Dir.mktmpdir do |dir|
+      skill(dir, 'mars', 'name: mars', 'name: mars', 'description: Fixture.')
+      expect { expect(check(dir, %w[mars])).to eq(1) }
+        .to output("mars/SKILL.md:1 frontmatter does not parse\n").to_stdout
+    end
+  end
+
   it 'halts on a bad value, prints it and lints nothing' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, '.eli.yml'), "sections: of\n")

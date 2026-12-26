@@ -23,7 +23,7 @@ module Eli
       private
 
       def read
-        data = YAML.safe_load(Utf8.read(@path), aliases: true)
+        data = Yaml.load(Utf8.read(@path), aliases: true)
         @map = Keys.plain(data.to_h) if map?(data)
         map?(data) ? nil : "#{rel} is not a map"
       rescue Psych::Exception

@@ -50,6 +50,16 @@ RSpec.describe Eli::Agent::Front do
       .to eq(['1 frontmatter does not parse'])
   end
 
+  it 'reports a key written two times as a frontmatter that does not parse' do
+    lines = ['name: mars', 'name: mars', 'description: Fixture.']
+    expect(faults(front(*lines))).to eq(['1 frontmatter does not parse'])
+  end
+
+  it 'reports a key written two times in a nested map' do
+    lines = ['name: mars', 'description: Fixture.', 'x:', '  a: 1', '  a: 2']
+    expect(faults(front(*lines))).to eq(['1 frontmatter does not parse'])
+  end
+
   it 'reports a name that is missing' do
     expect(faults(front('description: Fixture.'))).to eq(['1 name missing'])
   end
