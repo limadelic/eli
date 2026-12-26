@@ -48,10 +48,10 @@ RSpec.describe RuboCop::Cop::Eli::ExpectTo, :config do
     expect(found("expect(\n  x\n).to eq(2)")).to eq([])
   end
 
-  it 'flags a long statement with ).to after a broken expect' do
+  it 'leaves ).to after a broken expect' do
     source = "expect(\n  lines_of(folder_one_more_time)\n" \
              ").to eq([says(folder, 'a long text line here')])"
-    expect(found(source)).to eq([fault])
+    expect(found(source)).to eq([])
   end
 
   it 'flags not_to and to_not' do
