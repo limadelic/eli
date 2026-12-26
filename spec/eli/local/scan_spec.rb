@@ -24,7 +24,7 @@ RSpec.describe Eli::Local::Scan do
   end
 
   context 'with a file that is no fork path' do
-    it 'gives the swear check the core kind' do
+    it 'gives each check the core kind' do
       expect(scan.hits).to eq([])
     end
   end
