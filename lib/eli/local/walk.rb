@@ -5,6 +5,7 @@ module Eli
         %r{(\A|/)SKILL\.md\z}, %r{(\A|/)agents/[^/]+\.md\z},
         %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}, %r{(\A|/)CLAUDE\.md\z}
       ].freeze
+      SKIPPED = %w[.git node_modules].freeze
 
       def self.open?(path)
         return File.readable?(path) unless File.directory?(path)
@@ -33,9 +34,14 @@ module Eli
 
       def entry(path, seen)
         return [] unless File.exist?(path)
+        return [] if skipped?(path)
         return enter(path, seen) if File.directory?(path)
 
         lintable?(path) && File.file?(path) ? [path] : []
+      end
+
+      def skipped?(path)
+        SKIPPED.include?(File.basename(path)) && File.directory?(path)
       end
 
       def enter(path, seen)
