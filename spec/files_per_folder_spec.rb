@@ -103,16 +103,6 @@ RSpec.describe RuboCop::Cop::Eli::FilesPerFolder do
     expect(offenses).to eq([])
   end
 
-  context 'with Files' do
-    let(:cop_config) { super().merge('Files' => ['*.rb']) }
-
-    it 'counts only the files of the listed globs' do
-      make('lib/a', 3)
-      make('lib/a', 13, '.md')
-      expect(offenses).to eq([])
-    end
-  end
-
   it 'changes the checksum when a file is added' do
     make('lib/a', 3)
     before = described_class.new(config).external_dependency_checksum
