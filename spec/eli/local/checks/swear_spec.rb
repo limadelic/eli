@@ -21,4 +21,15 @@ RSpec.describe Eli::Local::Checks::Swear do
     expect(hits("## Rules\n- comet: SHIT\n"))
       .to eq([[2, 'local/swear', 'has a swear word, cut it']])
   end
+
+  %w[sht wtf pinga pingas cojones].each do |word|
+    it "flags #{word} as a swear word" do
+      expect(hits("## Rules\n- comet: #{word}\n"))
+        .to eq([[2, 'local/swear', 'has a swear word, cut it']])
+    end
+  end
+
+  it 'leaves pingable, cojon and damn alone' do
+    expect(hits("## Rules\n- comet: pingable cojon damn\n")).to eq([])
+  end
 end

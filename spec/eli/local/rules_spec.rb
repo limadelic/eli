@@ -16,6 +16,6 @@ RSpec.describe Eli::Local::Rules do
   end
 
   it 'reads the swears' do
-    expect(described_class.new.swears.size).to eq(20)
+    expect(described_class.new.swears.size).to eq(22)
   end
 end
