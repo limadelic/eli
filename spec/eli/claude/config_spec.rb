@@ -24,7 +24,7 @@ RSpec.describe 'a CLAUDE.md with a config' do
     expect(lint.first(2)).to eq([2, row('CLAUDE.md:1 bullet * must be -')])
   end
 
-  it 'names an unknown key and still lints' do
+  it 'names an unknown key on stderr' do
     put('.eli.yml', "foo: 1\n")
     put('CLAUDE.md', "* one\n")
     expect(lint.last).to eq(row('.eli.yml unknown rule foo'))
