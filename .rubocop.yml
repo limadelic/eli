@@ -10,6 +10,7 @@ require:
   - ./cops/expect_text.rb
   - ./cops/example_name.rb
   - ./cops/spec_length.rb
+  - ./cops/twin_argument.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -105,6 +106,12 @@ Eli/SpecLength:
   Include:
     - spec/**/*.rb
   Max: 100
+
+Eli/TwinArgument:
+  Enabled: true
+  Severity: error
+  Include:
+    - spec/**/*.rb
 
 Eli/FilesPerFolder:
   Enabled: true
