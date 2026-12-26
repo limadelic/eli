@@ -1,171 +1,128 @@
-require 'fileutils'
-require 'tmpdir'
 require_relative '../../spec_helper'
 
 RSpec.describe Eli::Pattern::Folder do
-  around do |example|
-    Dir.mktmpdir do |root|
-      Dir.chdir(File.realpath(root)) { example.run }
-    end
+  before do
+    tree('full', have: %i[claude skill agent])
+    tree('empty')
+    tree('noskill', have: %i[claude agent])
+    tree('locked', open: false)
+    tree('shut/moon', 'moon', dir: false)
+    stat('shut', dir: true, open: false)
+    tree('unread', have: %i[claude], read: false)
+    tree('gone', dir: false)
+    tree('a$\\&b')
+    tree('.', 'moon')
+    { '/h/CLAUDE.md' => false, '/h' => true, '/' => true }
+      .each { |path, dir| stat(path, dir:) }
   end
 
-  def lines(folder, rows = Eli::Pattern::Table.of('solo'))
-    described_class.new('solo', folder, rows).lines
+  def stat(path, dir: false, open: true, exist: false, read: true)
+    stub(File).directory?(path) { dir }
+    stub(File).executable?(path) { open }
+    stub(File).exist?(path) { exist }
+    stub(File).readable?(path) { read }
   end
 
-  def missing(folder, name = folder)
+  def tree(name, real = name, have: [], dir: true, open: true, read: true)
+    stub(File).expand_path(name) { "/r/#{real}" }
+    stat(name, dir: dir, open: open)
+    subs(name, real).each { |path| stat(path, dir: dir) }
+    files(name, real).each { |k, p| stat(p, exist: have.include?(k), read:) }
+  end
+
+  def subs(name, real)
+    base = "#{name}/.claude"
+    [base, "#{base}/agents", "#{base}/skills", "#{base}/skills/#{real}"]
+  end
+
+  def files(name, real)
+    {
+      claude: "#{name}/CLAUDE.md",
+      skill: "#{name}/.claude/skills/#{real}/SKILL.md",
+      agent: "#{name}/.claude/agents/#{real}.md"
+    }
+  end
+
+  def solo(folder, rows = [[:claude, 'CLAUDE.md'],
+                           [:skill, '.claude/skills/{name}/SKILL.md'],
+                           [:agent, '.claude/agents/{name}.md']])
+    described_class.new('solo', folder, rows, '/h')
+  end
+
+  def missing(name, real = name)
     [
-      "#{folder} solo/claude has no file CLAUDE.md",
-      "#{folder} solo/skill has no file .claude/skills/#{name}/SKILL.md",
-      "#{folder} solo/agent has no file .claude/agents/#{name}.md"
+      "#{name} solo/claude has no file CLAUDE.md",
+      "#{name} solo/skill has no file .claude/skills/#{real}/SKILL.md",
+      "#{name} solo/agent has no file .claude/agents/#{real}.md"
     ]
   end
 
-  def put(name, text)
-    FileUtils.mkdir_p(File.dirname(name))
-    File.write(name, text)
-  end
-
-  def inside(name) = Dir.chdir(name) { yield }
-
   it 'gives no line for a folder with all its files' do
-    put('moon/CLAUDE.md', "x\n")
-    put('moon/.claude/skills/moon/SKILL.md', "x\n")
-    put('moon/.claude/agents/moon.md', "x\n")
-    expect(lines('moon')).to eq([])
+    expect(solo('full').lines).to eq([])
   end
 
   it 'gives a line for each missing file in table order' do
-    Dir.mkdir('moon')
-    expect(lines('moon')).to eq(missing('moon'))
+    expect(solo('empty').lines).to eq(missing('empty'))
   end
 
   it 'gives a line for a missing skill only' do
-    put('moon/CLAUDE.md', "x\n")
-    put('moon/.claude/agents/moon.md', "x\n")
-    expect(lines('moon'))
-      .to eq(['moon solo/skill has no file .claude/skills/moon/SKILL.md'])
+    expect(solo('noskill').lines)
+      .to eq(['noskill solo/skill has no file .claude/skills/noskill/SKILL.md'])
   end
 
   it 'gives a line for a path with a null byte' do
-    Dir.mkdir('moon')
-    rows = [[:local, "{name}\0.md"]]
-    expect(lines('moon', rows)).to eq(["moon solo/local has no file moon\0.md"])
+    expect(solo('empty', [[:local, "{name}\0.md"]]).lines)
+      .to eq(["empty solo/local has no file empty\0.md"])
   end
 
   it 'takes the name of the real folder for a dot' do
-    Dir.mkdir('moon')
-    inside('moon') { expect(lines('.')).to eq(missing('.', 'moon')) }
+    expect(solo('.').lines).to eq(missing('.', 'moon'))
   end
 
-  it 'keeps the dollar signs of a folder name' do
-    Dir.mkdir('a$b')
-    skill = 'a$b solo/skill has no file .claude/skills/a$b/SKILL.md'
-    agent = 'a$b solo/agent has no file .claude/agents/a$b.md'
-    expect(lines('a$b')).to include(skill, agent)
+  it 'keeps the dollar signs and backslashes of a folder name' do
+    expect(solo('a$\\&b').lines).to eq(missing('a$\\&b'))
   end
 
-  context 'with the disk stubbed' do
-    before { stub(File).directory?('moon/CLAUDE.md') { false } }
+  it 'gives a line for a home file that is missing' do
+    expect(solo('full', [[:claude, '~/CLAUDE.md']]).lines)
+      .to eq(['full solo/claude has no file ~/CLAUDE.md'])
+  end
 
-    def at(rows, folder = 'moon', home = '/h')
-      described_class.new('solo', folder, rows, home)
-    end
+  it 'locks a file that is there but cannot be read' do
+    expect(solo('unread').locked).to eq(['unread/CLAUDE.md'])
+  end
 
-    def dir(path, open: true)
-      stub(File).directory?(path) { true }
-      stub(File).executable?(path) { open }
-    end
+  it 'locks a folder that cannot be entered' do
+    expect(solo('locked').locked).to eq(['locked'])
+  end
 
-    def gone(*paths)
-      paths.each { |path| stub(File).directory?(path) { false } }
-    end
+  it 'gives no line for a folder that cannot be entered' do
+    expect(solo('locked').lines).to eq([])
+  end
 
-    def absent(*paths)
-      paths.each { |path| stub(File).exist?(path) { false } }
-    end
+  it 'locks a parent folder that cannot be entered' do
+    expect(solo('shut/moon', [[:claude, 'CLAUDE.md']]).locked).to eq(['shut'])
+  end
 
-    def present(path)
-      stub(File).exist?(path) { true }
-    end
+  it 'gives no line under a locked parent folder' do
+    expect(solo('shut/moon', [[:claude, 'CLAUDE.md']]).lines).to eq([])
+  end
 
-    def unreadable(path)
-      present(path)
-      stub(File).readable?(path) { false }
-    end
+  it 'gives the missing lines of a folder that is not there' do
+    expect(solo('gone').lines).to eq(missing('gone'))
+  end
 
-    def home_gone
-      gone('/h/CLAUDE.md')
-      dir('/h')
-      dir('/')
-      absent('/h/CLAUDE.md')
-    end
+  it 'locks nothing in a folder that is not there' do
+    expect(solo('gone').locked).to eq([])
+  end
 
-    def stuck_parent
-      gone('a/moon/CLAUDE.md', 'a/moon')
-      dir('a', open: false)
-    end
+  it 'gives the files that are there' do
+    expect(solo('full', [[:claude, 'CLAUDE.md']]).files)
+      .to eq([[:claude, 'full/CLAUDE.md', 'full/CLAUDE.md']])
+  end
 
-    def gone_moon
-      gone('moon', 'moon/.claude', 'moon/.claude/agents', 'moon/.claude/skills')
-      gone('moon/.claude/skills/moon', 'moon/.claude/skills/moon/SKILL.md')
-      gone('moon/.claude/agents/moon.md')
-      absent('moon/CLAUDE.md', 'moon/.claude/skills/moon/SKILL.md')
-      absent('moon/.claude/agents/moon.md')
-    end
-
-    it 'gives a line for a home file that is missing' do
-      home_gone
-      expect(at([[:claude, '~/CLAUDE.md']]).lines)
-        .to eq(['moon solo/claude has no file ~/CLAUDE.md'])
-    end
-
-    it 'locks a file that is there but cannot be read' do
-      dir('moon')
-      unreadable('moon/CLAUDE.md')
-      expect(at([[:claude, 'CLAUDE.md']]).locked).to eq(['moon/CLAUDE.md'])
-    end
-
-    it 'locks a folder that cannot be entered' do
-      dir('moon', open: false)
-      expect(at([[:claude, 'CLAUDE.md']]).locked).to eq(['moon'])
-    end
-
-    it 'gives no line for a folder that cannot be entered' do
-      dir('moon', open: false)
-      expect(at([[:claude, 'CLAUDE.md']]).lines).to eq([])
-    end
-
-    it 'locks a parent folder that cannot be entered' do
-      stuck_parent
-      expect(at([[:claude, 'CLAUDE.md']], 'a/moon').locked).to eq(['a'])
-    end
-
-    it 'gives no line under a locked parent folder' do
-      stuck_parent
-      expect(at([[:claude, 'CLAUDE.md']], 'a/moon').lines).to eq([])
-    end
-
-    it 'gives the missing lines of a folder that is not there' do
-      gone_moon
-      expect(lines('moon')).to eq(missing('moon'))
-    end
-
-    it 'locks nothing in a folder that is not there' do
-      gone_moon
-      expect(at([[:claude, 'CLAUDE.md']]).locked).to eq([])
-    end
-
-    it 'gives the files that are there' do
-      dir('moon')
-      present('moon/CLAUDE.md')
-      expect(at([[:claude, 'CLAUDE.md']]).files)
-        .to eq([[:claude, 'moon/CLAUDE.md', 'moon/CLAUDE.md']])
-    end
-
-    it 'gives a line for a row with a null byte in its name' do
-      expect(at([[:claude, "CLAUDE\0.md"]]).lines)
-        .to eq(["moon solo/claude has no file CLAUDE\0.md"])
-    end
+  it 'gives a line for a row with a null byte in its name' do
+    expect(solo('empty', [[:claude, "CLAUDE\0.md"]]).lines)
+      .to eq(["empty solo/claude has no file CLAUDE\0.md"])
   end
 end
