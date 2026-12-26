@@ -37,4 +37,14 @@ RSpec.describe Eli::Agent::Chars do
     table = "## a\n| aa | bb |\n| - | - |\n| cc | dd |\n"
     expect(faults(table, 10)).to eq([[6, 'step 11 > 10']])
   end
+
+  it 'counts a table in a list item by its cells' do
+    table = "## a\n- | aa | bb |\n  | - | - |\n  | cc | dd |\n"
+    expect(faults(table, 11)).to eq([])
+  end
+
+  it 'counts a table in a list item by its cells joined by one space' do
+    table = "## a\n- | aa | bb |\n  | - | - |\n  | cc | dd |\n"
+    expect(faults(table, 10)).to eq([[6, 'step 11 > 10']])
+  end
 end

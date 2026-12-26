@@ -6,9 +6,9 @@ module Eli
       END_PIPE = /(?<!\\)\|\s*\z/
 
       def self.plain(block)
-        return block.plain unless table?(block)
+        return cells(block.text).join(' ') if table?(block)
 
-        cells(block.text).join(' ')
+        [block.own, *Array(block.children).map { |kid| plain(kid) }].join(' ')
       end
 
       def self.table?(block)

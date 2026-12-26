@@ -13,8 +13,6 @@ module Eli
           Text.trim_end("#{'#' * depth} #{Inline.words(text)}")
         end
 
-        private
-
         def own
           case kind
           when :para, :heading then Inline.plain(text)
