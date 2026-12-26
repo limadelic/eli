@@ -167,6 +167,21 @@ RSpec.describe Eli::Local::Run do
     end
   end
 
+  it 'reports a missing file beside a finding and returns 2' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- mars moon\n")
+
+      expect(run(%w[nope.md CLAUDE.local.md], dir))
+        .to eq(
+          [
+            2,
+            "CLAUDE.local.md:2 local/keyed must be \"- <key>: <words>\"\n",
+            "no file nope.md\n"
+          ]
+        )
+    end
+  end
+
   it 'says no file for a folder with no local and returns 2' do
     Dir.mktmpdir do |dir|
       Dir.mkdir(File.join(dir, 'moon'))
