@@ -82,7 +82,6 @@ Eli/ExampleLength:
     - spec/eli/local/rows_spec.rb
     - spec/eli/local/rules_spec.rb
     - spec/eli/local/scan_spec.rb
-    - spec/eli/local/walk_spec.rb
     - spec/eli/pattern/folder_spec.rb
     - spec/eli/pattern/table_spec.rb
     - spec/eli/pr/done_spec.rb
