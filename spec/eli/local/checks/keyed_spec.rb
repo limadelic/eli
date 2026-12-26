@@ -114,6 +114,11 @@ RSpec.describe Eli::Local::Checks::Row::Keyed do
       .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
   end
 
+  it 'reports a text block under todo in a fork' do
+    expect(hits("## Todo\n\nmain lane here\n", 'fork'))
+      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
+  end
+
   it 'reports a text block under plans in a fork' do
     expect(hits("## Plans\n\nmain lane here\n", 'fork'))
       .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
