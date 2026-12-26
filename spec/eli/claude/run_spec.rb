@@ -83,7 +83,7 @@ RSpec.describe Eli::CLI do
     expect(run(%w[mars])).to eq([1, out, ''])
   end
 
-  it 'checks the skill, CLAUDE.md and local given as two words' do
+  it 'checks a skill and a CLAUDE.md given as two words' do
     write_kinds
     out = star('mars/CLAUDE.md') + alien('mars/SKILL.md', 'moon', 'mars')
     expect(run(%w[mars/SKILL.md mars/CLAUDE.md])).to eq([1, out, ''])
@@ -137,7 +137,7 @@ RSpec.describe Eli::CLI do
     expect(run(%w[moon/SKILL.md])).to eq([0, '', ''])
   end
 
-  it 'checks a SKILL.md in an agents folder as a skill' do
+  it 'does not check the skills of a SKILL.md in an agents folder' do
     put('moon/.claude/agents/SKILL.md', needy('agents', 'pluto'))
     expect(run_in("#{dir}/moon/.claude/agents", %w[SKILL.md]))
       .to eq([0, '', ''])
