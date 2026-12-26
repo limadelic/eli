@@ -44,6 +44,59 @@ RSpec.describe Eli::Local::Checks::Plans do
     end
   end
 
+  it 'flags a relative plan path that leaves the folder to a file' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        Dir.mkdir('plans')
+        Dir.mkdir('plans/moon')
+        File.write('x.md', '')
+
+        text = "## Riley\n## Plans\n- cut: plans/moon/../../x.md\n"
+        expect(hits(text)).to eq(['cut is not in plans/moon/'])
+      end
+    end
+  end
+
+  it 'flags a full plan path that leaves the folder to a file' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir("#{dir}/plans")
+      Dir.mkdir("#{dir}/plans/moon")
+      File.write("#{dir}/x.md", '')
+
+      text = "## Riley\n## Plans\n- cut: #{dir}/plans/moon/../../x.md\n"
+      expect(hits(text, "#{dir}/CLAUDE.local.moon.md"))
+        .to eq(['cut is not in plans/moon/'])
+    end
+  end
+
+  it 'flags a ~/ plan path that leaves the folder to a file' do
+    Dir.mktmpdir do |home|
+      Dir.mkdir("#{home}/mars")
+      Dir.mkdir("#{home}/mars/plans")
+      Dir.mkdir("#{home}/mars/plans/moon")
+      File.write("#{home}/mars/x.md", '')
+
+      with_home(home) do
+        text = "## Riley\n## Plans\n- cut: ~/mars/plans/moon/../../x.md\n"
+        expect(hits(text, "#{home}/mars/CLAUDE.local.moon.md"))
+          .to eq(['cut is not in plans/moon/'])
+      end
+    end
+  end
+
+  it 'leaves a plan path with a .. that stays in the folder' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        Dir.mkdir('plans')
+        Dir.mkdir('plans/moon')
+        File.write('plans/moon/cut.md', '')
+
+        text = "## Riley\n## Plans\n- cut: plans/moon/a/../cut.md\n"
+        expect(hits(text)).to eq([])
+      end
+    end
+  end
+
   it 'flags a plan path the file system cannot stat' do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do
