@@ -30,8 +30,8 @@ RSpec.describe Eli::CLI do
     row(file, line, 'local/keyed must be "- <key>: <words>"')
   end
 
-  def needy(name)
-    "---\nname: #{name}\ndescription: x\nskills:\n  - pluto\n---\n"
+  def needy(name, skill)
+    "---\nname: #{name}\ndescription: x\nskills:\n  - #{skill}\n---\n"
   end
 
   def write_kinds
@@ -127,18 +127,18 @@ RSpec.describe Eli::CLI do
   end
 
   it 'checks the skills of an agent from its own folder' do
-    put('moon/.claude/agents/mars.md', needy('mars'))
+    put('moon/.claude/agents/mars.md', needy('mars', 'pluto'))
     expect(run_in("#{dir}/moon/.claude/agents", %w[mars.md]))
       .to eq([1, row('mars.md', 5, 'skills pluto does not exist'), ''])
   end
 
   it 'does not check the skills of a skill' do
-    put('moon/SKILL.md', needy('moon'))
+    put('moon/SKILL.md', needy('moon', 'pluto'))
     expect(run(%w[moon/SKILL.md])).to eq([0, '', ''])
   end
 
   it 'checks a SKILL.md in an agents folder as a skill' do
-    put('moon/.claude/agents/SKILL.md', needy('agents'))
+    put('moon/.claude/agents/SKILL.md', needy('agents', 'pluto'))
     expect(run_in("#{dir}/moon/.claude/agents", %w[SKILL.md]))
       .to eq([0, '', ''])
   end
