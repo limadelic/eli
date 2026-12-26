@@ -222,6 +222,15 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'lints a skill at any path as a skill by its slot' do
+    Dir.mktmpdir('mars') do |dir|
+      path = File.join(dir, 'notes.md')
+      File.write(path, "---\nname: #{File.basename(dir)}\n---\n")
+      found = Eli::Claude::Run.new([], dir, dir).hits([[:skill, path]])
+      expect(found.map(&:to_s)).to eq(["#{path}:1 description missing"])
+    end
+  end
+
   def write_kinds(dir)
     mars = File.join(dir, 'mars')
     Dir.mkdir(mars)

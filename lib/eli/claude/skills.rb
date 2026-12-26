@@ -8,18 +8,18 @@ module Eli
         @home = home
       end
 
-      def hits(file)
+      def hits(kind, file)
         text = Utf8.read(file)
-        front = Agent::Front.new(text, Kind.of(file).to_s, file)
+        front = Agent::Front.new(text, kind.to_s, file)
         found = front.faults + links(text, file) + body(text) +
-          refs(front, file)
+          refs(kind, front, file)
         found.map { |fault| Hit.new(file, fault) }
       end
 
       private
 
-      def refs(front, file)
-        return [] unless Kind.of(file) == :agent
+      def refs(kind, front, file)
+        return [] unless kind == :agent
 
         Agent::Refs.new(front.doc, file, @home).faults
       end

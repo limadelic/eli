@@ -32,6 +32,7 @@
 - `eli pr` says when its `git diff` fails: one line on stderr, exit 2, not a clean PR.
 - `eli pr` gives the reason when git refuses a repo, as `git: <reason>`, exit 2. Only "not a git repository" is "not a git repo".
 - `eli pr` compares the branches, not a tag with the same name as `main`, `wip` or `done`.
+- A pattern file is linted by the kind of its slot: an `agent` or `skill` file at any path is checked, not a crash.
 
 ## 0.0.1
 
