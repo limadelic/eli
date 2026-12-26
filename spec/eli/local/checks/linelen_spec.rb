@@ -17,12 +17,12 @@ RSpec.describe Eli::Local::Checks::Row::Linelen do
       )
   end
 
-  it 'flags a todo row of 203 characters at its line' do
+  it 'flags a todo row of 201 characters at its line' do
     expect(hits("## Todo\n- mars: #{'moon ' * 38}moons\n"))
       .to eq([[2, 'local/linelen', 'over 200 characters, cut 1']])
   end
 
-  it 'leaves a todo row of 202 characters' do
+  it 'leaves a todo row of 200 characters' do
     expect(hits("## Todo\n- mars: #{'moon ' * 38}moon\n")).to eq([])
   end
 

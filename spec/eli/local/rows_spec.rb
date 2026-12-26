@@ -89,14 +89,22 @@ RSpec.describe Eli::Local::Rows do
     expect(rows.blocks.first.owner).to eq('# mars')
   end
 
-  context 'with a nested node in an item' do
+  shared_context 'nested node in an item' do
     let(:moon_kids) { [moon_words, nested] }
     let(:nested) { Object.new }
 
     before do
-      stub(nested).kind { :para }
+      stub(nested).kind { nested_kind }
       stub(nested).line { 2 }
+      stub(nested).text { '- nest' }
+      stub(nested).mark { '-' }
+      stub(nested).children { [] }
     end
+  end
+
+  context 'with a nested node in an item' do
+    include_context 'nested node in an item'
+    let(:nested_kind) { :para }
 
     it 'gives a block row at the file line of the first nested node' do
       expect(rows.blocks.map(&:line)).to eq([2, 4])
@@ -108,16 +116,8 @@ RSpec.describe Eli::Local::Rows do
   end
 
   context 'with a nested item in an item' do
-    let(:moon_kids) { [moon_words, nested] }
-    let(:nested) { Object.new }
-
-    before do
-      stub(nested).kind { :item }
-      stub(nested).line { 2 }
-      stub(nested).text { '- nest' }
-      stub(nested).mark { '-' }
-      stub(nested).children { [] }
-    end
+    include_context 'nested node in an item'
+    let(:nested_kind) { :item }
 
     it 'gives no row of its own for the nested item' do
       expect(got.map(&:first)).to eq([1, 3, 4])
