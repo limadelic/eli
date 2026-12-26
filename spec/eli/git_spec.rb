@@ -61,16 +61,28 @@ RSpec.describe Eli::Git do
     expect(described_class.new('/moon').repo?).to be(false)
   end
 
-  it 'is not a repo with no git on the PATH' do
+  it 'says git is not installed when a call finds no git' do
     allow(Open3).to receive(:capture3).and_raise(Errno::ENOENT)
 
-    expect(described_class.new('/moon').repo?).to be(false)
+    expect { described_class.new('/moon').repo? }
+      .to raise_error(Eli::Error, 'git is not installed')
   end
 
-  it 'has no remote ref with no git on the PATH' do
+  it 'says git is not installed when a probe finds no git' do
     allow(Open3).to receive(:capture3).and_raise(Errno::ENOENT)
 
-    expect(described_class.new('/moon').ref?('main')).to be(false)
+    expect { described_class.new('/moon').ref?('main') }
+      .to raise_error(Eli::Error, 'git is not installed')
+  end
+
+  it 'says git is not installed when the PATH holds no git' do
+    path = ENV.fetch('PATH')
+    ENV['PATH'] = '/moon/bin'
+
+    expect { described_class.new('/moon').repo? }
+      .to raise_error(Eli::Error, 'git is not installed')
+  ensure
+    ENV['PATH'] = path
   end
 
   it 'gives the numstat from base to tip' do

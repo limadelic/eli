@@ -32,13 +32,13 @@ module Eli
     def git(*args)
       Utf8.of(Open3.capture3('git', '-C', @dir, *args).first)
     rescue Errno::ENOENT
-      ''
+      raise Error, 'git is not installed'
     end
 
     def probe(*args)
       Open3.capture3('git', '-C', @dir, *args).last.success?
     rescue Errno::ENOENT
-      false
+      raise Error, 'git is not installed'
     end
   end
 end

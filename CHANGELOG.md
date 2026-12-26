@@ -24,6 +24,7 @@
 - `eli local`: a key with a date gives one finding, unless its words have a date too.
 - `eli local FOLDER` with no local says `no file FOLDER/CLAUDE.local.md`, exit 2.
 - The findings of `eli local` say the repair, for example `has a date, cut it`.
+- `eli pr` with no `git` on the PATH says `git is not installed` on stderr, exit 2.
 
 ## 0.0.1
 
