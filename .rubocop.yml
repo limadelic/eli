@@ -91,7 +91,6 @@ Eli/ExampleLength:
     - spec/eli/local/walk_spec.rb
     - spec/eli/pattern/folder_spec.rb
     - spec/eli/pattern/table_spec.rb
-    - spec/eli/pattern/word_spec.rb
     - spec/eli/pr/done_spec.rb
     - spec/eli/pr/rules_spec.rb
     - spec/eli/pr/wip_spec.rb
