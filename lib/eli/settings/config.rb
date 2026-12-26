@@ -55,7 +55,7 @@ module Eli
 
       def data(path)
         layer = Layer.new(path, @cwd, @home)
-        raise Error, layer.note unless layer.ok?
+        raise Error, layer.notes.join("\n") unless layer.ok?
 
         layer.map
       end

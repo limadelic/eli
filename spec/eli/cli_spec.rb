@@ -441,7 +441,11 @@ RSpec.describe Eli::CLI do
     "patterns:\n  solo:\n    local: CLAUDE.local.md\n" =>
       '.eli.yml patterns: solo.local must have {name} one time',
     "sections: [\n" => '.eli.yml does not parse',
-    "- sol\n" => '.eli.yml is not a map'
+    "- sol\n" => '.eli.yml is not a map',
+    "sections: !!binary /w==\n" =>
+      '.eli.yml has a tag !!binary, eli takes no tags',
+    "x: !ruby/object:Object {}\n" =>
+      '.eli.yml has a tag !ruby/object:Object, eli takes no tags'
   }.each do |text, fault|
     it "names #{fault} on stderr for eli . and returns 2" do
       Dir.mktmpdir do |dir|
@@ -613,6 +617,21 @@ RSpec.describe Eli::CLI do
     cli = described_class.new(%w[global])
 
     expect { expect(cli.run).to eq(0) }.to output('').to_stdout
+  end
+
+  it 'names each tag of the global config on stderr and returns 2' do
+    Dir.mktmpdir do |home|
+      put_file(home, '.claude/CLAUDE.md', "# Moon\n")
+      put_file(home, '.claude/.eli.yml', "x: !foo 1\ny: !!binary /w==\n")
+      allow(Dir).to receive(:home).and_return(home)
+
+      expect { expect(described_class.new(%w[global]).run).to eq(2) }
+        .to output('').to_stdout
+        .and output(
+          "~/.claude/.eli.yml has a tag !foo, eli takes no tags\n" \
+          "~/.claude/.eli.yml has a tag !!binary, eli takes no tags\n"
+        ).to_stderr
+    end
   end
 
   it 'prints a missing global CLAUDE.md to stderr and returns 2' do

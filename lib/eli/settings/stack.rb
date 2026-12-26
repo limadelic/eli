@@ -51,7 +51,7 @@ module Eli
       end
 
       def broken
-        @layers.reject(&:ok?).map(&:note)
+        @layers.reject(&:ok?).flat_map(&:notes)
       end
 
       def invalid

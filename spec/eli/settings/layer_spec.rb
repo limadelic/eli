@@ -114,4 +114,45 @@ RSpec.describe Eli::Settings::Layer do
       File.chmod(0o644, path)
     end
   end
+
+  it 'names a yaml tag as written, with no ruby object made' do
+    expect(layer_of("sections: !!binary /w==\n").notes)
+      .to eq(['.eli.yml has a tag !!binary, eli takes no tags'])
+  end
+
+  it 'names each tag in the order of the file' do
+    expect(layer_of("x: !foo 1\ny: !ruby/object:Object {}\n").notes)
+      .to eq(
+        [
+          '.eli.yml has a tag !foo, eli takes no tags',
+          '.eli.yml has a tag !ruby/object:Object, eli takes no tags'
+        ]
+      )
+  end
+
+  it 'names a tag on a top map, a key, a list and a value' do
+    expect(layer_of("!!map\na: 1\n").note)
+      .to eq('.eli.yml has a tag !!map, eli takes no tags')
+    expect(layer_of("!foo a: 1\n").note)
+      .to eq('.eli.yml has a tag !foo, eli takes no tags')
+    expect(layer_of("b: !!seq [c]\n").note)
+      .to eq('.eli.yml has a tag !!seq, eli takes no tags')
+    expect(layer_of("- !!str c\n").note)
+      .to eq('.eli.yml has a tag !!str, eli takes no tags')
+  end
+
+  it 'names only the tags of a file with a tag and a key written two times' do
+    expect(layer_of("sections: !!binary /w==\nsections: 3\n").notes)
+      .to eq(['.eli.yml has a tag !!binary, eli takes no tags'])
+  end
+
+  it 'says a file that does not parse does not parse, tag or not' do
+    expect(layer_of("x: !foo [\n").note).to eq('.eli.yml does not parse')
+  end
+
+  it 'reads a bang in quotes or inside a word as text' do
+    layer = layer_of("a: '!foo'\nb: x!y\nc: \"!bar\"\n")
+    expect([layer.ok?, layer.map])
+      .to eq([true, { 'a' => '!foo', 'b' => 'x!y', 'c' => '!bar' }])
+  end
 end

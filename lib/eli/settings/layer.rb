@@ -6,7 +6,7 @@ require_relative 'pattern_entry'
 module Eli
   module Settings
     class Layer
-      attr_reader :map, :note
+      attr_reader :map, :notes
 
       def self.label(path, cwd, home)
         file = place(path)
@@ -33,11 +33,15 @@ module Eli
         @cwd = cwd
         @home = home
         @map = {}
-        @note = path.readable? ? read : "#{rel} cannot be read"
+        @notes = path.readable? ? read : ["#{rel} cannot be read"]
+      end
+
+      def note
+        notes.first
       end
 
       def ok?
-        note.nil?
+        notes.empty?
       end
 
       def rel
@@ -56,11 +60,23 @@ module Eli
       private
 
       def read
-        data = Yaml.settings(Utf8.read(@path))
-        @map = Keys.plain(data.to_h) if map?(data)
-        map?(data) ? nil : "#{rel} is not a map"
+        text = Utf8.read(@path)
+        tags = Yaml.tags(text)
+        tags.any? ? tags.map { |tag| tagged(tag) } : settings(text)
       rescue Psych::Exception
-        "#{rel} does not parse"
+        ["#{rel} does not parse"]
+      end
+
+      def settings(text)
+        data = Yaml.settings(text)
+        return ["#{rel} is not a map"] unless map?(data)
+
+        @map = Keys.plain(data.to_h)
+        []
+      end
+
+      def tagged(tag)
+        "#{rel} has a tag #{tag}, eli takes no tags"
       end
 
       def map?(data)
