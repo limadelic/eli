@@ -25,6 +25,10 @@ RSpec.describe Eli::Pattern::Template do
     expect(described_class.new('{name}.md').name('nova.md')).to eq('nova')
   end
 
+  it 'takes the name at the end of a template' do
+    expect(described_class.new('L-{name}').name('L-nova')).to eq('nova')
+  end
+
   it 'gives nil for a file that does not match' do
     expect(described_class.new('{name}.md').name('nova.txt')).to eq(nil)
   end
