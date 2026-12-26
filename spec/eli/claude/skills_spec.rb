@@ -45,6 +45,12 @@ RSpec.describe Eli::CLI do
       .to eq([1, row('mars/SKILL.md', 1, 'frontmatter does not parse'), ''])
   end
 
+  it 'prints the frontmatter fault of an alias' do
+    put('pluto/SKILL.md', "---\nname: *mars\ndescription: Fixture.\n---\n")
+    expect(run(%w[pluto]))
+      .to eq([1, row('pluto/SKILL.md', 1, 'frontmatter does not parse'), ''])
+  end
+
   it 'prints the name fault of a skill without a name' do
     nameless('moon')
     expect(run(%w[moon])).to eq([1, miss('moon'), ''])
