@@ -211,6 +211,96 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  def solo_files(dir)
+    front = "---\nname: moon\ndescription: Fixture.\n---\n"
+    put_file(dir, 'moon/CLAUDE.md', "# Moon\n\n* moon\n")
+    put_file(dir, 'moon/.claude/skills/moon/SKILL.md', front)
+    put_file(dir, 'moon/.claude/agents/moon.md', front)
+  end
+
+  def put_file(dir, rel, body)
+    path = File.join(dir, rel)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.write(path, body)
+  end
+
+  def unlocked(path, mode)
+    File.chmod(mode, path)
+    yield
+  ensure
+    File.chmod(0o755, path)
+  end
+
+  it 'reports an unreadable file and lints the other files' do
+    Dir.mktmpdir do |dir|
+      solo_files(dir)
+      skill = File.join(dir, 'moon', '.claude', 'skills', 'moon', 'SKILL.md')
+      Dir.chdir(dir) do
+        unlocked(skill, 0o000) do
+          expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
+            .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+            .and output("moon/.claude/skills/moon/SKILL.md cannot be read\n")
+            .to_stderr
+        end
+      end
+    end
+  end
+
+  it 'reports an unreadable folder once and gives no missing files' do
+    Dir.mktmpdir do |dir|
+      solo_files(dir)
+      claude = File.join(dir, 'moon', '.claude')
+      Dir.chdir(dir) do
+        [0o000, 0o644].each do |mode|
+          unlocked(claude, mode) do
+            expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
+              .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+              .and output("moon/.claude cannot be read\n").to_stderr
+          end
+        end
+      end
+    end
+  end
+
+  it 'checks the files of a folder that can be entered but not listed' do
+    Dir.mktmpdir do |dir|
+      solo_files(dir)
+      claude = File.join(dir, 'moon', '.claude')
+      Dir.chdir(dir) do
+        unlocked(claude, 0o311) do
+          expect { expect(described_class.new(%w[solo moon]).run).to eq(1) }
+            .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+            .and output('').to_stderr
+        end
+      end
+    end
+  end
+
+  it 'gives no pattern lines for a broken config' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "# Moon\n")
+      File.write(File.join(dir, '.eli.yml'), "width: [\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
+          .to output('').to_stdout
+          .and output(".eli.yml does not parse\n").to_stderr
+      end
+    end
+  end
+
+  it 'keeps the hits of a config with an unknown rule' do
+    Dir.mktmpdir do |dir|
+      solo_files(dir)
+      File.write(File.join(dir, '.eli.yml'), "bogus: 1\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
+          .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+          .and output(".eli.yml unknown rule bogus\n").to_stderr
+      end
+    end
+  end
+
   it 'names a word with a slash that ruby does not run' do
     expect { expect(described_class.new(%w[../global]).run).to eq(1) }
       .to output('').to_stdout

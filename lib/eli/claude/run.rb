@@ -21,6 +21,18 @@ module Eli
         readable.flat_map { |kind, file| hits_of(kind, file) }.sort_by(&:key)
       end
 
+      def warn_notes
+        @stack.notes.each { |note| warn note }
+      end
+
+      def halted?
+        @stack.halted?
+      end
+
+      def unknown?
+        @stack.unknown?
+      end
+
       private
 
       def lint
@@ -33,10 +45,6 @@ module Eli
         when :claude then Lint.new(file, @template).hits
         when :local then Local::Lint.new(file).hits
         end
-      end
-
-      def warn_notes
-        @stack.notes.each { |note| warn note }
       end
 
       def report_lines(lines)

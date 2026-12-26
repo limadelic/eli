@@ -22,7 +22,7 @@ module Eli
       return Local::Run.new(local_argv, @dir).code if local?
       return report if checks?
 
-      pattern? ? show(pattern) : run_files
+      pattern? ? pattern : run_files
     end
 
     def run_files
@@ -73,7 +73,7 @@ module Eli
     end
 
     def pattern
-      Pattern::Word.new(@argv[0], @argv.drop(1)).lines
+      Pattern::Word.new(@argv[0], @argv.drop(1)).code
     end
 
     def report
