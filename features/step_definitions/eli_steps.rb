@@ -1,19 +1,7 @@
 # frozen_string_literal: true
 
-When(/^> eli(?: (.+))?$/) do |args, *rest|
-  raise 'missing docstring' if rest.empty?
-
-  expect_lines(rest.first, run(args))
-end
-
-When(/^> HOME=(\S*) eli(?: (.+))?$/) do |path, args, doc|
-  @home_env = path.sub(/^~/, home)
-  expect_lines(doc, run(args))
-end
-
-When(/^> LC_ALL=(\S+) eli(?: (.+))?$/) do |locale, args, doc|
-  @locale = locale
-  expect_lines(doc, run(args))
+When(/^> (.+)$/) do |line, *doc|
+  expect_lines(doc.first, shell(line))
 end
 
 When(/^> touch (.+)$/) do |path, body|
@@ -22,45 +10,7 @@ When(/^> touch (.+)$/) do |path, body|
   File.write(file, "#{body.to_s.gsub('$HOME', home).gsub('<U+2028>', "\u2028")}\n")
 end
 
-When(/^> bom (.+)$/) do |path|
-  file = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
-  File.binwrite(file, "\uFEFF".b + File.binread(file))
-end
-
-When(/^> unix2dos (.+)$/) do |path|
-  file = File.join(workdir, path)
-  File.binwrite(file, File.binread(file).gsub(/\r?\n/, "\r\n"))
-end
-
-When(/^> cd (.+)$/) do |path|
-  @cwd = File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills'))
-end
-
-When(/^> sample \.eli\.yml from the README$/) do
-  file = File.join(home, '.claude', 'skills', '.eli.yml')
-  FileUtils.mkdir_p(File.dirname(file))
-  File.write(file, sample)
-end
-
-def sample
-  readme = File.expand_path('../../README.md', __dir__)
-  File.read(readme)[/^```ya?ml\n(.*?)^```/m, 1] || raise('no yaml block in README')
-end
-
 def expect_lines(doc, output)
   wants = doc.to_s.gsub('$HOME', home).lines(chomp: true)
   expect(output.lines(chomp: true)).to eq(wants)
-end
-
-When(/^> mac (.+)$/) do |path|
-  file = File.join(workdir, path)
-  File.binwrite(file, File.binread(file).gsub("\n", "\r"))
-end
-
-When(/^> chmod (\d+) (.+)$/) do |mode, path|
-  File.chmod(Integer(mode.to_s, 8), File.expand_path(path.sub(/^~/, home), File.join(home, '.claude', 'skills')))
-end
-
-When(/^> ln -s (\S+) (\S+)$/) do |target, link|
-  File.symlink(target, File.expand_path(link, File.join(home, '.claude', 'skills')))
 end

@@ -1,5 +1,6 @@
 require:
   - ./cops/one_class_per_file.rb
+  - ./cops/step_list.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -29,6 +30,15 @@ Eli/OneClassPerFile:
   Enabled: true
   Include:
     - lib/**/*.rb
+
+Eli/StepList:
+  Enabled: true
+  File: step_definitions/eli_steps.rb
+  Steps:
+    - keyword: When
+      pattern: '^> (.+)$'
+    - keyword: When
+      pattern: '^> touch (.+)$'
 
 Metrics/BlockLength:
   Enabled: false

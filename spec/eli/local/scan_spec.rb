@@ -17,6 +17,15 @@ RSpec.describe Eli::Local::Scan do
     expect(hits("## Riley\n- \"mars moon\"\n")).to eq([])
   end
 
+  it 'runs the normal rules in role mode' do
+    text = "# Locals\n\n- main lane here\n"
+    found = described_class.new(text, mode: 'role').hits
+
+    expect(found.map { |hit| [hit.line, hit.id] }).to eq(
+      [[1, 'local/role'], [1, 'local/shape'], [3, 'local/keyed']]
+    )
+  end
+
   it 'leaves the rows of locals that are a fork path' do
     expect(hits("## Locals\n- mars: /moon/sol.md\n")).to eq([])
   end
@@ -68,6 +77,11 @@ RSpec.describe Eli::Local::Scan do
 
   it 'leaves ten todos' do
     expect(hits(todo(10))).to eq([])
+  end
+
+  it 'leaves eleven rows in riley' do
+    rows = Array.new(11) { |n| "- \"row #{n}\"\n" }
+    expect(hits("## Riley\n#{rows.join}")).to eq([])
   end
 
   it 'flags a todo row of more than 200 characters' do

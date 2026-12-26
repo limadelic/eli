@@ -1,0 +1,2 @@
+- kld: say the result first
+- kld: say it clean

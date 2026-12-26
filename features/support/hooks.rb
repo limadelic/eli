@@ -14,9 +14,11 @@ Before do |scenario|
   Nest.gem!
   Repos.install(home, scenario.source_tag_names)
   Globals.install(home, scenario.source_tag_names)
+  Fixtures.install(home, scenario.source_tag_names)
 end
 
 After do
   FileUtils.chmod_R('u+rwx', home)
   FileUtils.remove_entry(home)
+  FileUtils.rm_f(pwd_file)
 end
