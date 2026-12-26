@@ -2,12 +2,16 @@ module Eli
   module Pattern
     class Word
       def initialize(word, folders)
+        @usage = Usage.new(word, folders)
         @rows = Table.of(word)
         @folders = folders.map { |folder| Folder.new(word, folder, @rows) }
         @run = Claude::Run.new([])
       end
 
       def code
+        bad = @usage.lines
+        return refuse(bad) if bad.any?
+
         @run.warn_notes
         return 2 if @run.halted?
 
@@ -19,6 +23,11 @@ module Eli
       end
 
       private
+
+      def refuse(bad)
+        bad.each { |line| warn line }
+        1
+      end
 
       def report(found)
         found.each { |line| puts line }

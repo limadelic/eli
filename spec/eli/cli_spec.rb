@@ -195,11 +195,6 @@ RSpec.describe Eli::CLI do
     end
   end
 
-  it 'prints nothing and returns 0 for solo with no folder' do
-    expect { expect(described_class.new(%w[solo]).run).to eq(0) }
-      .to output('').to_stdout
-  end
-
   it 'lints a path such as ./solo as a folder and returns 0' do
     Dir.mktmpdir do |dir|
       Dir.mkdir(File.join(dir, 'solo'))
@@ -297,6 +292,29 @@ RSpec.describe Eli::CLI do
         expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
           .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
           .and output(".eli.yml unknown rule bogus\n").to_stderr
+      end
+    end
+  end
+
+  it 'names a pattern with no folder on stderr and returns 1' do
+    expect { expect(described_class.new(%w[solo]).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("usage: solo needs a folder\n").to_stderr
+  end
+
+  it 'names the root folder on stderr and returns 1' do
+    expect { expect(described_class.new(%w[solo /]).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("usage: solo needs a named folder\n").to_stderr
+  end
+
+  it 'names a folder that is not there and checks no other folder' do
+    Dir.mktmpdir do |dir|
+      solo_files(dir)
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[solo nope moon]).run).to eq(1) }
+          .to output('').to_stdout
+          .and output("usage: nope is not a folder\n").to_stderr
       end
     end
   end

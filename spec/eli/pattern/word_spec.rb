@@ -60,29 +60,6 @@ RSpec.describe Eli::Pattern::Word do
     end
   end
 
-  it 'gives no lines when no folder is typed' do
-    expect(described_class.new('solo', []).lines).to eq([])
-  end
-
-  it 'gives the lines of a file typed in place of a folder' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        File.write('plain.md', "x\n")
-        expect(described_class.new('solo', ['plain.md']).lines)
-          .to eq(missing('plain.md'))
-      end
-    end
-  end
-
-  it 'gives the lines of a folder that does not exist' do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do
-        expect(described_class.new('solo', ['nope']).lines)
-          .to eq(missing('nope'))
-      end
-    end
-  end
-
   it 'gives the missing lines of a folder before its hits' do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do

@@ -29,8 +29,7 @@ module Eli
       private
 
       def name_of(folder)
-        path = File.expand_path(folder)
-        path == '/' ? '' : File.basename(path)
+        File.basename(File.expand_path(folder))
       end
 
       def reachable
