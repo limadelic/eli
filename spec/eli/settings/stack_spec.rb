@@ -27,6 +27,14 @@ RSpec.describe Eli::Settings::Stack do
     end
   end
 
+  it 'names a constructor key as an unknown rule' do
+    with_tree do |_root, home, cwd|
+      File.write(File.join(cwd, '.eli.yml'), "constructor: 1\n")
+      expect(described_class.new(cwd, home).notes)
+        .to eq(['.eli.yml unknown rule constructor'])
+    end
+  end
+
   it 'halts on an invalid value and gives its json' do
     with_tree do |_root, home, cwd|
       File.write(File.join(cwd, '.eli.yml'), "bullet: x\n")

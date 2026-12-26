@@ -112,7 +112,7 @@ RSpec.describe Eli::Claude::Skills do
     end
   end
 
-  it 'does not crash on a config that does not parse' do
+  it 'halts on a config that does not parse and lints nothing' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, '.eli.yml'), "a: [unclosed\n")
       skill(dir, 'mars', 'name: mars', 'description: Fixture.')
@@ -120,8 +120,37 @@ RSpec.describe Eli::Claude::Skills do
         File.join(dir, 'mars', 'SKILL.md'),
         "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
       )
-      expect { expect(check(dir, %w[mars])).to eq(1) }
+      expect { expect(check(dir, %w[mars])).to eq(2) }
+        .to output(".eli.yml does not parse\n").to_stderr
+        .and output('').to_stdout
+    end
+  end
+
+  it 'halts on a bad value, prints it and lints nothing' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, '.eli.yml'), "sections: of\n")
+      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
+      File.write(
+        File.join(dir, 'mars', 'SKILL.md'),
+        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
+      )
+      expect { expect(check(dir, %w[mars])).to eq(2) }
+        .to output(%(.eli.yml sections: invalid value "of"\n)).to_stderr
+        .and output('').to_stdout
+    end
+  end
+
+  it 'lints a skill and exits 2 for an unknown key' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, '.eli.yml'), "width: 80\n")
+      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
+      File.write(
+        File.join(dir, 'mars', 'SKILL.md'),
+        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
+      )
+      expect { expect(check(dir, %w[mars])).to eq(2) }
         .to output("mars/SKILL.md:12 sections 8 > 7\n").to_stdout
+        .and output(".eli.yml unknown rule width\n").to_stderr
     end
   end
 

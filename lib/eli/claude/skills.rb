@@ -10,12 +10,21 @@ module Eli
       end
 
       def code
-        lines = hits.map(&:to_s)
-        lines.each { |line| puts line }
-        lines.empty? ? 0 : 1
+        @stack.notes.each { |note| warn note }
+        return 2 if @stack.halted?
+
+        report
       end
 
       private
+
+      def report
+        lines = hits.map(&:to_s)
+        lines.each { |line| puts line }
+        return 2 if @stack.unknown?
+
+        lines.empty? ? 0 : 1
+      end
 
       def hits
         files.flat_map { |file| faults(file) }
@@ -44,8 +53,7 @@ module Eli
       end
 
       def config
-        map = @stack.merged.slice(*LIMITS)
-        map.except(*Settings::Keys.invalid(map).keys)
+        @stack.merged.slice(*LIMITS)
       end
 
       def links(text, file)

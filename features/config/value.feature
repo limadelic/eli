@@ -1,4 +1,3 @@
-@todo
 Feature: Value
 
   Rule: a bad value is reported

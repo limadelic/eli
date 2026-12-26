@@ -27,7 +27,7 @@ module Eli
         @map = data.to_h if map?(data)
         map?(data) ? nil : "#{rel} is not a map"
       rescue Psych::Exception
-        "#{rel}: invalid yaml"
+        "#{rel} does not parse"
       end
 
       def map?(data)
