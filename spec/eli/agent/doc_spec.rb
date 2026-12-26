@@ -1,0 +1,129 @@
+require_relative '../../spec_helper'
+
+ALIAS = "base: &mars moon\n*mars: 1\nskills: pluto\n".freeze
+
+RSpec.describe Eli::Agent::Doc do
+  def doc(yaml)
+    described_class.new(yaml)
+  end
+
+  {
+    'is broken for yaml that does not parse' => ["a: [\n", true],
+    'is broken for a key written two times' => ["a: 1\na: 2\n", true],
+    'is broken for a symbol' => ["a: :mars\n", true],
+    'is broken for an alias with no anchor' => ["a: *mars\n", true],
+    'is not broken for a good map' => ["a: 1\n", false],
+    'is not broken for an alias with an anchor' => ["a: &m 1\nb: *m\n", false],
+    'is not broken for a date' => ["d: 2026-12-26\n", false],
+    'is not broken for a time' => ["t: 2026-12-26 10:00:00\n", false],
+    'is not broken for a tagged yaml' => ["a: !!str 1\n", false],
+    'is not broken for a list' => ["- a\n", false]
+  }.each do |title, (yaml, expected)|
+    it title do
+      expect(doc(yaml).broken?).to eq(expected)
+    end
+  end
+
+  {
+    'is tagged for a core tag' => ["a: !!str 1\n", true],
+    'is tagged for a local tag' => ["a: !mars 1\n", true],
+    'is not tagged for a plain value' => ["a: 1\n", false]
+  }.each do |title, (yaml, expected)|
+    it title do
+      expect(doc(yaml).tagged?).to eq(expected)
+    end
+  end
+
+  {
+    'gives the line and tag of a core tag' => [
+      "a: 1\nb: !!str 2\n", [[3, '!!str']]
+    ],
+    'gives the line and tag of a local tag' => ["a: !mars 1\n", [[2, '!mars']]],
+    'gives no tags for a plain map' => ["a: 1\n", []]
+  }.each do |title, (yaml, expected)|
+    it title do
+      expect(doc(yaml).tags).to eq(expected)
+    end
+  end
+
+  {
+    'is nested for a map value' => ["a:\n  b: 1\n", 'a', true],
+    'is nested for a list value' => ["a:\n  - 1\n", 'a', true],
+    'is not nested for a string' => ["a: moon\n", 'a', false],
+    'is not nested for a key that is not there' => ["a: moon\n", 'b', false]
+  }.each do |title, (yaml, id, expected)|
+    it title do
+      expect(doc(yaml).nested?(id)).to eq(expected)
+    end
+  end
+
+  {
+    'gives the string of a string' => ["a: moon\n", 'a', 'moon'],
+    'strips a quoted string' => ["a: ' moon '\n", 'a', 'moon'],
+    'gives the text of a number' => ["a: 5\n", 'a', '5'],
+    'gives the text of a date' => ["d: 2026-12-26\n", 'd', '2026-12-26'],
+    'gives an empty value for a list' => ["a:\n  - 1\n", 'a', ''],
+    'gives an empty value for a map' => ["a:\n  b: 1\n", 'a', ''],
+    'gives an empty value for a key that is not there' => ["a: moon\n", 'b', '']
+  }.each do |title, (yaml, id, expected)|
+    it title do
+      expect(doc(yaml).value(id)).to eq(expected)
+    end
+  end
+
+  {
+    'gives the line of a key' => ["a: 1\nb: 2\n", 'b', 3],
+    'gives the line of an alias key' => [ALIAS, 'skills', 4],
+    'gives line 1 for a key that is not there' => ["a: 1\n", 'b', 1]
+  }.each do |title, (yaml, id, expected)|
+    it title do
+      expect(doc(yaml).line(id)).to eq(expected)
+    end
+  end
+
+  {
+    'gives the value of a string' => ["a: moon\n", 'a', 'moon'],
+    'gives the value of a number' => ["a: 5\n", 'a', 5],
+    'gives the value of a list' => ["a:\n  - 1\n", 'a', [1]],
+    'gives the value of an alias key' => [ALIAS, 'skills', 'pluto'],
+    'gives no value for a tagged field' => ["a: !mars 1\n", 'a', nil],
+    'gives no field for a key that is not there' => ["a: moon\n", 'b', nil]
+  }.each do |title, (yaml, id, expected)|
+    it title do
+      expect(doc(yaml).field(id)&.first).to eq(expected)
+    end
+  end
+
+  {
+    'gives the start line of a string node' => ["a: moon\n", 'a', 0],
+    'gives the start line of a string on line 2' => ["a: 1\nb: moon\n", 'b', 1],
+    'gives the start line of an alias key' => [ALIAS, 'skills', 2]
+  }.each do |title, (yaml, id, expected)|
+    it title do
+      expect(doc(yaml).field(id).last.start_line).to eq(expected)
+    end
+  end
+
+  {
+    'gives a scalar node for a string' => [
+      "a: moon\n", 'a', Psych::Nodes::Scalar
+    ],
+    'gives a sequence node for a list' => [
+      "a:\n  - 1\n", 'a', Psych::Nodes::Sequence
+    ],
+    'gives no node for a key that is not there' => ["a: moon\n", 'b', nil]
+  }.each do |title, (yaml, id, expected)|
+    it title do
+      expect(doc(yaml).field(id)&.last&.class).to eq(expected)
+    end
+  end
+
+  {
+    'reads a list as no fields' => ["- a\n- b\n", 'a', nil],
+    'reads a text as no fields' => ["moon\n", 'a', nil]
+  }.each do |title, (yaml, id, expected)|
+    it title do
+      expect(doc(yaml).field(id)).to eq(expected)
+    end
+  end
+end
