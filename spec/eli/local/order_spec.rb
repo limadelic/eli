@@ -69,6 +69,22 @@ RSpec.describe Eli::Local::Order do
     expect(described_class.key('-')).to eq([[[0, 2]], [[]], [0]])
   end
 
+  it 'keys an ascii underscore by its table cell' do
+    expect(described_class.key('_')).to eq([[[0, 1]], [[]], [0]])
+  end
+
+  it 'keys an ascii full stop by its table cell' do
+    expect(described_class.key('.')).to eq([[[0, 8]], [[]], [0]])
+  end
+
+  it 'keys an ascii tab by its table cell' do
+    expect(described_class.key("\t")).to eq([[[1, 9]], [[]], [0]])
+  end
+
+  it 'keys an empty text by no cells' do
+    expect(described_class.key('')).to eq([[], [], []])
+  end
+
   it 'keys a mixed word by its letters and marks' do
     expect(described_class.key('Ünï'))
       .to eq([[[3, 117], [3, 110], [3, 105]], [[776], [], [776]], [1, 0, 0]])
