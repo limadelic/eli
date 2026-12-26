@@ -8,8 +8,8 @@ module Eli
         @fault = fault
       end
 
-      def key
-        [Local::Order.key(file), fault.line, Local::Order.key(fault.text)]
+      def key(memo)
+        [memo[file], fault.line, memo[fault.text]]
       end
 
       def labeled(label)

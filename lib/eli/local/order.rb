@@ -8,6 +8,10 @@ module Eli
         [ranks(groups), marks(groups), uppers(groups)]
       end
 
+      def self.memo
+        Hash.new { |cache, text| cache[text] = key(text) }
+      end
+
       def self.letters(text)
         chars = text.unicode_normalize(:nfd).each_char
         chars.slice_when { |_, char| !mark?(char) }.to_a

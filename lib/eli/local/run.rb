@@ -62,12 +62,12 @@ module Eli
       end
 
       def sorted(pairs)
-        pairs.each_with_index.sort_by { |pair, at| key(*pair, at) }.map(&:first)
+        memo = Order.memo
+        pairs.each_with_index.sort_by { |pair, at| key(memo, *pair, at) }
+          .map(&:first)
       end
 
-      def key(path, hit, at)
-        [Order.key(path), hit.line, Order.key(hit.id), at]
-      end
+      def key(memo, path, hit, at) = [memo[path], hit.line, memo[hit.id], at]
 
       def scan(path)
         Scan.new(Utf8.read(path), file: path, mode: mode).hits

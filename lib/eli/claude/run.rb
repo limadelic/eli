@@ -21,7 +21,9 @@ module Eli
 
       def hits(pairs)
         readable = pairs.select { |_, file| Local::Walk.open?(file) }
-        readable.flat_map { |kind, file| safe(kind, file) }.sort_by(&:key)
+        memo = Local::Order.memo
+        found = readable.flat_map { |kind, file| safe(kind, file) }
+        found.sort_by { |hit| hit.key(memo) }
       end
 
       def safe(kind, file)

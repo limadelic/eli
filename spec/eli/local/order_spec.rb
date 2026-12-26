@@ -22,4 +22,11 @@ RSpec.describe Eli::Local::Order do
   it 'sorts an emoji after punctuation and before digits' do
     expect(sorted(%w[1 😀 -])).to eq(%w[- 😀 1])
   end
+
+  it 'keys a repeated text one time' do
+    memo = described_class.memo
+    allow(described_class).to receive(:key).and_call_original
+    2.times { memo['CLAUDE.md'] }
+    expect(described_class).to have_received(:key).once.with('CLAUDE.md')
+  end
 end
