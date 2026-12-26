@@ -62,6 +62,7 @@ Eli/FilesPerFolder:
     - lib
     - spec
     - features
+    - cops
   Files:
     - "*.rb"
     - "*.feature"

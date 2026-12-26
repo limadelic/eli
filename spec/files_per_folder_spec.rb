@@ -9,7 +9,7 @@ RSpec.describe RuboCop::Cop::Eli::FilesPerFolder, :config do
 
   let(:cop_config) do
     {
-      'Roots' => %w[lib spec features],
+      'Roots' => %w[lib spec features cops],
       'Files' => ['*.rb', '*.feature'],
       'Skip' => ['lib', 'features/support/fixtures*'],
       'Min' => 3,
@@ -69,6 +69,11 @@ RSpec.describe RuboCop::Cop::Eli::FilesPerFolder, :config do
   it 'flags a root with 2 files' do
     make('spec', 2)
     expect(offenses).to eq([line('spec', 2)])
+  end
+
+  it 'flags a root cops with 2 files' do
+    make('cops', 2)
+    expect(offenses).to eq([line('cops', 2)])
   end
 
   it 'does not count other file types' do
