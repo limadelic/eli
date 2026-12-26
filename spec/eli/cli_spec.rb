@@ -199,11 +199,12 @@ RSpec.describe Eli::CLI do
 
   context 'with words that do not run' do
     let(:files) { Object.new }
+    let(:unrun) { words }
 
     before do
       stub(Eli::Claude::Files).new(words) { files }
       stub(files).list { nil }
-      stub(files).unrun { words }
+      stub(files).unrun { unrun }
     end
 
     context 'with a name' do
