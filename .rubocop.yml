@@ -6,6 +6,7 @@ require:
   - ./cops/example_length.rb
   - ./cops/expect_to.rb
   - ./cops/unit_spec.rb
+  - ./cops/spec_setup.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -71,6 +72,12 @@ Eli/ExampleLength:
   Max: 5
 
 Eli/UnitSpec:
+  Enabled: true
+  Severity: error
+  Include:
+    - spec/**/*.rb
+
+Eli/SpecSetup:
   Enabled: true
   Severity: error
   Include:
