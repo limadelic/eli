@@ -164,6 +164,19 @@ RSpec.describe Eli::Git do
       end
     end
 
+    context 'with two fatal lines' do
+      before do
+        stub(status).success? { false }
+        stub(Open3).capture3(env, *base, *words) do
+          ['', "fatal: moon\nfatal: sol\n", status]
+        end
+      end
+
+      it 'raises the first fatal line' do
+        expect { git.repo? }.to raise_error(Eli::Error, 'git: moon')
+      end
+    end
+
     context 'with no fatal line' do
       before do
         stub(status).success? { false }
