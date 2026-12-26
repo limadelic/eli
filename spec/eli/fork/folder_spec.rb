@@ -17,6 +17,11 @@ RSpec.describe Eli::Fork::Folder do
     state('/nul', "/nul/L-a\0b.md", name: "a\0b")
     state('/shut', '/shut/L-nova.md', locked: ['/shut'])
     state('/stuck', '/stuck/L-nova.md', open: false, locked: ['/stuck'])
+    state('/closed', '/closed/L-nova.md', open: false)
+    state('/none', '/far/nova.md')
+    stat('/none/L-nova.md')
+    state('/dot/.', '/gone/nova.md')
+    stat('/dot', dir: true)
     home('/homed', '/h/L-nova.md')
     home('/astray', '/gone/nova.md')
     home('/tilde', '~/L-nova.md')
@@ -28,7 +33,7 @@ RSpec.describe Eli::Fork::Folder do
     stub(File).executable?(path) { open }
     stub(File).exist?(path) { exist }
     stub(File).readable?(path) { true }
-    stub(File).realpath(path) { real }
+    stub(File).realpath(path) { exist ? real : raise(Errno::ENOENT) }
   end
 
   def state(folder, path, open: true, unread: false, lines: [], locked: [],
@@ -103,6 +108,17 @@ RSpec.describe Eli::Fork::Folder do
     'an index that cannot be read has no lines' => ['/unread', []],
     'a fork name with a null byte has no file' => [
       '/nul', ["/nul fork/local has no file L-a\0b.md"]
+    ],
+    'a wrong path comes before the missing file' => [
+      '/none',
+      [
+        '/none fork/local nova is /far/nova.md, not /none/L-nova.md',
+        '/none fork/local has no file L-nova.md'
+      ]
+    ],
+    'the wanted path has no dot in it' => [
+      '/dot/.',
+      ['/dot/. fork/local nova is /gone/nova.md, not /dot/L-nova.md']
     ]
   }.each do |title, (folder, expected)|
     it(title) { expect(forks(folder).lines).to eq(expected) }
@@ -124,6 +140,7 @@ RSpec.describe Eli::Fork::Folder do
 
   {
     'a folder that cannot be listed is locked' => ['/shut', ['/shut']],
+    'a folder that cannot be entered is locked' => ['/closed', ['/closed']],
     'an index that cannot be read is locked' => [
       '/unread', ['/unread/CLAUDE.local.md']
     ],
