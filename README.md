@@ -73,7 +73,7 @@ Checks the session local `CLAUDE.local.md` of the current folder, or the files a
 - dates: a row has no date.
 - chars: a row is counted from the text after `- `; the mark is not counted.
 - role: `eli local role` adds `needs a role line`: the file needs a `- role: <words>` row. In the other forms, a role row is a finding.
-- gig: `eli local gig` adds `needs a gig line` to a core local: it needs a `- gig: <words>` row. A gig row is a finding in a fork.
+- gig: `eli local gig` adds `needs a gig line` to a core local: it needs a `- gig: <words>` row, unless it is only its heading. A gig row is a finding in a fork.
 - fork: `## Riley` is required and the first section. `## Todo` and `## Rules` are optional, in that order. `## Plans` comes right after `## Riley`.
 
 Sample output, for a file `sol/CLAUDE.local.md` with a ruling that has no colon under `## Rules`:

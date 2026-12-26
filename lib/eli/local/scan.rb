@@ -34,7 +34,8 @@ module Eli
       end
 
       def feed(check)
-        check == Checks::Row::Keyed ? [*@rows, *@loose] : @rows
+        wide = check == Checks::Row::Keyed || swapped?(check)
+        wide ? [*@rows, *@loose] : @rows
       end
 
       def swapped?(check)

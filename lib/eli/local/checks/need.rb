@@ -8,12 +8,16 @@ module Eli
         end
 
         def hits(rows)
-          return [] if lines(rows, @key).any?
+          return [] if lines(rows, @key).any? || heading_only?(rows)
 
           [Hit.new(line: 1, id: "local/#{@key}", text: advice)]
         end
 
         private
+
+        def heading_only?(rows)
+          rows.size == 1 && rows.first.heading?
+        end
 
         def advice
           "needs a #{@key} line, add \"- #{@key}: <words>\" to \"## Rules\""

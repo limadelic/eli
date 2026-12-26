@@ -44,6 +44,31 @@ RSpec.describe Eli::Local::Scan do
     expect(hits("## Rules\n- role: idol\n", mode: 'role')).to eq([])
   end
 
+  it 'leaves a heading-only core in gig mode' do
+    expect(hits("# mars\n", mode: 'gig')).to eq([])
+  end
+
+  it 'leaves a heading and blank lines in gig mode' do
+    expect(hits("# mars\n\n\n", mode: 'gig')).to eq([])
+  end
+
+  it 'leaves a heading-only core in role mode' do
+    expect(hits("# mars\n", mode: 'role')).to eq([])
+  end
+
+  it 'needs a gig line when a heading has content in gig mode' do
+    expect(hits("# mars\nmoon main lane\n", mode: 'gig'))
+      .to eq(
+        [
+          [
+            1,
+            'local/gig',
+            'needs a gig line, add "- gig: <words>" to "## Rules"'
+          ]
+        ]
+      )
+  end
+
   it 'flags a gig line in a fork' do
     expect(fork("## Riley\n- gig: sol\n"))
       .to eq(
