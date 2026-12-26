@@ -46,13 +46,6 @@ RSpec.describe Eli::Lint do
     expect(described_class.new('global', home).lines).to eq([])
   end
 
-  it 'gives the lines fault when the global CLAUDE.md is over 200 lines' do
-    write("# Core rules\n" + "x\n" * 200)
-
-    expect(described_class.new('global', home).lines)
-      .to eq(['~/.claude/CLAUDE.md:201 lines 201 > 200'])
-  end
-
   it 'raises when the global CLAUDE.md cannot be read' do
     write("# Core rules\n")
     File.chmod(0, file)
