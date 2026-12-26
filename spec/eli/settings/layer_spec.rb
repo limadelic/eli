@@ -151,4 +151,18 @@ RSpec.describe Eli::Settings::Layer do
     expect([layer.ok?, layer.map])
       .to eq([true, { 'a' => '!foo', 'b' => 'x!y', 'c' => '!bar' }])
   end
+
+  context 'when the global config cannot be read' do
+    let(:path) { Object.new }
+    let(:layer) { described_class.new(path, '/nowhere/proj', '/nowhere/home') }
+
+    before do
+      stub(path).to_path { '/nowhere/home/.claude/.eli.yml' }
+      stub(path).readable? { false }
+    end
+
+    it 'names it by its home path' do
+      expect(layer.note).to eq('~/.claude/.eli.yml cannot be read')
+    end
+  end
 end
