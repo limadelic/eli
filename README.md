@@ -28,7 +28,7 @@ Ruby 3.3 or later. The gem installs the command `eli`.
 Checks the global `~/.claude/CLAUDE.md`.
 
 - lines: 200 at most.
-- bullets: mark `-`, 7 top-level bullets per region at most, 255 characters at most.
+- bullets: mark `-`, 7 top-level bullets per region at most, 255 characters at most. The count is the text after `- `; the mark is not counted.
 - links: the target of a relative link must exist.
 - headings: any heading is a region.
 
@@ -66,11 +66,15 @@ branches: [mars, moon]
 
 Checks the session local `CLAUDE.local.md` of the current folder, or the files and folders you name. The forms are `eli local`, `eli local FILE...`, `eli local fork NAME`, `eli local role`, `eli local role FILE...`, `eli local gig` and `eli local gig FILE...`. A folder is walked for its lintable files: `SKILL.md`, `agents/*.md`, `CLAUDE.md` and `CLAUDE.local*.md`. The walk does not go into `.git`, `.trash` and `node_modules`.
 
-- keys: each ruling is `- <key>: <words>`, and a key has 3 words at most.
+- keys: each ruling is `- <key>: <words>`, and a key has 3 words at most. Plain text, a nested row, a table, a code block, a quote or a comment under `## Todo`, `## Rules` or a fork's `## Plans` gives `local/keyed`.
 - todo: the `## Todo` section has 10 rows at most, and 200 characters at most per row. The mark is `-`.
 - rules: the `## Rules` section has 50 rows at most, and 200 characters at most per row. The mark is `-`.
 - swears: a row has no swear word of the list.
 - dates: a row has no date.
+- chars: a row is counted from the text after `- `; the mark is not counted.
+- role: `eli local role` adds `needs a role line`: the file needs a `- role: <words>` row. In the other forms, a role row is a finding.
+- gig: `eli local gig` adds `needs a gig line` to a core local: it needs a `- gig: <words>` row. A gig row is a finding in a fork.
+- fork: `## Riley` is required and the first section. `## Todo` and `## Rules` are optional, in that order. `## Plans` comes right after `## Riley`.
 
 Sample output, for a file `sol/CLAUDE.local.md` with a ruling that has no colon under `## Rules`:
 
@@ -116,7 +120,7 @@ eli does not run "mars.md"
 |------|---------------------|
 | `solo` | `CLAUDE.md`, `.claude/skills/{name}/SKILL.md`, `.claude/agents/{name}.md` |
 | `idol` | `CLAUDE.md`, `.claude/agents/{name}.md` |
-| `fork` | `CLAUDE.local.{name}.md`, one for each name in the `## Locals` rows of `CLAUDE.local.md` |
+| `fork` | `CLAUDE.local.{name}.md`, one for each name in the `## Locals` rows of `CLAUDE.local.md`. Each row is `- <fork name>: <absolute path to the .md>`; a markdown table row is not read. |
 
 `{name}` is the name of the folder. Example:
 
