@@ -1,10 +1,12 @@
 require_relative '../../spec_helper'
 
-LOCAL = [[:local, 'CLAUDE.local.{name}.md']].freeze
-
 RSpec.describe Eli::Pattern::Word do
+  include Capture
+
+  let(:local) { [[:local, 'CLAUDE.local.{name}.md']].freeze }
+
   before do
-    stub(Eli::Pattern::Table).of('fork', [:pat]) { LOCAL }
+    stub(Eli::Pattern::Table).of('fork', [:pat]) { local }
     stub(Eli::Pattern::Table).of('solo', [:pat]) { [[:claude, 'CLAUDE.md']] }
     bad([], ['usage: fork needs a folder'])
     bad(%w[ctl3], ["usage: fork needs a\x07"])
@@ -103,15 +105,9 @@ RSpec.describe Eli::Pattern::Word do
   end
 
   def word(dir, folders, name = 'fork')
-    capture { described_class.new(name, folders, dir, '/h').code }
-  end
-
-  def capture
-    out, err = StringIO.new, StringIO.new
-    $stdout, $stderr = out, err
-    [yield, out.string, err.string]
-  ensure
-    $stdout, $stderr = STDOUT, STDERR
+    streams = Array.new(2) { StringIO.new }
+    code = swap(streams) { described_class.new(name, folders, dir, '/h').code }
+    [code, *streams.map(&:string)]
   end
 
   def double(answers)
@@ -146,7 +142,7 @@ RSpec.describe Eli::Pattern::Word do
     stub(Eli::Claude::Run).new([], dir, '/h') { obj }
   end
 
-  def folder(name, word: 'fork', rows: LOCAL, **answers)
+  def folder(name, word: 'fork', rows: local, **answers)
     obj = double({ lines: [], locked: [], files: [] }.merge(answers))
     klass = word == 'fork' ? Eli::Fork::Folder : Eli::Pattern::Folder
     stub(klass).new(word, name, rows, '/h') { obj }

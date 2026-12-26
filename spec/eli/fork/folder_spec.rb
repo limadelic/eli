@@ -37,12 +37,12 @@ RSpec.describe Eli::Fork::Folder do
   end
 
   def state(folder, path, open: true, unread: false, lines: [], locked: [],
-    name: 'nova')
+    name: 'nova', skip_rows: [])
     stat(folder, dir: true, open: open)
     stat("#{folder}/L-nova.md", exist: true)
     stat("#{folder}/CLAUDE.md", exist: folder != '/bare')
     index(folder, path, unread, name)
-    orphans(folder, 'L-{name}.md', [], lines, locked, name)
+    orphans(folder, 'L-{name}.md', skip_rows, lines, locked, name)
   end
 
   def home(folder, path)
@@ -52,11 +52,13 @@ RSpec.describe Eli::Fork::Folder do
   end
 
   def skip(folder, rel, regex)
-    state(folder, "#{folder}/L-nova.md")
     template = Object.new
     stub(template).regex { regex }
     stub(Eli::Pattern::Template).new(rel) { template }
-    orphans(folder, 'L-{name}.md', [regex], ['from its orphans'], [])
+    state(
+      folder, "#{folder}/L-nova.md", lines: ['from its orphans'],
+      skip_rows: [regex]
+    )
   end
 
   def index(folder, path, unread, name = 'nova')
@@ -116,7 +118,7 @@ RSpec.describe Eli::Fork::Folder do
         '/none fork/local has no file L-nova.md'
       ]
     ],
-    'the wanted path has no dot in it' => [
+    'a folder ending in a dot gives a wanted path without the dot' => [
       '/dot/.',
       ['/dot/. fork/local nova is /gone/nova.md, not /dot/L-nova.md']
     ]

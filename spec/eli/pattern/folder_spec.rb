@@ -43,7 +43,7 @@ RSpec.describe Eli::Pattern::Folder do
     }
   end
 
-  def rows
+  def solo_rows
     [
       [:claude, 'CLAUDE.md'],
       [:skill, '.claude/skills/{name}/SKILL.md'],
@@ -51,7 +51,7 @@ RSpec.describe Eli::Pattern::Folder do
     ]
   end
 
-  def solo(folder, rows = rows())
+  def solo(folder, rows = solo_rows)
     described_class.new('solo', folder, rows, '/h')
   end
 
