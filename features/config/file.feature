@@ -20,7 +20,7 @@ Feature: File
         .eli.yml does not parse
         """
 
-    @local:sol
+    @local:brokenyml
     Scenario: a config that does not parse stops every command
       * > eli CLAUDE.local.md
         """
