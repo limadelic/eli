@@ -83,6 +83,17 @@ RSpec.describe Eli::Local::Scan do
     end
   end
 
+  context 'with two hits on one line' do
+    before do
+      same_line = Eli::Local::Hit.new(line: 1, id: 'local/keyed', text: 'x')
+      stub(check).hits(anything) { [hit, same_line] }
+    end
+
+    it 'gives the hits in id order' do
+      expect(scan.hits.map(&:id).uniq).to eq(['local/keyed', 'local/role'])
+    end
+  end
+
   context 'in role mode' do
     let(:mode) { 'role' }
     let(:other) { Eli::Local::Hit.new(line: 3, id: 'local/keyed', text: 'x') }

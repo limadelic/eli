@@ -64,6 +64,24 @@ RSpec.describe Eli::Settings::Stack do
       .to eq([true, [note('bullet: invalid value "x"')]])
   end
 
+  it 'raises the note of an invalid value on check' do
+    put('cwd/sub/.eli.yml', "sections: off\n")
+    expect { make(cwd, home).check }
+      .to raise_error(Eli::Error, note('sections: invalid value "off"'))
+  end
+
+  it 'raises the note of a file that does not parse on check' do
+    put('cwd/sub/.eli.yml', "a: [\n")
+    expect { make(cwd, home).check }
+      .to raise_error(Eli::Error, note('does not parse'))
+  end
+
+  it 'names an invalid value in a parent folder by its full path' do
+    put('cwd/.eli.yml', "sections: off\n")
+    expect(make(cwd, home).notes)
+      .to eq([path_note('cwd/.eli.yml', 'sections: invalid value "off"')])
+  end
+
   it 'reads the home skills layer last' do
     put('home/.claude/skills/.eli.yml', "steps: x\n")
     expect(make(cwd, home).halted?).to be true
@@ -170,6 +188,13 @@ RSpec.describe Eli::Settings::Stack do
     put('cwd/sub/.eli.yml', "patterns:\n  duo:\n    bogus: x\n")
     stack = make(cwd, home)
     expect([stack.notes, stack.halted?]).to eq([[kind_note('duo')], true])
+  end
+
+  it 'reports a solo local pattern that lacks a name and halts' do
+    put('cwd/sub/.eli.yml', "patterns:\n  solo:\n    local: CLAUDE.local.md\n")
+    expect(make(cwd, home).notes)
+      .to eq([note('patterns: solo.local must have {name} one time')])
+    expect(make(cwd, home).halted?).to be true
   end
 
   it 'lists the value faults, then the unknown rules, in file order' do
