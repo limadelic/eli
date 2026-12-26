@@ -14,6 +14,7 @@ RSpec.describe Eli::Fork::Folder do
     state('/lost', '/gone/nova.md')
     state('/stray', '/gone/nova.md', lines: ['a file with no row'])
     state('/unread', '/gone/nova.md', unread: true, lines: ['an orphan'])
+    state('/nul', "/nul/L-a\0b.md", name: "a\0b")
     state('/shut', '/shut/L-nova.md', locked: ['/shut'])
     state('/stuck', '/stuck/L-nova.md', open: false, locked: ['/stuck'])
     home('/homed', '/h/L-nova.md')
@@ -30,12 +31,13 @@ RSpec.describe Eli::Fork::Folder do
     stub(File).realpath(path) { real }
   end
 
-  def state(folder, path, open: true, unread: false, lines: [], locked: [])
+  def state(folder, path, open: true, unread: false, lines: [], locked: [],
+    name: 'nova')
     stat(folder, dir: true, open: open)
     stat("#{folder}/L-nova.md", exist: true)
     stat("#{folder}/CLAUDE.md", exist: folder != '/bare')
-    index(folder, path, unread)
-    orphans(folder, 'L-{name}.md', [], lines, locked)
+    index(folder, path, unread, name)
+    orphans(folder, 'L-{name}.md', [], lines, locked, name)
   end
 
   def home(folder, path)
@@ -52,23 +54,23 @@ RSpec.describe Eli::Fork::Folder do
     orphans(folder, 'L-{name}.md', [regex], ['from its orphans'], [])
   end
 
-  def index(folder, path, unread)
-    file = reader(path, unread)
+  def index(folder, path, unread, name = 'nova')
+    file = reader(path, unread, name)
     stub(file).file { "#{folder}/CLAUDE.local.md" }
     stub(Eli::Fork::Index).new(file.file) { file }
   end
 
-  def reader(path, unread)
+  def reader(path, unread, name = 'nova')
     file = Object.new
-    stub(file).names { ['nova'] }
-    stub(file).path('nova') { path }
+    stub(file).names { [name] }
+    stub(file).path(name) { path }
     stub(file).unread? { unread }
     file
   end
 
-  def orphans(folder, rel, skip, lines, locked)
+  def orphans(folder, rel, skip, lines, locked, name = 'nova')
     orphan = Object.new
-    stub(orphan).lines(['nova']) { lines }
+    stub(orphan).lines([name]) { lines }
     stub(orphan).locked { locked }
     stub(Eli::Fork::Orphans).new(folder, rel, skip) { orphan }
   end
@@ -98,7 +100,10 @@ RSpec.describe Eli::Fork::Folder do
         '/stray fork/local nova is /gone/nova.md, not /stray/L-nova.md'
       ]
     ],
-    'an index that cannot be read has no lines' => ['/unread', []]
+    'an index that cannot be read has no lines' => ['/unread', []],
+    'a fork name with a null byte has no file' => [
+      '/nul', ["/nul fork/local has no file L-a\0b.md"]
+    ]
   }.each do |title, (folder, expected)|
     it(title) { expect(forks(folder).lines).to eq(expected) }
   end
