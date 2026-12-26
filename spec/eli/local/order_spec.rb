@@ -23,6 +23,33 @@ RSpec.describe Eli::Local::Order do
     expect(sorted(%w[1 😀 -])).to eq(%w[- 😀 1])
   end
 
+  def old_key(text)
+    groups = described_class.letters(text)
+    [
+      described_class.ranks(groups),
+      described_class.marks(groups),
+      described_class.uppers(groups)
+    ]
+  end
+
+  it 'takes the sort key of plain text from a table' do
+    expect(described_class).not_to receive(:rank)
+    described_class.key('Plain text, 42 times.')
+  end
+
+  it 'keys every ascii char as the old way does' do
+    (0..127).each do |code|
+      text = code.chr
+      expect(described_class.key(text)).to eq(old_key(text))
+    end
+  end
+
+  it 'keys mixed texts as the old way does' do
+    ['CLAUDE.md', "a\tb\nc", 'Ünï 1 & two', '😀 -', ''].each do |text|
+      expect(described_class.key(text)).to eq(old_key(text))
+    end
+  end
+
   it 'keys a repeated text one time' do
     memo = described_class.memo
     allow(described_class).to receive(:key).and_call_original
