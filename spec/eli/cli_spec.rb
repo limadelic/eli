@@ -411,7 +411,7 @@ RSpec.describe Eli::CLI do
         %w[local CLAUDE.local.md pr].each do |word|
           expect { expect(described_class.new([word]).run).to eq(2) }
             .to output('').to_stdout
-            .and output(".eli.yml sections: invalid value false\n").to_stderr
+            .and output(".eli.yml sections: invalid value \"off\"\n").to_stderr
         end
       end
     end

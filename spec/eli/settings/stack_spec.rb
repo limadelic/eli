@@ -98,9 +98,29 @@ RSpec.describe Eli::Settings::Stack do
       .to eq(['.eli.yml step: invalid value {"a":1}'])
   end
 
-  it 'reports a number that is a boolean' do
-    expect(notes_of("sections: off\n"))
-      .to eq(['.eli.yml sections: invalid value false'])
+  {
+    'sections: off' => 'sections: invalid value "off"',
+    'sections: no' => 'sections: invalid value "no"',
+    'sections: yes' => 'sections: invalid value "yes"',
+    'sections: on' => 'sections: invalid value "on"',
+    'sections: false' => 'sections: invalid value false',
+    'sections: true' => 'sections: invalid value true',
+    'sections:' => 'sections: invalid value null',
+    'sections: "7"' => 'sections: invalid value "7"',
+    'sections: 7.5' => 'sections: invalid value 7.5',
+    'step: 2024-01-01' => 'step: invalid value "2024-01-01"'
+  }.each do |text, fault|
+    it "reports #{fault} as written" do
+      expect(notes_of("#{text}\n")).to eq([".eli.yml #{fault}"])
+    end
+  end
+
+  it 'reads a branch named no or off as text' do
+    with_tree do |_root, home, cwd|
+      File.write(File.join(cwd, '.eli.yml'), "branches: [no, off]\n")
+      expect(described_class.new(cwd, home).merged)
+        .to eq('branches' => %w[no off])
+    end
   end
 
   it 'reports a bullet that is a number' do

@@ -177,7 +177,7 @@ RSpec.describe Eli::Pr do
   end
 
   {
-    "sections: off\n" => '.eli.yml sections: invalid value false',
+    "sections: off\n" => '.eli.yml sections: invalid value "off"',
     "sections: [\n" => '.eli.yml does not parse',
     "- sol\n" => '.eli.yml is not a map',
     "patterns:\n  solo:\n    local: CLAUDE.local.md\n" =>

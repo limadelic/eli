@@ -82,7 +82,9 @@ RSpec.describe Eli::Settings::Config do
     write(tree('.eli.yml'), "branches: 2026-12-24\n")
 
     expect { described_class.new(tree, home).branches }
-      .to raise_error(Eli::Error, '.eli.yml does not parse')
+      .to raise_error(
+        Eli::Error, '.eli.yml branches: invalid value "2026-12-24"'
+      )
   end
 
   it 'raises for a file that is a list' do

@@ -153,7 +153,7 @@ RSpec.describe Eli::Local::Run do
 
   it 'names an invalid value in .eli.yml and lints nothing' do
     expect { lint("sections: off\n") }
-      .to raise_error(Eli::Error, '.eli.yml sections: invalid value false')
+      .to raise_error(Eli::Error, '.eli.yml sections: invalid value "off"')
   end
 
   it 'names a pattern local with no {name} and lints nothing' do
@@ -175,12 +175,14 @@ RSpec.describe Eli::Local::Run do
 
   it 'names a .eli.yml fault for solo too' do
     expect { lint("sections: off\n", %w[solo mars]) }
-      .to raise_error(Eli::Error, '.eli.yml sections: invalid value false')
+      .to raise_error(Eli::Error, '.eli.yml sections: invalid value "off"')
   end
 
   it 'names a parent .eli.yml fault with its relative path' do
     expect { lint("sections: off\n", ['CLAUDE.local.md'], 'sub') }
-      .to raise_error(Eli::Error, '../.eli.yml sections: invalid value false')
+      .to raise_error(
+        Eli::Error, '../.eli.yml sections: invalid value "off"'
+      )
   end
 
   it 'lints a file with branches, global and patterns' do
