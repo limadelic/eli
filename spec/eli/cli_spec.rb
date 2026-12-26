@@ -181,6 +181,36 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'prints the solo lines of a folder and returns 1' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[solo moon]).run).to eq(1) }
+          .to output(
+            "moon solo/claude has no file CLAUDE.md\n" \
+            "moon solo/skill has no file .claude/skills/moon/SKILL.md\n" \
+            "moon solo/agent has no file .claude/agents/moon.md\n"
+          ).to_stdout
+      end
+    end
+  end
+
+  it 'prints nothing and returns 0 for solo with no folder' do
+    expect { expect(described_class.new(%w[solo]).run).to eq(0) }
+      .to output('').to_stdout
+  end
+
+  it 'lints a path such as ./solo as a folder and returns 0' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'solo'))
+      File.write(File.join(dir, 'solo', 'CLAUDE.md'), "# Solo\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[./solo]).run).to eq(0) }
+          .to output('').to_stdout
+      end
+    end
+  end
+
   it 'names a word with a slash that ruby does not run' do
     expect { expect(described_class.new(%w[../global]).run).to eq(1) }
       .to output('').to_stdout

@@ -1,4 +1,3 @@
-@todo
 Feature: Pattern word
 
   Rule: a pattern name as the first word runs the pattern

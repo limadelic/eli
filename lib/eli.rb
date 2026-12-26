@@ -92,6 +92,9 @@ module Eli
   require_relative 'eli/agent/table'
   require_relative 'eli/agent/chars'
   require_relative 'eli/agent/mark'
+  require_relative 'eli/pattern/table'
+  require_relative 'eli/pattern/folder'
+  require_relative 'eli/pattern/word'
   require_relative 'eli/rulebook'
   require_relative 'eli/cli'
 end

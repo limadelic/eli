@@ -22,6 +22,10 @@ module Eli
       return Local::Run.new(local_argv, @dir).code if local?
       return report if checks?
 
+      pattern? ? show(pattern) : run_files
+    end
+
+    def run_files
       files = Claude::Files.new(@argv).list
       files ? Claude::Run.new(files).code : unrun
     end
@@ -64,8 +68,19 @@ module Eli
       %w[pr global].include?(@argv[0])
     end
 
+    def pattern?
+      Pattern::Table.known?(@argv[0])
+    end
+
+    def pattern
+      Pattern::Word.new(@argv[0], @argv.drop(1)).lines
+    end
+
     def report
-      lines = check
+      show(check)
+    end
+
+    def show(lines)
       lines.each { |line| puts line }
       lines.empty? ? 0 : 1
     end
