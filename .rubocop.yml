@@ -9,6 +9,7 @@ require:
   - ./cops/spec_setup.rb
   - ./cops/expect_text.rb
   - ./cops/example_name.rb
+  - ./cops/spec_length.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -97,6 +98,13 @@ Eli/ExampleName:
   Include:
     - spec/**/*.rb
   Max: 8
+
+Eli/SpecLength:
+  Enabled: true
+  Severity: error
+  Include:
+    - spec/**/*.rb
+  Max: 100
 
 Eli/FilesPerFolder:
   Enabled: true
