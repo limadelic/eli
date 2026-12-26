@@ -103,7 +103,10 @@ RSpec.describe Eli::Local::Checks::Plans do
         name = "#{'a' * 300}.md"
 
         text = "## Riley\n## Plans\n- d: plans/moon/#{name}\n"
-        expect(hits(text)).to eq(["d has no file plans/moon/#{name}"])
+        expect(hits(text))
+          .to eq(
+            ['over 200 characters, cut 117', "d has no file plans/moon/#{name}"]
+          )
       end
     end
   end

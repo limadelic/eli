@@ -68,6 +68,7 @@ Checks the session local `CLAUDE.local.md` of the current folder, or the files a
 
 - keys: each ruling is `- <key>: <words>`, and a key has 3 words at most. Plain text, a nested row, a table, a code block, a quote or a comment under `## Todo`, `## Rules` or a fork's `## Plans` gives `local/keyed`.
 - todo: the `## Todo` section has 10 rows at most, and 200 characters at most per row. The mark is `-`.
+- plans and cards: `## Plans` and `## Cards` are optional, after `## Todo`, in that order. Each has 10 rows at most, and 200 characters at most per row. The mark is `-`.
 - rules: the `## Rules` section has 50 rows at most, and 200 characters at most per row. The mark is `-`.
 - swears: a row has no swear word of the list.
 - dates: a row has no date.

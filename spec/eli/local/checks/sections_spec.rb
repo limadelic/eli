@@ -78,23 +78,26 @@ RSpec.describe Eli::Local::Scan do
         [
           [
             4, 'local/shape', '"## Locals" is not for a fork, use ' \
-                              '"## Riley", "## Todo" or "## Rules"'
+                              '"## Riley", "## Todo", "## Plans", ' \
+                              '"## Cards" or "## Rules"'
           ],
           [
             7, 'local/shape', '"## Locals" is not for a fork, use ' \
-                              '"## Riley", "## Todo" or "## Rules"'
+                              '"## Riley", "## Todo", "## Plans", ' \
+                              '"## Cards" or "## Rules"'
           ]
         ]
       )
   end
 
   it 'flags a heading that is not a section' do
-    expect(hits("## Plans\n"))
+    expect(hits("## Zebra\n"))
       .to eq(
         [
           [
-            1, 'local/shape', '"## Plans" is not a section, use ' \
-                 '"## Locals", "## Riley", "## Todo" or "## Rules"'
+            1, 'local/shape', '"## Zebra" is not a section, use ' \
+                 '"## Locals", "## Riley", "## Todo", "## Plans", ' \
+                 '"## Cards" or "## Rules"'
           ]
         ]
       )
@@ -121,7 +124,8 @@ RSpec.describe Eli::Local::Scan do
         [
           [
             2, 'local/shape', '"# Moon" is not a section, use ' \
-                 '"## Locals", "## Riley", "## Todo" or "## Rules"'
+                 '"## Locals", "## Riley", "## Todo", "## Plans", ' \
+                 '"## Cards" or "## Rules"'
           ]
         ]
       )
@@ -140,7 +144,8 @@ RSpec.describe Eli::Local::Scan do
         [
           [
             2, 'local/shape', 'row is under no section, use ' \
-                 '"## Locals", "## Riley", "## Todo" or "## Rules"'
+                 '"## Locals", "## Riley", "## Todo", "## Plans", ' \
+                 '"## Cards" or "## Rules"'
           ]
         ]
       )
@@ -152,7 +157,8 @@ RSpec.describe Eli::Local::Scan do
         [
           [
             2, 'local/shape', '"# sol" is not a section, use ' \
-                 '"## Locals", "## Riley", "## Todo" or "## Rules"'
+                 '"## Locals", "## Riley", "## Todo", "## Plans", ' \
+                 '"## Cards" or "## Rules"'
           ]
         ]
       )
@@ -164,7 +170,8 @@ RSpec.describe Eli::Local::Scan do
         [
           [
             4, 'local/shape', '"# sol" is not a section, use ' \
-                 '"## Locals", "## Riley", "## Todo" or "## Rules"'
+                 '"## Locals", "## Riley", "## Todo", "## Plans", ' \
+                 '"## Cards" or "## Rules"'
           ]
         ]
       )
@@ -176,7 +183,8 @@ RSpec.describe Eli::Local::Scan do
         [
           [
             1, 'local/shape', 'row is under no section, use ' \
-                 '"## Locals", "## Riley", "## Todo" or "## Rules"'
+                 '"## Locals", "## Riley", "## Todo", "## Plans", ' \
+                 '"## Cards" or "## Rules"'
           ]
         ]
       )
@@ -197,7 +205,8 @@ RSpec.describe Eli::Local::Scan do
         [
           [
             1, 'local/shape', '"## Locals" is not for a fork, use ' \
-                 '"## Riley", "## Todo" or "## Rules"'
+                 '"## Riley", "## Todo", "## Plans", ' \
+                              '"## Cards" or "## Rules"'
           ],
           [1, 'local/shape', 'a fork has no "## Riley"']
         ]
@@ -210,7 +219,8 @@ RSpec.describe Eli::Local::Scan do
         [
           [
             3, 'local/shape', '"## Mars" is not a section, use ' \
-                 '"## Riley", "## Todo" or "## Rules"'
+                 '"## Riley", "## Todo", "## Plans", ' \
+                              '"## Cards" or "## Rules"'
           ]
         ]
       )
@@ -247,7 +257,8 @@ RSpec.describe Eli::Local::Scan do
         [
           [
             4, 'local/shape', '"# Locals" is not for a fork, use ' \
-                              '"## Riley", "## Todo" or "## Rules"'
+                              '"## Riley", "## Todo", "## Plans", ' \
+                              '"## Cards" or "## Rules"'
           ]
         ]
       )
@@ -264,7 +275,8 @@ RSpec.describe Eli::Local::Scan do
         [
           [
             1, 'local/shape', '"## Locals" is not for a fork, use ' \
-                              '"## Riley", "## Todo" or "## Rules"'
+                              '"## Riley", "## Todo", "## Plans", ' \
+                              '"## Cards" or "## Rules"'
           ]
         ]
       )
@@ -290,7 +302,8 @@ RSpec.describe Eli::Local::Scan do
         [
           [
             1, 'local/shape', '"##" is not a section, use ' \
-                 '"## Locals", "## Riley", "## Todo" or "## Rules"'
+                 '"## Locals", "## Riley", "## Todo", "## Plans", ' \
+                 '"## Cards" or "## Rules"'
           ]
         ]
       )
@@ -302,7 +315,8 @@ RSpec.describe Eli::Local::Scan do
         [
           [
             1, 'local/shape', '"## *Todo*" is not a section, use ' \
-                 '"## Locals", "## Riley", "## Todo" or "## Rules"'
+                 '"## Locals", "## Riley", "## Todo", "## Plans", ' \
+                 '"## Cards" or "## Rules"'
           ]
         ]
       )
@@ -314,7 +328,8 @@ RSpec.describe Eli::Local::Scan do
         [
           [
             1, 'local/shape', '"## To do" is not a section, use ' \
-                 '"## Locals", "## Riley", "## Todo" or "## Rules"'
+                 '"## Locals", "## Riley", "## Todo", "## Plans", ' \
+                 '"## Cards" or "## Rules"'
           ]
         ]
       )
@@ -322,6 +337,25 @@ RSpec.describe Eli::Local::Scan do
 
   it 'leaves a heading with spaces after it' do
     expect(hits("## Rules   \n- kld: say it clean\n")).to eq([])
+  end
+
+  it 'leaves plans and cards in their order' do
+    expect(hits("## Locals\n## Riley\n## Todo\n## Plans\n## Cards\n## Rules\n"))
+      .to eq([])
+  end
+
+  it 'leaves plans and cards that are missing or empty' do
+    expect(hits("## Riley\n## Plans\n## Cards\n## Rules\n")).to eq([])
+  end
+
+  it 'flags cards that is after rules' do
+    expect(hits("## Rules\n## Cards\n"))
+      .to eq([[2, 'local/shape', '"## Cards" must be before "## Rules"']])
+  end
+
+  it 'flags a card line of 201 characters' do
+    expect(hits("## Cards\n- 7: #{'x' * 198}\n"))
+      .to eq([[2, 'local/linelen', 'over 200 characters, cut 1']])
   end
 
   it 'leaves a heading in a fence' do
