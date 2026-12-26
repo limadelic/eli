@@ -15,3 +15,16 @@ Feature: Obey
         """
         $HOME/.claude/skills/CLAUDE.local.md:3 bullet * must be -
         """
+
+    @local:numbered
+    Scenario: a numbered bullet in todo is reported
+      * > cat CLAUDE.local.md
+        """
+        ## Todo
+
+        1. mars: moon
+        """
+      * > eli local
+        """
+        $HOME/.claude/skills/CLAUDE.local.md:3 bullet 1. must be -
+        """
