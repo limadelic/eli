@@ -43,7 +43,8 @@ RSpec.describe Eli::Pattern::Folder do
   it 'gives a line for a missing skill only' do
     put('moon/CLAUDE.md', "x\n")
     put('moon/.claude/agents/moon.md', "x\n")
-    expect(lines('moon')).to eq([missing('moon')[1]])
+    expect(lines('moon'))
+      .to eq(['moon solo/skill has no file .claude/skills/moon/SKILL.md'])
   end
 
   it 'gives a line for a path with a null byte' do
@@ -59,6 +60,8 @@ RSpec.describe Eli::Pattern::Folder do
 
   it 'keeps the dollar signs of a folder name' do
     Dir.mkdir('a$b')
-    expect(lines('a$b')).to include(*missing('a$b').drop(1))
+    skill = 'a$b solo/skill has no file .claude/skills/a$b/SKILL.md'
+    agent = 'a$b solo/agent has no file .claude/agents/a$b.md'
+    expect(lines('a$b')).to include(skill, agent)
   end
 end
