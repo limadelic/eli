@@ -84,6 +84,10 @@ RSpec.describe Eli::Local::Reader::Inline do
     expect(described_class.plain('é [mars moon')).to eq('é [mars moon')
   end
 
+  it 'turns a backslash line break into a space' do
+    expect(described_class.plain("z\\\nw")).to eq('z w')
+  end
+
   it 'reads a line of many plain words fast' do
     text = 'mars moon sol ' * 200_000
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)

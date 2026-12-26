@@ -11,6 +11,10 @@ RSpec.describe Eli::Local::Reader::Text do
     expect(described_class.squeeze(' mars  moon ')).to eq('mars moon')
   end
 
+  it 'squeezes spaces and a line break to one space' do
+    expect(described_class.squeeze("x  \ny")).to eq('x y')
+  end
+
   it 'turns a line separator into a space' do
     expect(described_class.spaced("a\u2028b\u2029c")).to eq('a b c')
   end
