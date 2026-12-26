@@ -32,9 +32,8 @@ RSpec.describe Eli::Pattern::Word do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do
         put('mars/.claude/agents/mars.md', FRONT)
-        expect(described_class.new('idol', ['mars']).lines).to eq(
-          ['mars idol/claude has no file CLAUDE.md']
-        )
+        expect(described_class.new('idol', ['mars']).lines)
+          .to eq(['mars idol/claude has no file CLAUDE.md'])
       end
     end
   end
@@ -43,9 +42,8 @@ RSpec.describe Eli::Pattern::Word do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do
         put('mars/CLAUDE.md')
-        expect(described_class.new('idol', ['mars']).lines).to eq(
-          ['mars idol/agent has no file .claude/agents/mars.md']
-        )
+        expect(described_class.new('idol', ['mars']).lines)
+          .to eq(['mars idol/agent has no file .claude/agents/mars.md'])
       end
     end
   end
@@ -64,13 +62,14 @@ RSpec.describe Eli::Pattern::Word do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do
         put('moon/CLAUDE.md', "* moon\n")
-        expect(described_class.new('solo', ['moon']).lines).to eq(
-          [
-            'moon solo/skill has no file .claude/skills/moon/SKILL.md',
-            'moon solo/agent has no file .claude/agents/moon.md',
-            'moon/CLAUDE.md:1 bullet * > -'
-          ]
-        )
+        expect(described_class.new('solo', ['moon']).lines)
+          .to eq(
+            [
+              'moon solo/skill has no file .claude/skills/moon/SKILL.md',
+              'moon solo/agent has no file .claude/agents/moon.md',
+              'moon/CLAUDE.md:1 bullet * > -'
+            ]
+          )
       end
     end
   end
@@ -80,10 +79,11 @@ RSpec.describe Eli::Pattern::Word do
       Dir.chdir(dir) do
         put('moon/CLAUDE.md', "* moon\n")
         put('mars/CLAUDE.md', "* mars\n")
-        expect(described_class.new('solo', %w[moon mars]).lines).to eq(
-          missing('moon')[1..] + missing('mars')[1..] +
-            ['mars/CLAUDE.md:1 bullet * > -', 'moon/CLAUDE.md:1 bullet * > -']
-        )
+        expect(described_class.new('solo', %w[moon mars]).lines)
+          .to eq(
+            missing('moon')[1..] + missing('mars')[1..] +
+              ['mars/CLAUDE.md:1 bullet * > -', 'moon/CLAUDE.md:1 bullet * > -']
+          )
       end
     end
   end
@@ -138,9 +138,8 @@ RSpec.describe Eli::Pattern::Word do
       home_config(home, DUO_HOME)
       proj_config(proj, "patterns:\n  trio:\n    claude: CLAUDE.md\n")
       put('moon/CLAUDE.md')
-      expect(described_class.new('duo', ['moon'], proj, home).lines).to eq(
-        ['moon duo/skill has no file .claude/skills/moon/SKILL.md']
-      )
+      expect(described_class.new('duo', ['moon'], proj, home).lines)
+        .to eq(['moon duo/skill has no file .claude/skills/moon/SKILL.md'])
     end
   end
 
@@ -158,9 +157,8 @@ RSpec.describe Eli::Pattern::Word do
     with_dirs do |home, proj|
       home_config(home, DUO_HOME)
       proj_config(proj, "patterns:\n  duo:\n    claude: NOTES.md\n")
-      expect(described_class.new('duo', ['moon'], proj, home).lines).to eq(
-        ['moon duo/claude has no file NOTES.md']
-      )
+      expect(described_class.new('duo', ['moon'], proj, home).lines)
+        .to eq(['moon duo/claude has no file NOTES.md'])
     end
   end
 
@@ -173,9 +171,8 @@ RSpec.describe Eli::Pattern::Word do
             agent: ~/agents/{name}.md
       YAML
       put('kent/CLAUDE.md')
-      expect(described_class.new('idol', ['kent'], proj, home).lines).to eq(
-        ['kent idol/agent has no file ~/agents/kent.md']
-      )
+      expect(described_class.new('idol', ['kent'], proj, home).lines)
+        .to eq(['kent idol/agent has no file ~/agents/kent.md'])
     end
   end
 
@@ -190,9 +187,12 @@ RSpec.describe Eli::Pattern::Word do
       agent = File.join(home, 'dude', 'silos', 'kent', '.claude', 'agents')
       put(File.join(agent, 'kent.md'), "---\nname: kent\n---\n")
       put('kent/CLAUDE.md')
-      expect(described_class.new('idol', ['kent'], proj, home).lines).to eq(
-        ['~/dude/silos/kent/.claude/agents/kent.md:1 description missing']
-      )
+      expect(described_class.new('idol', ['kent'], proj, home).lines)
+        .to eq(
+          [
+            '~/dude/silos/kent/.claude/agents/kent.md:1 description missing'
+          ]
+        )
     end
   end
 
@@ -244,9 +244,8 @@ RSpec.describe Eli::Pattern::Word do
         ## Rules
         - nova: shipped 2026-12-08
       MD
-      expect(fork_lines(home, proj)).to eq(
-        ['moon/CLAUDE.local.nova.md:5 local/nodate has a date']
-      )
+      expect(fork_lines(home, proj))
+        .to eq(['moon/CLAUDE.local.nova.md:5 local/nodate has a date'])
     end
   end
 
@@ -260,12 +259,13 @@ RSpec.describe Eli::Pattern::Word do
         ## Riley
         - "Fixture."
       MD
-      expect(fork_lines(home, proj)).to eq(
-        [
-          'moon/CLAUDE.local.nova.md:4 local/shape "## Riley" must be ' \
-          'the first section of a fork'
-        ]
-      )
+      expect(fork_lines(home, proj))
+        .to eq(
+          [
+            'moon/CLAUDE.local.nova.md:4 local/shape "## Riley" must be ' \
+            'the first section of a fork'
+          ]
+        )
     end
   end
 
@@ -283,13 +283,14 @@ RSpec.describe Eli::Pattern::Word do
         ## Locals
         - nova: #{proj}/moon/L-nova.md
       MD
-      expect(fork_lines(home, proj)).to eq(
-        [
-          'moon/L-nova.md:1 local/shape a fork has no "## Riley"',
-          'moon/L-nova.md:3 local/shape "## Locals" is not for a fork, ' \
-          'use "## Riley", "## Todo" or "## Rules"'
-        ]
-      )
+      expect(fork_lines(home, proj))
+        .to eq(
+          [
+            'moon/L-nova.md:1 local/shape a fork has no "## Riley"',
+            'moon/L-nova.md:3 local/shape "## Locals" is not for a fork, ' \
+            'use "## Riley", "## Todo" or "## Rules"'
+          ]
+        )
     end
   end
 
@@ -302,9 +303,8 @@ RSpec.describe Eli::Pattern::Word do
       YAML
       fork_index(proj, 'nova.md')
       put('moon/nova.md', "## Rules\n- nova: Fixture.\n")
-      expect(fork_lines(home, proj)).to eq(
-        ['moon/nova.md:1 local/shape a fork has no "## Riley"']
-      )
+      expect(fork_lines(home, proj))
+        .to eq(['moon/nova.md:1 local/shape a fork has no "## Riley"'])
     end
   end
 
@@ -316,9 +316,12 @@ RSpec.describe Eli::Pattern::Word do
             local: "CLAUDE.local.{name}.md"
       YAML
       put('moon/CLAUDE.local.moon.md', "# moon\n\n## Rules\n- moon: Fixture.\n")
-      expect(fork_lines(home, proj, 'duo')).to eq(
-        ['moon/CLAUDE.local.moon.md:1 local/shape a fork has no "## Riley"']
-      )
+      expect(fork_lines(home, proj, 'duo'))
+        .to eq(
+          [
+            'moon/CLAUDE.local.moon.md:1 local/shape a fork has no "## Riley"'
+          ]
+        )
     end
   end
 
