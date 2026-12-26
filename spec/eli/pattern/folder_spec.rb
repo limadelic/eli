@@ -80,4 +80,14 @@ RSpec.describe Eli::Pattern::Folder do
       end
     end
   end
+
+  it 'leaves the name empty for the root folder' do
+    expect(lines('/')).to eq(
+      [
+        '/ solo/claude has no file CLAUDE.md',
+        '/ solo/skill has no file .claude/skills//SKILL.md',
+        '/ solo/agent has no file .claude/agents/.md'
+      ]
+    )
+  end
 end

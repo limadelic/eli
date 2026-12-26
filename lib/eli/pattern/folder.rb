@@ -4,7 +4,7 @@ module Eli
       def initialize(word, folder, rows)
         @word = word
         @folder = folder
-        @name = File.basename(File.expand_path(folder))
+        @name = name_of(folder)
         @rows = rows
       end
 
@@ -15,6 +15,11 @@ module Eli
       end
 
       private
+
+      def name_of(folder)
+        path = File.expand_path(folder)
+        path == '/' ? '' : File.basename(path)
+      end
 
       def missing
         paths.reject { |_, path| File.exist?(File.join(@folder, path)) }
