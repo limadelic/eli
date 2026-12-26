@@ -132,10 +132,42 @@ RSpec.describe Eli::CLI do
     end
   end
 
-  it 'names a file that ruby does not run and returns 1' do
-    expect { expect(described_class.new(%w[SKILL.md]).run).to eq(1) }
-      .to output('').to_stdout
-      .and output("eli does not run \"SKILL.md\"\n").to_stderr
+  it 'says a missing SKILL.md is no file and returns 2' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[mars/SKILL.md]).run).to eq(2) }
+          .to output('').to_stdout
+          .and output("no file mars/SKILL.md\n").to_stderr
+      end
+    end
+  end
+
+  it 'checks a SKILL.md file given as the word and returns 1' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'mars'))
+      File.write(File.join(dir, 'mars', 'SKILL.md'), "x\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[mars/SKILL.md]).run).to eq(1) }
+          .to output(
+            "mars/SKILL.md:1 description missing\n" \
+            "mars/SKILL.md:1 name missing\n"
+          ).to_stdout
+      end
+    end
+  end
+
+  it 'prints nothing and returns 0 for a clean SKILL.md file' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      File.write(
+        File.join(dir, 'moon', 'SKILL.md'),
+        "---\nname: moon\ndescription: Fixture.\n---\n"
+      )
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[moon/SKILL.md]).run).to eq(0) }
+          .to output('').to_stdout
+      end
+    end
   end
 
   it 'names a word with a slash that ruby does not run' do

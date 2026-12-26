@@ -28,7 +28,7 @@ module Eli
     end
 
     def rest
-      folders? ? Claude::Skills.new(@argv).code : unrun
+      skills? ? Claude::Skills.new(@argv).code : unrun
     end
 
     def unrun
@@ -65,8 +65,8 @@ module Eli
       @argv.any? && @argv.all? { |arg| arg.match?(LOCAL) }
     end
 
-    def folders?
-      @argv.any? && @argv.all? { |arg| File.directory?(arg) }
+    def skills?
+      @argv.any? && @argv.all? { |arg| Claude::Skills.takes?(arg) }
     end
 
     def checks?

@@ -4,12 +4,19 @@ module Eli
       NAME = %r{(\A|/)SKILL\.md\z}
       LIMITS = %w[sections steps step bullet].freeze
 
-      def initialize(dirs, home = Dir.home)
-        @dirs = dirs
+      def self.takes?(arg)
+        File.directory?(arg) || NAME.match?(arg)
+      end
+
+      def initialize(args, home = Dir.home)
+        @args = args
         @stack = Settings::Stack.new(Dir.pwd, home)
       end
 
       def code
+        missing = @args.reject { |arg| File.exist?(arg) }
+        return absent(missing) if missing.any?
+
         @stack.notes.each { |note| warn note }
         return 2 if @stack.halted?
 
@@ -17,6 +24,11 @@ module Eli
       end
 
       private
+
+      def absent(args)
+        args.each { |arg| warn "no file #{arg}" }
+        2
+      end
 
       def report
         lines = hits.map(&:to_s)
@@ -32,7 +44,7 @@ module Eli
       end
 
       def files
-        @dirs.flat_map { |dir| Local::Walk.new.targets([dir]) }.grep(NAME).sort
+        Local::Walk.new.targets(@args).grep(NAME).sort
       end
 
       def faults(file)

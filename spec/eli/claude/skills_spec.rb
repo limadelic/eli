@@ -86,6 +86,19 @@ RSpec.describe Eli::Claude::Skills do
     end
   end
 
+  it 'takes a whole float limit as its number' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, '.eli.yml'), "sections: 2.0\n")
+      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
+      File.write(
+        File.join(dir, 'mars', 'SKILL.md'),
+        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 3
+      )
+      expect { expect(check(dir, %w[mars])).to eq(1) }
+        .to output("mars/SKILL.md:7 sections 3 > 2\n").to_stdout
+    end
+  end
+
   it 'keeps the template limit for a key the config does not set' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, '.eli.yml'), "steps: 1\n")
