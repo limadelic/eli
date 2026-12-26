@@ -13,6 +13,14 @@ RSpec.describe Eli::Local::Scan do
     list.map { |line, id, text| [line, id, text.split(',').first] }
   end
 
+  def core
+    '"## Locals", "## Riley", "## Todo", "## Plans", "## Cards" or "## Rules"'
+  end
+
+  def use_fork
+    '"## Riley", "## Todo", "## Plans", "## Cards" or "## Rules"'
+  end
+
   it 'leaves a core in its order' do
     expect(hits("## Locals\n## Riley\n## Todo\n## Rules\n")).to eq([])
   end
@@ -118,13 +126,13 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'flags a single hash heading lower down' do
-    expect(short(hits("## Rules\n- kld: say it\n\n# sol\n")))
-      .to eq([[4, 'local/shape', '"# sol" is not a section']])
+    expect(hits("## Rules\n- kld: say it\n\n# sol\n"))
+      .to eq([[4, 'local/shape', "\"# sol\" is not a section, use #{core}"]])
   end
 
   it 'flags a row under no section once' do
-    expect(short(hits("- mars: moon\n- sol: moon\n")))
-      .to eq([[1, 'local/shape', 'row is under no section']])
+    expect(hits("- mars: moon\n- sol: moon\n"))
+      .to eq([[1, 'local/shape', "row is under no section, use #{core}"]])
   end
 
   it 'flags an h1 locals heading next to a h2 locals section' do
@@ -144,8 +152,9 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'flags a fork heading that is not a section' do
-    expect(short(fork("## Riley\n- moon: /x/mars.md\n## Mars\n")))
-      .to eq([[3, 'local/shape', '"## Mars" is not a section']])
+    msg = "\"## Mars\" is not a section, use #{use_fork}"
+    expect(fork("## Riley\n- moon: /x/mars.md\n## Mars\n"))
+      .to eq([[3, 'local/shape', msg]])
   end
 
   it 'flags riley that is not the first section of a fork' do
@@ -192,8 +201,9 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'flags a single hash locals heading in a fork' do
-    expect(short(fork("## Riley\n- \"Get eli local done.\"\n\n# Locals\n")))
-      .to eq([[4, 'local/shape', '"# Locals" is not for a fork']])
+    msg = "\"# Locals\" is not for a fork, use #{use_fork}"
+    expect(fork("## Riley\n- \"Get eli local done.\"\n\n# Locals\n"))
+      .to eq([[4, 'local/shape', msg]])
   end
 
   it 'flags a locals heading before riley as the only hit' do
