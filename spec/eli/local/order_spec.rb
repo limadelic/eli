@@ -57,6 +57,18 @@ RSpec.describe Eli::Local::Order do
     expect(described_class.key('A')).to eq([[[3, 97]], [[]], [1]])
   end
 
+  it 'keys an ascii digit by its table cell' do
+    expect(described_class.key('1')).to eq([[[2, 1]], [[]], [0]])
+  end
+
+  it 'keys an ascii space by its table cell' do
+    expect(described_class.key(' ')).to eq([[[0, 0]], [[]], [0]])
+  end
+
+  it 'keys an ascii punctuation mark by its table cell' do
+    expect(described_class.key('-')).to eq([[[0, 2]], [[]], [0]])
+  end
+
   it 'keys a mixed word by its letters and marks' do
     expect(described_class.key('Ünï'))
       .to eq([[[3, 117], [3, 110], [3, 105]], [[776], [], [776]], [1, 0, 0]])
