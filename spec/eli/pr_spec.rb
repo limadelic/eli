@@ -111,11 +111,11 @@ RSpec.describe Eli::Pr do
       stub(git).numstat('origin/main', 'origin/done') { 'done text' }
       stub(Eli::Pr::Diff).new('done text') { done_diff }
       stub(Eli::Pr::Done).new(names, done_diff, rules) { done }
-      stub(done).lines { ['pr/size done has 51 files, max is 50'] }
+      stub(done).lines { ['pr/size done has 101 files, max is 100'] }
     end
 
     it 'gives the done lines from the origin done tip' do
-      expect(lines).to eq(['pr/size done has 51 files, max is 50'])
+      expect(lines).to eq(['pr/size done has 101 files, max is 100'])
     end
   end
 
