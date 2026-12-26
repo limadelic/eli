@@ -47,4 +47,10 @@ RSpec.describe Eli::Agent::Chars do
     table = "## a\n- | aa | bb |\n  | - | - |\n  | cc | dd |\n"
     expect(faults(table, 10)).to eq([[6, 'step 11 > 10, cut 1']])
   end
+
+  it 'measures a step too long one time' do
+    allow(Eli::Agent::Table).to receive(:plain).and_call_original
+    faults("## a\naaaaaaaaaa\nbbbbbbbbbbbbbbb\n", 20)
+    expect(Eli::Agent::Table).to have_received(:plain).once
+  end
 end

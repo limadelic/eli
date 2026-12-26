@@ -7,8 +7,10 @@ module Eli
       end
 
       def faults
-        @body.steps.select { |step| size(step) > @max }
-          .map { |step| fault(step) }
+        @body.steps.filter_map do |step|
+          count = size(step)
+          fault(step, count) if count > @max
+        end
       end
 
       private
@@ -17,8 +19,8 @@ module Eli
         Local::Reader::Text.squeeze(Table.plain(step)).size
       end
 
-      def fault(step)
-        Fault.new(step.line, nil, advice(size(step)))
+      def fault(step, count)
+        Fault.new(step.line, nil, advice(count))
       end
 
       def advice(count)
