@@ -1,157 +1,144 @@
-require 'tmpdir'
-
 RSpec.describe Eli::Pr do
-  around do |example|
-    Dir.mktmpdir { |tmp| Dir.chdir(File.realpath(tmp)) { example.run } }
+  subject(:lines) { described_class.new(git, config, rules).lines }
+
+  let(:git) { Object.new }
+  let(:config) { Object.new }
+  let(:rules) { Object.new }
+  let(:refs) { Object.new }
+  let(:branch) { Object.new }
+  let(:strays) { Object.new }
+  let(:wip) { Object.new }
+  let(:done) { Object.new }
+  let(:empty) { Object.new }
+  let(:wip_diff) { Object.new }
+  let(:names) { %w[main wip] }
+  let(:extra) { ['mars'] }
+
+  before do
+    stub(git).repo? { true }
+    stub(git).numstat('origin/main', 'heads/wip') { 'wip text' }
+    stub(config).branches { extra }
+    stub(Eli::Pr::Refs).new(git) { refs }
+    stub(refs).names { names }
+    stub(refs).main? { true }
+    stub(refs).base { 'origin/main' }
+    stub(refs).tip { |name| "heads/#{name}" }
+    stub(Eli::Pr::Branch).new(git) { branch }
+    stub(branch).lines { [] }
+    stub(Eli::Pr::Strays).new(names, extra, rules) { strays }
+    stub(strays).lines { [] }
+    stub(Eli::Pr::Diff).new('') { empty }
+    stub(Eli::Pr::Diff).new('wip text') { wip_diff }
+    stub(Eli::Pr::Wip).new(names, wip_diff, rules) { wip }
+    stub(wip).lines { [] }
+    stub(Eli::Pr::Done).new(names, empty, rules) { done }
+    stub(done).lines { [] }
   end
 
-  def dir = Dir.pwd
+  context 'when the dir is not a git repo' do
+    before { stub(git).repo? { false } }
 
-  let(:config) { instance_double(Eli::Settings::Config, branches: []) }
-
-  def put(path, text) = File.write(path, text)
-
-  def files(count) = "1\t0\ta.md\n" * count
-
-  def git_with(**words) = instance_double(Eli::Git, **words)
-
-  def lines_for(git, conf = config) = described_class.new(git, conf).lines
-
-  def lines_of(conf = config, **words) = lines_for(git_with(**words), conf)
-
-  def on(branch, heads, **more)
-    git_with(repo?: true, branch:, heads:, ref?: false, **more)
-  end
-
-  def off(name) = "pr/branch is #{name}, use wip"
-
-  def stray(names, known = 'main, wip or done')
-    "pr/branches #{names} is not #{known}"
-  end
-
-  def allowing(*branches) = instance_double(Eli::Settings::Config, branches:)
-
-  def built(type, path, made)
-    allow(type).to receive(:new).with(path).and_return(made)
-  end
-
-  def known(git, *names)
-    names.each do |name|
-      allow(git).to receive(:ref?).with(name).and_return(true)
+    it 'says the dir is not a git repo' do
+      expect(lines).to eq(['pr/repo is not a git repo'])
     end
   end
 
-  def sizes(git, base, counts)
-    counts.each do |tip, count|
-      allow(git).to receive(:numstat).with(base, tip).and_return(files(count))
+  context 'when main is missing' do
+    before { stub(refs).main? { false } }
+
+    it 'says main is missing' do
+      expect(lines).to eq(['pr/main is missing'])
+    end
+
+    it 'checks no branch' do
+      dont_allow(Eli::Pr::Branch).new
+      lines
     end
   end
 
-  it 'says the dir is not a git repo' do
-    expect(lines_of(repo?: false)).to eq(['pr/repo is not a git repo'])
+  context 'when the config is invalid' do
+    before { stub(config).branches { raise Eli::Error, 'bad' } }
+
+    it 'raises the config error' do
+      expect { lines }.to raise_error(Eli::Error, 'bad')
+    end
+
+    it 'checks no git repo' do
+      dont_allow(git).repo?
+      expect { lines }.to raise_error(Eli::Error)
+    end
   end
 
-  it 'says main is missing with no main and no branch line' do
-    expect(lines_of(repo?: true, heads: %w[moon], ref?: false))
-      .to eq(['pr/main is missing'])
+  it 'is clean when every part is clean' do
+    expect(lines).to eq([])
   end
 
-  it 'is clean in a git repo on wip' do
-    git = on('wip', %w[main wip], numstat: '')
-    expect(lines_for(git)).to eq([])
+  context 'with a branch line' do
+    before { stub(branch).lines { ['pr/branch is moon, use wip'] } }
+
+    it 'gives the branch line' do
+      expect(lines).to eq(['pr/branch is moon, use wip'])
+    end
   end
 
-  it 'makes no diff of a branch that is not there' do
-    git = on('moon', %w[main moon])
-    expect(lines_for(git)).to eq([off('moon'), stray('moon')])
+  context 'with a stray line' do
+    before { stub(strays).lines { ['pr/branches moon is not main'] } }
+
+    it 'gives the stray line' do
+      expect(lines).to eq(['pr/branches moon is not main'])
+    end
   end
 
-  it 'gives the branch line in a git repo off wip' do
-    git = on('moon', %w[main moon], numstat: '')
-    expect(lines_for(git)).to eq([off('moon'), stray('moon')])
+  context 'with the branch, stray, wip and done lines' do
+    before do
+      stub(branch).lines { ['b'] }
+      stub(strays).lines { ['s'] }
+      stub(wip).lines { ['w'] }
+      stub(done).lines { ['d'] }
+    end
+
+    it 'gives them in that order' do
+      expect(lines).to eq(%w[b s w d])
+    end
   end
 
-  it 'gives the stray line alone on wip' do
-    git = on('wip', %w[main wip moon], numstat: '')
-    expect(lines_for(git)).to eq([stray('moon')])
+  context 'with done in the names' do
+    let(:names) { %w[main wip done] }
+    let(:done_diff) { Object.new }
+
+    before do
+      stub(refs).tip('done') { 'origin/done' }
+      stub(git).numstat('origin/main', 'origin/done') { 'done text' }
+      stub(Eli::Pr::Diff).new('done text') { done_diff }
+      stub(Eli::Pr::Done).new(names, done_diff, rules) { done }
+      stub(done).lines { ['pr/size done has 51 files, max is 50'] }
+    end
+
+    it 'gives the done lines from the origin done tip' do
+      expect(lines).to eq(['pr/size done has 51 files, max is 50'])
+    end
   end
 
-  it 'gives the branch line before the stray line' do
-    git = on('moon', %w[main moon sol], numstat: '')
-    expect(lines_for(git)).to eq([off('moon'), stray('moon, sol')])
+  context 'with wip' do
+    before { stub(wip).lines { ['pr/size wip has 101 files and no done'] } }
+
+    it 'gives the wip lines' do
+      expect(lines).to eq(['pr/size wip has 101 files and no done'])
+    end
   end
 
-  it 'allows the branches named in the config' do
-    git = on('wip', %w[main wip mars], numstat: '')
-    expect(lines_for(git, allowing('mars'))).to eq([])
-  end
+  context 'when the dir is checked' do
+    let(:pr) { Object.new }
 
-  it 'lists the config branches in the stray line' do
-    git = on('wip', %w[main wip moon], numstat: '')
-    expect(lines_for(git, allowing('mars')))
-      .to eq([stray('moon', 'main, wip, done or mars')])
-  end
+    before do
+      stub(Eli::Git).new('/moon') { git }
+      stub(Eli::Settings::Config).new('/moon') { config }
+      stub(Eli::Pr).new(git, config) { pr }
+      stub(pr).lines { ['pr/repo is not a git repo'] }
+    end
 
-  it 'gives the size line after the branch and stray lines' do
-    git = on('moon', %w[main moon wip], numstat: files(101))
-    want = [off('moon'), stray('moon'), 'pr/size wip has 101 files and no done']
-    expect(lines_for(git)).to eq(want)
-  end
-
-  it 'stops on an invalid config before any git check' do
-    bad = instance_double(Eli::Settings::Config)
-    allow(bad).to receive(:branches).and_raise(Eli::Error, 'bad')
-    expect { lines_of(bad) }.to raise_error(Eli::Error, 'bad')
-  end
-
-  it 'sizes origin done and not the local done' do
-    git = on('wip', %w[main wip done])
-    known(git, 'main', 'done')
-    sizes(git, 'origin/main', 'heads/wip' => 0, 'origin/done' => 51)
-    sizes(git, 'origin/main', 'done' => 3)
-    expect(lines_for(git)).to eq([])
-  end
-
-  it 'is clean with a wip over the max when origin has a done' do
-    git = on('wip', %w[main wip])
-    known(git, 'done')
-    sizes(git, 'heads/main', 'heads/wip' => 101, 'origin/done' => 51)
-    expect(lines_for(git)).to eq([])
-  end
-
-  it 'sizes wip against origin main and not the stale local main' do
-    git = on('wip', %w[main wip])
-    known(git, 'main')
-    sizes(git, 'origin/main', 'heads/wip' => 60, 'done' => 0)
-    expect(lines_for(git)).to eq([])
-  end
-
-  it 'checks a dir through Git and Config' do
-    git = git_with(repo?: false)
-    built(Eli::Git, '/moon', git)
-    built(Eli::Settings::Config, '/moon', config)
-    expect(described_class.check('/moon'))
-      .to eq(['pr/repo is not a git repo'])
-  end
-
-  it 'reads the pr template before any git check' do
-    put('pr.yml', "branches: main\n")
-    stub_const('Eli::Template::DIR', dir)
-    expect { described_class.new(git_with, config) }
-      .to raise_error(Eli::Error, 'pr.yml branches: wants a list')
-  end
-
-  {
-    "sections: off\n" => '.eli.yml sections: invalid value "off"',
-    "sections: [\n" => '.eli.yml does not parse',
-    "- sol\n" => '.eli.yml is not a map',
-    "patterns:\n  solo:\n    local: CLAUDE.local.md\n" =>
-      '.eli.yml patterns: solo.local must have {name} one time'
-  }.each do |text, fault|
-    it "names #{fault} and halts" do
-      put('.eli.yml', text)
-      expect { Eli::Settings::Stack.new(dir).check }
-        .to raise_error(Eli::Error, fault)
+    it 'gives the lines of the dir' do
+      expect(Eli::Pr.check('/moon')).to eq(['pr/repo is not a git repo'])
     end
   end
 end
