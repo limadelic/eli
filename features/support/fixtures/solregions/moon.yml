@@ -1,6 +1,0 @@
-file: ~/moon.md
-bullets: { mark: "-", max: 1 }
-regions:
-  Mars: { required: true }
-  Moon: { bullets: { max: 2 } }
-  Sol:
