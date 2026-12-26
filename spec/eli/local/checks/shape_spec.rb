@@ -8,9 +8,15 @@ RSpec.describe Eli::Local::Checks::Shape do
 
   let(:rules) { Object.new.tap { |found| stub(found).sections { sections } } }
 
-  before { %w[core fork].each { |kind| judges(kind) } }
+  let(:order) { [] }
+  let(:once) { [] }
+  let(:forked) { [] }
 
-  def judges(kind, order: [], once: [], forked: [])
+  before do
+    %w[core fork].each { |kind| judges(kind, order:, once:, forked:) }
+  end
+
+  def judges(kind, order:, once:, forked:)
     judge(Eli::Local::Checks::Order, [sections, kind], order)
     judge(Eli::Local::Checks::Once, [sections, kind], once)
     judge(Eli::Local::Checks::Fork, [sections], forked)
@@ -105,6 +111,20 @@ RSpec.describe Eli::Local::Checks::Shape do
       ],
       []
     ],
+    'leaves riley and plans' => [['## Riley', '## Plans'], []],
+    'leaves riley, plans, todo and rules' => [
+      ['## Riley', '## Plans', '## Todo', '## Rules'],
+      []
+    ],
+    'leaves riley, plans, cards, todo and rules' => [
+      ['## Riley', '## Plans', '## Cards', '## Todo', '## Rules'],
+      []
+    ],
+    'leaves riley, cards, todo and rules' => [
+      ['## Riley', '## Cards', '## Todo', '## Rules'],
+      []
+    ],
+    'leaves riley, todo and rules' => [['## Riley', '## Todo', '## Rules'], []],
     'leaves a title, riley and a row' => [['# mars', '## Riley', '- "go"'], []]
   }.each do |title, (texts, found)|
     it(title) { expect(hits('fork', rows(*texts))).to eq(found) }
@@ -127,7 +147,7 @@ RSpec.describe Eli::Local::Checks::Shape do
   end
 
   context 'with an order pair' do
-    before { judges('core', order: [[2, 'late']]) }
+    let(:order) { [[2, 'late']] }
 
     it 'gives the order pair as a hit' do
       expect(hits('core', rows('## Rules')))
@@ -136,7 +156,7 @@ RSpec.describe Eli::Local::Checks::Shape do
   end
 
   context 'with a once pair' do
-    before { judges('core', once: [[2, 'late']]) }
+    let(:once) { [[2, 'late']] }
 
     it 'gives the once pair as a hit' do
       expect(hits('core', rows('## Rules')))
@@ -145,7 +165,7 @@ RSpec.describe Eli::Local::Checks::Shape do
   end
 
   context 'with a fork pair' do
-    before { judges('fork', forked: [[2, 'late']]) }
+    let(:forked) { [[2, 'late']] }
 
     it 'gives the fork pair as a hit' do
       expect(hits('fork', rows('## Rules')))
@@ -154,7 +174,7 @@ RSpec.describe Eli::Local::Checks::Shape do
   end
 
   context 'with a fork pair in a core' do
-    before { judges('core', forked: [[2, 'late']]) }
+    let(:forked) { [[2, 'late']] }
 
     it 'leaves the fork pair out of a core' do
       expect(hits('core', rows('## Rules'))).to eq([])

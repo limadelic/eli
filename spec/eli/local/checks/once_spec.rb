@@ -52,6 +52,19 @@ RSpec.describe Eli::Local::Checks::Once do
     end
 
     {
+      'leaves riley and plans' => [['## Riley', '## Plans'], []],
+      'leaves riley, plans, todo and rules' => [
+        ['## Riley', '## Plans', '## Todo', '## Rules'],
+        []
+      ],
+      'leaves riley, cards, todo and rules' => [
+        ['## Riley', '## Cards', '## Todo', '## Rules'],
+        []
+      ],
+      'leaves riley, todo and rules' => [
+        ['## Riley', '## Todo', '## Rules'],
+        []
+      ],
       'flags rules used again in a fork' => [
         ['## Riley', '', '', '## Rules', '', '', '## Rules'],
         [[7, '"## Rules" is already at line 4']]

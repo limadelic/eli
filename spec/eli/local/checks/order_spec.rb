@@ -72,6 +72,7 @@ RSpec.describe Eli::Local::Checks::Order do
     end
 
     {
+      'leaves riley and plans' => [['## Riley', '## Plans'], []],
       'leaves riley, plans, cards, todo and rules' => [
         ['## Riley', '## Plans', '## Cards', '## Todo', '## Rules'],
         []

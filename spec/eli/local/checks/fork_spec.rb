@@ -12,6 +12,16 @@ RSpec.describe Eli::Local::Checks::Fork do
 
   {
     'leaves riley and rules' => [['## Riley', '## Rules'], []],
+    'leaves riley and plans' => [['## Riley', '## Plans'], []],
+    'leaves riley, plans, todo and rules' => [
+      ['## Riley', '## Plans', '## Todo', '## Rules'],
+      []
+    ],
+    'leaves riley, cards, todo and rules' => [
+      ['## Riley', '## Cards', '## Todo', '## Rules'],
+      []
+    ],
+    'leaves riley, todo and rules' => [['## Riley', '## Todo', '## Rules'], []],
     'leaves a title and riley' => [['# mars', '## Riley'], []],
     'leaves riley, plans, cards, todo and rules' => [
       ['## Riley', '## Plans', '## Cards', '## Todo', '## Rules'],
