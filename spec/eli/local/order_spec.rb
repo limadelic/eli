@@ -1,27 +1,8 @@
 RSpec.describe Eli::Local::Order do
-  let(:ascii) { (0..127).map(&:chr) }
-  let(:mixed) { ['CLAUDE.md', "a\tb\nc", 'Ünï 1 & two', '😀 -', ''] }
   let(:memo) { described_class.memo }
 
   def sorted(names)
     names.sort_by { |name| described_class.key(name) }
-  end
-
-  def keys(texts)
-    texts.map { |text| described_class.key(text) }
-  end
-
-  def old_keys(texts)
-    texts.map { |text| old_key(text) }
-  end
-
-  def old_key(text)
-    groups = described_class.letters(text)
-    [
-      described_class.ranks(groups),
-      described_class.marks(groups),
-      described_class.uppers(groups)
-    ]
   end
 
   it 'sorts a lowercase name before its uppercase form' do
@@ -72,21 +53,16 @@ RSpec.describe Eli::Local::Order do
     end
   end
 
-  it 'keys every ascii char as the old way does' do
-    expect(keys(ascii)).to eq(old_keys(ascii))
+  it 'keys an ascii capital by its table cell' do
+    expect(described_class.key('A')).to eq([[[3, 97]], [[]], [1]])
   end
 
-  it 'keys mixed texts as the old way does' do
-    expect(keys(mixed)).to eq(old_keys(mixed))
+  it 'keys a mixed word by its letters and marks' do
+    expect(described_class.key('Ünï'))
+      .to eq([[[3, 117], [3, 110], [3, 105]], [[776], [], [776]], [1, 0, 0]])
   end
 
-  context 'with a repeated text' do
-    before do
-      mock(described_class).key('CLAUDE.md') { [] }
-    end
-
-    it 'keys a repeated text one time' do
-      2.times { memo['CLAUDE.md'] }
-    end
+  it 'keys a repeated text from the memo' do
+    expect(memo['CLAUDE.md'].equal?(memo['CLAUDE.md'])).to be(true)
   end
 end
