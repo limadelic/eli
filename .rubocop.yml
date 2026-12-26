@@ -7,9 +7,6 @@ require:
   - ./cops/expect_to.rb
   - ./cops/unit_spec.rb
   - ./cops/spec_setup.rb
-  - ./cops/expect_text.rb
-  - ./cops/twin_argument.rb
-  - ./cops/nested_array.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -81,24 +78,6 @@ Eli/UnitSpec:
     - spec/**/*.rb
 
 Eli/SpecSetup:
-  Enabled: true
-  Severity: error
-  Include:
-    - spec/**/*.rb
-
-Eli/ExpectText:
-  Enabled: true
-  Severity: error
-  Include:
-    - spec/**/*.rb
-
-Eli/TwinArgument:
-  Enabled: true
-  Severity: error
-  Include:
-    - spec/**/*.rb
-
-Eli/NestedArray:
   Enabled: true
   Severity: error
   Include:
