@@ -44,29 +44,29 @@ RSpec.describe Eli::Pr do
   end
 
   context 'when main is missing' do
-    before { stub(refs).main? { false } }
+    before do
+      stub(refs).main? { false }
+      dont_allow(Eli::Pr::Branch).new
+    end
 
     it 'says main is missing' do
       expect(lines).to eq(['pr/main is missing'])
     end
 
-    it 'checks no branch' do
-      dont_allow(Eli::Pr::Branch).new
-      lines
-    end
+    it 'checks no branch' do expect(lines).to eq(['pr/main is missing']) end
   end
 
   context 'when the config is invalid' do
-    before { stub(config).branches { raise Eli::Error, 'bad' } }
+    before do
+      stub(config).branches { raise Eli::Error, 'bad' }
+      dont_allow(git).repo?
+    end
 
     it 'raises the config error' do
       expect { lines }.to raise_error(Eli::Error, 'bad')
     end
 
-    it 'checks no git repo' do
-      dont_allow(git).repo?
-      expect { lines }.to raise_error(Eli::Error)
-    end
+    it 'checks no git repo' do expect { lines }.to raise_error(Eli::Error) end
   end
 
   it 'is clean when every part is clean' do
@@ -130,26 +130,27 @@ RSpec.describe Eli::Pr do
   context 'when wip is not there' do
     let(:names) { %w[main moon] }
 
-    before { stub(Eli::Pr::Wip).new(names, empty, rules) { wip } }
-
-    it 'makes no diff of wip' do
+    before do
+      stub(Eli::Pr::Wip).new(names, empty, rules) { wip }
       dont_allow(git).numstat('origin/main', 'heads/wip')
-      lines
     end
+
+    it 'makes no diff of wip' do expect(lines).to eq([]) end
   end
 
-  it 'gives the config branches to strays' do
-    mock(Eli::Pr::Strays).new(names, extra, rules) { strays }
-    lines
+  context 'with the config branches' do
+    before { mock(Eli::Pr::Strays).new(names, extra, rules) { strays } }
+
+    it 'gives the config branches to strays' do expect(lines).to eq([]) end
   end
 
   context 'with a stale local main' do
-    before { stub(refs).base { 'heads/main' } }
-
-    it 'sizes wip from the base of refs' do
+    before do
+      stub(refs).base { 'heads/main' }
       mock(git).numstat('heads/main', 'heads/wip') { 'wip text' }
-      lines
     end
+
+    it 'sizes wip from the base of refs' do expect(lines).to eq([]) end
   end
 
   context 'when the pr template is bad' do
