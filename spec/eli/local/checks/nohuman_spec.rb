@@ -12,8 +12,7 @@ RSpec.describe Eli::Local::Checks::Nohuman do
   end
 
   it 'flags the human in capitals at its line, id and text' do
-    expect(hits("## Rules\n\n- moon: The Human asked\n")).to eq(
-      [[3, 'local/nohuman', 'names the human']]
-    )
+    expect(hits("## Rules\n\n- moon: The Human asked\n"))
+      .to eq([[3, 'local/nohuman', 'names the human']])
   end
 end
