@@ -26,6 +26,7 @@
 - The findings of `eli local` say the repair, for example `has a date, cut it`.
 - `eli pr` with no `git` on the PATH says `git is not installed` on stderr, exit 2.
 - `eli pr` says when its `git diff` fails: one line on stderr, exit 2, not a clean PR.
+- `eli pr` gives the reason when git refuses a repo, as `git: <reason>`, exit 2. Only "not a git repository" is "not a git repo".
 
 ## 0.0.1
 

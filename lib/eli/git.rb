@@ -7,7 +7,11 @@ module Eli
     end
 
     def repo?
-      git('rev-parse', '--is-inside-work-tree').strip == 'true'
+      text, err, status = capture('rev-parse', '--is-inside-work-tree')
+      return Utf8.of(text).strip == 'true' if status.success?
+      return false if reason(err).match?(/\Anot a git repository/i)
+
+      raise Error, "git: #{reason(err)}"
     end
 
     def branch
@@ -44,7 +48,9 @@ module Eli
     end
 
     def reason(err)
-      Utf8.of(err).lines.first.to_s.strip.delete_prefix('fatal: ')
+      lines = Utf8.of(err).lines
+      (lines.find { |line| line.start_with?('fatal: ') } || lines.first.to_s)
+        .strip.delete_prefix('fatal: ')
     end
 
     def probe(*args)

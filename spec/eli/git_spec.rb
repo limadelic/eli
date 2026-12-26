@@ -56,9 +56,55 @@ RSpec.describe Eli::Git do
   it 'is not a repo when git says false in a .git folder or a bare repo' do
     allow(Open3).to receive(:capture3)
       .with('git', '-C', '/moon', 'rev-parse', '--is-inside-work-tree')
-      .and_return(["false\n", '', nil])
+      .and_return(
+        ["false\n", '', instance_double(Process::Status, success?: true)]
+      )
 
     expect(described_class.new('/moon').repo?).to be(false)
+  end
+
+  def inside(out, err, success)
+    allow(Open3).to receive(:capture3)
+      .with('git', '-C', '/moon', 'rev-parse', '--is-inside-work-tree')
+      .and_return(
+        [out, err, instance_double(Process::Status, success?: success)]
+      )
+  end
+
+  it 'is not a repo when git says it is not a git repository' do
+    msg = "fatal: not a git repository (or any of the parent dirs): .git\n"
+    inside('', msg, false)
+
+    expect(described_class.new('/moon').repo?).to be(false)
+  end
+
+  it 'raises the git reason when git refuses the repo' do
+    keys = %w[GIT_TEST_ASSUME_DIFFERENT_OWNER GIT_CONFIG_GLOBAL]
+    kept = keys.to_h { |key| [key, ENV.fetch(key, nil)] }
+    Dir.mktmpdir do |dir|
+      git_in(dir, 'init', '-q')
+      ENV['GIT_TEST_ASSUME_DIFFERENT_OWNER'] = '1'
+      ENV['GIT_CONFIG_GLOBAL'] = File::NULL
+
+      expect { described_class.new(dir).repo? }
+        .to raise_error(Eli::Error, /\Agit: detected dubious ownership/)
+    end
+  ensure
+    kept.each { |key, value| ENV[key] = value }
+  end
+
+  it 'takes the fatal line when git prints a warning first' do
+    inside('', "warning: moon\nfatal: detected dubious ownership\n", false)
+
+    expect { described_class.new('/moon').repo? }
+      .to raise_error(Eli::Error, 'git: detected dubious ownership')
+  end
+
+  it 'takes the first line when git has no fatal line' do
+    inside('', "warning: moon\n", false)
+
+    expect { described_class.new('/moon').repo? }
+      .to raise_error(Eli::Error, 'git: warning: moon')
   end
 
   it 'says git is not installed when a call finds no git' do
