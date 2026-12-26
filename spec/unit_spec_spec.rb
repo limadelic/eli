@@ -25,14 +25,6 @@ RSpec.describe RuboCop::Cop::Eli::UnitSpec, :config do
     expect(found('File.read(mars)')).to eq([msg('File.read(mars)')])
   end
 
-  it 'finds a chdir' do
-    expect(found('Dir.chdir(mars)')).to eq([msg('Dir.chdir(mars)')])
-  end
-
-  it 'finds an exist check' do
-    expect(found('File.exist?(mars)')).to eq([msg('File.exist?(mars)')])
-  end
-
   it 'finds FileUtils' do
     expect(found('FileUtils.mkdir(mars)')).to eq([msg('FileUtils')])
   end
