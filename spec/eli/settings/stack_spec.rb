@@ -215,6 +215,25 @@ RSpec.describe Eli::Settings::Stack do
     end
   end
 
+  it 'halts on a link to nothing named .eli.yml' do
+    with_tree do |_root, home, cwd|
+      File.symlink(File.join(cwd, 'nowhere'), File.join(cwd, '.eli.yml'))
+      stack = described_class.new(cwd, home)
+      expect([stack.notes, stack.halted?])
+        .to eq([['.eli.yml cannot be read'], true])
+    end
+  end
+
+  it 'halts on a link to itself named .eli.yml' do
+    with_tree do |_root, home, cwd|
+      path = File.join(cwd, '.eli.yml')
+      File.symlink(path, path)
+      stack = described_class.new(cwd, home)
+      expect([stack.notes, stack.halted?])
+        .to eq([['.eli.yml cannot be read'], true])
+    end
+  end
+
   it 'skips a pipe named .eli.yml' do
     with_tree do |_root, home, cwd|
       File.mkfifo(File.join(cwd, '.eli.yml'))

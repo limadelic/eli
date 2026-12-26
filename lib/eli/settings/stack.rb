@@ -43,7 +43,8 @@ module Eli
       def sources(home)
         up = @cwd.ascend.map { |dir| dir + FILE }
         (up + [home + '.claude' + 'skills' + FILE])
-          .select(&:file?).uniq(&:realpath)
+          .select { |path| Layer.present?(path) }
+          .uniq { |path| Layer.real(path) }
       end
 
       def ok

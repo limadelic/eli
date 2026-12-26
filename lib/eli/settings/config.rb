@@ -18,13 +18,13 @@ module Eli
       end
 
       def branches
-        path = files.select(&:file?).find { |file| key?(file) }
+        path = files.find { |file| Layer.present?(file) && key?(file) }
         path ? list(path) : []
       end
 
       def section(name)
         path = @dir + FILE
-        path.file? ? tidy(data(path).fetch(name, {})) : {}
+        Layer.present?(path) ? tidy(data(path).fetch(name, {})) : {}
       end
 
       private

@@ -28,6 +28,10 @@ module Eli
         path.exist? ? path.realpath : path
       end
 
+      def self.present?(path)
+        path.file? || (path.symlink? && !path.exist?)
+      end
+
       def initialize(path, cwd, home = Dir.home)
         @path = path
         @cwd = cwd
