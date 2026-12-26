@@ -75,6 +75,11 @@ RSpec.describe Eli::Local::Walk do
     expect(walk(dir)).to eq([at('CLAUDE.md')])
   end
 
+  it 'skips a folder with only a backup local in a walk' do
+    put('CLAUDE.local.mars.md.bak', '')
+    expect(walk(dir)).to eq([])
+  end
+
   it 'walks a .claude folder in a walk' do
     put('.claude/CLAUDE.md', '')
     expect(walk(dir)).to eq([at('.claude/CLAUDE.md')])
