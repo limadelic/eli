@@ -730,7 +730,8 @@ RSpec.describe Eli::CLI do
           "CLAUDE.local.café.md:1 local/shape a fork has no \"## Riley\"\n" \
           "CLAUDE.local.café.md:3 local/shape " \
           "\"## Locals\" is not for a fork, " \
-          "use \"## Riley\", \"## Todo\" or \"## Rules\"\n"
+          "use \"## Riley\", \"## Todo\", \"## Plans\", " \
+          "\"## Cards\" or \"## Rules\"\n"
         )
     end
   end

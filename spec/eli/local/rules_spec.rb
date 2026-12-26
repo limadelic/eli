@@ -7,6 +7,8 @@ RSpec.describe Eli::Local::Rules do
     expect(described_class.new.bulleted)
       .to eq(
         '## Todo' => { 'mark' => '-', 'max' => 10, 'chars' => 200 },
+        '## Plans' => { 'mark' => '-', 'max' => 10, 'chars' => 200 },
+        '## Cards' => { 'mark' => '-', 'max' => 10, 'chars' => 200 },
         '## Rules' => { 'mark' => '-', 'max' => 50, 'chars' => 200 }
       )
   end
