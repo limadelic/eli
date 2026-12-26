@@ -225,6 +225,71 @@ RSpec.describe Eli::Local::Checks::Plans do
     end
   end
 
+  it 'reads the path after the comma of a plan row' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        Dir.mkdir('plans')
+        Dir.mkdir('plans/moon')
+        File.write('plans/moon/cut.md', '')
+
+        text = "## Riley\n## Plans\n- cut: what it is, plans/moon/cut.md\n"
+        expect(hits(text)).to eq([])
+      end
+    end
+  end
+
+  it 'reads the path after the last comma of a plan row' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        Dir.mkdir('plans')
+        Dir.mkdir('plans/moon')
+        File.write('plans/moon/cut.md', '')
+
+        text = "## Riley\n## Plans\n- cut: a, b, plans/moon/cut.md\n"
+        expect(hits(text)).to eq([])
+      end
+    end
+  end
+
+  it 'reads a plan row with no comma as before' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        Dir.mkdir('plans')
+        Dir.mkdir('plans/moon')
+        File.write('plans/moon/cut.md', '')
+
+        text = "## Riley\n## Plans\n- cut: plans/moon/cut.md\n"
+        expect(hits(text)).to eq([])
+      end
+    end
+  end
+
+  it 'names the path after the comma when that file is missing' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        Dir.mkdir('plans')
+        Dir.mkdir('plans/moon')
+
+        text = "## Riley\n## Plans\n- cut: what it is, plans/moon/gone.md\n"
+        expect(hits(text))
+          .to eq(['cut has no file plans/moon/gone.md'])
+      end
+    end
+  end
+
+  it 'reads a path with a space after the comma' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        Dir.mkdir('plans')
+        Dir.mkdir('plans/moon')
+        File.write('plans/moon/my cut.md', '')
+
+        text = "## Riley\n## Plans\n- cut: what it is, plans/moon/my cut.md\n"
+        expect(hits(text)).to eq([])
+      end
+    end
+  end
+
   def with_home(home)
     was = ENV.fetch('HOME', nil)
     ENV['HOME'] = home
