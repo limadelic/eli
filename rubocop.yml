@@ -2,6 +2,7 @@ require:
   - ./cops/one_class_per_file.rb
   - ./cops/step_list.rb
   - ./cops/files_per_folder.rb
+  - ./cops/few_files.rb
   - ./cops/file_prefix.rb
   - ./cops/method_name.rb
   - ./cops/example_length.rb
@@ -102,10 +103,20 @@ Eli/FilesPerFolder:
     - Rakefile
   Roots:
     - lib
+    - spec
+    - features
+  Max: 15
+
+Eli/FewFiles:
+  Enabled: true
+  Severity: error
+  Include:
+    - Rakefile
+  Roots:
+    - lib
     - features
   Skip: []
   Min: 3
-  Max: 15
 
 Eli/FilePrefix:
   Enabled: true

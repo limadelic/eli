@@ -1,118 +1,133 @@
 require 'rubocop'
 require 'rubocop/rspec/support'
-require 'fileutils'
-require 'tmpdir'
 require_relative '../cops/files_per_folder'
 
 RSpec.describe RuboCop::Cop::Eli::FilesPerFolder do
   include RuboCop::RSpec::ExpectOffense
 
-  let(:cop_config) do
-    {
-      'Roots' => %w[lib spec features cops],
-      'Skip' => ['lib', 'features/support/fixtures*'],
-      'Min' => 3,
-      'Max' => 15
-    }
-  end
+  let(:cop_config) { { 'Roots' => %w[lib spec features cops], 'Max' => 15 } }
   let(:config) do
     RuboCop::Config.new({ 'Eli/FilesPerFolder' => cop_config }, '.rubocop.yml')
   end
   let(:cop) { described_class.new(config) }
+  let(:lib) { [] }
+  let(:spec) { [] }
+  let(:features) { [] }
+  let(:cops) { [] }
 
-  around do |example|
-    Dir.mktmpdir { |dir| Dir.chdir(dir) { example.run } }
-  end
-
-  def make(folder, count, ext = '.rb')
-    FileUtils.mkdir_p(folder)
-    count.times { |i| FileUtils.touch(File.join(folder, "f#{i}#{ext}")) }
+  before do
+    %w[lib spec features cops].each do |root|
+      stub(Dir).glob('**/*', base: "./#{root}") { entries(send(root)) }
+      stub(Dir).glob('**/*/', base: "./#{root}") { folders(send(root)) }
+    end
   end
 
   def offenses
     inspect_source('x = 1').map(&:message)
   end
 
-  def line(folder, count)
-    "#{folder} has #{count} files, 3 to 15 is right"
+  def most(folder, count)
+    "#{folder} has #{count} files, 15 is the most"
   end
 
-  it 'flags a folder with 2 files' do
-    make('lib/a', 2)
-    expect(offenses).to eq([line('lib/a', 2)])
+  def checksum
+    described_class.new(config).external_dependency_checksum
   end
 
-  it 'flags a folder with 1 file in the singular' do
-    make('lib/a', 1)
-    expect(offenses).to eq(['lib/a has 1 file, 3 to 15 is right'])
+  def grow
+    stub(Dir).glob('**/*', base: './lib') { entries(lib + ['a/new.rb']) }
   end
 
-  it 'flags a folder with 16 files' do
-    make('lib/a', 16)
-    expect(offenses).to eq([line('lib/a', 16)])
+  def files(folder, count, ext = '.rb')
+    Array.new(count) { |i| [folder, "f#{i}#{ext}"].compact.join('/') }
   end
 
-  it 'accepts folders with 3 and 15 files' do
-    make('lib/a', 3)
-    make('lib/b', 15)
-    expect(offenses).to eq([])
+  def entries(paths)
+    paths + dirs(paths)
   end
 
-  it 'names each bad folder on its own line' do
-    make('lib/a', 2)
-    make('lib/b', 16)
-    expect(offenses).to eq([[line('lib/a', 2), line('lib/b', 16)].join("\n")])
+  def folders(paths)
+    dirs(paths).map { |dir| "#{dir}/" }
   end
 
-  it 'flags a folder with only md files' do
-    make('lib/mars', 2, '.md')
-    expect(offenses).to eq([line('lib/mars', 2)])
+  def dirs(paths)
+    paths.flat_map { |path| parents(path) }.uniq
   end
 
-  it 'accepts a folder with 3 files of mixed kinds' do
-    make('lib/moon', 1)
-    make('lib/moon', 1, '.md')
-    make('lib/moon', 1, '.js')
-    expect(offenses).to eq([])
+  def parents(path)
+    dir = File.dirname(path)
+    dir == '.' ? [] : [dir, *parents(dir)]
   end
 
-  it 'accepts a folder with only subfolders' do
-    make('lib/a/b', 3)
-    expect(offenses).to eq([])
+  context 'with 15 files in lib/a' do
+    let(:lib) { files('a', 15) }
+
+    it 'accepts it' do
+      expect(offenses).to eq([])
+    end
   end
 
-  it 'flags a root with 2 files' do
-    make('spec', 2)
-    expect(offenses).to eq([line('spec', 2)])
+  context 'with 16 files in lib/a' do
+    let(:lib) { files('a', 16) }
+
+    it 'flags it' do
+      expect(offenses).to eq(['lib/a has 16 files, 15 is the most'])
+    end
   end
 
-  it 'flags a root cops with 2 files' do
-    make('cops', 2)
-    expect(offenses).to eq([line('cops', 2)])
+  context 'with 16 md files in lib/mars' do
+    let(:lib) { files('mars', 16, '.md') }
+
+    it 'flags it' do
+      expect(offenses).to eq(['lib/mars has 16 files, 15 is the most'])
+    end
   end
 
-  it 'passes a skipped root but checks its subfolders' do
-    make('lib', 2)
-    make('lib/a', 2)
-    expect(offenses).to eq([line('lib/a', 2)])
+  context 'with 16 files in lib/a and 17 in lib/b' do
+    let(:lib) { files('a', 16) + files('b', 17) }
+
+    it 'names each bad folder on its own line' do
+      expect(offenses)
+        .to eq([[most('lib/a', 16), most('lib/b', 17)].join("\n")])
+    end
   end
 
-  it 'skips every folder below a pattern with a star' do
-    make('features/support/fixtures/a', 20)
-    make('features/support/fixtures/a/b', 20)
-    expect(offenses).to eq([])
+  context 'with 15 files and a subfolder of 3' do
+    let(:lib) { files('a', 15) + files('a/b', 3) }
+
+    it 'does not count the subfolder' do
+      expect(offenses).to eq([])
+    end
   end
 
-  it 'changes the checksum when a file is added' do
-    make('lib/a', 3)
-    before = described_class.new(config).external_dependency_checksum
-    make('lib/a', 1, '.feature')
-    after = described_class.new(config).external_dependency_checksum
-    expect(after).not_to eq(before)
+  context 'with 16 files in the spec root' do
+    let(:spec) { files(nil, 16) }
+
+    it 'flags the root' do
+      expect(offenses).to eq(['spec has 16 files, 15 is the most'])
+    end
+  end
+
+  context 'with 16 files in a fixtures folder' do
+    let(:features) { files('support/fixtures/a', 16) }
+
+    it 'flags it, no skip' do
+      expect(offenses)
+        .to eq([most('features/support/fixtures/a', 16)])
+    end
+  end
+
+  context 'with 3 files' do
+    let(:lib) { files('a', 3) }
+
+    it 'changes the checksum when a file is added' do
+      expect { grow }.to change { checksum }
+    end
   end
 
   context 'with no Roots and no Skip' do
-    let(:cop_config) { { 'Min' => 3, 'Max' => 15 } }
+    let(:cop_config) { { 'Max' => 15 } }
+    let(:lib) { files('a', 16) }
 
     it 'accepts and raises no error' do
       expect(offenses).to eq([])
