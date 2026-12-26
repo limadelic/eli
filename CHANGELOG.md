@@ -17,11 +17,14 @@
 - `eli help` prints the usage line in ruby, exit 0.
 - `eli FILE` and `eli FOLDER` check skill files: frontmatter, sections, steps, bullets and links.
 - `eli agents/NAME.md` checks an agent file.
+- A broken or looping link to a `SKILL.md` gives a finding: `SKILL.md cannot be read`, exit 2.
 - `eli solo`, `eli idol` and `eli fork` check that a folder has the files of the pattern; your own patterns go in `patterns` of `.eli.yml`.
 - The limits are keys in `.eli.yml`.
 - `eli local` reads a row over more than one line to its end.
 - `eli local`: text that is not a row under `## Todo`, `## Rules` or a fork's `## Plans` is a finding.
 - `eli local`: a key with a date gives one finding, unless its words have a date too.
+- `## Plans` and `## Cards` are known sections of a local, optional, after `## Todo`.
+- A local with only its heading passes `eli local role` and `eli local gig`.
 - `eli local FOLDER` with no local says `no file FOLDER/CLAUDE.local.md`, exit 2.
 - The findings of `eli local` say the repair, for example `has a date, cut it`.
 - `eli pr` with no `git` on the PATH says `git is not installed` on stderr, exit 2.
