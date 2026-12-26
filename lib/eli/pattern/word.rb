@@ -26,13 +26,13 @@ module Eli
       private
 
       def refuse(bad)
-        bad.each { |line| warn line }
+        bad.each { |line| warn Utf8.show(line) }
         1
       end
 
       def report(found)
-        found.each { |line| puts line }
-        locked.each { |path| warn "#{path} cannot be read" }
+        found.each { |line| puts Utf8.show(line) }
+        locked.each { |path| warn Utf8.show("#{path} cannot be read") }
         return 2 if locked.any? || @run.unknown?
 
         found.empty? ? 0 : 1

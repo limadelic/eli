@@ -13,4 +13,20 @@ RSpec.describe Eli::Utf8 do
 
     expect(text.encoding).to eq(Encoding::BINARY)
   end
+
+  it 'shows a null byte as \0' do
+    expect(described_class.show("a\0b")).to eq('a\0b')
+  end
+
+  it 'shows a control byte as \xNN' do
+    expect(described_class.show("a\e")).to eq('a\x1b')
+  end
+
+  it 'leaves a tab and a newline as they are' do
+    expect(described_class.show("a\tb\n")).to eq("a\tb\n")
+  end
+
+  it 'leaves an accent and an emoji as they are' do
+    expect(described_class.show('café 🎉')).to eq('café 🎉')
+  end
 end

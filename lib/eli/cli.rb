@@ -13,7 +13,7 @@ module Eli
     def run
       help? ? help : dispatch
     rescue Error => e
-      warn e.message
+      warn Utf8.show(e.message)
       2
     end
 
@@ -37,7 +37,7 @@ module Eli
 
     def unrun(words)
       warn(USAGE) if words.empty?
-      words.each { |word| warn(%(eli does not run "#{word}")) }
+      words.each { |word| warn(Utf8.show(%(eli does not run "#{word}"))) }
       1
     end
 
@@ -91,7 +91,7 @@ module Eli
     end
 
     def show(lines)
-      lines.each { |line| puts line }
+      lines.each { |line| puts Utf8.show(line) }
       lines.empty? ? 0 : 1
     end
 

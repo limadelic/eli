@@ -18,7 +18,7 @@ module Eli
       def check
         raise Error, notes.join("\n") if halted?
 
-        notes.each { |note| warn note }
+        notes.each { |note| warn Utf8.show(note) }
         unknown? ? 2 : 0
       end
 

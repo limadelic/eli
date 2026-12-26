@@ -626,6 +626,24 @@ RSpec.describe Eli::CLI do
       .and output("no ~/.claude/CLAUDE.md\n").to_stderr
   end
 
+  it 'shows a bell in a word on stderr as \x07' do
+    expect { expect(described_class.new(["a\u0007b"]).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("eli does not run \"a\\x07b\"\n").to_stderr
+  end
+
+  it 'shows an escape in a word on stderr as \x1b' do
+    expect { expect(described_class.new(["a\e[31m"]).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("eli does not run \"a\\x1b[31m\"\n").to_stderr
+  end
+
+  it 'leaves an accent and an emoji in a word on stderr' do
+    expect { expect(described_class.new(['café🎉']).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("eli does not run \"café🎉\"\n").to_stderr
+  end
+
   it 'reads a fork file with an accent in its name under the C locale' do
     bin = File.expand_path('../../bin/eli', __dir__)
     name = 'CLAUDE.local.café.md'

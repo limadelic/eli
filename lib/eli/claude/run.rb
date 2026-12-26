@@ -26,7 +26,7 @@ module Eli
       end
 
       def warn_notes
-        @stack.notes.each { |note| warn note }
+        @stack.notes.each { |note| warn Utf8.show(note) }
       end
 
       def halted?
@@ -52,7 +52,7 @@ module Eli
       end
 
       def report_lines(lines)
-        lines.each { |line| puts line }
+        lines.each { |line| puts Utf8.show(line) }
         return locked if unreadable.any?
         return 2 if @stack.unknown?
 
@@ -64,12 +64,12 @@ module Eli
       end
 
       def locked
-        unreadable.each { |file| warn "#{file} cannot be read" }
+        unreadable.each { |file| warn Utf8.show("#{file} cannot be read") }
         2
       end
 
       def absent(files)
-        files.each { |file| warn "no file #{file}" }
+        files.each { |file| warn Utf8.show("no file #{file}") }
         2
       end
     end

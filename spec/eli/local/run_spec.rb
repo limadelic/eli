@@ -127,6 +127,21 @@ RSpec.describe Eli::Local::Run do
     end
   end
 
+  it 'shows a null byte in a plan path as \0' do
+    Dir.mktmpdir do |dir|
+      File.write(
+        File.join(dir, 'CLAUDE.local.mars.md'),
+        "## Riley\n- \"Cut it.\"\n## Plans\n- nul: plans/mars/a\0b.md\n"
+      )
+      real = File.realpath(dir)
+
+      expect(run(%w[fork mars], dir)[1]).to eq(
+        "#{real}/CLAUDE.local.mars.md:4 " \
+        "local/plans nul has no file plans/mars/a\\0b.md\n"
+      )
+    end
+  end
+
   def tree(dir, text)
     File.write(File.join(dir, '.eli.yml'), text)
     File.write(

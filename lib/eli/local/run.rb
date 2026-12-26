@@ -22,20 +22,20 @@ module Eli
       end
 
       def report(found)
-        found.each { |hit| @out.puts(line(*hit)) }
-        unread.each { |path| @err.puts("#{path} cannot be read") }
+        found.each { |hit| @out.puts(Utf8.show(line(*hit))) }
+        unread.each { |path| @err.puts(Utf8.show("#{path} cannot be read")) }
         status(found)
       end
 
       private
 
       def absent
-        missing.each { |name| @err.puts("no file #{name}") }
+        missing.each { |name| @err.puts(Utf8.show("no file #{name}")) }
         2
       end
 
       def clean(code)
-        @out.puts("#{names.first} is clean") if bare? && code.zero?
+        @out.puts(Utf8.show("#{names.first} is clean")) if bare? && code.zero?
         code
       end
 
