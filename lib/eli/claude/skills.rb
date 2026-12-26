@@ -48,8 +48,6 @@ module Eli
 
       def limits
         Template.new('skill', Agent::Shape, config)
-      rescue Error
-        Template.new('skill', Agent::Shape)
       end
 
       def config

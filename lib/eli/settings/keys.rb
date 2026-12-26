@@ -24,7 +24,7 @@ module Eli
       end
 
       def self.valid?(kind, value)
-        return value.is_a?(Numeric) if kind == :number
+        return value.is_a?(Integer) && value >= 0 if kind == :number
         return MARKS.include?(value) if kind == :mark
         return value.is_a?(Array) && value.all?(String) if kind == :names
 

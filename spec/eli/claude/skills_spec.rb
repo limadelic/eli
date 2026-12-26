@@ -99,7 +99,7 @@ RSpec.describe Eli::Claude::Skills do
     end
   end
 
-  it 'keeps the template limit for a config that is not a whole number' do
+  it 'halts on a limit that is not a whole number' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, '.eli.yml'), "steps: 2.5\n")
       skill(dir, 'mars', 'name: mars', 'description: Fixture.')
@@ -107,8 +107,36 @@ RSpec.describe Eli::Claude::Skills do
         File.join(dir, 'mars', 'SKILL.md'),
         "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
       )
+      expect { expect(check(dir, %w[mars])).to eq(2) }
+        .to output(".eli.yml steps: invalid value 2.5\n").to_stderr
+        .and output('').to_stdout
+    end
+  end
+
+  it 'halts on a negative limit' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, '.eli.yml'), "steps: -1\n")
+      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
+      File.write(
+        File.join(dir, 'mars', 'SKILL.md'),
+        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
+      )
+      expect { expect(check(dir, %w[mars])).to eq(2) }
+        .to output(".eli.yml steps: invalid value -1\n").to_stderr
+        .and output('').to_stdout
+    end
+  end
+
+  it 'takes 0 as a limit' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, '.eli.yml'), "sections: 0\n")
+      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
+      File.write(
+        File.join(dir, 'mars', 'SKILL.md'),
+        "---\nname: mars\ndescription: Fixture.\n---\n## a\n"
+      )
       expect { expect(check(dir, %w[mars])).to eq(1) }
-        .to output("mars/SKILL.md:12 sections 8 > 7\n").to_stdout
+        .to output("mars/SKILL.md:5 sections 1 > 0\n").to_stdout
     end
   end
 
