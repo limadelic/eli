@@ -134,6 +134,45 @@ RSpec.describe Eli::Template do
     end
   end
 
+  describe 'an open template' do
+    subject(:section) { described_class.new('moon', Eli::Checks, user) }
+
+    context 'with regions' do
+      let(:text) { "open: true\nregions:\n  Moon:\n" }
+
+      it 'leaves the regions out of the checks' do
+        expect(template.checks).not_to have_key('regions')
+      end
+    end
+
+    context 'with no regions and a user section that sets regions' do
+      let(:text) { "open: true\n" }
+
+      let(:user) do
+        { 'regions' => { 'Moon' => { 'bullets' => { 'max' => 2 } } } }
+      end
+
+      it 'sets the regions' do
+        expect(section.checks['regions'])
+          .to eq('Moon' => { 'bullets' => { 'max' => 2 } })
+      end
+    end
+  end
+
+  describe 'good values' do
+    context 'with links that exist' do
+      let(:text) { "links: exist\n" }
+
+      it('accepts it') { expect { template }.not_to raise_error }
+    end
+
+    context 'with a list' do
+      let(:text) { "branches: [main]\n" }
+
+      it('accepts it') { expect { template }.not_to raise_error }
+    end
+  end
+
   describe 'unknown keys' do
     {
       "bulets: 1\n" => 'moon.yml bulets: unknown key',
@@ -152,6 +191,7 @@ RSpec.describe Eli::Template do
       "bullets:\n" => 'moon.yml bullets: wants a map',
       "links: nope\n" => 'moon.yml links: wants exist',
       "lines: -1\n" => 'moon.yml lines: wants a number',
+      "lines: 1.5\n" => 'moon.yml lines: wants a number',
       "bullets:\n  mark: 3\n" => 'moon.yml bullets.mark: wants a text',
       "regions:\n  Mars:\n    required: x\n" =>
         'moon.yml regions.Mars.required: wants true or false',
