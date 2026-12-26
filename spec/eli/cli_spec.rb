@@ -403,6 +403,20 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'names a .eli.yml fault on stderr for local, a file and pr' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'CLAUDE.local.md', "## Rules\n\n* moon: main lane\n")
+      put_file(dir, '.eli.yml', "sections: off\n")
+      Dir.chdir(dir) do
+        %w[local CLAUDE.local.md pr].each do |word|
+          expect { expect(described_class.new([word]).run).to eq(2) }
+            .to output('').to_stdout
+            .and output(".eli.yml sections: invalid value false\n").to_stderr
+        end
+      end
+    end
+  end
+
   it 'keeps the hits of a config with an unknown rule' do
     Dir.mktmpdir do |dir|
       solo_files(dir)

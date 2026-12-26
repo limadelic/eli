@@ -75,28 +75,28 @@ RSpec.describe Eli::Settings::Config do
     write(tree('.eli.yml'), "a: [unclosed\n")
 
     expect { described_class.new(tree, home).branches }
-      .to raise_error(Eli::Error, '.eli.yml: invalid yaml')
+      .to raise_error(Eli::Error, '.eli.yml does not parse')
   end
 
   it 'raises for a yaml date' do
     write(tree('.eli.yml'), "branches: 2026-12-24\n")
 
     expect { described_class.new(tree, home).branches }
-      .to raise_error(Eli::Error, '.eli.yml: invalid yaml')
+      .to raise_error(Eli::Error, '.eli.yml does not parse')
   end
 
   it 'raises for a file that is a list' do
     write(tree('.eli.yml'), "- sol\n")
 
     expect { described_class.new(tree, home).branches }
-      .to raise_error(Eli::Error, '.eli.yml: invalid yaml')
+      .to raise_error(Eli::Error, '.eli.yml is not a map')
   end
 
   it 'raises for a file that is plain text' do
     write(tree('.eli.yml'), "sol\n")
 
     expect { described_class.new(tree, home).branches }
-      .to raise_error(Eli::Error, '.eli.yml: invalid yaml')
+      .to raise_error(Eli::Error, '.eli.yml is not a map')
   end
 
   it 'is empty for an empty file' do
@@ -137,7 +137,7 @@ RSpec.describe Eli::Settings::Config do
     write(tree('.eli.yml'), "global: [unclosed\n")
 
     expect { described_class.new(tree, home).section('global') }
-      .to raise_error(Eli::Error, '.eli.yml: invalid yaml')
+      .to raise_error(Eli::Error, '.eli.yml does not parse')
   end
 
   it 'reads the names of regions as text' do

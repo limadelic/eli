@@ -175,4 +175,21 @@ RSpec.describe Eli::Pr do
         .to raise_error(Eli::Error, 'pr.yml branches: wants a list')
     end
   end
+
+  {
+    "sections: off\n" => '.eli.yml sections: invalid value false',
+    "sections: [\n" => '.eli.yml does not parse',
+    "- sol\n" => '.eli.yml is not a map',
+    "patterns:\n  solo:\n    local: CLAUDE.local.md\n" =>
+      '.eli.yml patterns: solo.local must have {name} one time'
+  }.each do |text, fault|
+    it "names #{fault} and checks nothing" do
+      Dir.mktmpdir do |dir|
+        File.write(File.join(dir, '.eli.yml'), text)
+
+        expect { described_class.check(dir) }
+          .to raise_error(Eli::Error, fault)
+      end
+    end
+  end
 end

@@ -18,7 +18,7 @@ module Eli
       end
 
       def check_config
-        Settings::Config.new(@dir).branches
+        Settings::Stack.new(@dir).check
       end
 
       def report(found)

@@ -127,12 +127,67 @@ RSpec.describe Eli::Local::Run do
     end
   end
 
+  def tree(dir, text)
+    File.write(File.join(dir, '.eli.yml'), text)
+    File.write(
+      File.join(dir, 'CLAUDE.local.md'), "## Rules\n\n* moon: main lane\n"
+    )
+    Dir.mkdir(File.join(dir, 'sub'))
+  end
+
+  def lint(text, argv = ['CLAUDE.local.md'], sub = '')
+    Dir.mktmpdir do |dir|
+      tree(dir, text)
+      run(argv, File.join(dir, sub))
+    end
+  end
+
   it 'raises an error for a broken .eli.yml' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, '.eli.yml'), "a: [\n")
 
       expect { run([], dir) }
-        .to raise_error(Eli::Error, '.eli.yml: invalid yaml')
+        .to raise_error(Eli::Error, '.eli.yml does not parse')
     end
+  end
+
+  it 'names an invalid value in .eli.yml and lints nothing' do
+    expect { lint("sections: off\n") }
+      .to raise_error(Eli::Error, '.eli.yml sections: invalid value false')
+  end
+
+  it 'names a pattern local with no {name} and lints nothing' do
+    expect { lint("patterns:\n  solo:\n    local: CLAUDE.local.md\n") }
+      .to raise_error(
+        Eli::Error, '.eli.yml patterns: solo.local must have {name} one time'
+      )
+  end
+
+  it 'names a .eli.yml that does not parse and lints nothing' do
+    expect { lint("sections: [\n") }
+      .to raise_error(Eli::Error, '.eli.yml does not parse')
+  end
+
+  it 'names a .eli.yml that is a list and lints nothing' do
+    expect { lint("- sol\n") }
+      .to raise_error(Eli::Error, '.eli.yml is not a map')
+  end
+
+  it 'names a .eli.yml fault for solo too' do
+    expect { lint("sections: off\n", %w[solo mars]) }
+      .to raise_error(Eli::Error, '.eli.yml sections: invalid value false')
+  end
+
+  it 'names a parent .eli.yml fault with its relative path' do
+    expect { lint("sections: off\n", ['CLAUDE.local.md'], 'sub') }
+      .to raise_error(Eli::Error, '../.eli.yml sections: invalid value false')
+  end
+
+  it 'lints a file with branches, global and patterns' do
+    text = "branches: [sol]\nglobal:\n  lines: 1\n" \
+           "patterns:\n  duo:\n    claude: CLAUDE.md\n"
+
+    expect(lint(text))
+      .to eq([1, "CLAUDE.local.md:3 bullet * > -\n", ''])
   end
 end

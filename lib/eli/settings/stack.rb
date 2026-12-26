@@ -15,6 +15,10 @@ module Eli
         broken + invalid + unknown + faulty
       end
 
+      def check
+        raise Error, notes.join("\n") if notes.any?
+      end
+
       def merged
         ok.reverse.reduce({}) { |map, layer| map.merge(layer.map) }
       end
