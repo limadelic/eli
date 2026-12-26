@@ -2,14 +2,14 @@ Feature: Global shortcuts
 
   Rule: the Shortcuts section has at most 20 bullets
 
-    @global:moon
+    @global:over
     Scenario: Shortcuts with 21 bullets is reported
       * > eli global
         """
         ~/.claude/CLAUDE.md:22 Shortcuts bullets 21 > 20
         """
 
-    @global:sol
+    @global:full
     Scenario: Shortcuts with 20 bullets is silent
       * > eli global
         """
@@ -17,7 +17,7 @@ Feature: Global shortcuts
 
   Rule: a heading that the shipped template does not list is silent
 
-    @global:mars
+    @global:open
     Scenario: an unlisted heading with few bullets is silent
       * > eli global
         """

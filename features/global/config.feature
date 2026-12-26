@@ -25,3 +25,10 @@ Feature: Global config
         ~/.claude/.eli.yml has a tag !foo, eli takes no tags
         ~/.claude/.eli.yml has a tag !!binary, eli takes no tags
         """
+
+    @global:badkey
+    Scenario: a bad key in the global section is named by its path
+      * > eli global
+        """
+        ~/.claude/.eli.yml global.bogus: unknown key
+        """
