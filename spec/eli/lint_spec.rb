@@ -174,4 +174,43 @@ RSpec.describe Eli::Lint do
 
     expect(described_class.new('global', home).lines).to eq([])
   end
+
+  def yml(text)
+    File.write(File.join(File.dirname(file), '.eli.yml'), text)
+  end
+
+  it 'names a global .eli.yml that does not parse by its home path' do
+    write("# Core rules\n")
+    yml("global: [\n")
+
+    expect { described_class.new('global', home, dir).lines }
+      .to raise_error(Eli::Error, '~/.claude/.eli.yml does not parse')
+  end
+
+  it 'names a global .eli.yml that cannot be read by its home path' do
+    write("# Core rules\n")
+    yml("global:\n  lines: 1\n")
+    File.chmod(0, File.join(File.dirname(file), '.eli.yml'))
+
+    expect { described_class.new('global', home, dir).lines }
+      .to raise_error(Eli::Error, '~/.claude/.eli.yml cannot be read')
+  end
+
+  it 'names a global .eli.yml as .eli.yml when eli runs in ~/.claude' do
+    write("# Core rules\n")
+    yml("global: [\n")
+
+    expect { described_class.new('global', home, File.dirname(file)).lines }
+      .to raise_error(Eli::Error, '.eli.yml does not parse')
+  end
+
+  it 'names a global bad value by its home path, the template way' do
+    write("# Core rules\n")
+    yml("global:\n  bullets:\n    maxx: 1\n")
+
+    expect { described_class.new('global', home, dir).lines }
+      .to raise_error(
+        Eli::Error, '~/.claude/.eli.yml global.bullets.maxx: unknown key'
+      )
+  end
 end

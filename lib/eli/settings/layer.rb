@@ -1,3 +1,4 @@
+require 'pathname'
 require 'yaml'
 require_relative 'patterns'
 require_relative 'pattern_entry'
@@ -7,9 +8,25 @@ module Eli
     class Layer
       attr_reader :map, :note
 
-      def initialize(path, cwd)
+      def self.label(path, cwd, home)
+        file = real(path)
+        return file.basename.to_s if file.dirname == real(cwd)
+
+        top = real(home)
+        return "~/#{file.relative_path_from(top)}" if file.ascend.include?(top)
+
+        Pathname.new(path).expand_path.to_s
+      end
+
+      def self.real(path)
+        path = Pathname.new(path).expand_path
+        path.exist? ? path.realpath : path
+      end
+
+      def initialize(path, cwd, home = Dir.home)
         @path = path
         @cwd = cwd
+        @home = home
         @map = {}
         @note = path.readable? ? read : "#{rel} cannot be read"
       end
@@ -19,7 +36,7 @@ module Eli
       end
 
       def rel
-        @path.relative_path_from(@cwd).to_s
+        self.class.label(@path, @cwd, @home)
       end
 
       def patterns

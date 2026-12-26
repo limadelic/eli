@@ -211,11 +211,13 @@ RSpec.describe Eli::Local::Run do
       .to raise_error(Eli::Error, '.eli.yml sections: invalid value "off"')
   end
 
-  it 'names a parent .eli.yml fault with its relative path' do
-    expect { lint("sections: off\n", ['CLAUDE.local.md'], 'sub') }
-      .to raise_error(
-        Eli::Error, '../.eli.yml sections: invalid value "off"'
-      )
+  it 'names a parent .eli.yml fault with its full path outside home' do
+    Dir.mktmpdir do |dir|
+      tree(dir, "sections: off\n")
+      file = File.join(File.realpath(dir), '.eli.yml')
+      expect { run(['CLAUDE.local.md'], File.join(dir, 'sub')) }
+        .to raise_error(Eli::Error, "#{file} sections: invalid value \"off\"")
+    end
   end
 
   it 'lints a file with branches, global and patterns' do

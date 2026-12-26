@@ -7,9 +7,14 @@ module Eli
       FILE = '.eli.yml'
       KEY = 'branches'
 
-      def initialize(dir, home = Dir.home)
+      def initialize(dir, home = Dir.home, cwd = dir)
         @dir = Pathname.new(dir).expand_path
         @home = Pathname.new(Utf8.of(home))
+        @cwd = Pathname.new(cwd).expand_path
+      end
+
+      def label
+        Layer.label(@dir + FILE, @cwd, @home)
       end
 
       def branches
@@ -49,7 +54,7 @@ module Eli
       end
 
       def data(path)
-        layer = Layer.new(path, @dir)
+        layer = Layer.new(path, @cwd, @home)
         raise Error, layer.note unless layer.ok?
 
         layer.map
@@ -59,7 +64,7 @@ module Eli
         value = data(path)[KEY]
         return value if strings?(value)
 
-        where = path.relative_path_from(@dir)
+        where = Layer.label(path, @cwd, @home)
         raise Error, "#{where} #{KEY}: invalid value #{value.to_json}"
       end
 

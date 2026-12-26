@@ -1,3 +1,4 @@
+require 'fileutils'
 require 'pathname'
 require 'tmpdir'
 require_relative '../../spec_helper'
@@ -8,6 +9,45 @@ RSpec.describe Eli::Settings::Layer do
       path = Pathname.new(dir) + '.eli.yml'
       File.write(path, text)
       described_class.new(path, Pathname.new(dir))
+    end
+  end
+
+  def note_at(path, cwd, home)
+    described_class.new(Pathname.new(path), cwd, home).note
+  end
+
+  it 'names a file above the cwd under the home with ~' do
+    Dir.mktmpdir do |home|
+      FileUtils.mkdir_p(File.join(home, 'proj', 'sub'))
+      path = File.join(home, 'proj', '.eli.yml')
+      File.write(path, "a: [\n")
+      expect(note_at(path, File.join(home, 'proj', 'sub'), home))
+        .to eq('~/proj/.eli.yml does not parse')
+    end
+  end
+
+  it 'names a file under a home that is a symlink with ~' do
+    Dir.mktmpdir do |root|
+      home = File.join(root, 'home')
+      FileUtils.mkdir_p(File.join(home, 'proj', 'sub'))
+      File.symlink(home, File.join(root, 'link'))
+      path = File.join(home, 'proj', '.eli.yml')
+      File.write(path, "a: [\n")
+      cwd = File.join(root, 'link', 'proj', 'sub')
+      expect(note_at(path, cwd, File.join(root, 'link')))
+        .to eq('~/proj/.eli.yml does not parse')
+    end
+  end
+
+  it 'names a file outside the home by its full path' do
+    Dir.mktmpdir do |outside|
+      Dir.mktmpdir do |home|
+        FileUtils.mkdir_p(File.join(outside, 'sub'))
+        path = File.join(outside, '.eli.yml')
+        File.write(path, "a: [\n")
+        expect(note_at(path, File.join(outside, 'sub'), home))
+          .to eq("#{path} does not parse")
+      end
     end
   end
 

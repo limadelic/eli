@@ -13,8 +13,9 @@ module Eli
       File.join(DIR, "#{name}.yml")
     end
 
-    def initialize(name, schema = Checks, user = {})
+    def initialize(name, schema = Checks, user = {}, label = '.eli.yml')
       @name = name
+      @label = label
       @data = read(name)
       check("#{name}.yml", @data, schema.keys(@data))
       strict(user, schema)
@@ -51,10 +52,10 @@ module Eli
     end
 
     def strict(user, schema)
-      raise Error, ".eli.yml #{@name}: wants a map" unless user.is_a?(Hash)
+      raise Error, "#{@label} #{@name}: wants a map" unless user.is_a?(Hash)
 
       data = fill(user)
-      check('.eli.yml', data, schema.keys(data).except('file'), @name)
+      check(@label, data, schema.keys(data).except('file'), @name)
       @data = deep(@data, data)
     end
 

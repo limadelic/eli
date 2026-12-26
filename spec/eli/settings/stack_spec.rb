@@ -31,7 +31,7 @@ RSpec.describe Eli::Settings::Stack do
     with_tree do |root, home, cwd|
       File.write(File.join(root, 'cwd', '.eli.yml'), "foo: 1\n")
       expect(described_class.new(cwd, home).notes)
-        .to eq(['../.eli.yml unknown rule foo'])
+        .to eq(["#{File.join(root, 'cwd', '.eli.yml')} unknown rule foo"])
     end
   end
 

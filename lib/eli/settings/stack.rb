@@ -7,8 +7,8 @@ module Eli
 
       def initialize(cwd, home = Dir.home)
         @cwd = Pathname.new(cwd).expand_path
-        @layers = sources(Pathname.new(home))
-          .map { |path| Layer.new(path, @cwd) }
+        @home = Pathname.new(home)
+        @layers = sources(@home).map { |path| Layer.new(path, @cwd, @home) }
       end
 
       def notes

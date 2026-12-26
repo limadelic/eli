@@ -1,9 +1,10 @@
 module Eli
   class Lint
-    def initialize(name, home = Dir.home)
+    def initialize(name, home = Dir.home, cwd = Dir.pwd)
       @name = name
       @home = Utf8.of(home)
-      @template = Template.new(name, Checks, section)
+      @cwd = cwd
+      @template = Template.new(name, Checks, section, label)
     end
 
     def lines
@@ -30,9 +31,16 @@ module Eli
     end
 
     def section
-      Settings::Config
-        .new(File.dirname(expand(Template.new(@name).file)))
-        .section(@name)
+      config.section(@name)
+    end
+
+    def label
+      config.label
+    end
+
+    def config
+      dir = File.dirname(expand(Template.new(@name).file))
+      Settings::Config.new(dir, @home, @cwd)
     end
 
     def path

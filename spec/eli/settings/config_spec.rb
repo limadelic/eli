@@ -69,7 +69,9 @@ RSpec.describe Eli::Settings::Config do
     FileUtils.mkdir_p(tree('proj'))
 
     expect { described_class.new(tree('proj'), home).branches }
-      .to raise_error(Eli::Error, '../.eli.yml branches: invalid value [5]')
+      .to raise_error(
+        Eli::Error, "#{tree('.eli.yml')} branches: invalid value [5]"
+      )
   end
 
   it 'raises for a file that is not valid yaml' do
