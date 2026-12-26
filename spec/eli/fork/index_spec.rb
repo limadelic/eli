@@ -23,4 +23,39 @@ RSpec.describe Eli::Fork::Index do
   it 'has no pairs for a file that is not there' do
     expect(described_class.new('/no/such/CLAUDE.local.md').pairs).to eq([])
   end
+
+  describe 'on stubbed indexes' do
+    before do
+      stub(Eli::Utf8).read('/moon/CLAUDE.local.md') do
+        "## Locals\n- nova: /a.md\n- moon: /b.md\n"
+      end
+      stub(File).file?('/moon/CLAUDE.local.md') { true }
+      stub(File).readable?('/moon/CLAUDE.local.md') { true }
+      stub(File).file?('/sun/CLAUDE.local.md') { true }
+      stub(File).readable?('/sun/CLAUDE.local.md') { false }
+      dont_allow(Eli::Utf8).read('/sun/CLAUDE.local.md')
+      stub(File).file?('/mars/CLAUDE.local.md') { false }
+    end
+
+    it 'gives the path of a name' do
+      expect(described_class.new('/moon/CLAUDE.local.md').path('moon'))
+        .to eq('/b.md')
+    end
+
+    it 'a readable index is not unread' do
+      expect(described_class.new('/moon/CLAUDE.local.md').unread?).to eq(false)
+    end
+
+    it 'an index that is not readable is unread' do
+      expect(described_class.new('/sun/CLAUDE.local.md').unread?).to eq(true)
+    end
+
+    it 'an index that is not there is not unread' do
+      expect(described_class.new('/mars/CLAUDE.local.md').unread?).to eq(false)
+    end
+
+    it 'an index that is not readable gives no pairs' do
+      expect(described_class.new('/sun/CLAUDE.local.md').pairs).to eq([])
+    end
+  end
 end
