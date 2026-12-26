@@ -23,4 +23,8 @@ RSpec.describe Eli::Local::Checks::Row::Keylen do
     expect(hits("## Rules\n\n- error exit code now and then: a\n"))
       .to eq([[3, 'local/keylen', 'key has more than 3 words, use 3 or less']])
   end
+
+  it 'leaves a key split over the line end' do
+    expect(hits("## Rules\n- error exit\n  code now: a\n")).to eq([])
+  end
 end

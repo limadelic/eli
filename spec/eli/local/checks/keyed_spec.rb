@@ -56,4 +56,10 @@ RSpec.describe Eli::Local::Checks::Row::Keyed do
   it 'leaves a riley quote with a line separator' do
     expect(hits("## Riley\n- \"say\u2028it clean\"\n")).to eq([])
   end
+
+  it 'leaves a wrapped row with a key and words' do
+    text = "## Rules\n- moon: the wind is strong\n  pingas today\n"
+
+    expect(hits(text)).to eq([])
+  end
 end

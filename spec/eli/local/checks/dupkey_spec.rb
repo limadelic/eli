@@ -32,4 +32,9 @@ RSpec.describe Eli::Local::Checks::Row::Dupkey do
     expect(hits("## Rules\n- moon: a\n- Dec 21: b\n- moon: c\n"))
       .to eq([[4, 'local/dupkey', 'repeats key moon, keep one']])
   end
+
+  it 'flags a repeated key at the first line of a wrapped row' do
+    expect(hits("## Rules\n- moon: a\n- moon: b\n  more\n"))
+      .to eq([[3, 'local/dupkey', 'repeats key moon, keep one']])
+  end
 end

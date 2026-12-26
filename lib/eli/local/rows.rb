@@ -36,9 +36,10 @@ module Eli
       end
 
       def item(node)
+        plain = Reader::Text.squeeze(node.plain)
         Row.new(
           line: node.line, text: node.text, owner: @owner,
-          mark: node.mark, size: Reader::Text.squeeze(node.plain).size
+          mark: node.mark, whole: "#{node.mark} #{plain}", size: plain.size
         )
       end
     end

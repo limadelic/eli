@@ -30,7 +30,7 @@ module Eli
 
         def lines(row)
           found = []
-          found << KEYED if Key.dated?(row.text)
+          found << KEYED if Key.dated?(folded(row))
           found << message(row) if DATED.match?(Key.body(folded(row)))
           found
         end

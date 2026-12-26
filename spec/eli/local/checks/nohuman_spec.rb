@@ -34,4 +34,9 @@ RSpec.describe Eli::Local::Checks::Nohuman do
     expect(hits("## Rules\n\n- the human now: keep it\n"))
       .to eq([[3, 'local/nohuman', 'names the human, cut the name']])
   end
+
+  it 'flags the name on a wrapped second line at the row line' do
+    expect(hits("## Rules\n- moon: the wind is strong\n  the human\n"))
+      .to eq([[2, 'local/nohuman', 'names the human, cut the name']])
+  end
 end

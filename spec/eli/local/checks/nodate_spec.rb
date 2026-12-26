@@ -16,6 +16,16 @@ RSpec.describe Eli::Local::Checks::Nodate do
       .to eq([[3, 'local/nodate', 'has a date, cut it']])
   end
 
+  it 'flags a date split over the line end at the row line' do
+    expect(hits("## Rules\n- moon: shipped Dec\n  21\n"))
+      .to eq([[2, 'local/nodate', 'has a date, cut it']])
+  end
+
+  it 'flags a key with a date split over the line end, key form once' do
+    expect(hits("## Rules\n- Dec\n  21: keep it\n"))
+      .to eq([[2, 'local/nodate', 'key has a date, use "- <key>: <words>"']])
+  end
+
   it 'flags a key with a date once, use the key form' do
     expect(hits("## Rules\n\n- Dec 21 2025: keep it\n"))
       .to eq([[3, 'local/nodate', 'key has a date, use "- <key>: <words>"']])

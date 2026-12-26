@@ -32,4 +32,14 @@ RSpec.describe Eli::Local::Checks::Swear do
   it 'leaves pingable, cojon and damn alone' do
     expect(hits("## Rules\n- comet: pingable cojon damn\n")).to eq([])
   end
+
+  it 'flags a swear on a wrapped second line at the row line' do
+    expect(hits("## Rules\n- moon: the wind is strong\n  pingas today\n"))
+      .to eq([[2, 'local/swear', 'has a swear word, cut it']])
+  end
+
+  it 'flags a swear on a deeper indented second line at the row line' do
+    expect(hits("## Rules\n- moon: the wind\n    pingas today\n"))
+      .to eq([[2, 'local/swear', 'has a swear word, cut it']])
+  end
 end
