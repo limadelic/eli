@@ -292,6 +292,14 @@ RSpec.describe Eli::Template do
       end
     end
 
+    context 'with a region with no name' do
+      let(:shape) { { 'regions' => { '' => {} } } }
+      let(:text) { "regions:\n  \"\": 3\n" }
+      let(:message) { 'moon.yml regions."": wants a map' }
+
+      it('raises') { expect { template }.to raise_error(Eli::Error, message) }
+    end
+
     context 'with a done min files that is not a number' do
       let(:shape) { { 'done' => { 'min' => { 'files' => :number } } } }
       let(:text) { "done:\n  min: { files: x }\n" }
