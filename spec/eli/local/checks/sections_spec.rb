@@ -251,6 +251,24 @@ RSpec.describe Eli::Local::Scan do
     expect(fork("## Riley\n## Plans\n")).to eq([])
   end
 
+  it 'leaves riley, plans, todo and rules in a fork' do
+    expect(fork("## Riley\n## Plans\n## Todo\n## Rules\n")).to eq([])
+  end
+
+  it 'leaves riley, plans, cards, todo and rules in a fork' do
+    expect(fork("## Riley\n## Plans\n## Cards\n## Todo\n## Rules\n"))
+      .to eq([])
+  end
+
+  it 'leaves riley, cards, todo and rules in a fork' do
+    expect(fork("## Riley\n## Cards\n## Todo\n## Rules\n")).to eq([])
+  end
+
+  it 'leaves riley, todo, plans, cards and rules in a core' do
+    expect(hits("## Locals\n## Riley\n## Todo\n## Plans\n## Cards\n## Rules\n"))
+      .to eq([])
+  end
+
   it 'flags a single hash locals heading in a fork' do
     expect(fork("## Riley\n- \"Get eli local done.\"\n\n# Locals\n"))
       .to eq(

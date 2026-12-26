@@ -2,9 +2,13 @@ module Eli
   module Local
     module Checks
       class Order
+        FORK = [
+          '## Riley', '## Plans', '## Cards', '## Todo', '## Rules'
+        ].freeze
+
         def initialize(sections, kind)
-          @sections = sections
-          @ordered = kind == 'fork' ? sections.drop(2) : sections
+          @sections = kind == 'fork' ? FORK : sections
+          @ordered = kind == 'fork' ? FORK.drop(2) : sections
         end
 
         def pairs(heads)
