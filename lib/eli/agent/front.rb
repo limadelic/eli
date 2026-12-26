@@ -16,11 +16,11 @@ module Eli
         sorted(fields + names)
       end
 
-      private
-
       def doc
         @doc ||= Doc.new(@text[HEAD, 1].to_s)
       end
+
+      private
 
       def limits
         @limits ||= Template.new(@kind, Shape)

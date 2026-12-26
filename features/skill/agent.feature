@@ -1,4 +1,3 @@
-@todo
 Feature: Agent
 
   Rule: the skills of an agent exist

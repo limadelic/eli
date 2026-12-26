@@ -1,0 +1,68 @@
+require 'pathname'
+
+module Eli
+  module Agent
+    class Refs
+      AGENT = %r{(\A|/)\.claude/agents/[^/]+\z}
+
+      def initialize(doc, file, home)
+        @doc = doc
+        @file = File.expand_path(file)
+        @home = home
+      end
+
+      def faults
+        return [] unless @file.match?(AGENT) && !@doc.broken?
+
+        missing.map do |name, line|
+          Fault.new(line, nil, "skills #{name} does not exist")
+        end
+      end
+
+      private
+
+      def missing
+        names.select { |name, _| plain?(name) && !found?(name) }
+      end
+
+      def names
+        value, node = @doc.field('skills')
+        return scalar_names(value, node) if node.is_a?(Psych::Nodes::Scalar)
+
+        list_names(value, node)
+      end
+
+      def scalar_names(value, node)
+        return [] unless value.is_a?(String)
+
+        value.split(',').map { |part| [part.strip, node.start_line + 2] }
+      end
+
+      def list_names(value, node)
+        return [] unless node.is_a?(Psych::Nodes::Sequence)
+
+        node.children.zip(value).filter_map do |child, item|
+          [item, child.start_line + 2] if item.is_a?(String)
+        end
+      end
+
+      def plain?(name)
+        !name.empty? && !name.include?(':')
+      end
+
+      def found?(name)
+        paths(name).any? { |path| File.file?(path) }
+      end
+
+      def paths(name)
+        (Pathname.new(project).ascend.map(&:to_s) << @home).map do |dir|
+          File.join(dir, '.claude', 'skills', name, 'SKILL.md')
+        end
+      end
+
+      def project
+        File.dirname(File.dirname(File.dirname(@file)))
+      end
+    end
+  end
+end

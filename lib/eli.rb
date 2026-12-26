@@ -84,6 +84,7 @@ module Eli
   require_relative 'eli/agent/naming'
   require_relative 'eli/agent/skill_name'
   require_relative 'eli/agent/front'
+  require_relative 'eli/agent/refs'
   require_relative 'eli/agent/body'
   require_relative 'eli/agent/sections'
   require_relative 'eli/agent/steps'

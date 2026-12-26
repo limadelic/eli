@@ -3,18 +3,26 @@ module Eli
     class Skills
       LIMITS = %w[sections steps step bullet].freeze
 
-      def initialize(stack)
+      def initialize(stack, home)
         @stack = stack
+        @home = home
       end
 
       def hits(file)
         text = Utf8.read(file)
-        found = Agent::Front.new(text, Kind.of(file).to_s, file).faults +
-          links(text, file) + body(text)
+        front = Agent::Front.new(text, Kind.of(file).to_s, file)
+        found = front.faults + links(text, file) + body(text) +
+          refs(front, file)
         found.map { |fault| Hit.new(file, fault) }
       end
 
       private
+
+      def refs(front, file)
+        return [] unless Kind.of(file) == :agent
+
+        Agent::Refs.new(front.doc, file, @home).faults
+      end
 
       def body(text)
         Agent::Body.new(text).faults(limits)

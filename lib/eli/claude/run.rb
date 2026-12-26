@@ -1,11 +1,11 @@
 module Eli
   module Claude
     class Run
-      def initialize(files, dir = Dir.pwd)
+      def initialize(files, dir = Dir.pwd, home = Dir.home)
         @files = files
-        @stack = Settings::Stack.new(dir)
+        @stack = Settings::Stack.new(dir, home)
         @template = Template.new('claude', Shape)
-        @skills = Skills.new(@stack)
+        @skills = Skills.new(@stack, home)
       end
 
       def code

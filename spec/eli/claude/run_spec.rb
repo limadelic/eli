@@ -1,3 +1,4 @@
+require 'fileutils'
 require 'tmpdir'
 require_relative '../../spec_helper'
 
@@ -144,6 +145,72 @@ RSpec.describe Eli::CLI do
       File.write(File.join(mars, 'CLAUDE.md'), "- one\n")
       File.write(File.join(mars, 'CLAUDE.local.md'), "## Rules\n\n- moon: a\n")
       expect(run_in(dir, ['mars'])).to eq([0, '', ''])
+    end
+  end
+
+  def put(dir, name, body)
+    FileUtils.mkdir_p(dir)
+    File.write(File.join(dir, name), body)
+  end
+
+  it 'checks an agent md file beside it and skips other md files' do
+    Dir.mktmpdir do |dir|
+      put(File.join(dir, 'agents'), 'x.md', "---\ndescription: x\n---\n")
+      put(File.join(dir, 'notes'), 'x.md', '')
+      Dir.chdir(dir) do
+        files = Eli::Claude::Files.new(%w[.]).list
+        expect { expect(Eli::Claude::Run.new(files, dir, dir).code).to eq(1) }
+          .to output("agents/x.md:1 name missing\n").to_stdout
+      end
+    end
+  end
+
+  it 'skips a folder named like an md file in an agents folder' do
+    Dir.mktmpdir do |dir|
+      agents = File.join(dir, 'agents')
+      put(agents, 'mars.md', "---\nname: mars\ndescription: x\n---\n")
+      put(File.join(agents, 'pluto.md'), 'notes.txt', '')
+      Dir.chdir(dir) do
+        files = Eli::Claude::Files.new(%w[agents]).list
+        expect { expect(Eli::Claude::Run.new(files, dir, dir).code).to eq(0) }
+          .to output('').to_stdout
+      end
+    end
+  end
+
+  it 'checks the skills of an agent from its own folder' do
+    Dir.mktmpdir do |root|
+      agents = File.join(root, 'moon', '.claude', 'agents')
+      body = "---\nname: mars\ndescription: x\nskills:\n  - pluto\n---\n"
+      put(agents, 'mars.md', body)
+      Dir.chdir(agents) do
+        run = Eli::Claude::Run.new(%w[mars.md], agents, root)
+        expect { expect(run.code).to eq(1) }
+          .to output("mars.md:5 skills pluto does not exist\n").to_stdout
+      end
+    end
+  end
+
+  it 'does not check the skills of a skill' do
+    Dir.mktmpdir do |root|
+      body = "---\nname: moon\ndescription: x\nskills:\n  - pluto\n---\n"
+      put(File.join(root, 'moon'), 'SKILL.md', body)
+      Dir.chdir(root) do
+        run = Eli::Claude::Run.new(%w[moon/SKILL.md], root, root)
+        expect { expect(run.code).to eq(0) }.to output('').to_stdout
+      end
+    end
+  end
+
+  it 'checks a SKILL.md in an agents folder as a skill' do
+    Dir.mktmpdir do |root|
+      agents = File.join(root, 'moon', '.claude', 'agents')
+      body = "---\nname: agents\ndescription: x\nskills:\n  - pluto\n---\n"
+      put(agents, 'SKILL.md', body)
+      Dir.chdir(agents) do
+        run = Eli::Claude::Run.new(%w[SKILL.md], agents, root)
+        expect { expect(run.code).to eq(0) }.to output('').to_stdout
+      end
     end
   end
 
