@@ -13,6 +13,10 @@ RSpec.describe Eli::Pattern::Template do
     expect(described_class.new('{name}.md').match?('nova.txt')).to eq(false)
   end
 
+  it 'does not match a file that goes on past the template' do
+    expect(described_class.new('{name}.md').match?('nova.mdx')).to eq(false)
+  end
+
   it 'does not match an empty name' do
     expect(described_class.new('{name}.md').match?('.md')).to eq(false)
   end
@@ -26,7 +30,7 @@ RSpec.describe Eli::Pattern::Template do
   end
 
   it 'reads a dot in the template as a literal dot' do
-    expect(described_class.new('a.{name}').match?('abx')).to eq(false)
+    expect(described_class.new('{name}.md').match?('novaxmd')).to eq(false)
   end
 
   it 'matches a template without a slot to its own name' do
