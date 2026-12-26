@@ -49,8 +49,21 @@ module RuboCop
 
         def files(folder)
           entries.count do |path|
-            File.dirname(path) == folder && File.file?(full(path))
+            File.dirname(path) == folder && File.file?(full(path)) &&
+              listed?(path)
           end
+        end
+
+        def listed?(path)
+          globs.nil? || globs.any? { |glob| match?(glob, path) }
+        end
+
+        def match?(glob, path)
+          File.fnmatch(glob, File.basename(path))
+        end
+
+        def globs
+          cop_config['Files']
         end
 
         def entries
