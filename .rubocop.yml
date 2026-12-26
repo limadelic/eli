@@ -3,6 +3,7 @@ require:
   - ./cops/step_list.rb
   - ./cops/files_per_folder.rb
   - ./cops/method_name.rb
+  - ./cops/expect_to.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -52,6 +53,39 @@ Eli/MethodName:
   Allowed:
     - on_new_investigation
     - external_dependency_checksum
+
+Eli/ExpectTo:
+  Enabled: true
+  Severity: error
+  Include:
+    - spec/**/*.rb
+  Exclude:
+    - spec/eli/checks/links_spec.rb
+    - spec/eli/cli_spec.rb
+    - spec/eli/fork/folder_spec.rb
+    - spec/eli/lint_spec.rb
+    - spec/eli/local/checks/cap_spec.rb
+    - spec/eli/local/checks/dupkey_spec.rb
+    - spec/eli/local/checks/keyed_spec.rb
+    - spec/eli/local/checks/keylen_spec.rb
+    - spec/eli/local/checks/keyline_spec.rb
+    - spec/eli/local/checks/linelen_spec.rb
+    - spec/eli/local/checks/nodate_spec.rb
+    - spec/eli/local/checks/nohuman_spec.rb
+    - spec/eli/local/checks/sections_spec.rb
+    - spec/eli/local/checks/swear_spec.rb
+    - spec/eli/local/rows_spec.rb
+    - spec/eli/local/rules_spec.rb
+    - spec/eli/local/run_spec.rb
+    - spec/eli/local/scan_spec.rb
+    - spec/eli/pattern/folder_spec.rb
+    - spec/eli/pattern/table_spec.rb
+    - spec/eli/pattern/usage_spec.rb
+    - spec/eli/pattern/word_spec.rb
+    - spec/eli/settings/keys_spec.rb
+    - spec/eli/settings/stack_spec.rb
+    - spec/eli/template_spec.rb
+  Max: 80
 
 Eli/FilesPerFolder:
   Enabled: true
