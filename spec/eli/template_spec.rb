@@ -6,6 +6,9 @@ RSpec.describe Eli::Template do
   let(:shape) do
     {
       'file' => :text,
+      'lines' => :number,
+      'links' => 'exist',
+      'branches' => :list,
       'bullets' => { 'mark' => :text, 'max' => :number },
       'regions' => {
         'Mars' => { 'required' => :bool },
@@ -63,11 +66,113 @@ RSpec.describe Eli::Template do
   end
 
   describe 'a user section' do
-    let(:user) { { 'bullets' => { 'maxx' => 9 } } }
+    subject(:section) { described_class.new('moon', Eli::Checks, user) }
 
-    it 'raises for a key that is not a limit' do
-      expect { described_class.new('moon', Eli::Checks, user) }
-        .to raise_error(Eli::Error, '.eli.yml moon.bullets.maxx: unknown key')
+    context 'with one number' do
+      let(:user) { { 'bullets' => { 'max' => 9 } } }
+
+      it 'overrides one number' do
+        expect(section.checks['bullets']).to eq('mark' => '-', 'max' => 9)
+      end
+    end
+
+    context 'with regions' do
+      let(:user) do
+        { 'regions' => { 'Moon' => { 'bullets' => { 'max' => 2 } } } }
+      end
+
+      it 'sets the regions' do
+        expect(section.checks['regions'])
+          .to eq('Moon' => { 'bullets' => { 'max' => 2 } })
+      end
+    end
+
+    context 'with a file key' do
+      let(:user) { { 'file' => '~/x.md' } }
+
+      it 'raises' do
+        expect { section }
+          .to raise_error(Eli::Error, '.eli.yml moon.file: unknown key')
+      end
+    end
+
+    context 'with a section that is not a map' do
+      let(:user) { 5 }
+
+      it 'raises' do
+        expect { section }
+          .to raise_error(Eli::Error, '.eli.yml moon: wants a map')
+      end
+    end
+
+    context 'with regions that is not a map' do
+      let(:user) { { 'regions' => 5 } }
+
+      it 'raises' do
+        expect { section }
+          .to raise_error(Eli::Error, '.eli.yml moon.regions: wants a map')
+      end
+    end
+
+    context 'with a limit that is not a number' do
+      let(:user) { { 'bullets' => { 'max' => 'nine' } } }
+
+      it 'raises' do
+        expect { section }
+          .to raise_error(
+            Eli::Error, '.eli.yml moon.bullets.max: wants a number'
+          )
+      end
+    end
+  end
+
+  describe 'unknown keys' do
+    {
+      "bulets: 1\n" => 'moon.yml bulets: unknown key',
+      "bullets:\n  maxx: 7\n" => 'moon.yml bullets.maxx: unknown key'
+    }.each do |yaml, message|
+      context message do
+        let(:text) { yaml }
+
+        it('raises') { expect { template }.to raise_error(Eli::Error, message) }
+      end
+    end
+  end
+
+  describe 'wrong values' do
+    {
+      "bullets:\n" => 'moon.yml bullets: wants a map',
+      "links: nope\n" => 'moon.yml links: wants exist',
+      "lines: -1\n" => 'moon.yml lines: wants a number',
+      "bullets:\n  mark: 3\n" => 'moon.yml bullets.mark: wants a text',
+      "regions:\n  Mars:\n    required: x\n" =>
+        'moon.yml regions.Mars.required: wants true or false',
+      "branches: main\n" => 'moon.yml branches: wants a list',
+      "regions:\n  \"\": 3\n" => 'moon.yml regions."": unknown key',
+      "- a\n" => 'moon.yml: wants a map'
+    }.each do |yaml, message|
+      context message do
+        let(:text) { yaml }
+
+        it('raises') { expect { template }.to raise_error(Eli::Error, message) }
+      end
+    end
+
+    context 'with a region that has no value' do
+      let(:text) { "regions:\n  Sol:\n" }
+
+      it 'accepts it' do
+        expect { template }.not_to raise_error
+      end
+    end
+
+    context 'with no file' do
+      let(:text) { "lines: 200\n" }
+
+      it 'raises for the file' do
+        expect { template.file }
+          .to raise_error(Eli::Error, 'moon.yml file: wants a text')
+      end
     end
   end
 end
