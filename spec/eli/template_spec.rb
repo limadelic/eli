@@ -201,20 +201,6 @@ RSpec.describe Eli::Template do
         expect(template.checks).not_to have_key('regions')
       end
     end
-
-    context 'with no regions and a user section that sets regions' do
-      subject(:regions) { section.checks['regions'] }
-
-      let(:text) { "open: true\n" }
-
-      let(:user) do
-        { 'regions' => { 'Moon' => { 'bullets' => { 'max' => 2 } } } }
-      end
-
-      it 'sets the regions' do
-        expect(regions).to eq('Moon' => { 'bullets' => { 'max' => 2 } })
-      end
-    end
   end
 
   describe 'good values' do

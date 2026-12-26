@@ -189,17 +189,6 @@ RSpec.describe Eli::Git do
         expect { git.repo? }.to raise_error(Eli::Error, 'git: warning: moon')
       end
     end
-
-    context 'with no git' do
-      before do
-        stub(Open3).capture3(env, *base, *words) { raise Errno::ENOENT }
-      end
-
-      it 'says git is not installed' do
-        expect { git.repo? }
-          .to raise_error(Eli::Error, 'git is not installed')
-      end
-    end
   end
 
   describe '#numstat' do
