@@ -111,6 +111,49 @@ RSpec.describe Eli::Local::Scan do
     expect(hits("# Mars\n## Rules\n")).to eq([])
   end
 
+  it 'flags locals after a title that is not first' do
+    expect(hits("# mars\n## Riley\n## Locals\n"))
+      .to eq(
+        [[3, 'local/shape', '"## Locals" must be the first section']]
+      )
+  end
+
+  it 'flags a row under a title before any section' do
+    expect(hits("# mars\n- sol: moon\n"))
+      .to eq(
+        [
+          [
+            2, 'local/shape', 'row is under no section, use ' \
+                 '"## Locals", "## Riley", "## Todo" or "## Rules"'
+          ]
+        ]
+      )
+  end
+
+  it 'flags a second title after the first' do
+    expect(hits("# mars\n# sol\n## Rules\n- kld: say it\n"))
+      .to eq(
+        [
+          [
+            2, 'local/shape', '"# sol" is not a section, use ' \
+                 '"## Locals", "## Riley", "## Todo" or "## Rules"'
+          ]
+        ]
+      )
+  end
+
+  it 'flags a single hash heading lower down' do
+    expect(hits("## Rules\n- kld: say it\n\n# sol\n"))
+      .to eq(
+        [
+          [
+            4, 'local/shape', '"# sol" is not a section, use ' \
+                 '"## Locals", "## Riley", "## Todo" or "## Rules"'
+          ]
+        ]
+      )
+  end
+
   it 'flags a row under no section once' do
     expect(hits("- mars: moon\n- sol: moon\n"))
       .to eq(
