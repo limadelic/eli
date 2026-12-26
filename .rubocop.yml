@@ -63,9 +63,6 @@ Eli/ExpectTo:
     - spec/eli/checks/links_spec.rb
     - spec/eli/cli_spec.rb
     - spec/eli/lint_spec.rb
-    - spec/eli/pattern/folder_spec.rb
-    - spec/eli/pattern/table_spec.rb
-    - spec/eli/pattern/usage_spec.rb
     - spec/eli/settings/keys_spec.rb
     - spec/eli/settings/stack_spec.rb
     - spec/eli/template_spec.rb

@@ -29,9 +29,8 @@ RSpec.describe Eli::Pattern::Usage do
   end
 
   it 'names each wrong folder in the order typed and no other' do
-    expect(lines(['nope', 'moon', 'plain.md'])).to eq(
-      ['usage: nope is not a folder', 'usage: plain.md is not a folder']
-    )
+    expect(lines(['nope', 'moon', 'plain.md']))
+      .to eq(['usage: nope is not a folder', 'usage: plain.md is not a folder'])
   end
 
   it 'names the root folder as not named' do

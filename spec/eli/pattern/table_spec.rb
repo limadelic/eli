@@ -2,22 +2,19 @@ require_relative '../../spec_helper'
 
 RSpec.describe Eli::Pattern::Table do
   it 'lists the files of solo in pattern order' do
-    expect(described_class.of('solo')).to eq(
-      [
-        [:claude, 'CLAUDE.md'],
-        [:skill, '.claude/skills/{name}/SKILL.md'],
-        [:agent, '.claude/agents/{name}.md']
-      ]
-    )
+    expect(described_class.of('solo'))
+      .to eq(
+        [
+          [:claude, 'CLAUDE.md'],
+          [:skill, '.claude/skills/{name}/SKILL.md'],
+          [:agent, '.claude/agents/{name}.md']
+        ]
+      )
   end
 
   it 'lists the files of idol in pattern order' do
-    expect(described_class.of('idol')).to eq(
-      [
-        [:claude, 'CLAUDE.md'],
-        [:agent, '.claude/agents/{name}.md']
-      ]
-    )
+    expect(described_class.of('idol'))
+      .to eq([[:claude, 'CLAUDE.md'], [:agent, '.claude/agents/{name}.md']])
   end
 
   it 'knows idol as a pattern word' do
@@ -33,9 +30,8 @@ RSpec.describe Eli::Pattern::Table do
   end
 
   it 'lists the local of fork' do
-    expect(described_class.of('fork')).to eq(
-      [[:local, 'CLAUDE.local.{name}.md']]
-    )
+    expect(described_class.of('fork'))
+      .to eq([[:local, 'CLAUDE.local.{name}.md']])
   end
 
   it 'gives the local of a config fork over the built-in one' do
@@ -53,9 +49,8 @@ RSpec.describe Eli::Pattern::Table do
 
   it 'gives the rows that a config names in its order' do
     names = { 'duo' => { 'claude' => 'CLAUDE.md', 'agent' => 'a/{name}.md' } }
-    expect(described_class.of('duo', names)).to eq(
-      [[:claude, 'CLAUDE.md'], [:agent, 'a/{name}.md']]
-    )
+    expect(described_class.of('duo', names))
+      .to eq([[:claude, 'CLAUDE.md'], [:agent, 'a/{name}.md']])
   end
 
   it 'gives the rows of a config name over the built-in word' do
