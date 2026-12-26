@@ -27,3 +27,10 @@ Feature: Found
         """
         no file $HOME/.claude/skills/CLAUDE.local.md
         """
+
+    Scenario: a named folder with no local is reported
+      * > mkdir moon
+      * > eli local moon
+        """
+        no file moon/CLAUDE.local.md
+        """

@@ -12,9 +12,9 @@ module Eli
 
       def code
         config = check_config
-        return absent if missing.any?
+        return absent if bare? && missing.any?
 
-        [config, clean(report(hits))].max
+        [config, clean(report(hits)), absent].max
       end
 
       def check_config
@@ -30,8 +30,14 @@ module Eli
       private
 
       def absent
-        missing.each { |name| @err.puts(Utf8.show("no file #{name}")) }
-        2
+        missing.each { |name| @err.puts(Utf8.show("no file #{shown(name)}")) }
+        missing.any? ? 2 : 0
+      end
+
+      def shown(name)
+        return name if bare? || !File.directory?(name)
+
+        "#{name.sub(%r{/+\z}, '')}/#{file_name}"
       end
 
       def clean(code)
@@ -74,11 +80,23 @@ module Eli
       end
 
       def targets
-        @targets ||= Walk.new.targets(names)
+        @targets ||= (names - missing).flat_map { |name| walked(name) }
+      end
+
+      def walked(name)
+        @walked ||= {}
+        @walked[name] ||= Walk.new.targets([name])
       end
 
       def missing
-        names.reject { |name| bare? ? file?(name) : File.exist?(name) }
+        @missing ||= names.reject { |name| present?(name) }
+      end
+
+      def present?(name)
+        return file?(name) if bare?
+        return File.exist?(name) unless File.directory?(name)
+
+        walked(name).any?
       end
 
       def file?(name)

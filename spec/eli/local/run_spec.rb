@@ -167,6 +167,55 @@ RSpec.describe Eli::Local::Run do
     end
   end
 
+  it 'says no file for a folder with no local and returns 2' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+
+      expect(run(['moon'], dir))
+        .to eq([2, '', "no file moon/CLAUDE.local.md\n"])
+    end
+  end
+
+  it 'prints the findings of a folder beside an empty one' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      Dir.mkdir(File.join(dir, 'mars'))
+      File.write(
+        File.join(dir, 'mars', 'CLAUDE.local.md'), "## Rules\n- mars moon\n"
+      )
+
+      expect(run(%w[moon mars], dir))
+        .to eq(
+          [
+            2,
+            "mars/CLAUDE.local.md:2 local/keyed must be \"- <key>: <words>\"\n",
+            "no file moon/CLAUDE.local.md\n"
+          ]
+        )
+    end
+  end
+
+  it 'gives one slash for a folder typed with a slash' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+
+      expect(run(['moon/'], dir))
+        .to eq([2, '', "no file moon/CLAUDE.local.md\n"])
+    end
+  end
+
+  it 'holds a folder with only a fork local' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      File.write(
+        File.join(dir, 'moon', 'CLAUDE.local.mars.md'),
+        "## Riley\n- \"Get eli local done.\"\n\n## Rules\n- mars: moon\n"
+      )
+
+      expect(run(['moon'], dir)).to eq([0, '', ''])
+    end
+  end
+
   it 'reports a missing fork on stderr and returns 2' do
     Dir.mktmpdir do |dir|
       real = File.realpath(dir)
