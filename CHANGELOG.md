@@ -18,6 +18,7 @@
 - `eli help` prints the usage line in ruby, exit 0.
 - `eli FILE` and `eli FOLDER` check skill files: frontmatter, sections, steps, bullets and links.
 - `eli agents/NAME.md` checks an agent file.
+- `Eli::Template.sections('local')` gives the section names of a template to other gems.
 - A broken or looping link to a `SKILL.md` gives a finding: `SKILL.md cannot be read`, exit 2.
 - `eli solo`, `eli idol` and `eli fork` check that a folder has the files of the pattern; your own patterns go in `patterns` of `.eli.yml`.
 - The limits are keys in `.eli.yml`.

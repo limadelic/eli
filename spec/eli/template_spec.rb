@@ -1,7 +1,21 @@
 require 'fileutils'
+require 'open3'
 require 'tmpdir'
 
 RSpec.describe Eli::Template do
+  describe '.sections' do
+    def fresh(code)
+      lib = File.expand_path('../../lib', __dir__)
+      args = [RbConfig.ruby, '-I', lib, '-r', 'eli/template', '-e', code]
+      Open3.capture2e(*args).first
+    end
+
+    it 'gives the section names in order, loaded alone' do
+      out = fresh('puts Eli::Template.sections("local")')
+      expect(out.split).to eq(%w[Locals Riley Todo Plans Cards Rules])
+    end
+  end
+
   describe '#limit' do
     let(:dir) { Dir.mktmpdir }
     let(:base) { { 'mark' => '-', 'max' => 7 } }

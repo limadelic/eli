@@ -9,9 +9,9 @@ module Eli
       bool: 'true or false', list: 'a list'
     }
 
-    def self.path(name)
-      File.join(DIR, "#{name}.yml")
-    end
+    def self.path(name) = File.join(DIR, "#{name}.yml")
+
+    def self.sections(name) = YAML.safe_load_file(path(name))['sections'].keys
 
     def initialize(name, schema = Checks, user = {}, label = '.eli.yml')
       @name = name
