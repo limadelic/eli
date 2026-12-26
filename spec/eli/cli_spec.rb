@@ -187,42 +187,40 @@ RSpec.describe Eli::CLI do
 
     before do
       stub(Eli::Claude::Files).new(words) { files }
-      stub(files).list { %w[CLAUDE.md] }
+      stub(files).list { words }
       stub(files).ruled? { true }
-      stub(Eli::Claude::Run).new(%w[CLAUDE.md]) { stub!.code { 3 } }
+      stub(Eli::Claude::Run).new(words) { stub!.code { 3 } }
     end
 
     it 'returns the code of the run' do
       expect(code).to eq(3)
     end
+
+    context 'with another file and a local one' do
+      let(:words) { %w[CLAUDE.local.md notes.md] }
+
+      before do
+        dont_allow(Eli::Local::Run).new
+      end
+
+      it 'returns the code of the run' do
+        expect(code).to eq(3)
+      end
+    end
   end
 
   context 'with words that do not run' do
     let(:files) { Object.new }
-    let(:unrun) { words }
 
     before do
       stub(Eli::Claude::Files).new(words) { files }
       stub(files).list { nil }
-      stub(files).unrun { unrun }
+      stub(files).unrun { words }
     end
 
     context 'with a name' do
       let(:words) { %w[agent] }
       let(:text) { %(eli does not run "agent"\n) }
-
-      include_examples 'a word that does not run'
-    end
-
-    context 'with another file and a local one' do
-      let(:words) { %w[CLAUDE.local.md notes.md] }
-      let(:text) do
-        %(eli does not run "CLAUDE.local.md"\neli does not run "notes.md"\n)
-      end
-
-      before do
-        dont_allow(Eli::Local::Run).new
-      end
 
       include_examples 'a word that does not run'
     end
