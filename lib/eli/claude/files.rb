@@ -5,13 +5,26 @@ module Eli
     class Files
       def initialize(argv)
         @argv = argv
+        @parts = argv.map { |arg| arg_files(arg) }
       end
 
       def list
-        return if @argv.empty?
+        return if @argv.empty? || @parts.any?(&:nil?)
 
-        files = @argv.map { |arg| arg_files(arg) }
-        files.flatten unless files.any?(&:nil?)
+        @parts.flatten
+      end
+
+      def ruled?
+        @argv.zip(@parts).any? do |arg, files|
+          File.directory?(arg) || files&.any?
+        end
+      end
+
+      def unrun
+        loose = !ruled?
+        pairs = @argv.zip(@parts)
+        hits = pairs.select { |_, files| files.nil? || (loose && files.empty?) }
+        hits.map(&:first)
       end
 
       private
@@ -21,7 +34,7 @@ module Eli
 
         return [arg] if missing?(arg)
 
-        [arg] if Kind.of(arg) && File.file?(arg)
+        [arg].select { |file| Kind.of(file) } if File.file?(arg)
       end
 
       def missing?(arg)

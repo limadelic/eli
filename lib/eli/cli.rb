@@ -27,17 +27,17 @@ module Eli
     end
 
     def run_files
-      files = Claude::Files.new(@argv).list
-      files ? Claude::Run.new(files).code : unrun
+      files = Claude::Files.new(@argv)
+      list = files.list
+      return Claude::Run.new(list).code if list && files.ruled?
+
+      unrun(files.unrun)
     end
 
-    def unrun
-      warn(@argv.empty? ? USAGE : %(eli does not run "#{word}"))
+    def unrun(words)
+      warn(USAGE) if words.empty?
+      words.each { |word| warn(%(eli does not run "#{word}")) }
       1
-    end
-
-    def word
-      @argv.find { |arg| Claude::Files.new([arg]).list.nil? }
     end
 
     def help?

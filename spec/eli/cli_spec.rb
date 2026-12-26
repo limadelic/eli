@@ -4,6 +4,8 @@ require 'rbconfig'
 require 'tmpdir'
 
 RSpec.describe Eli::CLI do
+  include Capture
+
   it 'prints the usage and returns 0 for help' do
     expect { expect(described_class.new(%w[help]).run).to eq(0) }
       .to output("usage: eli global | pr | local | rules\n").to_stdout
@@ -117,6 +119,47 @@ RSpec.describe Eli::CLI do
           .to output('').to_stdout
           .and output("eli does not run \"notes.md\"\n").to_stderr
       end
+    end
+  end
+
+  it 'skips a file with no rules that comes after a CLAUDE.md' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'CLAUDE.md', "- one\n")
+      put_file(dir, 'notes.md', "x\n")
+      expect(run_in(dir, %w[CLAUDE.md notes.md])).to eq([0, '', ''])
+    end
+  end
+
+  it 'skips a file with no rules that comes before a CLAUDE.md' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'CLAUDE.md', "- one\n")
+      put_file(dir, 'notes.md', "x\n")
+      expect(run_in(dir, %w[notes.md CLAUDE.md])).to eq([0, '', ''])
+    end
+  end
+
+  it 'skips a file with no rules when a folder is also given' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'notes.md', "x\n")
+      Dir.mkdir(File.join(dir, 'mars'))
+      expect(run_in(dir, %w[notes.md mars])).to eq([0, '', ''])
+    end
+  end
+
+  it 'names each file with no rules when no word has rules' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'notes.md', "x\n")
+      put_file(dir, 'other.md', "x\n")
+      lines = "eli does not run \"notes.md\"\neli does not run \"other.md\"\n"
+      expect(run_in(dir, %w[notes.md other.md])).to eq([1, '', lines])
+    end
+  end
+
+  it 'says a missing file is no file when another file has no rules' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'notes.md', "x\n")
+      expect(run_in(dir, %w[notes.md nope.md]))
+        .to eq([2, '', "no file nope.md\n"])
     end
   end
 
