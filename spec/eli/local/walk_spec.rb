@@ -83,6 +83,17 @@ RSpec.describe Eli::Local::Walk do
     end
   end
 
+  it 'skips a nested .trash folder in a walk' do
+    Dir.mktmpdir do |dir|
+      FileUtils.mkdir_p(File.join(dir, '.trash'))
+      File.write(File.join(dir, '.trash', 'CLAUDE.md'), '')
+      File.write(File.join(dir, 'CLAUDE.md'), '')
+
+      expect(described_class.new.targets([dir]))
+        .to eq([File.join(dir, 'CLAUDE.md')])
+    end
+  end
+
   it 'walks a .claude folder in a walk' do
     Dir.mktmpdir do |dir|
       FileUtils.mkdir_p(File.join(dir, '.claude'))

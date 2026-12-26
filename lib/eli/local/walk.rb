@@ -5,7 +5,7 @@ module Eli
         %r{(\A|/)SKILL\.md\z}, %r{(\A|/)agents/[^/]+\.md\z},
         %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}, %r{(\A|/)CLAUDE\.md\z}
       ].freeze
-      SKIPPED = %w[.git node_modules].freeze
+      SKIPPED = %w[.git .trash node_modules].freeze
 
       def self.open?(path)
         return File.readable?(path) unless File.directory?(path)
