@@ -4,13 +4,18 @@ RSpec.describe Eli::Agent::Refs do
   let(:agent) { '/a/moon/.claude/agents/mars.md' }
   let(:outside) { '/a/moon/agents/mars.md' }
   let(:subfolder) { '/a/moon/.claude/agents/team/mars.md' }
+  let(:missing) { 'skills: pluto' }
 
   before do
-    skill('sol', '/a/moon')
-    skill('pluto')
-    skill('mars')
-    skill('venus', '/a')
-    skill('nova', '/h')
+    {
+      'sol' => '/a/moon',
+      'pluto' => nil,
+      'mars' => nil,
+      'venus' => '/a',
+      'nova' => '/h'
+    }.each do |name, at|
+      skill(name, at)
+    end
   end
 
   def skill(name, at = nil)
@@ -69,18 +74,18 @@ RSpec.describe Eli::Agent::Refs do
   end
 
   it 'does not check an agent outside a .claude/agents folder' do
-    expect(check('skills: pluto', file: outside)).to eq([])
+    expect(check(missing, file: outside)).to eq([])
   end
 
   it 'does not check an agent in a subfolder of .claude/agents' do
-    expect(check('skills: pluto', file: subfolder)).to eq([])
+    expect(check(missing, file: subfolder)).to eq([])
   end
 
-  it 'is clean when the frontmatter does not parse' do
-    expect(check('skills: pluto', broken: true)).to eq([])
+  it 'is clean for a doc that is broken' do
+    expect(check(missing, broken: true)).to eq([])
   end
 
-  it 'is clean when the frontmatter has a tag' do
+  it 'is clean for a doc that is tagged' do
     expect(check("skills: !!seq\n  - pluto", tagged: true)).to eq([])
   end
 end
