@@ -44,12 +44,6 @@ RSpec.describe Eli::Git do
     commit(name)
   end
 
-  def commit_file(name, text, msg)
-    File.write("#{dir}/#{name}", text)
-    git('add', name)
-    git('commit', '-q', '-m', msg)
-  end
-
   def with_env(pairs)
     kept = pairs.to_h { |key, _| [key, ENV.fetch(key, nil)] }
     pairs.each { |key, value| ENV[key] = value }
@@ -73,7 +67,9 @@ RSpec.describe Eli::Git do
 
   def grow(branch, file, text)
     git('checkout', '-q', '-B', branch)
-    commit_file(file, text, file)
+    File.write("#{dir}/#{file}", text)
+    git('add', file)
+    git('commit', '-q', '-m', file)
   end
 
   def sized(branch)
@@ -83,12 +79,6 @@ RSpec.describe Eli::Git do
   end
 
   it 'asks git in the C locale so its messages stay in English' do
-    stub_git(%w[branch --show-current], "wip\n")
-
-    expect(git_for.branch).to eq('wip')
-  end
-
-  it 'gives the current branch' do
     stub_git(%w[branch --show-current], "wip\n")
 
     expect(git_for.branch).to eq('wip')
