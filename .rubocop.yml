@@ -3,6 +3,7 @@ require:
   - ./cops/step_list.rb
   - ./cops/files_per_folder.rb
   - ./cops/method_name.rb
+  - ./cops/example_length.rb
   - ./cops/expect_to.rb
 
 AllCops:
@@ -60,6 +61,54 @@ Eli/ExpectTo:
   Include:
     - spec/**/*.rb
   Max: 80
+
+Eli/ExampleLength:
+  Enabled: true
+  Include:
+    - spec/**/*_spec.rb
+  Exclude:
+    - spec/eli/checks/links_spec.rb
+    - spec/eli/claude/config_spec.rb
+    - spec/eli/claude/files_spec.rb
+    - spec/eli/claude/refs_spec.rb
+    - spec/eli/claude/run_spec.rb
+    - spec/eli/claude/skills_spec.rb
+    - spec/eli/claude/unreadable_spec.rb
+    - spec/eli/cli_spec.rb
+    - spec/eli/fork/folder_spec.rb
+    - spec/eli/fork/word_spec.rb
+    - spec/eli/front_spec.rb
+    - spec/eli/git_spec.rb
+    - spec/eli/lint_spec.rb
+    - spec/eli/local/checks/keyed_spec.rb
+    - spec/eli/local/checks/keyline_spec.rb
+    - spec/eli/local/checks/linelen_spec.rb
+    - spec/eli/local/checks/nodate_spec.rb
+    - spec/eli/local/checks/plans_spec.rb
+    - spec/eli/local/checks/sections_spec.rb
+    - spec/eli/local/checks/swear_spec.rb
+    - spec/eli/local/rows_spec.rb
+    - spec/eli/local/rules_spec.rb
+    - spec/eli/local/run_spec.rb
+    - spec/eli/local/scan_spec.rb
+    - spec/eli/local/walk_spec.rb
+    - spec/eli/pattern/folder_spec.rb
+    - spec/eli/pattern/table_spec.rb
+    - spec/eli/pattern/word_spec.rb
+    - spec/eli/pr/done_spec.rb
+    - spec/eli/pr/rules_spec.rb
+    - spec/eli/pr/wip_spec.rb
+    - spec/eli/pr_spec.rb
+    - spec/eli/rulebook_spec.rb
+    - spec/eli/settings/config_spec.rb
+    - spec/eli/settings/layer_spec.rb
+    - spec/eli/settings/stack_spec.rb
+    - spec/eli/template_spec.rb
+    - spec/eli/utf8_spec.rb
+    - spec/one_class_per_file_spec.rb
+    - spec/step_list_spec.rb
+  Warn: 3
+  Max: 5
 
 Eli/FilesPerFolder:
   Enabled: true

@@ -1,0 +1,1 @@
+- A spec example has 1 line; more than 3 is rare, more than 5 is an error. Split it, one check each.
