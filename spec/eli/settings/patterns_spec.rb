@@ -12,6 +12,16 @@ RSpec.describe Eli::Settings::Patterns do
       .to eq(['patterns: duo.claude is not a path'])
   end
 
+  it 'says an empty path' do
+    expect(described_class.faults('duo' => { 'claude' => '' }))
+      .to eq(['patterns: duo.claude is not a path'])
+  end
+
+  it 'says a path of spaces' do
+    expect(described_class.faults('duo' => { 'claude' => '   ' }))
+      .to eq(['patterns: duo.claude is not a path'])
+  end
+
   it 'says a local path with no {name}' do
     expect(described_class.faults('duo' => { 'local' => 'NOTES.md' }))
       .to eq(['patterns: duo.local must have {name} one time'])

@@ -21,7 +21,7 @@ module Eli
 
       def fault(kind, path)
         return unknown(kind) unless Patterns::KINDS.include?(kind)
-        return bad_path(kind) unless path.is_a?(String)
+        return bad_path(kind) unless path.is_a?(String) && !path.strip.empty?
         return local if kind == 'local' && path.scan('{name}').size != 1
 
         nil
