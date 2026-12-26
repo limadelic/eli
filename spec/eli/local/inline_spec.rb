@@ -84,6 +84,14 @@ RSpec.describe Eli::Local::Reader::Inline do
     expect(described_class.plain('é [mars moon')).to eq('é [mars moon')
   end
 
+  it 'gives the words of a link label with brackets' do
+    expect(described_class.plain('[a [b] c](d) e')).to eq('a [b] c e')
+  end
+
+  it 'keeps a strong run with no spaces as its marks' do
+    expect(described_class.plain('__a__b')).to eq('__a__b')
+  end
+
   it 'turns a backslash line break into a space' do
     expect(described_class.plain("z\\\nw")).to eq('z w')
   end

@@ -30,4 +30,12 @@ RSpec.describe Eli::Local::Reader::Text do
   it 'reads bytes that are not utf-8 as replacement characters' do
     expect(described_class.lines("a\xffb".b)).to eq(["a\uFFFDb"])
   end
+
+  it 'reads a bom as nothing' do
+    expect(described_class.lines("\uFEFF# mars\n")).to eq(['# mars', ''])
+  end
+
+  it 'keeps a tab between the words of a row' do
+    expect(described_class.row("- mars:\tmoon")).to eq("- mars:\tmoon")
+  end
 end
