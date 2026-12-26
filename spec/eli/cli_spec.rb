@@ -417,6 +417,43 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'names an unknown rule once and lints on for local, a file and pr' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'CLAUDE.local.md', "## Rules\n\n* moon: main lane\n")
+      put_file(dir, '.eli.yml', "colour: red\n")
+      Dir.chdir(dir) do
+        {
+          %w[local CLAUDE.local.md] => "CLAUDE.local.md:3 bullet * > -\n",
+          %w[CLAUDE.local.md] => "CLAUDE.local.md:3 bullet * > -\n",
+          %w[pr] => "pr/repo is not a git repo\n"
+        }.each do |argv, out|
+          expect { expect(described_class.new(argv).run).to eq(2) }
+            .to output(out).to_stdout
+            .and output(".eli.yml unknown rule colour\n").to_stderr
+        end
+      end
+    end
+  end
+
+  {
+    "sections: off\n" => '.eli.yml sections: invalid value "off"',
+    "patterns:\n  solo:\n    local: CLAUDE.local.md\n" =>
+      '.eli.yml patterns: solo.local must have {name} one time',
+    "sections: [\n" => '.eli.yml does not parse',
+    "- sol\n" => '.eli.yml is not a map'
+  }.each do |text, fault|
+    it "names #{fault} on stderr for eli . and returns 2" do
+      Dir.mktmpdir do |dir|
+        put_file(dir, '.eli.yml', text)
+        Dir.chdir(dir) do
+          expect { expect(described_class.new(%w[.]).run).to eq(2) }
+            .to output('').to_stdout
+            .and output("#{fault}\n").to_stderr
+        end
+      end
+    end
+  end
+
   it 'keeps the hits of a config with an unknown rule' do
     Dir.mktmpdir do |dir|
       solo_files(dir)

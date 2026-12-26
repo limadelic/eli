@@ -16,7 +16,10 @@ module Eli
       end
 
       def check
-        raise Error, notes.join("\n") if notes.any?
+        raise Error, notes.join("\n") if halted?
+
+        notes.each { |note| warn note }
+        unknown? ? 2 : 0
       end
 
       def merged

@@ -83,7 +83,11 @@ module Eli
     end
 
     def report
-      show(check)
+      [settings, show(check)].max
+    end
+
+    def settings
+      @argv[0] == 'pr' ? Settings::Stack.new(@dir).check : 0
     end
 
     def show(lines)

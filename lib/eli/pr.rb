@@ -4,7 +4,6 @@ module Eli
     NO_MAIN = 'pr/main is missing'
 
     def self.check(dir)
-      Settings::Stack.new(dir).check
       new(Git.new(dir), Settings::Config.new(dir)).lines
     end
 

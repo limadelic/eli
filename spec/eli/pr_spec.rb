@@ -183,11 +183,11 @@ RSpec.describe Eli::Pr do
     "patterns:\n  solo:\n    local: CLAUDE.local.md\n" =>
       '.eli.yml patterns: solo.local must have {name} one time'
   }.each do |text, fault|
-    it "names #{fault} and checks nothing" do
+    it "names #{fault} and halts" do
       Dir.mktmpdir do |dir|
         File.write(File.join(dir, '.eli.yml'), text)
 
-        expect { described_class.check(dir) }
+        expect { Eli::Settings::Stack.new(dir).check }
           .to raise_error(Eli::Error, fault)
       end
     end

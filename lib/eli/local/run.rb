@@ -11,10 +11,10 @@ module Eli
       end
 
       def code
-        check_config
+        config = check_config
         return absent if missing.any?
 
-        clean(report(hits))
+        [config, clean(report(hits))].max
       end
 
       def check_config
