@@ -75,4 +75,15 @@ RSpec.describe Eli::Local::Reader::Inline do
     described_class.plain(text)
     expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 5
   end
+
+  it 'keeps a bracket that opens no link after accents' do
+    expect(described_class.plain('é [mars moon')).to eq('é [mars moon')
+  end
+
+  it 'reads a line of many plain words fast' do
+    text = 'mars moon sol ' * 20_000
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    described_class.plain(text)
+    expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 1
+  end
 end
