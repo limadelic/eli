@@ -1,65 +1,137 @@
-require 'tmpdir'
 require_relative '../../spec_helper'
 
 RSpec.describe Eli::Fork::Index do
-  def index_of(text)
-    Dir.mktmpdir do |dir|
-      file = File.join(dir, 'CLAUDE.local.md')
-      File.write(file, text)
-      described_class.new(file).pairs
+  cases = {
+    'reads the rows under the locals section only' => [
+      [
+        [nil, '## Locals'], ['## Locals', '- nova: /a/nova.md'],
+        [nil, '## Rules'], ['## Rules', '- moon: /b.md']
+      ],
+      [%w[nova /a/nova.md]]
+    ],
+    'gives no names for an index with no locals section' => [
+      [[nil, '# Top'], [nil, '## Rules'], ['## Rules', '- moon: /b.md']],
+      []
+    ],
+    'takes the first row of a name' => [
+      [['## Locals', '- nova: /a.md'], ['## Locals', '- nova: /b.md']],
+      [%w[nova /a.md]]
+    ],
+    'leaves a row whose name has a space' => [
+      [['## Locals', '- nova sol: /a.md']],
+      []
+    ],
+    'leaves a row with no path' => [
+      [['## Locals', '- nova:']],
+      []
+    ],
+    'leaves a row with a blank path' => [
+      [['## Locals', '- nova: ']],
+      []
+    ],
+    'leaves a row with text before the dash' => [
+      [['## Locals', 'x - nova: /a.md']],
+      []
+    ],
+    'leaves a row with a second line' => [
+      [['## Locals', "- nova: /a.md\nx"]],
+      []
+    ],
+    'keeps a path with a space and a colon' => [
+      [['## Locals', '- nova: /a b: c.md']],
+      [['nova', '/a b: c.md']]
+    ]
+  }.freeze
+
+  before do
+    files = {
+      '/moon' => [true, true],
+      '/sun' => [true, false],
+      '/mars' => [false, false],
+      '/ghost' => [false, true]
+    }
+    files.each do |dir, (there, open)|
+      file("#{dir}/CLAUDE.local.md", there, open)
     end
+    stub(Eli::Utf8).read('/moon/CLAUDE.local.md') { 'moon text' }
+    dont_allow(Eli::Utf8).read('/sun/CLAUDE.local.md')
+    dont_allow(Eli::Utf8).read('/mars/CLAUDE.local.md')
+    dont_allow(Eli::Utf8).read('/ghost/CLAUDE.local.md')
+    listed('', [])
   end
 
-  it 'reads the rows under the locals section only' do
-    text = "## Locals\n- nova: /a/nova.md\n\n## Rules\n- moon: /b.md\n"
-    expect(index_of(text)).to eq([%w[nova /a/nova.md]])
+  def file(path, there, open)
+    stub(File).file?(path) { there }
+    stub(File).readable?(path) { open }
   end
 
-  it 'gives no names for an index with no locals section' do
-    expect(index_of("# Top\n## Rules\n- moon: /b.md\n")).to eq([])
+  def listed(text, rows)
+    list = Object.new
+    stub(list).to_a { rows.map { |owner, line| row(owner, line) } }
+    stub(Eli::Local::Rows).new(text) { list }
   end
 
-  it 'takes the first row of a name' do
-    text = "## Locals\n- nova: /a.md\n- nova: /b.md\n"
-    expect(index_of(text)).to eq([%w[nova /a.md]])
+  def row(owner, text)
+    item = Object.new
+    stub(item).owner { owner }
+    stub(item).text { text }
+    item
   end
 
-  it 'has no pairs for a file that is not there' do
-    expect(described_class.new('/no/such/CLAUDE.local.md').pairs).to eq([])
+  def index(dir = '/moon', rows = [])
+    listed('moon text', rows)
+    at(dir)
   end
 
-  describe 'on stubbed indexes' do
-    before do
-      stub(Eli::Utf8).read('/moon/CLAUDE.local.md') do
-        "## Locals\n- nova: /a.md\n- moon: /b.md\n"
-      end
-      stub(File).file?('/moon/CLAUDE.local.md') { true }
-      stub(File).readable?('/moon/CLAUDE.local.md') { true }
-      stub(File).file?('/sun/CLAUDE.local.md') { true }
-      stub(File).readable?('/sun/CLAUDE.local.md') { false }
-      dont_allow(Eli::Utf8).read('/sun/CLAUDE.local.md')
-      stub(File).file?('/mars/CLAUDE.local.md') { false }
-    end
+  def at(dir)
+    described_class.new("#{dir}/CLAUDE.local.md")
+  end
 
-    it 'gives the path of a name' do
-      expect(described_class.new('/moon/CLAUDE.local.md').path('moon'))
-        .to eq('/b.md')
-    end
+  def named(*texts)
+    index('/moon', texts.map { |text| ['## Locals', text] })
+  end
 
-    it 'a readable index is not unread' do
-      expect(described_class.new('/moon/CLAUDE.local.md').unread?).to eq(false)
-    end
+  cases.each do |title, (rows, pairs)|
+    it(title) { expect(index('/moon', rows).pairs).to eq(pairs) }
+  end
 
-    it 'an index that is not readable is unread' do
-      expect(described_class.new('/sun/CLAUDE.local.md').unread?).to eq(true)
-    end
+  it 'gives the path of a name' do
+    expect(named('- nova: /a.md', '- moon: /b.md').path('moon')).to eq('/b.md')
+  end
 
-    it 'an index that is not there is not unread' do
-      expect(described_class.new('/mars/CLAUDE.local.md').unread?).to eq(false)
-    end
+  it 'gives no path for a name that is not there' do
+    expect(named('- moon: /b.md').path('sun')).to be_nil
+  end
 
-    it 'an index that is not readable gives no pairs' do
-      expect(described_class.new('/sun/CLAUDE.local.md').pairs).to eq([])
-    end
+  it 'gives the names of two rows' do
+    expect(named('- nova: /a.md', '- moon: /b.md').names).to eq(%w[nova moon])
+  end
+
+  it 'gives the file it reads' do
+    expect(at('/moon').file).to eq('/moon/CLAUDE.local.md')
+  end
+
+  it 'an index that is readable is not unread' do
+    expect(at('/moon').unread?).to eq(false)
+  end
+
+  it 'an index that is not readable is unread' do
+    expect(at('/sun').unread?).to eq(true)
+  end
+
+  it 'an index that is not there is not unread' do
+    expect(at('/mars').unread?).to eq(false)
+  end
+
+  it 'an index that is not readable gives no pairs' do
+    expect(at('/sun').pairs).to eq([])
+  end
+
+  it 'an index that is not there gives no pairs' do
+    expect(at('/mars').pairs).to eq([])
+  end
+
+  it 'an index that is not there gives no pairs even if readable' do
+    expect(at('/ghost').pairs).to eq([])
   end
 end

@@ -183,4 +183,34 @@ RSpec.describe Eli::Local::Rows do
       expect(rows_of(source)).to eq(expected)
     end
   end
+
+  def owned_rows(source)
+    described_class.new(source).to_a.map { |row| [row.owner, row.text] }
+  end
+
+  {
+    'a locals and a rules section' => [
+      "## Locals\n- nova: /a/nova.md\n\n## Rules\n- moon: /b.md\n",
+      [
+        [nil, '## Locals'], ['## Locals', '- nova: /a/nova.md'],
+        [nil, '## Rules'], ['## Rules', '- moon: /b.md']
+      ]
+    ],
+    'a top heading and a rules section' => [
+      "# Top\n## Rules\n- moon: /b.md\n",
+      [[nil, '# Top'], [nil, '## Rules'], ['## Rules', '- moon: /b.md']]
+    ],
+    'two rows of one name' => [
+      "## Locals\n- nova: /a.md\n- nova: /b.md\n",
+      [
+        [nil, '## Locals'], ['## Locals', '- nova: /a.md'],
+        ['## Locals', '- nova: /b.md']
+      ]
+    ],
+    'an empty text' => ['', []]
+  }.each do |title, (source, expected)|
+    it "gives the owner and text of the rows of #{title}" do
+      expect(owned_rows(source)).to eq(expected)
+    end
+  end
 end
