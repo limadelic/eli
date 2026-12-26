@@ -180,6 +180,22 @@ RSpec.describe Eli::Settings::Stack do
     end
   end
 
+  it 'lists the notes by group, then by file order' do
+    text = "patterns:\n  sol:\n    bogus: x\nmoon: 1\nmars: 1\n" \
+           "sections: moon\nbullet: mars\n"
+
+    expect(notes_of(text)).to eq(
+      [
+        '.eli.yml sections: invalid value "moon"',
+        '.eli.yml bullet: invalid value "mars"',
+        '.eli.yml unknown rule moon',
+        '.eli.yml unknown rule mars',
+        '.eli.yml patterns: sol unknown kind "bogus", ' \
+        'use agent, claude, local or skill'
+      ]
+    )
+  end
+
   it 'skips a folder named .eli.yml' do
     with_tree do |_root, home, cwd|
       FileUtils.mkdir_p(File.join(cwd, '.eli.yml'))

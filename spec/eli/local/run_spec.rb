@@ -142,6 +142,23 @@ RSpec.describe Eli::Local::Run do
     end
   end
 
+  it 'sorts the hits by file, then by line' do
+    Dir.mktmpdir do |dir|
+      text = "## Rules\n- mars moon\n#{"\n" * 7}* moon: main lane\n"
+      File.write(File.join(dir, 'mars.md'), text)
+      File.write(File.join(dir, 'sol.md'), text)
+
+      expect(run(%w[sol.md mars.md], dir)[1].lines).to eq(
+        [
+          "mars.md:2 local/keyed must be \"- <key>: <words>\"\n",
+          "mars.md:10 bullet * > -\n",
+          "sol.md:2 local/keyed must be \"- <key>: <words>\"\n",
+          "sol.md:10 bullet * > -\n"
+        ]
+      )
+    end
+  end
+
   def tree(dir, text)
     File.write(File.join(dir, '.eli.yml'), text)
     File.write(
