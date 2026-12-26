@@ -19,3 +19,14 @@ Feature: File
         """
         .eli.yml does not parse
         """
+
+    @local:sol
+    Scenario: a config that does not parse stops every command
+      * > eli CLAUDE.local.md
+        """
+        .eli.yml does not parse
+        """
+      * > eli solo moon
+        """
+        .eli.yml does not parse
+        """
