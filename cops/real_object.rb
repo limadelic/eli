@@ -7,7 +7,7 @@ module RuboCop
 
         def on_send(node)
           rec = node.receiver
-          return unless rec&.const_type? && real?(rec)
+          return unless rec&.const_type? && real?(rec, node)
 
           add_offense(node, message: format(MESSAGE, name_of(rec), subject))
         end
@@ -15,8 +15,14 @@ module RuboCop
 
         private
 
-        def real?(rec)
-          name_of(rec).start_with?(OURS) && name_of(rec) != subject
+        def real?(rec, node)
+          name_of(rec).start_with?(OURS) && name_of(rec) != subject &&
+            !value?(rec, node)
+        end
+
+        def value?(rec, node)
+          rec.children.last.to_s.match?(/\A[A-Z0-9_]+\z/) &&
+            node.method_name != :new
         end
 
         def name_of(node)
@@ -25,7 +31,7 @@ module RuboCop
 
         def subject
           arg = described&.first_argument
-          arg ? name_of(arg) : 'this file'
+          arg&.const_type? ? name_of(arg) : 'this file'
         end
 
         def described

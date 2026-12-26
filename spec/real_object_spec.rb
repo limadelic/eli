@@ -67,6 +67,34 @@ RSpec.describe RuboCop::Cop::Eli::RealObject, :config do
       .to eq([])
   end
 
+  it 'accepts a value constant with a method' do
+    expect(found('RSpec.describe Eli::CLI; Eli::Lint::LIMITS.map')).to eq([])
+  end
+
+  it 'accepts a value constant with a list' do
+    expect(found('RSpec.describe Eli::CLI; Eli::Local::Scan::CHECKS - listed'))
+      .to eq([])
+  end
+
+  it 'accepts a value constant with first' do
+    expect(found('RSpec.describe Eli::CLI; Eli::Lint::NAMES.first')).to eq([])
+  end
+
+  it 'finds new on a constant of capitals' do
+    expect(found('RSpec.describe Eli::Lint; Eli::CLI.new(x)'))
+      .to eq([msg('Eli::CLI', 'Eli::Lint')])
+  end
+
+  it 'names this file when the describe has a text' do
+    expect(found("RSpec.describe 'a text'; Eli::Lint.new(x)"))
+      .to eq([msg('Eli::Lint', 'this file')])
+  end
+
+  it 'names this file when a nested describe has a constant' do
+    expect(found("RSpec.describe 'a'; describe Eli::CLI; Eli::Lint.new(x)"))
+      .to eq([msg('Eli::Lint', 'this file')])
+  end
+
   it 'accepts File' do
     expect(found('RSpec.describe Eli::CLI; File.read(x)')).to eq([])
   end
