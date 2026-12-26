@@ -46,7 +46,8 @@ RSpec.describe Eli::Local::Checks::Order do
     'leaves a title and blank lines between sections' => [
       ['# mars', '', '## Locals', '', '', '## Riley', '', '', '## Rules'],
       []
-    ]
+    ],
+    'leaves no headings' => [[], []]
   }.each do |title, (texts, found)|
     it(title) { expect(pairs(texts)).to eq(found) }
   end
@@ -94,7 +95,8 @@ RSpec.describe Eli::Local::Checks::Order do
         [[2, '"## Todo" must be before "## Rules"']]
       ],
       'leaves todo and riley' => [['## Todo', '## Riley'], []],
-      'leaves todo and plans' => [['## Todo', '## Plans'], []]
+      'leaves todo and plans' => [['## Todo', '## Plans'], []],
+      'leaves a title and riley' => [['# mars', '## Riley'], []]
     }.each do |title, (texts, found)|
       it(title) { expect(pairs(texts)).to eq(found) }
     end

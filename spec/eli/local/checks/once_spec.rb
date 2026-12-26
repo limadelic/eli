@@ -31,7 +31,8 @@ RSpec.describe Eli::Local::Checks::Once do
     'leaves a title and blank lines between sections' => [
       ['# mars', '', '## Locals', '', '', '## Riley', '', '', '## Rules'],
       []
-    ]
+    ],
+    'leaves no headings' => [[], []]
   }.each do |title, (texts, found)|
     it(title) { expect(pairs(texts)).to eq(found) }
   end

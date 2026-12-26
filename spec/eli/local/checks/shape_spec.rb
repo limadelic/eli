@@ -48,7 +48,7 @@ RSpec.describe Eli::Local::Checks::Shape do
       [[2, 'local/shape', %("# Moon" is not a section, use #{core})]]
     ],
     'flags a second title' => [
-      ['# mars', '# sol', '## Rules'],
+      ['# mars', '# sol', '## Rules', '- kld: say it'],
       [[2, 'local/shape', %("# sol" is not a section, use #{core})]]
     ],
     'flags a title after rules' => [
