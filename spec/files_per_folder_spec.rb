@@ -110,4 +110,12 @@ RSpec.describe RuboCop::Cop::Eli::FilesPerFolder do
     after = described_class.new(config).external_dependency_checksum
     expect(after).not_to eq(before)
   end
+
+  context 'with no Roots and no Skip' do
+    let(:cop_config) { { 'Min' => 3, 'Max' => 15 } }
+
+    it 'accepts and raises no error' do
+      expect(offenses).to eq([])
+    end
+  end
 end

@@ -99,6 +99,10 @@ Eli/FilesPerFolder:
   Severity: error
   Include:
     - Rakefile
+  Roots:
+    - lib
+    - features
+  Skip: []
   Min: 3
   Max: 15
 

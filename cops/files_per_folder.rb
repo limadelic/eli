@@ -70,11 +70,11 @@ module RuboCop
         end
 
         def roots
-          cop_config['Roots']
+          Array(cop_config['Roots'])
         end
 
         def skip
-          cop_config['Skip']
+          Array(cop_config['Skip'])
         end
 
         def min

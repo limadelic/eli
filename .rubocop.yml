@@ -27,9 +27,6 @@ Eli/RealObject:
     - Eli::Md::Bullet
 
 Eli/FilesPerFolder:
-  Roots:
-    - lib
-    - features
   Skip:
     - "lib"
     - "features/support/fixtures*"
