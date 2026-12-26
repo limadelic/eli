@@ -83,7 +83,15 @@ module Eli
     end
 
     def report
+      return extra if @argv.size > 1
+
       [settings, show(check)].max
+    end
+
+    def extra
+      noun = @argv[0] == 'pr' ? 'word' : 'path'
+      warn "usage: #{@argv[0]} takes no #{noun}"
+      1
     end
 
     def settings
@@ -96,7 +104,7 @@ module Eli
     end
 
     def check
-      @argv[0] == 'pr' ? Pr.check(@dir) : Lint.new(@argv[0]).lines
+      @argv[0] == 'pr' ? Pr.check(@dir) : Lint.new(@argv[0], @home).lines
     end
   end
 end

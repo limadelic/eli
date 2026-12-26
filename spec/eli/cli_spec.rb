@@ -584,6 +584,28 @@ RSpec.describe Eli::CLI do
       .and output(usage).to_stderr
   end
 
+  it 'refuses a path after global and checks nothing, returns 1' do
+    Dir.mktmpdir do |home|
+      expect { expect(described_class.new(%w[global x.md], home).run).to eq(1) }
+        .to output('').to_stdout
+        .and output("usage: global takes no path\n").to_stderr
+    end
+  end
+
+  it 'refuses an empty path after global and returns 1' do
+    Dir.mktmpdir do |home|
+      expect { expect(described_class.new(['global', ''], home).run).to eq(1) }
+        .to output('').to_stdout
+        .and output("usage: global takes no path\n").to_stderr
+    end
+  end
+
+  it 'refuses a word after pr and returns 1' do
+    expect { expect(described_class.new(%w[pr main]).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("usage: pr takes no word\n").to_stderr
+  end
+
   it 'runs only global, pr and local of the templates' do
     names = Dir[File.join(Eli::Template::DIR, '*.yml')]
       .map { |path| File.basename(path, '.yml') }
@@ -600,32 +622,30 @@ RSpec.describe Eli::CLI do
     end
   end
 
-  it 'prints the global lines and returns 1' do
-    lint = instance_double(
-      Eli::Lint, lines: ['~/.claude/CLAUDE.md:201 lines 201 > 200']
-    )
-    allow(Eli::Lint).to receive(:new).with('global').and_return(lint)
-    cli = described_class.new(%w[global])
+  it 'prints the global lines of the home and returns 1' do
+    Dir.mktmpdir do |home|
+      put_file(home, '.claude/CLAUDE.md', "x\n" * 201)
 
-    expect { expect(cli.run).to eq(1) }
-      .to output("~/.claude/CLAUDE.md:201 lines 201 > 200\n").to_stdout
+      expect { expect(described_class.new(%w[global], home).run).to eq(1) }
+        .to output("~/.claude/CLAUDE.md:201 lines 201 > 200\n").to_stdout
+    end
   end
 
   it 'prints nothing and returns 0 when global is clean' do
-    lint = instance_double(Eli::Lint, lines: [])
-    allow(Eli::Lint).to receive(:new).with('global').and_return(lint)
-    cli = described_class.new(%w[global])
+    Dir.mktmpdir do |home|
+      put_file(home, '.claude/CLAUDE.md', "# Moon\n")
 
-    expect { expect(cli.run).to eq(0) }.to output('').to_stdout
+      expect { expect(described_class.new(%w[global], home).run).to eq(0) }
+        .to output('').to_stdout
+    end
   end
 
   it 'names each tag of the global config on stderr and returns 2' do
     Dir.mktmpdir do |home|
       put_file(home, '.claude/CLAUDE.md', "# Moon\n")
       put_file(home, '.claude/.eli.yml', "x: !foo 1\ny: !!binary /w==\n")
-      allow(Dir).to receive(:home).and_return(home)
 
-      expect { expect(described_class.new(%w[global]).run).to eq(2) }
+      expect { expect(described_class.new(%w[global], home).run).to eq(2) }
         .to output('').to_stdout
         .and output(
           "~/.claude/.eli.yml has a tag !foo, eli takes no tags\n" \
@@ -635,15 +655,11 @@ RSpec.describe Eli::CLI do
   end
 
   it 'prints a missing global CLAUDE.md to stderr and returns 2' do
-    lint = instance_double(Eli::Lint)
-    allow(lint).to receive(:lines)
-      .and_raise(Eli::Error, 'no ~/.claude/CLAUDE.md')
-    allow(Eli::Lint).to receive(:new).with('global').and_return(lint)
-    cli = described_class.new(%w[global])
-
-    expect { expect(cli.run).to eq(2) }
-      .to output('').to_stdout
-      .and output("no ~/.claude/CLAUDE.md\n").to_stderr
+    Dir.mktmpdir do |home|
+      expect { expect(described_class.new(%w[global], home).run).to eq(2) }
+        .to output('').to_stdout
+        .and output("no ~/.claude/CLAUDE.md\n").to_stderr
+    end
   end
 
   it 'shows a bell in a word on stderr as \x07' do
