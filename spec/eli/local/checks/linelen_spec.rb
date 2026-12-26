@@ -81,4 +81,9 @@ RSpec.describe Eli::Local::Checks::Row::Linelen do
   it 'leaves a nested row out of the rules' do
     expect(hits(nested)).to eq([])
   end
+
+  it 'flags a cards row of 201 characters at its line' do
+    expect(hits("## Cards\n- 7: #{'x' * 198}\n"))
+      .to eq([[2, 'local/linelen', 'over 200 characters, cut 1']])
+  end
 end

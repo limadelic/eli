@@ -42,6 +42,32 @@ RSpec.describe Eli::Local::Scan do
     end
   end
 
+  context 'with a file that is a core path' do
+    let(:file) { 'CLAUDE.local.md' }
+
+    before do
+      mock(Eli::Local::Checks::Swear).new(rules, 'core', file) { check }
+    end
+
+    it 'gives the swear check the core kind' do
+      expect(scan.hits).to eq([])
+    end
+  end
+
+  context 'with a shape hit' do
+    let(:file) { 'CLAUDE.local.md' }
+    let(:shape) { Object.new }
+
+    before do
+      stub(Eli::Local::Checks::Shape).new(rules, 'core', file) { shape }
+      stub(shape).hits(anything) { [hit] }
+    end
+
+    it 'gives the shape hit' do
+      expect(scan.hits).to eq([hit])
+    end
+  end
+
   context 'with a kind that is given' do
     let(:given) { 'fork' }
     let(:kind) { 'fork' }

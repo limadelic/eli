@@ -151,4 +151,36 @@ RSpec.describe Eli::Local::Rows do
       described_class.new(text).both
     end
   end
+
+  def rows_of(source)
+    described_class.new(source).to_a.map do |row|
+      [row.line, row.text, row.shown, row.top]
+    end
+  end
+
+  {
+    'a heading after empty lines is the top row' => [
+      "\n\n# Mars\n## Rules\n",
+      [[3, '# Mars', '# Mars', true], [4, '## Rules', '## Rules', false]]
+    ],
+    'a heading after text is not the top row' => [
+      "some text\n# Moon\n",
+      [[2, '# Moon', '# Moon', false]]
+    ],
+    'an empty heading shows its hashes' => ["## \n", [[1, '##', '##', true]]],
+    'a heading with markup shows the markup' => [
+      "## *Todo*\n", [[1, '##', '## *Todo*', true]]
+    ],
+    'a heading with a line separator shows a space' => [
+      "## To\u2028do\n", [[1, "## To\u2028do", '## To do', true]]
+    ],
+    'a heading with trailing spaces is trimmed' => [
+      "## Rules   \n", [[1, '## Rules', '## Rules', true]]
+    ],
+    'a heading in a fence is no row' => ["```\n## Lanes\n```\n", []]
+  }.each do |title, (source, expected)|
+    it "gives the rows of #{title}" do
+      expect(rows_of(source)).to eq(expected)
+    end
+  end
 end

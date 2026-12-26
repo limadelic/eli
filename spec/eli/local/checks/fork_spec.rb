@@ -1,0 +1,80 @@
+require_relative '../../../support/headings'
+
+RSpec.describe Eli::Local::Checks::Fork do
+  include_context 'with headings'
+
+  def pairs(texts)
+    described_class.new(sections).pairs(rows(*texts))
+  end
+
+  names = '"## Riley", "## Todo", "## Plans", "## Cards" or "## Rules"'
+  locked = %("## Locals" is not for a fork, use #{names})
+
+  {
+    'leaves riley and rules' => [['## Riley', '## Rules'], []],
+    'leaves a title and riley' => [['# mars', '## Riley'], []],
+    'leaves riley, plans, cards, todo and rules' => [
+      ['## Riley', '## Plans', '## Cards', '## Todo', '## Rules'],
+      []
+    ],
+    'flags locals in a fork at lines 4 and 7' => [
+      ['## Riley', '', '', '## Locals', '', '', '## Locals'],
+      [[4, locked], [7, locked]]
+    ],
+    'flags a lone locals and no riley' => [
+      ['## Locals'],
+      [[1, locked], [1, 'a fork has no "## Riley"']]
+    ],
+    'flags a single hash locals heading' => [
+      ['## Riley', '', '', '# Locals'],
+      [[4, %("# Locals" is not for a fork, use #{names})]]
+    ],
+    'flags a heading that is not a section' => [
+      ['## Riley', '', '## Mars'],
+      [[3, %("## Mars" is not a section, use #{names})]]
+    ],
+    'flags locals with blank lines before riley' => [
+      ['## Locals', '', '', '## Riley'],
+      [[1, locked]]
+    ],
+    'flags todo before riley' => [
+      ['## Todo', '## Riley'],
+      [[2, '"## Riley" must be the first section of a fork']]
+    ],
+    'flags a fork with no riley' =>
+      [['## Todo'], [[1, 'a fork has no "## Riley"']]],
+    'flags plans not after riley' => [
+      ['## Riley', '## Todo', '## Plans'],
+      [[3, '"## Plans" must come right after "## Riley"']]
+    ],
+    'flags locals before riley as the only one' => [
+      ['## Locals', '## Riley'],
+      [[1, locked]]
+    ],
+    'flags riley after rules' => [
+      ['## Rules', '## Riley'],
+      [[2, '"## Riley" must be the first section of a fork']]
+    ],
+    'leaves riley after cards' => [['## Cards', '## Riley'], []]
+  }.each do |title, (texts, found)|
+    it(title) { expect(pairs(texts)).to eq(found) }
+  end
+
+  def sans_plans(texts)
+    described_class.new(sections - ['## Plans']).pairs(rows(*texts))
+  end
+
+  def shown_pairs
+    heads = [row('## Riley', 1), row('## Mars', 2, shown: '## Ma rs')]
+    described_class.new(sections).pairs(heads)
+  end
+
+  it 'leaves plans even when plans is not in sections' do
+    expect(sans_plans(['## Riley', '## Plans'])).to eq([])
+  end
+
+  it 'shows the shown text of a heading' do
+    expect(shown_pairs)
+      .to eq([[2, %("## Ma rs" is not a section, use #{names})]])
+  end
+end
