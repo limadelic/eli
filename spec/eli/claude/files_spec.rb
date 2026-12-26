@@ -55,6 +55,12 @@ RSpec.describe Eli::Claude::Files do
     expect(list(['moon'])).to eq(['moon/CLAUDE.md', 'moon/sol/CLAUDE.md'])
   end
 
+  it 'keeps the path of a linked folder as given' do
+    put('moon/SKILL.md', "x\n")
+    File.symlink(at('moon'), 'sol')
+    expect(list(['sol'])).to eq(['sol/SKILL.md'])
+  end
+
   it 'takes a folder with a loop back to itself' do
     put('moon/CLAUDE.md', "x\n")
     File.symlink(at('moon'), 'moon/moon')
