@@ -11,6 +11,13 @@ RSpec.describe Eli::Settings::Stack do
     end
   end
 
+  def notes_of(text)
+    with_tree do |_root, home, cwd|
+      File.write(File.join(cwd, '.eli.yml'), text)
+      described_class.new(cwd, home).notes
+    end
+  end
+
   it 'has no notes without a config' do
     with_tree do |_root, home, cwd|
       stack = described_class.new(cwd, home)
@@ -66,6 +73,43 @@ RSpec.describe Eli::Settings::Stack do
       File.write(File.join(root, 'cwd', '.eli.yml'), "a: [unclosed\n")
       expect(described_class.new(cwd, home).merged).to eq('steps' => 5)
     end
+  end
+
+  it 'lets the folder config win over the home config' do
+    with_tree do |_root, home, cwd|
+      home_file = File.join(home, '.claude', 'skills', '.eli.yml')
+      File.write(home_file, "steps: 5\n")
+      File.write(File.join(cwd, '.eli.yml'), "steps: 1\n")
+      expect(described_class.new(cwd, home).merged).to eq('steps' => 1)
+    end
+  end
+
+  it 'reports a number that is null' do
+    expect(notes_of("step:\n")).to eq(['.eli.yml step: invalid value null'])
+  end
+
+  it 'reports a number that is a list' do
+    expect(notes_of("steps: [warn, x]\n"))
+      .to eq(['.eli.yml steps: invalid value ["warn","x"]'])
+  end
+
+  it 'reports a number that is a map' do
+    expect(notes_of("step: {a: 1}\n"))
+      .to eq(['.eli.yml step: invalid value {"a":1}'])
+  end
+
+  it 'reports a number that is a boolean' do
+    expect(notes_of("sections: off\n"))
+      .to eq(['.eli.yml sections: invalid value false'])
+  end
+
+  it 'reports a bullet that is a number' do
+    expect(notes_of("bullet: 5\n")).to eq(['.eli.yml bullet: invalid value 5'])
+  end
+
+  it 'reports a bullet that is a list' do
+    expect(notes_of("bullet: [warn, x]\n"))
+      .to eq(['.eli.yml bullet: invalid value ["warn","x"]'])
   end
 
   it 'skips a folder named .eli.yml' do

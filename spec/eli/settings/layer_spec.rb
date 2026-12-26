@@ -28,6 +28,11 @@ RSpec.describe Eli::Settings::Layer do
     expect(layer_of("a: [\n").note).to eq('.eli.yml does not parse')
   end
 
+  it 'says a yaml date does not parse' do
+    expect(layer_of("step: 2024-01-01\n").note)
+      .to eq('.eli.yml does not parse')
+  end
+
   it 'says a file that cannot be read' do
     Dir.mktmpdir do |dir|
       path = Pathname.new(dir) + '.eli.yml'

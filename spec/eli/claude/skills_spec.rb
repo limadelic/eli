@@ -198,6 +198,52 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  describe 'the default limits' do
+    include Capture
+
+    def lint_body(body)
+      Dir.mktmpdir do |dir|
+        skill(dir, 'mars', 'name: mars', 'description: Fixture.')
+        File.write(
+          File.join(dir, 'mars', 'SKILL.md'),
+          "---\nname: mars\ndescription: Fixture.\n---\n#{body}"
+        )
+        run_in(dir, %w[mars])
+      end
+    end
+
+    it 'gives no fault for 7 sections' do
+      expect(lint_body("## a\n" * 7)).to eq([0, '', ''])
+    end
+
+    it 'gives no fault for 7 steps' do
+      expect(lint_body("## a\n" + "One.\n\n" * 7)).to eq([0, '', ''])
+    end
+
+    it 'reports 8 steps past the limit of 7' do
+      expect(lint_body("## a\n" + "One.\n\n" * 8))
+        .to eq([1, "mars/SKILL.md:20 steps 8 > 7\n", ''])
+    end
+
+    it 'gives no fault for a step of 255 characters' do
+      expect(lint_body("## a\n#{'a' * 255}\n")).to eq([0, '', ''])
+    end
+
+    it 'reports a step of 256 characters' do
+      expect(lint_body("## a\n#{'a' * 256}\n"))
+        .to eq([1, "mars/SKILL.md:6 step 256 > 255\n", ''])
+    end
+
+    it 'gives no fault for a dash bullet' do
+      expect(lint_body("## a\n- one\n")).to eq([0, '', ''])
+    end
+
+    it 'reports a star bullet with the dash limit' do
+      expect(lint_body("## a\n* one\n"))
+        .to eq([1, "mars/SKILL.md:6 bullet * > -\n", ''])
+    end
+  end
+
   it 'returns 0 for a clean skill' do
     Dir.mktmpdir do |dir|
       skill(dir, 'moon', 'name: moon', 'description: Fixture.')
