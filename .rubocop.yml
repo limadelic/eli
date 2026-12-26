@@ -88,7 +88,6 @@ Eli/ExampleLength:
     - spec/eli/settings/config_spec.rb
     - spec/eli/template_spec.rb
     - spec/eli/utf8_spec.rb
-    - spec/one_class_per_file_spec.rb
     - spec/step_list_spec.rb
   Warn: 3
   Max: 5
