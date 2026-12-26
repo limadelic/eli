@@ -7,6 +7,7 @@ require:
   - ./cops/expect_to.rb
   - ./cops/unit_spec.rb
   - ./cops/spec_setup.rb
+  - ./cops/hand_stub.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -79,6 +80,12 @@ Eli/UnitSpec:
     - spec/**/*.rb
 
 Eli/SpecSetup:
+  Enabled: true
+  Severity: error
+  Include:
+    - spec/**/*.rb
+
+Eli/HandStub:
   Enabled: true
   Severity: error
   Include:
