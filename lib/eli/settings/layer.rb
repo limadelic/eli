@@ -1,4 +1,6 @@
 require 'yaml'
+require_relative 'patterns'
+require_relative 'pattern_entry'
 
 module Eli
   module Settings
@@ -23,6 +25,10 @@ module Eli
       def patterns
         value = map['patterns']
         value.is_a?(Hash) ? value.select { |_, entry| entry.is_a?(Hash) } : {}
+      end
+
+      def pattern_faults
+        Patterns.faults(map['patterns'])
       end
 
       private

@@ -12,7 +12,7 @@ module Eli
       end
 
       def notes
-        broken + invalid + unknown
+        broken + invalid + unknown + faulty
       end
 
       def merged
@@ -24,7 +24,7 @@ module Eli
       end
 
       def halted?
-        broken.any? || invalid.any?
+        broken.any? || invalid.any? || faulty.any?
       end
 
       def unknown?
@@ -52,6 +52,12 @@ module Eli
           Keys.invalid(layer.map).map do |key, value|
             "#{layer.rel} #{key}: invalid value #{Keys.json(value)}"
           end
+        end
+      end
+
+      def faulty
+        ok.flat_map do |layer|
+          layer.pattern_faults.map { |why| "#{layer.rel} #{why}" }
         end
       end
 

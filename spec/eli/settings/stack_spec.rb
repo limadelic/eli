@@ -149,6 +149,17 @@ RSpec.describe Eli::Settings::Stack do
     end
   end
 
+  it 'reports a pattern fault with its config path and halts' do
+    with_tree do |_root, home, cwd|
+      text = "patterns:\n  duo:\n    bogus: x\n"
+      File.write(File.join(cwd, '.eli.yml'), text)
+      stack = described_class.new(cwd, home)
+      fault = '.eli.yml patterns: duo unknown kind "bogus", ' \
+              'use agent, claude, local or skill'
+      expect([stack.notes, stack.halted?]).to eq([[fault], true])
+    end
+  end
+
   it 'skips a folder named .eli.yml' do
     with_tree do |_root, home, cwd|
       FileUtils.mkdir_p(File.join(cwd, '.eli.yml'))
