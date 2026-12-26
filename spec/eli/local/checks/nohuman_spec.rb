@@ -15,4 +15,18 @@ RSpec.describe Eli::Local::Checks::Nohuman do
     expect(hits("## Rules\n\n- moon: The Human asked\n"))
       .to eq([[3, 'local/nohuman', 'names the human, cut the name']])
   end
+
+  it 'leaves the name in the key of a ruling with a date in its key' do
+    expect(hits("## Rules\n\n- Dec 21 2025, the human: keep it\n")).to eq([])
+  end
+
+  it 'flags the name in the words of a ruling with a date in its key' do
+    expect(hits("## Rules\n\n- Dec 21 2025: the human said keep\n"))
+      .to eq([[3, 'local/nohuman', 'names the human, cut the name']])
+  end
+
+  it 'flags the name in a key with no date at its line' do
+    expect(hits("## Rules\n\n- the human now: keep it\n"))
+      .to eq([[3, 'local/nohuman', 'names the human, cut the name']])
+  end
 end

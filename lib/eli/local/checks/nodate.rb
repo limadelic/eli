@@ -13,14 +13,26 @@ module Eli
         DAY = '\d{1,2}(?:st|nd|rd|th)?'.freeze
         MONTHDAY = "#{BEFORE}(?:#{MONTHS})\\.? #{DAY}#{AFTER}"
         DAYMONTH = "#{BEFORE}#{DAY} (?:#{MONTHS})#{AFTER}"
-        DATED = /\A- .*(?:#{ISO}|#{MONTHDAY}|#{DAYMONTH})/
+        DATED = /#{ISO}|#{MONTHDAY}|#{DAYMONTH}/
+        KEYED = 'key has a date, use "- <key>: <words>"'.freeze
 
-        def flag?(row)
-          DATED.match?(folded(row))
+        def hits(rows)
+          rulings(rows).flat_map do |row|
+            lines(row).map { |text| hit(row, text) }
+          end
         end
 
         def message(_row)
           'has a date, cut it'
+        end
+
+        private
+
+        def lines(row)
+          found = []
+          found << KEYED if Key.dated?(row.text)
+          found << message(row) if DATED.match?(Key.body(folded(row)))
+          found
         end
       end
     end
