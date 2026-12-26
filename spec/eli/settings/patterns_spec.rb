@@ -41,6 +41,11 @@ RSpec.describe Eli::Settings::Patterns do
       .to eq(['patterns: global is a command word'])
   end
 
+  it 'says a name that is the fork command word' do
+    expect(described_class.faults('fork' => { 'claude' => 'x' }))
+      .to eq(['patterns: fork is a command word'])
+  end
+
   it 'says a name that is the help command word' do
     expect(described_class.faults('help' => { 'claude' => 'x' }))
       .to eq(['patterns: help is a command word'])

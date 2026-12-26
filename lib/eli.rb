@@ -96,6 +96,7 @@ module Eli
   require_relative 'eli/pattern/folder'
   require_relative 'eli/pattern/usage'
   require_relative 'eli/pattern/word'
+  require_relative 'eli/fork'
   require_relative 'eli/rulebook'
   require_relative 'eli/cli'
 end

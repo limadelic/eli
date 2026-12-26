@@ -1,0 +1,139 @@
+require 'fileutils'
+require 'tmpdir'
+require_relative '../../spec_helper'
+
+RSpec.describe Eli::Fork::Folder do
+  def in_folder
+    Dir.mktmpdir do |root|
+      folder = File.join(root, 'moon')
+      FileUtils.mkdir_p(folder)
+      yield folder
+    end
+  end
+
+  def write(folder, file, text = "# Fixture\n")
+    File.write(File.join(folder, file), text)
+  end
+
+  def locals(folder, *rows)
+    write(folder, 'CLAUDE.local.md', "## Locals\n#{rows.join}")
+  end
+
+  def row(name, path)
+    "- #{name}: #{path}\n"
+  end
+
+  def says(folder, text)
+    "#{folder} fork/local #{text}"
+  end
+
+  def lines_of(folder)
+    described_class.new(folder).lines
+  end
+
+  it 'a fork with its local is clean' do
+    in_folder do |folder|
+      locals(folder, row('nova', "#{folder}/CLAUDE.local.nova.md"))
+      write(folder, 'CLAUDE.local.nova.md')
+      expect(lines_of(folder)).to eq([])
+    end
+  end
+
+  it 'a relative path in a row is reported' do
+    in_folder do |folder|
+      locals(folder, row('nova', 'CLAUDE.local.nova.md'))
+      write(folder, 'CLAUDE.local.nova.md')
+      want = "#{folder}/CLAUDE.local.nova.md"
+      expect(lines_of(folder)).to eq(
+        [says(folder, "nova is CLAUDE.local.nova.md, not #{want}")]
+      )
+    end
+  end
+
+  it 'a fork named two times is reported once' do
+    in_folder do |folder|
+      line = row('nova', "#{folder}/CLAUDE.local.nova.md")
+      locals(folder, line, line)
+      expect(lines_of(folder)).to eq(
+        [says(folder, 'has no file CLAUDE.local.nova.md')]
+      )
+    end
+  end
+
+  it 'a path through a linked folder is right' do
+    in_folder do |folder|
+      root = File.dirname(folder)
+      File.symlink(folder, File.join(root, 'mond'))
+      locals(folder, row('nova', "#{root}/mond/CLAUDE.local.nova.md"))
+      write(folder, 'CLAUDE.local.nova.md')
+      expect(lines_of(folder)).to eq([])
+    end
+  end
+
+  it 'a folder with the name of a fork local is not one' do
+    in_folder do |folder|
+      sol = File.join(folder, 'CLAUDE.local.sol.md')
+      FileUtils.mkdir(sol)
+      write(sol, 'notes.md')
+      expect(lines_of(folder)).to eq([])
+    end
+  end
+
+  it 'a folder with no local is clean' do
+    in_folder do |folder|
+      write(folder, 'CLAUDE.md', "# Moon\n")
+      expect(lines_of(folder)).to eq([])
+    end
+  end
+
+  it 'a local with no locals section is clean' do
+    in_folder do |folder|
+      write(folder, 'CLAUDE.local.md', "## Rules\n- moon: Fixture.\n")
+      expect(lines_of(folder)).to eq([])
+    end
+  end
+
+  it 'a fork local when there is no locals section is reported' do
+    in_folder do |folder|
+      write(folder, 'CLAUDE.local.md', "## Rules\n- moon: Fixture.\n")
+      write(folder, 'CLAUDE.local.sol.md')
+      expect(lines_of(folder)).to eq(
+        [says(folder, 'CLAUDE.local.sol.md has no row')]
+      )
+    end
+  end
+
+  it 'a fork local with no row comes before the path lines' do
+    in_folder do |folder|
+      locals(folder, row('nova', '/moon/nova.md'))
+      write(folder, 'CLAUDE.local.nova.md')
+      write(folder, 'CLAUDE.local.sol.md')
+      want = "#{folder}/CLAUDE.local.nova.md"
+      found = [
+        says(folder, 'CLAUDE.local.sol.md has no row'),
+        says(folder, "nova is /moon/nova.md, not #{want}")
+      ]
+      expect(lines_of(folder)).to eq(found)
+    end
+  end
+
+  it 'a row with another path is reported' do
+    in_folder do |folder|
+      locals(folder, row('nova', '/moon/nova.md'))
+      write(folder, 'CLAUDE.local.nova.md')
+      want = "#{folder}/CLAUDE.local.nova.md"
+      expect(lines_of(folder)).to eq(
+        [says(folder, "nova is /moon/nova.md, not #{want}")]
+      )
+    end
+  end
+
+  it 'a fork row with no file is reported' do
+    in_folder do |folder|
+      locals(folder, row('nova', "#{folder}/CLAUDE.local.nova.md"))
+      expect(lines_of(folder)).to eq(
+        [says(folder, 'has no file CLAUDE.local.nova.md')]
+      )
+    end
+  end
+end

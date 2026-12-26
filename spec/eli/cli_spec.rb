@@ -34,6 +34,15 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'runs fork in ruby' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[fork nope]).run).to eq(1) }
+          .to output("usage: nope is not a folder\n").to_stderr
+      end
+    end
+  end
+
   it 'runs local files in ruby' do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do

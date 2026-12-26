@@ -2,7 +2,7 @@ module Eli
   module Settings
     module Patterns
       KINDS = %w[agent claude local skill].freeze
-      WORDS = %w[global help local pr rules skill].freeze
+      WORDS = %w[fork global help local pr rules skill].freeze
       HINT = 'use agent, claude, local or skill'.freeze
 
       def self.faults(block)

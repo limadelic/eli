@@ -20,10 +20,15 @@ module Eli
 
     def dispatch
       return Rulebook.new(@argv.drop(1)).code if rules?
+      return fork_run if fork?
       return Local::Run.new(local_argv, @dir).code if local?
       return report if checks?
 
       pattern? ? pattern : run_files
+    end
+
+    def fork_run
+      Fork::Run.new(@argv.drop(1)).code
     end
 
     def run_files
@@ -51,6 +56,10 @@ module Eli
 
     def rules?
       @argv[0] == 'rules'
+    end
+
+    def fork?
+      @argv[0] == 'fork'
     end
 
     def local?
