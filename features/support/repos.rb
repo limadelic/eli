@@ -17,6 +17,10 @@ module Repos
     'moon' => ->(r) { r.init('main').branch('done', 51).branch('moon', 3).branch('wip', 3).on('wip') },
     'detached' => ->(r) { r.init('main').branch('wip', 3).on('wip').detach },
     'bigwip' => ->(r) { r.init('main').branch('wip', 101, 5050).on('wip') },
+    'sol' => lambda { |r|
+      r.init('main').tag('main').commit('b.md', "b\n")
+        .branch('wip', 101, 5050, 'heads/main').on('wip')
+    },
     'bigdone' => ->(r) { r.init('main').branch('done', 101, 5050).branch('wip', 3).on('wip') },
     'smalldone' => ->(r) { r.init('main').branch('done', 3).branch('wip', 3).on('wip') },
     'staledone' => ->(r) { r.init('main').at_main('done').remote('done', 3).branch('wip', 3).on('wip') },
