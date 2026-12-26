@@ -1,6 +1,6 @@
 Feature: Merge
 
-  Rule: the config of the folder merges with the config above it, and its keys win
+  Rule: the config of the folder where eli runs merges with the config above it, and its keys win
 
     @local:merge
     Scenario: the nearest steps and the bullet from above both count

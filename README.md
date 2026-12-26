@@ -146,7 +146,7 @@ moon sol/agent has no file .claude/agents/moon.md
 
 ## .eli.yml
 
-`.eli.yml` is read from the folder, each folder above it, and `~/.claude/skills`. The nearest value of a key wins. A key that is not listed here is named as an unknown rule, and exit 2.
+eli reads the `.eli.yml` of the folder where it runs, and those of the folders above it, and `~/.claude/skills`; not the one in the folder of a file that you name. The nearest value of a key wins. A key that is not listed here is named as an unknown rule, and exit 2.
 
 - `sections`: `##` sections of a skill or agent. Default 7.
 - `steps`: steps in a section. Default 7.
