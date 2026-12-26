@@ -215,6 +215,26 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'prints the files of a folder typed with ./ with the ./' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'agents/x.md', "---\ndescription: Fixture.\n---\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[./agents]).run).to eq(1) }
+          .to output("./agents/x.md:1 name missing\n").to_stdout
+      end
+    end
+  end
+
+  it 'prints one slash for a folder typed with a trailing slash' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'agents/x.md', "---\ndescription: Fixture.\n---\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[agents/]).run).to eq(1) }
+          .to output("agents/x.md:1 name missing\n").to_stdout
+      end
+    end
+  end
+
   def solo_files(dir)
     front = "---\nname: moon\ndescription: Fixture.\n---\n"
     put_file(dir, 'moon/CLAUDE.md', "# Moon\n\n* moon\n")
