@@ -28,9 +28,7 @@ RSpec.describe Eli::Fork::Folder do
 
   def riley = "## Riley\n- \"Fixture.\"\n\n## Rules\n- nova: Fixture.\n"
 
-  def template = [[:local, 'locals/{name}.md']]
-
-  def home_rows = [[:local, '~/L-{name}.md']]
+  def slot(path) = [[:local, path]]
 
   def put(path, text = "# Fixture\n")
     FileUtils.mkdir_p(File.dirname(path))
@@ -153,20 +151,20 @@ RSpec.describe Eli::Fork::Folder do
   it 'a home fork local is checked in the home' do
     put("#{home}/L-nova.md")
     locals(row('nova', "#{home}/L-nova.md"))
-    expect(fork_of(rows: home_rows, home: home).lines).to eq([])
+    expect(fork_of(rows: slot('~/L-{name}.md'), home: home).lines).to eq([])
   end
 
   it 'a wrong row to a home fork local shows the full path' do
     put("#{home}/L-nova.md")
     locals(row('nova', '/moon/nova.md'))
-    expect(fork_of(rows: home_rows, home: home).lines)
+    expect(fork_of(rows: slot('~/L-{name}.md'), home: home).lines)
       .to eq([says("nova is /moon/nova.md, not #{home}/L-nova.md")])
   end
 
   it 'a home row is shown as written' do
     put("#{home}/L-nova.md")
     locals(row('nova', '~/L-nova.md'))
-    expect(fork_of(rows: home_rows, home: home).lines)
+    expect(fork_of(rows: slot('~/L-{name}.md'), home: home).lines)
       .to eq([says("nova is ~/L-nova.md, not #{home}/L-nova.md")])
   end
 
@@ -224,7 +222,7 @@ RSpec.describe Eli::Fork::Folder do
     put(want('locals/nova.md'))
     locals(row('nova', want('locals/nova.md')))
     without(locals_dir, 0o000) do
-      expect(fork_of(rows: template).locked).to eq([locals_dir])
+      expect(fork_of(rows: slot('locals/{name}.md')).locked).to eq([locals_dir])
     end
   end
 
