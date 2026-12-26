@@ -8,6 +8,7 @@ module Eli
 
     def lines
       raise Error, "no #{@template.file}" unless File.file?(path)
+      raise Error, "#{@template.file} cannot be read" unless readable?
 
       document = Md::Document.new(Utf8.read(path), File.dirname(path))
       sorted(faults(document)).map { |fault| text(fault) }
@@ -36,6 +37,10 @@ module Eli
 
     def path
       expand(@template.file)
+    end
+
+    def readable?
+      File.readable?(path)
     end
 
     def expand(file)

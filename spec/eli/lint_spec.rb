@@ -40,6 +40,16 @@ RSpec.describe Eli::Lint do
       .to eq(['~/.claude/CLAUDE.md:201 lines 201 > 200'])
   end
 
+  it 'raises when the global CLAUDE.md cannot be read' do
+    write("# Core rules\n")
+    File.chmod(0, file)
+
+    expect { described_class.new('global', home).lines }
+      .to raise_error(Eli::Error, '~/.claude/CLAUDE.md cannot be read')
+  ensure
+    File.chmod(0o644, file)
+  end
+
   it 'checks a file with bytes that are not UTF-8' do
     write("# Core rules\n" + "x\xFF\n" * 200)
 
