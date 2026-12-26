@@ -50,6 +50,87 @@ RSpec.describe Eli::Local::Run do
     end
   end
 
+  it 'checks the role of the local with no file given' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- mars: moon\n")
+      real = File.realpath(dir)
+
+      expect(run(['role'], dir))
+        .to eq(
+          [1, "#{real}/CLAUDE.local.md:1 local/role needs a role line\n", '']
+        )
+    end
+  end
+
+  it 'says the role line is there with no file given' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- role: core\n")
+      real = File.realpath(dir)
+
+      expect(run(['role'], dir))
+        .to eq([0, "#{real}/CLAUDE.local.md is clean\n", ''])
+    end
+  end
+
+  it 'checks the gig of the local with no file given' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- mars: moon\n")
+      real = File.realpath(dir)
+
+      expect(run(['gig'], dir))
+        .to eq(
+          [1, "#{real}/CLAUDE.local.md:1 local/gig needs a gig line\n", '']
+        )
+    end
+  end
+
+  it 'says the gig line is there with no file given' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- gig: solo\n")
+      real = File.realpath(dir)
+
+      expect(run(['gig'], dir))
+        .to eq([0, "#{real}/CLAUDE.local.md is clean\n", ''])
+    end
+  end
+
+  it 'reports a missing local for role and gig with no file given' do
+    Dir.mktmpdir do |dir|
+      real = File.realpath(dir)
+
+      %w[role gig].each do |mode|
+        expect(run([mode], dir))
+          .to eq([2, '', "no file #{real}/CLAUDE.local.md\n"])
+      end
+    end
+  end
+
+  it 'says nothing for a gig run of a core with a role and a gig line' do
+    Dir.mktmpdir do |dir|
+      File.write(
+        File.join(dir, 'CLAUDE.local.md'),
+        "## Rules\n- role: core\n- gig: solo\n"
+      )
+
+      expect(run(%w[gig CLAUDE.local.md], dir)).to eq([0, '', ''])
+    end
+  end
+
+  it 'says a role line needs the role run in a plain run' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- role: core\n")
+
+      expect(run(['CLAUDE.local.md'], dir))
+        .to eq(
+          [
+            1,
+            "CLAUDE.local.md:2 local/role a role line needs eli local role\n",
+            ''
+          ]
+        )
+    end
+  end
+
   it 'leaves a folder with the name of a local out' do
     Dir.mktmpdir do |dir|
       Dir.mkdir(File.join(dir, 'CLAUDE.local.md'))

@@ -90,7 +90,7 @@ module Eli
       end
 
       def bare?
-        fork? || @argv.empty?
+        fork? || paths.empty?
       end
 
       def fork?

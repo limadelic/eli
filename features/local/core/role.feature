@@ -28,5 +28,5 @@ Feature: Role
         """
       * > eli local CLAUDE.local.md
         """
-        CLAUDE.local.md:3 local/role only an idol or core has a role
+        CLAUDE.local.md:3 local/role a role line needs eli local role
         """

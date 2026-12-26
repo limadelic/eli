@@ -12,14 +12,14 @@ RSpec.describe Eli::Local::Scan do
   it 'flags a role line in a fork' do
     expect(fork("## Riley\n- role: idol\n"))
       .to eq(
-        [[2, 'local/role', 'only an idol or core has a role']]
+        [[2, 'local/role', 'a role line needs eli local role']]
       )
   end
 
   it 'flags a role line in a core' do
     expect(hits("## Rules\n- role: core\n"))
       .to eq(
-        [[2, 'local/role', 'only an idol or core has a role']]
+        [[2, 'local/role', 'a role line needs eli local role']]
       )
   end
 
