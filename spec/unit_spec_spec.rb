@@ -1,0 +1,107 @@
+require 'rubocop'
+require 'rubocop/rspec/support'
+require_relative '../cops/unit_spec'
+
+RSpec.describe RuboCop::Cop::Eli::UnitSpec, :config do
+  include RuboCop::RSpec::ExpectOffense
+
+  def found(source)
+    inspect_source(source).map(&:message)
+  end
+
+  def msg(thing)
+    format('A spec is a unit test; %s needs a cuke.', thing)
+  end
+
+  it 'finds a temp folder' do
+    expect(found('Dir.mktmpdir')).to eq([msg('Dir.mktmpdir')])
+  end
+
+  it 'finds a write to disk' do
+    expect(found('File.write(mars)')).to eq([msg('File.write(mars)')])
+  end
+
+  it 'finds a read from disk' do
+    expect(found('File.read(mars)')).to eq([msg('File.read(mars)')])
+  end
+
+  it 'finds a chdir' do
+    expect(found('Dir.chdir(mars)')).to eq([msg('Dir.chdir(mars)')])
+  end
+
+  it 'finds an exist check' do
+    expect(found('File.exist?(mars)')).to eq([msg('File.exist?(mars)')])
+  end
+
+  it 'finds FileUtils' do
+    expect(found('FileUtils.mkdir(mars)')).to eq([msg('FileUtils')])
+  end
+
+  it 'finds Tempfile' do
+    expect(found('Tempfile.new(mars)')).to eq([msg('Tempfile')])
+  end
+
+  it 'finds Open3' do
+    expect(found('Open3.capture2(mars)')).to eq([msg('Open3')])
+  end
+
+  it 'finds Pathname' do
+    expect(found('Pathname.new(mars)')).to eq([msg('Pathname')])
+  end
+
+  it 'finds PTY with colons in front' do
+    expect(found('::PTY.spawn(mars)')).to eq([msg('::PTY')])
+  end
+
+  it 'finds a require of tmpdir' do
+    expect(found("require 'tmpdir'")).to eq([msg("require 'tmpdir'")])
+  end
+
+  it 'finds a require of pty' do
+    expect(found("require 'pty'")).to eq([msg("require 'pty'")])
+  end
+
+  it 'finds a require of pathname' do
+    expect(found("require 'pathname'")).to eq([msg("require 'pathname'")])
+  end
+
+  it 'finds system with no receiver' do
+    expect(found('system(mars)')).to eq([msg('system(mars)')])
+  end
+
+  it 'finds Kernel.system' do
+    expect(found('Kernel.system(mars)')).to eq([msg('Kernel.system(mars)')])
+  end
+
+  it 'finds Process.spawn' do
+    expect(found('Process.spawn(mars)')).to eq([msg('Process.spawn(mars)')])
+  end
+
+  it 'finds backticks' do
+    expect(found('`ls`')).to eq([msg('`ls`')])
+  end
+
+  it 'finds %x' do
+    expect(found('%x(ls)')).to eq([msg('%x(ls)')])
+  end
+
+  it 'accepts File.join' do
+    expect(found('File.join(mars, sol)')).to eq([])
+  end
+
+  it 'accepts File.basename' do
+    expect(found('File.basename(mars)')).to eq([])
+  end
+
+  it 'accepts File as an argument' do
+    expect(found('allow(File).to receive(:read)')).to eq([])
+  end
+
+  it 'accepts system on another object' do
+    expect(found('dude.system(mars)')).to eq([])
+  end
+
+  it 'accepts a helper named fork' do
+    expect(found('fork(mars)')).to eq([])
+  end
+end

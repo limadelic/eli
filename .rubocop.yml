@@ -5,6 +5,7 @@ require:
   - ./cops/method_name.rb
   - ./cops/example_length.rb
   - ./cops/expect_to.rb
+  - ./cops/unit_spec.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -68,6 +69,12 @@ Eli/ExampleLength:
     - spec/**/*_spec.rb
   Warn: 3
   Max: 5
+
+Eli/UnitSpec:
+  Enabled: true
+  Severity: error
+  Include:
+    - spec/**/*.rb
 
 Eli/FilesPerFolder:
   Enabled: true
