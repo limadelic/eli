@@ -1,8 +1,9 @@
 require_relative '../../spec_helper'
 
-ALIAS = "base: &mars moon\n*mars: 1\nskills: pluto\n".freeze
-
 RSpec.describe Eli::Agent::Doc do
+  alias_yaml = "base: &mars moon\n*mars: 1\nskills: pluto\n".freeze
+  alias_key_yaml = "base: &mars skills\n*mars : pluto\n".freeze
+
   def doc(yaml)
     described_class.new(yaml)
   end
@@ -73,7 +74,10 @@ RSpec.describe Eli::Agent::Doc do
 
   {
     'gives the line of a key' => ["a: 1\nb: 2\n", 'b', 3],
-    'gives the line of an alias key' => [ALIAS, 'skills', 4],
+    'gives the line of a plain key after an alias key' => [
+      alias_yaml, 'skills', 4
+    ],
+    'gives the line of a key that is an alias' => [alias_key_yaml, 'skills', 3],
     'gives line 1 for a key that is not there' => ["a: 1\n", 'b', 1]
   }.each do |title, (yaml, id, expected)|
     it title do
@@ -85,7 +89,12 @@ RSpec.describe Eli::Agent::Doc do
     'gives the value of a string' => ["a: moon\n", 'a', 'moon'],
     'gives the value of a number' => ["a: 5\n", 'a', 5],
     'gives the value of a list' => ["a:\n  - 1\n", 'a', [1]],
-    'gives the value of an alias key' => [ALIAS, 'skills', 'pluto'],
+    'gives the value of a plain key after an alias key' => [
+      alias_yaml, 'skills', 'pluto'
+    ],
+    'gives the value of a key that is an alias' => [
+      alias_key_yaml, 'skills', 'pluto'
+    ],
     'gives no value for a tagged field' => ["a: !mars 1\n", 'a', nil],
     'gives no field for a key that is not there' => ["a: moon\n", 'b', nil]
   }.each do |title, (yaml, id, expected)|
@@ -97,7 +106,12 @@ RSpec.describe Eli::Agent::Doc do
   {
     'gives the start line of a string node' => ["a: moon\n", 'a', 0],
     'gives the start line of a string on line 2' => ["a: 1\nb: moon\n", 'b', 1],
-    'gives the start line of an alias key' => [ALIAS, 'skills', 2]
+    'gives the start line of a plain key after an alias key' => [
+      alias_yaml, 'skills', 2
+    ],
+    'gives the start line of a value under a key that is an alias' => [
+      alias_key_yaml, 'skills', 1
+    ]
   }.each do |title, (yaml, id, expected)|
     it title do
       expect(doc(yaml).field(id).last.start_line).to eq(expected)
