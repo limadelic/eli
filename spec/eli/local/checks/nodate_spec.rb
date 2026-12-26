@@ -16,6 +16,12 @@ RSpec.describe Eli::Local::Checks::Nodate do
       .to eq([[3, 'local/nodate', 'has a date, cut it']])
   end
 
+  it 'flags a date in code, a link label and bold at the row line' do
+    text = "## Rules\n- moon: `on 12 dec`\n- sol: [on 12 dec](x)\n" \
+           "- mars: **on 12 dec**\n"
+    expect(hits(text).map(&:first)).to eq([2, 3, 4])
+  end
+
   it 'flags a date split over the line end at the row line' do
     expect(hits("## Rules\n- moon: shipped Dec\n  21\n"))
       .to eq([[2, 'local/nodate', 'has a date, cut it']])

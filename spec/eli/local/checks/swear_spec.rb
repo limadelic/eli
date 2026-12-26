@@ -38,6 +38,11 @@ RSpec.describe Eli::Local::Checks::Swear do
       .to eq([[2, 'local/swear', 'has a swear word, cut it']])
   end
 
+  it 'flags a swear in code, a link label and bold at the row line' do
+    text = "## Rules\n- comet: `shit`\n- sol: [shit](x)\n- mars: **shit**\n"
+    expect(hits(text).map(&:first)).to eq([2, 3, 4])
+  end
+
   it 'flags a swear on a deeper indented second line at the row line' do
     expect(hits("## Rules\n- moon: the wind\n    pingas today\n"))
       .to eq([[2, 'local/swear', 'has a swear word, cut it']])

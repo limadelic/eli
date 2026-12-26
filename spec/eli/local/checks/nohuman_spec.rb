@@ -35,6 +35,12 @@ RSpec.describe Eli::Local::Checks::Nohuman do
       .to eq([[3, 'local/nohuman', 'names the human, cut the name']])
   end
 
+  it 'flags the name in code, a link label and bold at the row line' do
+    text = "## Rules\n- moon: `the human`\n- sol: [the human](x)\n" \
+           "- mars: **the human**\n"
+    expect(hits(text).map(&:first)).to eq([2, 3, 4])
+  end
+
   it 'flags the name on a wrapped second line at the row line' do
     expect(hits("## Rules\n- moon: the wind is strong\n  the human\n"))
       .to eq([[2, 'local/nohuman', 'names the human, cut the name']])

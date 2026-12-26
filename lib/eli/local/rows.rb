@@ -1,6 +1,8 @@
 module Eli
   module Local
     class Rows
+      LOOSE = %i[para code quote].freeze
+
       def initialize(text)
         @lines = Reader::Text.lines(text)
       end
@@ -9,6 +11,18 @@ module Eli
         @owner = nil
         @top = top
         nodes.filter_map { |node| row(node) }
+      end
+
+      def both
+        [to_a, blocks]
+      end
+
+      def blocks
+        @owner = nil
+        nodes.flat_map do |node|
+          @owner = node.label if node.kind == :heading
+          loose(node)
+        end
       end
 
       private
@@ -36,11 +50,30 @@ module Eli
       end
 
       def item(node)
-        plain = Reader::Text.squeeze(node.plain)
+        plain = Reader::Text.squeeze(parts(node).first)
         Row.new(
           line: node.line, text: node.text, owner: @owner,
           mark: node.mark, whole: "#{node.mark} #{plain}", size: plain.size
         )
+      end
+
+      def loose(node)
+        return [block(node.line)] if LOOSE.include?(node.kind)
+        return [] unless node.kind == :item
+
+        first = parts(node).last.first
+        first ? [block(node.line + first.line - 1)] : []
+      end
+
+      def parts(node)
+        kids = node.children
+        return [kids.first.plain, kids.drop(1)] if kids.first&.kind == :para
+
+        ['', kids]
+      end
+
+      def block(line)
+        Row.new(line:, text: '', owner: @owner, block: true)
       end
     end
   end

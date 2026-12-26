@@ -12,6 +12,28 @@ RSpec.describe Eli::Local::Scan do
       .to eq([[2, 'local/keyed', 'must be "- <key>: <words>"']])
   end
 
+  it 'gives a text block under rules only the keyed finding' do
+    expect(hits("## Rules\n\nshit on 12 dec\n"))
+      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
+  end
+
+  it 'gives a nested row no swear, date or length on its parent' do
+    long = 'moon ' * 40
+    text = "## Rules\n- mars: main lane\n  - sol: shit on 12 dec #{long}\n"
+
+    expect(hits(text))
+      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
+  end
+
+  it 'gives a text block under todo in a fork no plan finding' do
+    text = "## Riley\n## Todo\n\nship [cut] now\n"
+    found = described_class.new(text, file: 'CLAUDE.local.moon.md').hits
+    ids = found.map(&:id)
+
+    expect(ids).to include('local/keyed')
+    expect(ids).not_to include('local/plans')
+  end
+
   it 'leaves a quoted row in riley' do
     expect(hits("## Riley\n- \"mars moon\"\n")).to eq([])
   end

@@ -57,8 +57,8 @@ RSpec.describe Eli::Local::Rows do
     expect(described_class.new("## mars ##\n").to_a.first.text).to eq('## mars')
   end
 
-  it 'counts the words of a nested item in its size' do
-    expect(item("- mars\n  - moon sol\n").size).to eq(13)
+  it 'leaves the words of a nested item out of its size' do
+    expect(item("- mars\n  - moon sol\n").size).to eq(4)
   end
 
   it 'gives the mark of an ordered item' do
@@ -85,8 +85,8 @@ RSpec.describe Eli::Local::Rows do
     expect(item("- mars &amp; moon\n").size).to eq(11)
   end
 
-  it 'counts a tab gap of a nested item as four columns' do
-    expect(item("- mars\n\t- moon\n").size).to eq(9)
+  it 'leaves a tab nested item out of its size' do
+    expect(item("- mars\n\t- moon\n").size).to eq(4)
   end
 
   it 'gives no fence for a backtick in its info' do

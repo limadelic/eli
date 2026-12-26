@@ -10,7 +10,7 @@ module Eli
       FORK = %r{(\A|/)CLAUDE\.local\.[^/]+\.md\z}
 
       def initialize(text, rules = Rules.new, file: nil, mode: nil, kind: nil)
-        @rows = Rows.new(text).to_a
+        @rows, @loose = Rows.new(text).both
         @rules = rules
         @file = file
         @mode = mode
@@ -18,7 +18,7 @@ module Eli
       end
 
       def hits
-        found = CHECKS.flat_map { |check| built(check).hits(@rows) }
+        found = CHECKS.flat_map { |check| built(check).hits(feed(check)) }
         ordered = found.each_with_index.sort_by do |hit, at|
           [hit.line, hit.id, at]
         end
@@ -31,6 +31,10 @@ module Eli
         return Checks::Need.new(@mode) if swapped?(check)
 
         check.new(@rules, @kind, @file)
+      end
+
+      def feed(check)
+        check == Checks::Row::Keyed ? [*@rows, *@loose] : @rows
       end
 
       def swapped?(check)
