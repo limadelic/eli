@@ -65,4 +65,32 @@ RSpec.describe RuboCop::Cop::Eli::SpecSetup, :config do
   it 'accepts a block argument' do
     expect(found("it('x') { |mars| mars }")).to eq([])
   end
+
+  it 'finds an instance set' do
+    expect(found("it('x') { @mars = 1 }")).to eq([msg('@mars')])
+  end
+
+  it 'finds a global set' do
+    expect(found("it('x') { $mars = 1 }")).to eq([msg('$mars')])
+  end
+
+  it 'finds a constant set' do
+    expect(found("it('x') { MARS = 1 }")).to eq([msg('MARS')])
+  end
+
+  it 'finds an or assign to an instance' do
+    expect(found("it('x') { @mars ||= 1 }")).to eq([msg('@mars')])
+  end
+
+  it 'finds a bare new' do
+    expect(found("it('x') { Mars.new(1) }")).to eq([msg('Mars')])
+  end
+
+  it 'accepts a new inside an expect' do
+    expect(found("it('x') { expect(Mars.new(1)).to be_nil }")).to eq([])
+  end
+
+  it 'accepts a set in a def inside an example' do
+    expect(found("it('x') { def x; mars = 1; end }")).to eq([])
+  end
 end
