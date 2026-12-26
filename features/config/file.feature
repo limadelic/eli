@@ -1,4 +1,3 @@
-@todo
 Feature: File
 
   Rule: a config that does not parse is reported

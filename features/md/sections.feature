@@ -1,4 +1,3 @@
-@todo
 Feature: Sections
 
   Rule: the config sets the most sections

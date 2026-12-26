@@ -31,6 +31,11 @@ module Eli
         pair ? pair.first.start_line + 2 : 1
       end
 
+      def field(id)
+        pair = @pairs.find { |key, _| key.value == id }
+        pair && [@data[id], pair.last]
+      end
+
       private
 
       def collection?(item)
@@ -45,7 +50,7 @@ module Eli
       end
 
       def data(body)
-        found = Psych.safe_load(body, **OPTIONS)
+        found = Yaml.load(body, **OPTIONS)
         found.is_a?(Hash) ? found : {}
       end
     end

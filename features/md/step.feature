@@ -1,4 +1,3 @@
-@todo
 Feature: Step
 
   Rule: the config sets the most characters in a step

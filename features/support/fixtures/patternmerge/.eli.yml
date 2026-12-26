@@ -1,0 +1,4 @@
+patterns:
+  duo:
+    claude: CLAUDE.md
+    skill: .claude/skills/{name}/SKILL.md

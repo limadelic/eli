@@ -3,27 +3,40 @@ module Eli
     class Front
       HEAD = /\A---\n([\s\S]*?)\n---(?=\n|\z)/
       FIELDS = %w[name description].freeze
-      LIMITS = Template.new('agent', Shape)
 
-      def initialize(text)
+      def initialize(text, kind = 'agent', file = nil)
         @text = Utf8.of(text).delete_prefix("\uFEFF").gsub("\r\n", "\n")
+        @kind = kind
+        @file = file
       end
 
       def faults
         return [Fault.new(1, nil, 'frontmatter does not parse')] if doc.broken?
 
-        sorted(fields + Naming.new(doc).faults)
+        sorted(fields + names)
       end
-
-      private
 
       def doc
         @doc ||= Doc.new(@text[HEAD, 1].to_s)
       end
 
+      private
+
+      def limits
+        @limits ||= Template.new(@kind, Shape)
+      end
+
       def fields
         FIELDS.flat_map do |id|
-          Field.new(doc, id, LIMITS.value('frontmatter', id)).faults
+          Field.new(doc, id, limits.value('frontmatter', id)).faults
+        end
+      end
+
+      def names
+        case @kind
+        when 'agent' then Naming.new(doc).faults
+        when 'skill' then SkillName.new(doc, @file).faults
+        else []
         end
       end
 

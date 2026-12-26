@@ -1,13 +1,13 @@
-@todo
 Feature: Merge
 
-  Rule: the config of the folder wins over the config above it
+  Rule: the config of the folder merges with the config above it, and its keys win
 
     @local:merge
-    Scenario: the nearest config sets the limit
+    Scenario: the nearest steps and the bullet from above both count
       * > cat .eli.yml
         """
         steps: 5
+        bullet: "*"
         """
       * > cat proj/.eli.yml
         """
@@ -27,5 +27,7 @@ Feature: Merge
       * > cd proj
       * > eli mix
         """
+        mix/SKILL.md:7 bullet - > *
+        mix/SKILL.md:8 bullet - > *
         mix/SKILL.md:8 steps 2 > 1
         """

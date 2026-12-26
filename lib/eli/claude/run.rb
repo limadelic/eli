@@ -1,10 +1,11 @@
 module Eli
   module Claude
     class Run
-      def initialize(files, dir = Dir.pwd)
+      def initialize(files, dir = Dir.pwd, home = Dir.home)
         @files = files
-        @stack = Settings::Stack.new(dir)
+        @stack = Settings::Stack.new(dir, home)
         @template = Template.new('claude', Shape)
+        @skills = Skills.new(@stack, home)
       end
 
       def code
@@ -18,8 +19,17 @@ module Eli
       private
 
       def lint
-        hits = @files.flat_map { |file| Lint.new(file, @template).hits }
-        hits.sort_by.with_index { |hit, i| [*hit.key, i] }.map(&:to_s)
+        readable = @files.select { |file| File.readable?(file) }
+        hits = readable.flat_map { |file| hits_of(file) }
+        hits.sort_by(&:key).map(&:to_s)
+      end
+
+      def hits_of(file)
+        case Kind.of(file)
+        when :skill, :agent then @skills.hits(file)
+        when :claude then Lint.new(file, @template).hits
+        when :local then Local::Lint.new(file).hits
+        end
       end
 
       def warn_notes

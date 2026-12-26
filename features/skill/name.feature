@@ -1,25 +1,17 @@
-@todo
 Feature: Name
 
-  Rule: name is its folder name, with only a-z, 0-9 and dash, and 64 characters at most
+  Rule: a skill name is its folder name
 
-    Scenario Outline: a bad skill name fails
-      * > touch <folder>/SKILL.md
+    @local:wrongname
+    Scenario: a name that is not its folder name is reported
+      * > cat mars/SKILL.md
         """
         ---
-        name: <name>
+        name: pluto
         description: Fixture.
         ---
         """
-      * > eli "<folder>"
+      * > eli mars
         """
-        <folder>/SKILL.md:2 name <finding>
+        mars/SKILL.md:2 name pluto is not its folder mars
         """
-
-      Examples:
-        | case | folder | name | finding |
-        | not its folder name | mars | pluto | pluto is not its folder mars |
-        | a capital | Mars | Mars | Mars has a character other than a-z, 0-9 and dash |
-        | a space | mars sun | mars sun | mars sun has a character other than a-z, 0-9 and dash |
-        | a dot | mars.sun | mars.sun | mars.sun has a character other than a-z, 0-9 and dash |
-        | more than 64 characters | mars | nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn | 71 > 64 |

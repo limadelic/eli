@@ -61,27 +61,27 @@ RSpec.describe Eli::Claude::Files do
     end
   end
 
-  it 'leaves a skill out of the list' do
+  it 'takes a skill and a CLAUDE.md as two words' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'SKILL.md'), "x\n")
       File.write(File.join(dir, 'CLAUDE.md'), "x\n")
-      expect(list(['SKILL.md', 'CLAUDE.md'])).to be_nil
+      expect(list(['SKILL.md', 'CLAUDE.md'])).to eq(['SKILL.md', 'CLAUDE.md'])
     end
   end
 
-  it 'leaves a folder with a skill out of the list' do
+  it 'takes the skill in a folder' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'SKILL.md'), "x\n")
-      expect(list([dir])).to be_nil
+      expect(list([dir])).to eq(["#{dir}/SKILL.md"])
     end
   end
 
-  it 'leaves a folder with an unreadable part out of the list' do
+  it 'takes the readable files of a folder with an unreadable part' do
     Dir.mktmpdir do |dir|
       locked = File.join(dir, 'locked')
       Dir.mkdir(locked)
       File.chmod(0o000, locked)
-      expect(list([dir])).to be_nil
+      expect(list([dir])).to eq([])
     ensure
       File.chmod(0o755, locked)
     end
@@ -92,6 +92,35 @@ RSpec.describe Eli::Claude::Files do
       File.write(File.join(dir, '.eli.yml'), "patterns: {}\n")
       File.write(File.join(dir, 'CLAUDE.md'), "x\n")
       expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
+    end
+  end
+
+  it 'takes an agent file given by its path' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'agents'))
+      File.write(File.join(dir, 'agents', 'mars.md'), "x\n")
+      Dir.chdir(dir) do
+        expect(list(['agents/mars.md'])).to eq(['agents/mars.md'])
+      end
+    end
+  end
+
+  it 'takes the agent files of an agents folder and skips other md files' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'agents'))
+      Dir.mkdir(File.join(dir, 'notes'))
+      File.write(File.join(dir, 'agents', 'mars.md'), "x\n")
+      File.write(File.join(dir, 'notes', 'x.md'), "x\n")
+      Dir.chdir(dir) { expect(list(['.'])).to eq(['agents/mars.md']) }
+    end
+  end
+
+  it 'skips a folder in an agents folder that is named like an md file' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'agents'))
+      Dir.mkdir(File.join(dir, 'agents', 'pluto.md'))
+      File.write(File.join(dir, 'agents', 'pluto.md', 'notes.txt'), "x\n")
+      Dir.chdir(dir) { expect(list(['agents'])).to eq([]) }
     end
   end
 end

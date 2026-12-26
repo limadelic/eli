@@ -1,4 +1,3 @@
-@todo
 Feature: Link
 
   Rule: a link goes to a file that is there

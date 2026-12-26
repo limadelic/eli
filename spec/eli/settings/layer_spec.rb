@@ -24,8 +24,18 @@ RSpec.describe Eli::Settings::Layer do
     expect(layer_of("- one\n").note).to eq('.eli.yml is not a map')
   end
 
-  it 'says broken yaml is invalid' do
-    expect(layer_of("a: [\n").note).to eq('.eli.yml: invalid yaml')
+  it 'says a config that does not parse does not parse' do
+    expect(layer_of("a: [\n").note).to eq('.eli.yml does not parse')
+  end
+
+  it 'says a key written two times does not parse' do
+    expect(layer_of("sections: 2\nsections: 3\n").note)
+      .to eq('.eli.yml does not parse')
+  end
+
+  it 'says a yaml date does not parse' do
+    expect(layer_of("step: 2024-01-01\n").note)
+      .to eq('.eli.yml does not parse')
   end
 
   it 'says a file that cannot be read' do

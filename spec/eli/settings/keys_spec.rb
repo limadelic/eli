@@ -19,6 +19,12 @@ RSpec.describe Eli::Settings::Keys do
     expect(described_class.valid?(:map, nil)).to be true
   end
 
+  it 'takes a limit only as a whole number from 0 up' do
+    values = [0, 1, 2.5, -1]
+    expect(values.map { |value| described_class.valid?(:number, value) })
+      .to eq([true, true, false, false])
+  end
+
   it 'writes json with whole floats as integers' do
     expect(described_class.json({ 'a' => 1.0, 'b' => [2.5] }))
       .to eq('{"a":1,"b":[2.5]}')

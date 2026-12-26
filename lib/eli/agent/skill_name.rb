@@ -1,0 +1,32 @@
+module Eli
+  module Agent
+    class SkillName
+      OUTSIDE = /[^a-z0-9-]/
+      WORDS = 'has a character other than a-z, 0-9 and dash'.freeze
+
+      def initialize(doc, file)
+        @doc = doc
+        @folder = File.basename(File.dirname(File.expand_path(file)))
+      end
+
+      def faults
+        return [] if name.empty?
+
+        notes.map { |note| Fault.new(@doc.line('name'), nil, "name #{note}") }
+      end
+
+      private
+
+      def name
+        @doc.value('name')
+      end
+
+      def notes
+        found = []
+        found << "#{name} is not its folder #{@folder}" if name != @folder
+        found << "#{name} #{WORDS}" if name.match?(OUTSIDE)
+        found
+      end
+    end
+  end
+end

@@ -37,6 +37,33 @@ RSpec.describe 'a CLAUDE.md with a config' do
     end
   end
 
+  it 'loads the config sample of the README clean' do
+    readme = File.expand_path('../../../README.md', __dir__)
+    sample = File.read(readme)[/```yaml\n(branches:.*?)```/m, 1]
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, '.eli.yml'), sample)
+      File.write(File.join(dir, 'CLAUDE.md'), "- one\n")
+      expect(run_in(dir, ['CLAUDE.md'])).to eq([0, '', ''])
+    end
+  end
+
+  it 'accepts branches in a config and still lints' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, '.eli.yml'), "branches: [mars]\n")
+      File.write(File.join(dir, 'CLAUDE.md'), "- one\n")
+      expect(run_in(dir, ['CLAUDE.md'])).to eq([0, '', ''])
+    end
+  end
+
+  it 'accepts global in a config and still lints' do
+    Dir.mktmpdir do |dir|
+      config = "global: { bullets: { max: 9 } }\n"
+      File.write(File.join(dir, '.eli.yml'), config)
+      File.write(File.join(dir, 'CLAUDE.md'), "- one\n")
+      expect(run_in(dir, ['CLAUDE.md'])).to eq([0, '', ''])
+    end
+  end
+
   it 'accepts patterns in a config and still lints' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, '.eli.yml'), "patterns: {}\n")

@@ -100,6 +100,17 @@ RSpec.describe Eli::CLI do
       .and output("eli does not run \"claude\"\n").to_stderr
   end
 
+  it 'names a file that is there and has no rules, and returns 1' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'notes.md'), "x\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[notes.md]).run).to eq(1) }
+          .to output('').to_stdout
+          .and output("eli does not run \"notes.md\"\n").to_stderr
+      end
+    end
+  end
+
   it 'prints no local config line to stdout' do
     Dir.mktmpdir do |dir|
       File.write(
@@ -132,10 +143,42 @@ RSpec.describe Eli::CLI do
     end
   end
 
-  it 'names a file that ruby does not run and returns 1' do
-    expect { expect(described_class.new(%w[SKILL.md]).run).to eq(1) }
-      .to output('').to_stdout
-      .and output("eli does not run \"SKILL.md\"\n").to_stderr
+  it 'says a missing SKILL.md is no file and returns 2' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[mars/SKILL.md]).run).to eq(2) }
+          .to output('').to_stdout
+          .and output("no file mars/SKILL.md\n").to_stderr
+      end
+    end
+  end
+
+  it 'checks a SKILL.md file given as the word and returns 1' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'mars'))
+      File.write(File.join(dir, 'mars', 'SKILL.md'), "x\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[mars/SKILL.md]).run).to eq(1) }
+          .to output(
+            "mars/SKILL.md:1 description missing\n" \
+            "mars/SKILL.md:1 name missing\n"
+          ).to_stdout
+      end
+    end
+  end
+
+  it 'prints nothing and returns 0 for a clean SKILL.md file' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      File.write(
+        File.join(dir, 'moon', 'SKILL.md'),
+        "---\nname: moon\ndescription: Fixture.\n---\n"
+      )
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[moon/SKILL.md]).run).to eq(0) }
+          .to output('').to_stdout
+      end
+    end
   end
 
   it 'names a word with a slash that ruby does not run' do
@@ -144,28 +187,58 @@ RSpec.describe Eli::CLI do
       .and output("eli does not run \"../global\"\n").to_stderr
   end
 
-  it 'names the first file that ruby does not run in a mix with a CLAUDE.md' do
+  it 'checks a SKILL.md and a CLAUDE.md given as two words and returns 1' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'CLAUDE.md'), "- one\n")
       File.write(File.join(dir, 'SKILL.md'), "x\n")
       Dir.chdir(dir) do
-        expect do
-          expect(described_class.new(%w[CLAUDE.md SKILL.md]).run).to eq(1)
-        end
-          .to output('').to_stdout
-          .and output("eli does not run \"SKILL.md\"\n").to_stderr
+        words = %w[CLAUDE.md SKILL.md]
+        expect { expect(described_class.new(words).run).to eq(1) }
+          .to output(
+            "SKILL.md:1 description missing\n" \
+            "SKILL.md:1 name missing\n"
+          ).to_stdout
+          .and output('').to_stderr
       end
     end
   end
 
-  it 'names a folder with a SKILL.md and returns 1' do
+  it 'checks the SKILL.md of a folder and returns 1' do
     Dir.mktmpdir do |dir|
       Dir.mkdir(File.join(dir, 'mars'))
       File.write(File.join(dir, 'mars', 'SKILL.md'), "x\n")
       Dir.chdir(dir) do
         expect { expect(described_class.new(%w[mars]).run).to eq(1) }
-          .to output('').to_stdout
-          .and output("eli does not run \"mars\"\n").to_stderr
+          .to output(
+            "mars/SKILL.md:1 description missing\n" \
+            "mars/SKILL.md:1 name missing\n"
+          ).to_stdout
+      end
+    end
+  end
+
+  it 'checks an agent given as its file name from its own folder' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'agents'))
+      File.write(
+        File.join(dir, 'agents', 'mars.md'), "---\ndescription: Fixture.\n---\n"
+      )
+      Dir.chdir(File.join(dir, 'agents')) do
+        expect { expect(described_class.new(%w[mars.md]).run).to eq(1) }
+          .to output("mars.md:1 name missing\n").to_stdout
+      end
+    end
+  end
+
+  it 'checks the agents of its own agents folder given as a dot' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'agents'))
+      File.write(
+        File.join(dir, 'agents', 'mars.md'), "---\ndescription: Fixture.\n---\n"
+      )
+      Dir.chdir(File.join(dir, 'agents')) do
+        expect { expect(described_class.new(%w[.]).run).to eq(1) }
+          .to output("mars.md:1 name missing\n").to_stdout
       end
     end
   end

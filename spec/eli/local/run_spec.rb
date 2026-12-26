@@ -101,7 +101,7 @@ RSpec.describe Eli::Local::Run do
 
       expect(run(['./fork'], dir)[1])
         .to eq(
-          "./fork/CLAUDE.local.md:2 local/keyed must be \"- <key>: <words>\"\n"
+          "fork/CLAUDE.local.md:2 local/keyed must be \"- <key>: <words>\"\n"
         )
     end
   end

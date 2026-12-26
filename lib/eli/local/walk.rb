@@ -38,7 +38,7 @@ module Eli
       end
 
       def join(dir, name)
-        "#{dir.sub(%r{/+\z}, '')}/#{name}"
+        "#{dir.sub(%r{/+\z}, '')}/#{name}".delete_prefix('./')
       end
 
       def lintable?(path)

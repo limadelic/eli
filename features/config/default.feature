@@ -1,4 +1,3 @@
-@todo
 Feature: Default
 
   Rule: with no config, a skill has 7 sections, 7 steps and a dash

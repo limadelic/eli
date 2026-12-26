@@ -1,9 +1,21 @@
 require_relative '../spec_helper'
 
 RSpec.describe Eli::Agent::Front do
-  def faults(text)
-    described_class.new(text).faults
+  def faults(text, kind = 'agent', file = 'mars/SKILL.md')
+    described_class.new(text, kind, file).faults
       .map { |fault| "#{fault.line} #{fault.text}" }
+  end
+
+  def skill(name, file)
+    faults(front("name: #{name}", 'description: Fixture.'), 'skill', file)
+  end
+
+  let(:bomb) do
+    [
+      'a: &a [x, x, x, x, x, x, x, x, x, x]',
+      'b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]',
+      'c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]'
+    ]
   end
 
   def front(*lines)
@@ -36,6 +48,16 @@ RSpec.describe Eli::Agent::Front do
   it 'reports an undefined alias as a frontmatter that does not parse' do
     expect(faults(front('name: *sol', 'description: Fixture.')))
       .to eq(['1 frontmatter does not parse'])
+  end
+
+  it 'reports a key written two times as a frontmatter that does not parse' do
+    lines = ['name: mars', 'name: mars', 'description: Fixture.']
+    expect(faults(front(*lines))).to eq(['1 frontmatter does not parse'])
+  end
+
+  it 'reports a key written two times in a nested map' do
+    lines = ['name: mars', 'description: Fixture.', 'x:', '  a: 1', '  a: 2']
+    expect(faults(front(*lines))).to eq(['1 frontmatter does not parse'])
   end
 
   it 'reports a name that is missing' do
@@ -74,6 +96,10 @@ RSpec.describe Eli::Agent::Front do
   it 'accepts a name of 256 characters' do
     expect(faults(front("name: #{'mars' * 64}", 'description: Fixture.')))
       .to eq([])
+  end
+
+  it 'accepts an agent name with a dot' do
+    expect(faults(front('name: mars.sol', 'description: Fixture.'))).to eq([])
   end
 
   it 'reports a name of 257 characters' do
@@ -159,5 +185,91 @@ RSpec.describe Eli::Agent::Front do
   it 'ignores the body after the front matter' do
     expect(faults(front('name: mars', 'description: Fixture.') + "# Mars\n"))
       .to eq([])
+  end
+
+  it 'reports a map name as not a string' do
+    expect(faults(front('name:', '  first: moon', 'description: Fixture.')))
+      .to eq(['2 name is not a string'])
+  end
+
+  it 'reports a list description as not a string' do
+    expect(faults(front('name: moon', 'description: [mars, pluto]')))
+      .to eq(['3 description is not a string'])
+  end
+
+  it 'reports an alias bomb name as not a string' do
+    expect(faults(front(*bomb, 'name: *c', 'description: Fixture.')))
+      .to eq(['5 name is not a string'])
+  end
+
+  it 'reports an alias bomb description as not a string' do
+    expect(faults(front(*bomb, 'name: moon', 'description: *c')))
+      .to eq(['6 description is not a string'])
+  end
+
+  it 'keeps the line of a quoted name key' do
+    expect(faults("---\ndescription: Fixture.\n\"name\": {}\n---\n"))
+      .to eq(['3 name is not a string'])
+  end
+
+  it 'keeps the line of a spaced description key' do
+    expect(faults(front('name: moon', 'description : [mars]')))
+      .to eq(['3 description is not a string'])
+  end
+
+  it 'counts a long description with a quoted key' do
+    expect(faults(front('name: moon', "\"description\": #{'d' * 1100}")))
+      .to eq(['3 description 1100 > 1024'])
+  end
+
+  it 'accepts windows line ends' do
+    expect(faults("---\r\nname: moon\r\ndescription: Fixture.\r\n---\r\n"))
+      .to eq([])
+  end
+
+  it 'reads a byte order mark and reports the missing description' do
+    expect(faults("\uFEFF#{front('name: sun')}"))
+      .to eq(['1 description missing'])
+  end
+
+  it 'reports a skill description of 1100 characters' do
+    text = front('name: wide', "description: #{'d' * 1100}")
+    expect(faults(text, 'skill', 'wide/SKILL.md'))
+      .to eq(['3 description 1100 > 1024'])
+  end
+
+  it 'reports a skill name of 65 characters' do
+    name = "#{'mars' * 16}s"
+    text = front("name: #{name}", 'description: Fixture.')
+    expect(faults(text, 'skill', "#{name}/SKILL.md"))
+      .to eq(['2 name 65 > 64'])
+  end
+
+  it 'reports a skill name that is not its folder name' do
+    expect(skill('pluto', 'mars/SKILL.md'))
+      .to eq(['2 name pluto is not its folder mars'])
+  end
+
+  it 'reports a skill name with a capital' do
+    expect(skill('Mars', 'Mars/SKILL.md'))
+      .to eq(['2 name Mars has a character other than a-z, 0-9 and dash'])
+  end
+
+  it 'reports a skill name with a space' do
+    expect(skill('mars sun', 'mars sun/SKILL.md'))
+      .to eq(['2 name mars sun has a character other than a-z, 0-9 and dash'])
+  end
+
+  it 'reports a skill name with a dot' do
+    expect(skill('mars.sun', 'mars.sun/SKILL.md'))
+      .to eq(['2 name mars.sun has a character other than a-z, 0-9 and dash'])
+  end
+
+  it 'reads the folder of a path with a dot segment' do
+    expect(skill('mars', './mars/SKILL.md')).to eq([])
+  end
+
+  it 'reads the folder of an absolute path' do
+    expect(skill('mars', '/home/moon/mars/SKILL.md')).to eq([])
   end
 end

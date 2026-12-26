@@ -1,4 +1,3 @@
-@todo
 Feature: Bullet
 
   Rule: a step uses the bullet of the config

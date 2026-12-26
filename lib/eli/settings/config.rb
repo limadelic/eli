@@ -50,7 +50,7 @@ module Eli
       end
 
       def data(path)
-        map = YAML.safe_load(text(path))
+        map = Yaml.load(text(path))
         return {} if map.nil?
 
         map.is_a?(Hash) ? map : invalid(path)

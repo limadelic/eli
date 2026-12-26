@@ -9,17 +9,11 @@ module Eli
       end
 
       def key
-        [Local::Order.key(file), fault.line, Local::Order.key(id)]
+        [Local::Order.key(file), fault.line, Local::Order.key(fault.text)]
       end
 
       def to_s
         "#{file}:#{fault.line} #{fault.text}"
-      end
-
-      private
-
-      def id
-        fault.text.split(' ', 2).first
       end
     end
   end
