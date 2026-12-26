@@ -26,6 +26,7 @@ RSpec.describe Eli::Disk do
       stub(File).exist?("moon/a\0b") { true }
       stub(File).readable?('moon/a.md') { true }
       stub(File).readable?("moon/a\0b") { true }
+      stub(File).directory?("moon/a\0b") { true }
     end
 
     it 'an existing path exists' do
@@ -46,6 +47,10 @@ RSpec.describe Eli::Disk do
 
     it 'a path with a NUL is not readable' do
       expect(described_class.readable?("moon/a\0b")).to eq(false)
+    end
+
+    it 'a path with a NUL is not a directory' do
+      expect(described_class.directory?("moon/a\0b")).to eq(false)
     end
 
     it 'joins parts with a NUL in them by a slash' do

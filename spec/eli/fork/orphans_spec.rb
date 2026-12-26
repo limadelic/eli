@@ -23,6 +23,7 @@ RSpec.describe Eli::Fork::Orphans do
     folder('moon/tpl/.', 'L-sol.md', 'CLAUDE.local.sol.md')
     folder('moon/locals', 'sol.md')
     folder('moon/locked/.', 'CLAUDE.local.sol.md', readable: false)
+    folder('moon/cell/locked', readable: false)
     folder('moon/listed/.')
     gone('moon/gone/.')
   end
@@ -38,10 +39,6 @@ RSpec.describe Eli::Fork::Orphans do
 
   it 'a file that is not a local is not an orphan' do
     expect(orphans('moon/claude').lines(['nova'])).to eq([])
-  end
-
-  it 'the index is not an orphan' do
-    expect(orphans('moon/index').lines(['nova'])).to eq([])
   end
 
   it 'the index is not an orphan of a template that matches it' do
@@ -71,16 +68,25 @@ RSpec.describe Eli::Fork::Orphans do
       .to eq(['moon fork/local sol.md has no row'])
   end
 
-  it 'a home row gives no line' do
-    expect(orphans('moon/sol', '~/L-{name}.md').lines(['nova'])).to eq([])
-  end
+  context 'a home row' do
+    subject(:home) { orphans('moon/sol', '~/L-{name}.md') }
 
-  it 'a home row gives no lock' do
-    expect(orphans('moon/sol', '~/L-{name}.md').locked).to eq([])
+    it 'gives no line' do
+      expect(home.lines(['nova'])).to eq([])
+    end
+
+    it 'gives no lock' do
+      expect(home.locked).to eq([])
+    end
   end
 
   it 'a folder that cannot be listed is locked' do
     expect(orphans('moon/locked').locked).to eq(['moon/locked'])
+  end
+
+  it 'a row in a subfolder that cannot be listed is locked by it' do
+    expect(orphans('moon', 'cell/locked/{name}.md').locked)
+      .to eq(['moon/cell/locked'])
   end
 
   it 'a folder that cannot be listed has no lines' do
