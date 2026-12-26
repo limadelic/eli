@@ -85,6 +85,7 @@ module Eli
   require_relative 'eli/agent/body'
   require_relative 'eli/agent/sections'
   require_relative 'eli/agent/steps'
+  require_relative 'eli/agent/table'
   require_relative 'eli/agent/chars'
   require_relative 'eli/agent/mark'
   require_relative 'eli/rulebook'

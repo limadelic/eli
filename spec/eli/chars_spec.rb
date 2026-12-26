@@ -27,4 +27,14 @@ RSpec.describe Eli::Agent::Chars do
     expect(faults("## a\nx  \ny\n\nz\\\nw\n", 2))
       .to eq([[6, 'step 3 > 2'], [9, 'step 3 > 2']])
   end
+
+  it 'counts a table by its cells, not its pipes and dashes' do
+    table = "## a\n| aa | bb |\n| - | - |\n| cc | dd |\n"
+    expect(faults(table, 11)).to eq([])
+  end
+
+  it 'counts a table by its cells joined by one space' do
+    table = "## a\n| aa | bb |\n| - | - |\n| cc | dd |\n"
+    expect(faults(table, 10)).to eq([[6, 'step 11 > 10']])
+  end
 end

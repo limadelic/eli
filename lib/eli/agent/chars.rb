@@ -14,7 +14,7 @@ module Eli
       private
 
       def size(step)
-        Local::Reader::Text.squeeze(step.plain).size
+        Local::Reader::Text.squeeze(Table.plain(step)).size
       end
 
       def fault(step)
