@@ -128,4 +128,39 @@ RSpec.describe Eli::Lint do
     expect(described_class.new('global', home).lines)
       .to eq(['~/.claude/CLAUDE.md:3 Sol bullets 2 > 1'])
   end
+
+  it 'reads the global .eli.yml whatever the cwd is' do
+    write("# Sol\n- a\n- b\n- c\n")
+    File.write(
+      File.join(File.dirname(file), '.eli.yml'),
+      "global:\n  bullets:\n    max: 2\n"
+    )
+
+    Dir.chdir(dir) do
+      expect(described_class.new('global', home).lines)
+        .to eq(['~/.claude/CLAUDE.md:4 Sol bullets 3 > 2'])
+    end
+  end
+
+  it 'gives no lines for a file with only Shortcuts and one bullet' do
+    write("# Shortcuts\n- a\n")
+
+    expect(described_class.new('global', home).lines).to eq([])
+  end
+
+  it 'gives no lines for any heading when there is no global key' do
+    write("# Mars\n# Sol\n")
+
+    expect(described_class.new('global', home).lines).to eq([])
+  end
+
+  it 'ignores the branches of the global .eli.yml' do
+    write("# Sol\n- a\n")
+    File.write(
+      File.join(File.dirname(file), '.eli.yml'),
+      "branches: [mars]\nglobal:\n  bullets:\n    max: 2\n"
+    )
+
+    expect(described_class.new('global', home).lines).to eq([])
+  end
 end

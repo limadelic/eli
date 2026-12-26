@@ -1,38 +1,31 @@
 @todo
 Feature: Merge
 
-  Background:
-    * > touch short/SKILL.md
-      """
-      ---
-      name: short
-      description: Fixture.
-      ---
-      """
+  Rule: the config of the folder wins over the config above it
 
-  Scenario: the config of the folder wins over the config above it
-    * > touch .eli.yml
-      """
-      steps: 5
-      """
-    * > touch proj/.eli.yml
-      """
-      steps: 1
-      """
-    * > touch proj/mix/SKILL.md
-      """
-      ---
-      name: mix
-      description: Fixture.
-      ---
-      ## a
+    @local:merge
+    Scenario: the nearest config sets the limit
+      * > cat .eli.yml
+        """
+        steps: 5
+        """
+      * > cat proj/.eli.yml
+        """
+        steps: 1
+        """
+      * > cat proj/mix/SKILL.md
+        """
+        ---
+        name: mix
+        description: Fixture.
+        ---
+        ## a
 
-      - one
-      - two
-      """
-    * > cd proj
-    * > eli mix
-      """
-      mix/SKILL.md:8 steps 2 > 1
-      """
-
+        - one
+        - two
+        """
+      * > cd proj
+      * > eli mix
+        """
+        mix/SKILL.md:8 steps 2 > 1
+        """

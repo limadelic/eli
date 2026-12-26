@@ -106,6 +106,27 @@ RSpec.describe Eli::Local::Run do
     end
   end
 
+  it 'prints the hits of a path in a folder as it is given' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'short'))
+      File.write(File.join(dir, 'short', 'SKILL.md'), "## Rules\n- no key\n")
+
+      expect(run(['short/SKILL.md'], dir)[1]).to eq(
+        "short/SKILL.md:2 local/keyed must be \"- <key>: <words>\"\n"
+      )
+    end
+  end
+
+  it 'prints the hits of an absolute path as absolute' do
+    Dir.mktmpdir do |dir|
+      file = File.join(dir, 'notes.md')
+      File.write(file, "## Rules\n- mars moon\n")
+
+      expect(run([file], dir)[1])
+        .to eq("#{file}:2 local/keyed must be \"- <key>: <words>\"\n")
+    end
+  end
+
   it 'raises an error for a broken .eli.yml' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, '.eli.yml'), "a: [\n")

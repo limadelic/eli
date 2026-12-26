@@ -39,4 +39,8 @@ RSpec.describe Eli::Checks::Regions do
   it 'gives no fault for bullets before the first heading' do
     expect(faults("- a\n# Mars\n- b\n", rules)).to eq([])
   end
+
+  it 'reads a region named by a number or true as text' do
+    expect(faults("# 1\n# true\n", { '1' => nil, 'true' => nil })).to eq([])
+  end
 end

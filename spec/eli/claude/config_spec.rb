@@ -28,6 +28,15 @@ RSpec.describe 'a CLAUDE.md with a config' do
     end
   end
 
+  it 'does not apply a config to a CLAUDE.md' do
+    Dir.mktmpdir do |dir|
+      config = "sections: 1\nsteps: 1\nbullet: \"*\"\n"
+      File.write(File.join(dir, '.eli.yml'), config)
+      File.write(File.join(dir, 'CLAUDE.md'), "## a\n\n- one\n- two\n\n## b\n")
+      expect(run_in(dir, ['CLAUDE.md'])).to eq([0, '', ''])
+    end
+  end
+
   it 'accepts patterns in a config and still lints' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, '.eli.yml'), "patterns: {}\n")

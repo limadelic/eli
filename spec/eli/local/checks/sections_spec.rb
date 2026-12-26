@@ -40,8 +40,25 @@ RSpec.describe Eli::Local::Scan do
     )
   end
 
+  it 'flags a locals heading used twice' do
+    text = "## Locals\n- pluto: /x/pluto.md\n\n## Locals\n- nova: /x/nova.md\n"
+
+    expect(hits(text)).to eq(
+      [[4, 'local/shape', '"## Locals" is already at line 1']]
+    )
+  end
+
   it 'leaves a title and a riley in a fork' do
     expect(fork("# mars\n## Riley\n- \"Get eli local done.\"\n")).to eq([])
+  end
+
+  it 'flags a rules heading used twice in a fork' do
+    expect(
+      fork(
+        "## Riley\n- \"Get eli local done.\"\n\n## Rules\n" \
+        "- kld: say the result first\n\n## Rules\n- mond: keep it small\n"
+      )
+    ).to eq([[7, 'local/shape', '"## Rules" is already at line 4']])
   end
 
   it 'flags each locals heading in a fork' do
@@ -94,6 +111,14 @@ RSpec.describe Eli::Local::Scan do
                '"## Locals", "## Riley", "## Todo" or "## Rules"'
         ]
       ]
+    )
+  end
+
+  it 'flags an h1 locals heading next to a h2 locals section' do
+    text = "# Locals\n- pluto: /x/pluto.md\n\n## Locals\n- nova: /x/nova.md\n"
+
+    expect(hits(text)).to eq(
+      [[1, 'local/shape', '"# Locals" is not a section, use "## Locals"']]
     )
   end
 
@@ -180,5 +205,46 @@ RSpec.describe Eli::Local::Scan do
 
   it 'leaves a core with no riley' do
     expect(hits("## Rules\n- kld: say the result first\n")).to eq([])
+  end
+
+  it 'flags an empty heading' do
+    expect(hits("## \n")).to eq(
+      [
+        [
+          1, 'local/shape', '"##" is not a section, use ' \
+               '"## Locals", "## Riley", "## Todo" or "## Rules"'
+        ]
+      ]
+    )
+  end
+
+  it 'flags a heading with markup as written' do
+    expect(hits("## *Todo*\n")).to eq(
+      [
+        [
+          1, 'local/shape', '"## *Todo*" is not a section, use ' \
+               '"## Locals", "## Riley", "## Todo" or "## Rules"'
+        ]
+      ]
+    )
+  end
+
+  it 'flags a heading with a line separator as a space' do
+    expect(hits("## To\u2028do\n")).to eq(
+      [
+        [
+          1, 'local/shape', '"## To do" is not a section, use ' \
+               '"## Locals", "## Riley", "## Todo" or "## Rules"'
+        ]
+      ]
+    )
+  end
+
+  it 'leaves a heading with spaces after it' do
+    expect(hits("## Rules   \n- kld: say it clean\n")).to eq([])
+  end
+
+  it 'leaves a heading in a fence' do
+    expect(hits("```\n## Lanes\n```\n")).to eq([])
   end
 end

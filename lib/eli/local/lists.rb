@@ -8,10 +8,12 @@ module Eli
       ].freeze
       LISTS = {
         'core' => [
-          *SHARED, Checks::Shape, Checks::Once, Checks::Row::Index, Checks::Gig
+          *SHARED, Checks::Shape, Checks::Once, Checks::Row::Index,
+          Checks::Role, Checks::Gig
         ],
         'fork' => [
-          *SHARED, Checks::Fork, Checks::Plans, Checks::Once, Checks::Gig
+          *SHARED, Checks::Fork, Checks::Plans, Checks::Once,
+          Checks::Role, Checks::Gig
         ],
         'local' => [
           *SHARED, Checks::Shape, Checks::Fork, Checks::Once,

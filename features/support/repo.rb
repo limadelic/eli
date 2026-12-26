@@ -47,6 +47,11 @@ class Repo
     self
   end
 
+  def commit(path, text)
+    File.write(File.join(@dir, path), text)
+    save('config', path)
+  end
+
   private
 
   def git(*args)

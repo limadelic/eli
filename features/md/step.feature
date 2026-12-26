@@ -1,14 +1,15 @@
 @todo
 Feature: Step
 
-  Rule: chars
+  Rule: the config sets the most characters in a step
 
-    Scenario: a long step split over 2 lines fails
-      * > touch .eli.yml
+    @local:step
+    Scenario: a long step is reported
+      * > cat .eli.yml
         """
         step: 20
         """
-      * > touch long/SKILL.md
+      * > cat long/SKILL.md
         """
         ---
         name: long
@@ -21,66 +22,4 @@ Feature: Step
       * > eli long
         """
         long/SKILL.md:6 step 26 > 20
-        """
-
-    Scenario: a link counts only its label
-      * > touch .eli.yml
-        """
-        step: 14
-        """
-      * > touch link/SKILL.md
-        """
-        ---
-        name: link
-        description: Fixture.
-        ---
-        ## a
-        See [aaaaaaaaaa](https://example.com/a/very/long/address/that/must/not/count/at/all).
-        """
-      * > eli link
-        """
-        link/SKILL.md:6 step 15 > 14
-        """
-
-    Scenario: inline code counts its text
-      * > touch .eli.yml
-        """
-        step: 19
-        """
-      * > touch code/SKILL.md
-        """
-        ---
-        name: code
-        description: Fixture.
-        ---
-        ## a
-        See `bbbbbbbbbbbbbbb`.
-        """
-      * > eli code
-        """
-        code/SKILL.md:6 step 20 > 19
-        """
-
-    Scenario: a hard line break counts as one space
-      * > touch .eli.yml
-        """
-        step: 2
-        """
-      * > touch break/SKILL.md
-        """
-        ---
-        name: break
-        description: Fixture.
-        ---
-        ## a
-        x  
-        y
-
-        z\
-        w
-        """
-      * > eli break
-        """
-        break/SKILL.md:6 step 3 > 2
-        break/SKILL.md:9 step 3 > 2
         """

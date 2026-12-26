@@ -14,4 +14,11 @@ RSpec.describe Eli::Local::Lists do
 
     expect(lists.keys).to eq(%w[fork])
   end
+
+  it 'lists the role check in core, fork and local' do
+    lists = described_class::LISTS
+      .select { |_, checks| checks.include?(Eli::Local::Checks::Role) }
+
+    expect(lists.keys).to eq(%w[core fork local])
+  end
 end

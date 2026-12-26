@@ -87,6 +87,22 @@ RSpec.describe Eli::Local::Rows do
     expect(item("- mars\n\t- moon\n").size).to eq(9)
   end
 
+  it 'gives no fence for a backtick in its info' do
+    expect(rows("```a`b\n- moon\n")).to eq([[2, '- moon']])
+  end
+
+  it 'gives the rows after a fence in a list item' do
+    expect(rows("## Rules\n- item\n\n  ```\n- one\n  ```\n- five\n")).to eq(
+      [[1, '## Rules'], [2, '- item'], [5, '- one'], [7, '- five']]
+    )
+  end
+
+  it 'gives a row with one space of indent' do
+    expect(rows("## Rules\n- moon: main lane\n - moon: again\n")).to eq(
+      [[1, '## Rules'], [2, '- moon: main lane'], [3, '- moon: again']]
+    )
+  end
+
   it 'gives a sibling item its own row' do
     expect(rows("1. mars\n2. moon\n")).to eq([[1, '1. mars'], [2, '2. moon']])
   end

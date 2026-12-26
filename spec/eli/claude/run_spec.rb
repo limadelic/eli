@@ -12,6 +12,15 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'reads a CLAUDE.md from its own folder' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "* one\n")
+      expect(run_in(File.join(dir, 'moon'), ['CLAUDE.md']))
+        .to eq([1, "CLAUDE.md:1 bullet * > -\n", ''])
+    end
+  end
+
   it 'returns 0 for a clean CLAUDE.md' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'CLAUDE.md'), "- one\n")

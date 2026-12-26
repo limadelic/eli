@@ -1,0 +1,4 @@
+global:
+  regions:
+    Moon:
+      bullets: { max: 2 }

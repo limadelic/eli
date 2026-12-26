@@ -51,4 +51,9 @@ RSpec.describe Eli::Checks::Bullets do
   it 'counts the chars of the text without the mark' do
     expect(faults("# Mars\n- #{'a' * 255}\n", { 'chars' => 255 })).to eq([])
   end
+
+  it 'gives no fault for bullets with the mark within the chars' do
+    text = "# Mars\n- a\n- #{'a' * 255}\n"
+    expect(faults(text, { 'mark' => '-', 'chars' => 255 })).to eq([])
+  end
 end

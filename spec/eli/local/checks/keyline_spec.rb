@@ -57,6 +57,30 @@ RSpec.describe Eli::Local::Scan do
     )
   end
 
+  it 'leaves a solo gig line in gig mode' do
+    text = "## Rules\n- gig: solo\n- moon: main lane\n"
+
+    expect(hits(text, mode: 'gig')).to eq([])
+  end
+
+  it 'runs the normal rules in gig mode' do
+    expect(hits("# Locals\n\n- main lane here\n", mode: 'gig')).to eq(
+      [
+        [1, 'local/gig', 'needs a gig line'],
+        [1, 'local/shape', '"# Locals" is not a section, use "## Locals"'],
+        [3, 'local/keyed', 'must be "- <key>: <words>"']
+      ]
+    )
+  end
+
+  it 'leaves a fork with no gig line' do
+    expect(fork("## Riley\n- moon: main lane\n")).to eq([])
+  end
+
+  it 'leaves a fork with no gig line in gig mode' do
+    expect(fork("## Riley\n- moon: main lane\n", mode: 'gig')).to eq([])
+  end
+
   it 'flags a locals row that is not a path' do
     expect(hits("## Locals\n- mars: moon\n")).to eq(
       [[2, 'local/index', 'row is not a path']]
