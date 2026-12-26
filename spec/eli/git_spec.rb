@@ -93,12 +93,15 @@ RSpec.describe Eli::Git do
   end
 
   it 'raises the git reason when git refuses the repo' do
-    keys = %w[GIT_TEST_ASSUME_DIFFERENT_OWNER GIT_CONFIG_GLOBAL]
+    keys = %w[
+      GIT_TEST_ASSUME_DIFFERENT_OWNER GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM
+    ]
     kept = keys.to_h { |key| [key, ENV.fetch(key, nil)] }
     Dir.mktmpdir do |dir|
       git_in(dir, 'init', '-q')
       ENV['GIT_TEST_ASSUME_DIFFERENT_OWNER'] = '1'
       ENV['GIT_CONFIG_GLOBAL'] = File::NULL
+      ENV['GIT_CONFIG_SYSTEM'] = File::NULL
 
       expect { described_class.new(dir).repo? }
         .to raise_error(Eli::Error, /\Agit: detected dubious ownership/)
