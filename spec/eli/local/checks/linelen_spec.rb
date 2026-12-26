@@ -60,4 +60,10 @@ RSpec.describe Eli::Local::Checks::Row::Linelen do
           'A row in Plans or Cards or Rules has 200 characters or fewer.'
       )
   end
+
+  let(:nested) { "## Rules\n- kld: main lane\n  - sol: #{'x' * 300}\n" }
+
+  it 'leaves a nested row out of the rules' do
+    expect(hits(nested)).to eq([])
+  end
 end

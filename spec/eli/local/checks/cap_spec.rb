@@ -37,6 +37,11 @@ RSpec.describe Eli::Local::Checks::Cap do
     expect(hits("#{rows('## Todo', 10)}* mars: moon\n")).to eq([])
   end
 
+  it 'flags the eleventh keyed todo' do
+    expect(hits(rows('## Todo', 11)))
+      .to eq([[12, 'local/cap', 'over 10 todos']])
+  end
+
   it 'counts a bare dash row in the todos' do
     expect(hits("#{rows('## Todo', 10)}-\n"))
       .to eq([[12, 'local/cap', 'over 10 todos']])

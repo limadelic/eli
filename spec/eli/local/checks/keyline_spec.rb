@@ -96,6 +96,22 @@ RSpec.describe Eli::Local::Scan do
     expect(hits(text, mode: 'gig')).to eq([gig(1), shape, keyed])
   end
 
+  context 'with a locals heading in role mode' do
+    let(:text) { "# Locals\n\n- main lane here\n" }
+    let(:role) { 'needs a role line, add "- role: <words>" to "## Rules"' }
+    let(:expected) do
+      [
+        row(1, 'local/role', role),
+        row(1, 'local/shape', '"# Locals" is not a section, use "## Locals"'),
+        row(3, 'local/keyed', 'must be "- <key>: <words>"')
+      ]
+    end
+
+    it 'runs the normal rules in role mode' do
+      expect(hits(text, mode: 'role')).to eq(expected)
+    end
+  end
+
   it 'leaves a fork with no gig line' do
     expect(fork("## Riley\n- moon: main lane\n")).to eq([])
   end

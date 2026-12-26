@@ -207,8 +207,9 @@ RSpec.describe Eli::Local::Checks::Plans do
     expect(hits(text)).to eq([])
   end
 
+  let(:todo) { "## Riley\n## Todo\n\nship [cut] now\n" }
+
   it 'gives a text block under todo in a fork no plan finding' do
-    expect(hits("## Riley\n## Todo\n\nship [cut] now\n"))
-      .to eq(['must be "- <key>: <words>"'])
+    expect(hits(todo)).to eq(['must be "- <key>: <words>"'])
   end
 end

@@ -16,6 +16,11 @@ RSpec.describe Eli::Local::Checks::Nohuman do
       .to eq([[3, 'local/nohuman', 'names the human, cut the name']])
   end
 
+  it 'flags the human in lowercase at its line, id and text' do
+    expect(hits("## Rules\n- mars: the human\n"))
+      .to eq([[2, 'local/nohuman', 'names the human, cut the name']])
+  end
+
   it 'leaves the name in the key of a ruling with a date in its key' do
     expect(hits("## Rules\n\n- Dec 21 2025, the human: keep it\n")).to eq([])
   end

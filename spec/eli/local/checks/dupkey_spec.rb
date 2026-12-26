@@ -38,8 +38,10 @@ RSpec.describe Eli::Local::Checks::Row::Dupkey do
       .to eq([[3, 'local/dupkey', 'repeats key moon, keep one']])
   end
 
+  let(:locals) { "## Locals\n- foo: /moon/foo.md\n- foo: /moon/bar.md\n" }
+  let(:repeat) { [[3, 'local/dupkey', 'repeats key foo, keep one']] }
+
   it 'flags a repeated key under locals' do
-    expect(hits("## Locals\n- foo: /moon/foo.md\n- foo: /moon/bar.md\n"))
-      .to eq([[3, 'local/dupkey', 'repeats key foo, keep one']])
+    expect(hits(locals)).to eq(repeat)
   end
 end
