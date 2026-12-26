@@ -27,7 +27,7 @@ module Eli
         value.is_a?(Hash) ? value.select { |_, entry| entry.is_a?(Hash) } : {}
       end
 
-      def pattern_faults
+      def bad_patterns
         Patterns.faults(map['patterns'])
       end
 

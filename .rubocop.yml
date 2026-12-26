@@ -2,6 +2,7 @@ require:
   - ./cops/one_class_per_file.rb
   - ./cops/step_list.rb
   - ./cops/files_per_folder.rb
+  - ./cops/method_name.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -38,6 +39,12 @@ Eli/StepList:
   Steps:
     - keyword: When
       pattern: '^> (.+)$'
+
+Eli/MethodName:
+  Enabled: true
+  Include:
+    - lib/**/*.rb
+  Allowed: []
 
 Eli/FilesPerFolder:
   Enabled: true

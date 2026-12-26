@@ -57,7 +57,7 @@ module Eli
 
       def faulty
         ok.flat_map do |layer|
-          layer.pattern_faults.map { |why| "#{layer.rel} #{why}" }
+          layer.bad_patterns.map { |why| "#{layer.rel} #{why}" }
         end
       end
 
