@@ -7,8 +7,8 @@ module Eli
 
       def initialize(cwd, home = Dir.home)
         @cwd = Pathname.new(cwd).expand_path
-        @layers = sources(Pathname.new(home))
-          .map { |path| Layer.new(path, @cwd) }
+        @home = Pathname.new(home)
+        @layers = sources(@home).map { |path| Layer.new(path, @cwd, @home) }
       end
 
       def notes
@@ -51,7 +51,7 @@ module Eli
       end
 
       def broken
-        @layers.reject(&:ok?).map(&:note)
+        @layers.reject(&:ok?).flat_map(&:notes)
       end
 
       def invalid

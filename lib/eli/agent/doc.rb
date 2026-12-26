@@ -7,7 +7,8 @@ module Eli
       OPTIONS = { aliases: true, permitted_classes: [Date, Time] }.freeze
 
       def initialize(body)
-        @pairs = pairs(body)
+        @tree = Psych.parse(body)
+        @pairs = pairs(@tree)
         @data = data(body)
       rescue Psych::Exception
         @broken = true
@@ -15,6 +16,16 @@ module Eli
 
       def broken?
         @broken == true
+      end
+
+      def tagged?
+        tags.any?
+      end
+
+      def tags
+        Yaml.tagged(@tree).map do |node|
+          [node.start_line + 2, Yaml.written(node.tag)]
+        end
       end
 
       def nested?(id)
@@ -42,8 +53,7 @@ module Eli
         item.is_a?(Hash) || item.is_a?(Array)
       end
 
-      def pairs(body)
-        doc = Psych.parse(body)
+      def pairs(doc)
         return [] unless doc && doc.root.is_a?(Psych::Nodes::Mapping)
 
         @anchors = anchors(doc.root)
@@ -61,6 +71,8 @@ module Eli
       end
 
       def data(body)
+        return {} if tagged?
+
         found = Yaml.load(body, **OPTIONS)
         found.is_a?(Hash) ? found : {}
       end

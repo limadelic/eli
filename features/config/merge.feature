@@ -1,6 +1,6 @@
 Feature: Merge
 
-  Rule: the config of the folder merges with the config above it, and its keys win
+  Rule: the config of the folder where eli runs merges with the config above it, and its keys win
 
     @local:merge
     Scenario: the nearest steps and the bullet from above both count
@@ -27,7 +27,7 @@ Feature: Merge
       * > cd proj
       * > eli mix
         """
-        mix/SKILL.md:7 bullet - > *
-        mix/SKILL.md:8 bullet - > *
+        mix/SKILL.md:7 bullet - must be *
+        mix/SKILL.md:8 bullet - must be *
         mix/SKILL.md:8 steps 2 > 1
         """

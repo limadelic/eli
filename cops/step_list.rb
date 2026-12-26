@@ -21,10 +21,10 @@ module RuboCop
         private
 
         def step?(node)
-          KEYWORDS.include?(node.method_name) && dsl_or_self?(node.receiver)
+          KEYWORDS.include?(node.method_name) && dsl_self?(node.receiver)
         end
 
-        def dsl_or_self?(receiver)
+        def dsl_self?(receiver)
           receiver.nil? || receiver.source == DSL
         end
 

@@ -6,10 +6,6 @@ module Eli
         @template = template
       end
 
-      def lines
-        hits.map(&:to_s)
-      end
-
       def hits
         return [] unless File.readable?(@file)
 
@@ -40,7 +36,7 @@ module Eli
 
       def bullets
         scan.items.reject { |item| item.mark == want }.map do |item|
-          Fault.new(item.line, nil, "bullet #{item.mark} > #{want}")
+          Fault.new(item.line, nil, "bullet #{item.mark} must be #{want}")
         end
       end
 

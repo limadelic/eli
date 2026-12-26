@@ -32,9 +32,8 @@ RSpec.describe Eli::Pattern::Word do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do
         put('mars/.claude/agents/mars.md', FRONT)
-        expect(described_class.new('idol', ['mars']).lines).to eq(
-          ['mars idol/claude has no file CLAUDE.md']
-        )
+        expect(described_class.new('idol', ['mars']).lines)
+          .to eq(['mars idol/claude has no file CLAUDE.md'])
       end
     end
   end
@@ -43,9 +42,8 @@ RSpec.describe Eli::Pattern::Word do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do
         put('mars/CLAUDE.md')
-        expect(described_class.new('idol', ['mars']).lines).to eq(
-          ['mars idol/agent has no file .claude/agents/mars.md']
-        )
+        expect(described_class.new('idol', ['mars']).lines)
+          .to eq(['mars idol/agent has no file .claude/agents/mars.md'])
       end
     end
   end
@@ -64,13 +62,14 @@ RSpec.describe Eli::Pattern::Word do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do
         put('moon/CLAUDE.md', "* moon\n")
-        expect(described_class.new('solo', ['moon']).lines).to eq(
-          [
-            'moon solo/skill has no file .claude/skills/moon/SKILL.md',
-            'moon solo/agent has no file .claude/agents/moon.md',
-            'moon/CLAUDE.md:1 bullet * > -'
-          ]
-        )
+        expect(described_class.new('solo', ['moon']).lines)
+          .to eq(
+            [
+              'moon solo/skill has no file .claude/skills/moon/SKILL.md',
+              'moon solo/agent has no file .claude/agents/moon.md',
+              'moon/CLAUDE.md:1 bullet * must be -'
+            ]
+          )
       end
     end
   end
@@ -80,10 +79,14 @@ RSpec.describe Eli::Pattern::Word do
       Dir.chdir(dir) do
         put('moon/CLAUDE.md', "* moon\n")
         put('mars/CLAUDE.md', "* mars\n")
-        expect(described_class.new('solo', %w[moon mars]).lines).to eq(
-          missing('moon')[1..] + missing('mars')[1..] +
-            ['mars/CLAUDE.md:1 bullet * > -', 'moon/CLAUDE.md:1 bullet * > -']
-        )
+        expect(described_class.new('solo', %w[moon mars]).lines)
+          .to eq(
+            missing('moon')[1..] + missing('mars')[1..] +
+              [
+                'mars/CLAUDE.md:1 bullet * must be -',
+                'moon/CLAUDE.md:1 bullet * must be -'
+              ]
+          )
       end
     end
   end
@@ -93,7 +96,7 @@ RSpec.describe Eli::Pattern::Word do
       Dir.chdir(dir) do
         put('moon/CLAUDE.md', "* moon\n")
         expect(described_class.new('solo', ['./moon']).lines)
-          .to include('./moon/CLAUDE.md:1 bullet * > -')
+          .to include('./moon/CLAUDE.md:1 bullet * must be -')
       end
     end
   end
@@ -122,7 +125,7 @@ RSpec.describe Eli::Pattern::Word do
     put(File.join(home, '.claude', 'skills', '.eli.yml'), text)
   end
 
-  def project_config(proj, text)
+  def proj_config(proj, text)
     put(File.join(proj, '.eli.yml'), text)
   end
 
@@ -136,18 +139,17 @@ RSpec.describe Eli::Pattern::Word do
   it 'works a home pattern next to a project pattern' do
     with_dirs do |home, proj|
       home_config(home, DUO_HOME)
-      project_config(proj, "patterns:\n  trio:\n    claude: CLAUDE.md\n")
+      proj_config(proj, "patterns:\n  trio:\n    claude: CLAUDE.md\n")
       put('moon/CLAUDE.md')
-      expect(described_class.new('duo', ['moon'], proj, home).lines).to eq(
-        ['moon duo/skill has no file .claude/skills/moon/SKILL.md']
-      )
+      expect(described_class.new('duo', ['moon'], proj, home).lines)
+        .to eq(['moon duo/skill has no file .claude/skills/moon/SKILL.md'])
     end
   end
 
   it 'the nearest pattern wins over the one above it' do
     with_dirs do |home, proj|
       home_config(home, DUO_HOME)
-      project_config(proj, "patterns:\n  duo:\n    claude: NOTES.md\n")
+      proj_config(proj, "patterns:\n  duo:\n    claude: NOTES.md\n")
       put('moon/CLAUDE.md')
       expect(described_class.new('duo', ['moon'], proj, home).lines)
         .to include('moon duo/claude has no file NOTES.md')
@@ -157,25 +159,23 @@ RSpec.describe Eli::Pattern::Word do
   it 'the nearest pattern hides the home one' do
     with_dirs do |home, proj|
       home_config(home, DUO_HOME)
-      project_config(proj, "patterns:\n  duo:\n    claude: NOTES.md\n")
-      expect(described_class.new('duo', ['moon'], proj, home).lines).to eq(
-        ['moon duo/claude has no file NOTES.md']
-      )
+      proj_config(proj, "patterns:\n  duo:\n    claude: NOTES.md\n")
+      expect(described_class.new('duo', ['moon'], proj, home).lines)
+        .to eq(['moon duo/claude has no file NOTES.md'])
     end
   end
 
   it 'a config idol gives another path for the agent' do
     with_dirs do |home, proj|
-      project_config(proj, <<~YAML)
+      proj_config(proj, <<~YAML)
         patterns:
           idol:
             claude: CLAUDE.md
             agent: ~/agents/{name}.md
       YAML
       put('kent/CLAUDE.md')
-      expect(described_class.new('idol', ['kent'], proj, home).lines).to eq(
-        ['kent idol/agent has no file ~/agents/kent.md']
-      )
+      expect(described_class.new('idol', ['kent'], proj, home).lines)
+        .to eq(['kent idol/agent has no file ~/agents/kent.md'])
     end
   end
 
@@ -190,15 +190,18 @@ RSpec.describe Eli::Pattern::Word do
       agent = File.join(home, 'dude', 'silos', 'kent', '.claude', 'agents')
       put(File.join(agent, 'kent.md'), "---\nname: kent\n---\n")
       put('kent/CLAUDE.md')
-      expect(described_class.new('idol', ['kent'], proj, home).lines).to eq(
-        ['~/dude/silos/kent/.claude/agents/kent.md:1 description missing']
-      )
+      expect(described_class.new('idol', ['kent'], proj, home).lines)
+        .to eq(
+          [
+            '~/dude/silos/kent/.claude/agents/kent.md:1 description missing'
+          ]
+        )
     end
   end
 
   it 'a home that does not exist has no home files' do
     with_dirs do |home, proj|
-      project_config(proj, <<~YAML)
+      proj_config(proj, <<~YAML)
         patterns:
           idol:
             claude: CLAUDE.md
@@ -214,7 +217,7 @@ RSpec.describe Eli::Pattern::Word do
   it 'an empty home has no home files' do
     with_dirs do |home, proj|
       FileUtils.mkdir_p(home)
-      project_config(proj, <<~YAML)
+      proj_config(proj, <<~YAML)
         patterns:
           idol:
             claude: CLAUDE.md
@@ -244,9 +247,8 @@ RSpec.describe Eli::Pattern::Word do
         ## Rules
         - nova: shipped 2026-12-08
       MD
-      expect(fork_lines(home, proj)).to eq(
-        ['moon/CLAUDE.local.nova.md:5 local/nodate has a date']
-      )
+      expect(fork_lines(home, proj))
+        .to eq(['moon/CLAUDE.local.nova.md:5 local/nodate has a date'])
     end
   end
 
@@ -260,18 +262,19 @@ RSpec.describe Eli::Pattern::Word do
         ## Riley
         - "Fixture."
       MD
-      expect(fork_lines(home, proj)).to eq(
-        [
-          'moon/CLAUDE.local.nova.md:4 local/shape "## Riley" must be ' \
-          'the first section of a fork'
-        ]
-      )
+      expect(fork_lines(home, proj))
+        .to eq(
+          [
+            'moon/CLAUDE.local.nova.md:4 local/shape "## Riley" must be ' \
+            'the first section of a fork'
+          ]
+        )
     end
   end
 
   it 'a config fork local is linted by the fork rules' do
     with_dirs do |home, proj|
-      project_config(proj, <<~YAML)
+      proj_config(proj, <<~YAML)
         patterns:
           fork:
             local: "L-{name}.md"
@@ -283,48 +286,51 @@ RSpec.describe Eli::Pattern::Word do
         ## Locals
         - nova: #{proj}/moon/L-nova.md
       MD
-      expect(fork_lines(home, proj)).to eq(
-        [
-          'moon/L-nova.md:1 local/shape a fork has no "## Riley"',
-          'moon/L-nova.md:3 local/shape "## Locals" is not for a fork, ' \
-          'use "## Riley", "## Todo" or "## Rules"'
-        ]
-      )
+      expect(fork_lines(home, proj))
+        .to eq(
+          [
+            'moon/L-nova.md:1 local/shape a fork has no "## Riley"',
+            'moon/L-nova.md:3 local/shape "## Locals" is not for a fork, ' \
+            'use "## Riley", "## Todo" or "## Rules"'
+          ]
+        )
     end
   end
 
   it 'a fork slot file is a fork whatever its name' do
     with_dirs do |home, proj|
-      project_config(proj, <<~YAML)
+      proj_config(proj, <<~YAML)
         patterns:
           fork:
             local: "{name}.md"
       YAML
       fork_index(proj, 'nova.md')
       put('moon/nova.md', "## Rules\n- nova: Fixture.\n")
-      expect(fork_lines(home, proj)).to eq(
-        ['moon/nova.md:1 local/shape a fork has no "## Riley"']
-      )
+      expect(fork_lines(home, proj))
+        .to eq(['moon/nova.md:1 local/shape a fork has no "## Riley"'])
     end
   end
 
   it 'a name like a fork is a fork in a local slot of another word' do
     with_dirs do |home, proj|
-      project_config(proj, <<~YAML)
+      proj_config(proj, <<~YAML)
         patterns:
           duo:
             local: "CLAUDE.local.{name}.md"
       YAML
       put('moon/CLAUDE.local.moon.md', "# moon\n\n## Rules\n- moon: Fixture.\n")
-      expect(fork_lines(home, proj, 'duo')).to eq(
-        ['moon/CLAUDE.local.moon.md:1 local/shape a fork has no "## Riley"']
-      )
+      expect(fork_lines(home, proj, 'duo'))
+        .to eq(
+          [
+            'moon/CLAUDE.local.moon.md:1 local/shape a fork has no "## Riley"'
+          ]
+        )
     end
   end
 
   it 'a name like a core is a core in a local slot of another word' do
     with_dirs do |home, proj|
-      project_config(proj, <<~YAML)
+      proj_config(proj, <<~YAML)
         patterns:
           duo:
             local: "L-{name}.md"

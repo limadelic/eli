@@ -4,7 +4,8 @@ module RuboCop
       class MethodName < RuboCop::Cop::Base
         WORDS = 'Method %s has %d words; the limit is 2.'.freeze
         LONG = 'Method %s is %d characters; two words get 12.'.freeze
-        ACCESSORS = %i[attr_reader attr_accessor].freeze
+        ACCESSORS = %i[attr_reader attr_writer attr_accessor].freeze
+        NAMERS = %i[define_method let let! subject].freeze
 
         def on_def(node)
           check(node, node.method_name)
@@ -51,7 +52,7 @@ module RuboCop
         def named_args(node)
           case node.method_name
           when *ACCESSORS then node.arguments.select(&:sym_type?)
-          when :define_method then literal(node.first_argument)
+          when *NAMERS then literal(node.first_argument)
           else []
           end
         end

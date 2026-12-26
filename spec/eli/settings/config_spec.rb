@@ -1,4 +1,5 @@
 require 'fileutils'
+require 'timeout'
 require 'tmpdir'
 
 RSpec.describe Eli::Settings::Config do
@@ -68,7 +69,9 @@ RSpec.describe Eli::Settings::Config do
     FileUtils.mkdir_p(tree('proj'))
 
     expect { described_class.new(tree('proj'), home).branches }
-      .to raise_error(Eli::Error, '../.eli.yml branches: invalid value [5]')
+      .to raise_error(
+        Eli::Error, "#{tree('.eli.yml')} branches: invalid value [5]"
+      )
   end
 
   it 'raises for a file that is not valid yaml' do
@@ -113,6 +116,15 @@ RSpec.describe Eli::Settings::Config do
 
     expect { described_class.new(tree, home).branches }
       .to raise_error(Eli::Error, '.eli.yml cannot be read')
+  end
+
+  it 'skips a named pipe named like the file' do
+    File.mkfifo(tree('.eli.yml'))
+
+    Timeout.timeout(2) do
+      expect(described_class.new(tree, home).section('global')).to eq({})
+      expect(described_class.new(tree, home).branches).to eq([])
+    end
   end
 
   it 'skips a folder named like the file' do

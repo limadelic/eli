@@ -8,7 +8,7 @@ module Eli
 
         def hits(rows)
           found = lines(rows, 'role')
-          found.map { |row| hit(row, 'only an idol or core has a role') }
+          found.map { |row| hit(row, 'a role line needs eli local role') }
         end
       end
     end

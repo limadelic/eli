@@ -3,6 +3,7 @@ require:
   - ./cops/step_list.rb
   - ./cops/files_per_folder.rb
   - ./cops/method_name.rb
+  - ./cops/expect_to.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -44,7 +45,21 @@ Eli/MethodName:
   Enabled: true
   Include:
     - lib/**/*.rb
-  Allowed: []
+    - spec/**/*.rb
+    - cops/**/*.rb
+    - features/**/*.rb
+    - bin/**/*
+    - Rakefile
+  Allowed:
+    - on_new_investigation
+    - external_dependency_checksum
+
+Eli/ExpectTo:
+  Enabled: true
+  Severity: error
+  Include:
+    - spec/**/*.rb
+  Max: 80
 
 Eli/FilesPerFolder:
   Enabled: true
@@ -55,6 +70,7 @@ Eli/FilesPerFolder:
     - lib
     - spec
     - features
+    - cops
   Files:
     - "*.rb"
     - "*.feature"

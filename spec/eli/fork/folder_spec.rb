@@ -64,18 +64,16 @@ RSpec.describe Eli::Fork::Folder do
       locals(folder, row('nova', 'CLAUDE.local.nova.md'))
       write(folder, 'CLAUDE.local.nova.md')
       want = "#{folder}/CLAUDE.local.nova.md"
-      expect(lines_of(folder)).to eq(
-        [says(folder, "nova is CLAUDE.local.nova.md, not #{want}")]
-      )
+      expect(lines_of(folder))
+        .to eq([says(folder, "nova is CLAUDE.local.nova.md, not #{want}")])
     end
   end
 
   it 'a fork name with a null byte has no file' do
     in_folder do |folder|
       locals(folder, row("a\0b", "#{folder}/CLAUDE.local.a\0b.md"))
-      expect(lines_of(folder)).to eq(
-        [says(folder, "has no file CLAUDE.local.a\0b.md")]
-      )
+      expect(lines_of(folder))
+        .to eq([says(folder, "has no file CLAUDE.local.a\0b.md")])
     end
   end
 
@@ -90,9 +88,8 @@ RSpec.describe Eli::Fork::Folder do
     in_folder do |folder|
       line = row('nova', "#{folder}/CLAUDE.local.nova.md")
       locals(folder, line, line)
-      expect(lines_of(folder)).to eq(
-        [says(folder, 'has no file CLAUDE.local.nova.md')]
-      )
+      expect(lines_of(folder))
+        .to eq([says(folder, 'has no file CLAUDE.local.nova.md')])
     end
   end
 
@@ -133,9 +130,8 @@ RSpec.describe Eli::Fork::Folder do
     in_folder do |folder|
       write(folder, 'CLAUDE.local.md', "## Rules\n- moon: Fixture.\n")
       write(folder, 'CLAUDE.local.sol.md')
-      expect(lines_of(folder)).to eq(
-        [says(folder, 'CLAUDE.local.sol.md has no row')]
-      )
+      expect(lines_of(folder))
+        .to eq([says(folder, 'CLAUDE.local.sol.md has no row')])
     end
   end
 
@@ -158,18 +154,16 @@ RSpec.describe Eli::Fork::Folder do
       locals(folder, row('nova', '/moon/nova.md'))
       write(folder, 'CLAUDE.local.nova.md')
       want = "#{folder}/CLAUDE.local.nova.md"
-      expect(lines_of(folder)).to eq(
-        [says(folder, "nova is /moon/nova.md, not #{want}")]
-      )
+      expect(lines_of(folder))
+        .to eq([says(folder, "nova is /moon/nova.md, not #{want}")])
     end
   end
 
   it 'a fork row with no file is reported' do
     in_folder do |folder|
       locals(folder, row('nova', "#{folder}/CLAUDE.local.nova.md"))
-      expect(lines_of(folder)).to eq(
-        [says(folder, 'has no file CLAUDE.local.nova.md')]
-      )
+      expect(lines_of(folder))
+        .to eq([says(folder, 'has no file CLAUDE.local.nova.md')])
     end
   end
 
@@ -177,9 +171,8 @@ RSpec.describe Eli::Fork::Folder do
     in_folder do |folder|
       locals(folder, row('nova', "#{folder}/L-nova.md"))
       rows = [[:local, 'L-{name}.md']]
-      expect(lines_of(folder, rows: rows)).to eq(
-        [says(folder, 'has no file L-nova.md')]
-      )
+      expect(lines_of(folder, rows: rows))
+        .to eq([says(folder, 'has no file L-nova.md')])
     end
   end
 
@@ -200,9 +193,8 @@ RSpec.describe Eli::Fork::Folder do
         write(home, 'L-nova.md')
         locals(folder, row('nova', '/moon/nova.md'))
         rows = [[:local, '~/L-{name}.md']]
-        expect(lines_of(folder, rows: rows, home: home)).to eq(
-          [says(folder, "nova is /moon/nova.md, not #{home}/L-nova.md")]
-        )
+        expect(lines_of(folder, rows: rows, home: home))
+          .to eq([says(folder, "nova is /moon/nova.md, not #{home}/L-nova.md")])
       end
     end
   end
@@ -213,9 +205,8 @@ RSpec.describe Eli::Fork::Folder do
         write(home, 'L-nova.md')
         locals(folder, row('nova', '~/L-nova.md'))
         rows = [[:local, '~/L-{name}.md']]
-        expect(lines_of(folder, rows: rows, home: home)).to eq(
-          [says(folder, "nova is ~/L-nova.md, not #{home}/L-nova.md")]
-        )
+        expect(lines_of(folder, rows: rows, home: home))
+          .to eq([says(folder, "nova is ~/L-nova.md, not #{home}/L-nova.md")])
       end
     end
   end
@@ -245,9 +236,8 @@ RSpec.describe Eli::Fork::Folder do
       write(folder, 'L-nova.md')
       write(folder, 'L-sol.md')
       rows = [[:local, 'L-{name}.md']]
-      expect(lines_of(folder, rows: rows)).to eq(
-        [says(folder, 'L-sol.md has no row')]
-      )
+      expect(lines_of(folder, rows: rows))
+        .to eq([says(folder, 'L-sol.md has no row')])
     end
   end
 

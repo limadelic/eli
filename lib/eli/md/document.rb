@@ -9,10 +9,9 @@ module Eli
 
       attr_reader :folder
 
-      def initialize(text, folder = nil, front: true)
+      def initialize(text, folder = nil)
         @rows = text.gsub("\r\n", "\n").tr("\r", "\n").lines
         @folder = folder
-        @front = front
       end
 
       def size
@@ -28,7 +27,7 @@ module Eli
       end
 
       def visible
-        Visible.new(@rows, front: @front).rows
+        Visible.new(@rows).rows
       end
 
       private

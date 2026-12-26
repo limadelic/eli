@@ -1,3 +1,4 @@
+require 'fileutils'
 require 'tmpdir'
 
 RSpec.describe Eli::Local::Walk do
@@ -48,6 +49,69 @@ RSpec.describe Eli::Local::Walk do
 
       expect(described_class.new.targets([dir]))
         .to eq([File.join(dir, 'CLAUDE.local.md')])
+    end
+  end
+
+  it 'walks a node_modules folder named as an argument' do
+    Dir.mktmpdir do |dir|
+      FileUtils.mkdir_p(File.join(dir, 'node_modules'))
+      File.write(File.join(dir, 'node_modules', 'CLAUDE.md'), '')
+
+      expect(described_class.new.targets([File.join(dir, 'node_modules')]))
+        .to eq([File.join(dir, 'node_modules', 'CLAUDE.md')])
+    end
+  end
+
+  it 'walks a folder under node_modules named as an argument' do
+    Dir.mktmpdir do |dir|
+      FileUtils.mkdir_p(File.join(dir, 'node_modules', 'x'))
+      File.write(File.join(dir, 'node_modules', 'x', 'CLAUDE.md'), '')
+
+      expect(described_class.new.targets([File.join(dir, 'node_modules', 'x')]))
+        .to eq([File.join(dir, 'node_modules', 'x', 'CLAUDE.md')])
+    end
+  end
+
+  it 'skips a nested node_modules folder in a walk' do
+    Dir.mktmpdir do |dir|
+      FileUtils.mkdir_p(File.join(dir, 'a', 'node_modules'))
+      File.write(File.join(dir, 'a', 'node_modules', 'CLAUDE.md'), '')
+      File.write(File.join(dir, 'CLAUDE.local.md'), '')
+
+      expect(described_class.new.targets([dir]))
+        .to eq([File.join(dir, 'CLAUDE.local.md')])
+    end
+  end
+
+  it 'skips a nested .trash folder in a walk' do
+    Dir.mktmpdir do |dir|
+      FileUtils.mkdir_p(File.join(dir, '.trash'))
+      File.write(File.join(dir, '.trash', 'CLAUDE.md'), '')
+      File.write(File.join(dir, 'CLAUDE.md'), '')
+
+      expect(described_class.new.targets([dir]))
+        .to eq([File.join(dir, 'CLAUDE.md')])
+    end
+  end
+
+  it 'walks a .claude folder in a walk' do
+    Dir.mktmpdir do |dir|
+      FileUtils.mkdir_p(File.join(dir, '.claude'))
+      File.write(File.join(dir, '.claude', 'CLAUDE.md'), '')
+
+      expect(described_class.new.targets([dir]))
+        .to eq([File.join(dir, '.claude', 'CLAUDE.md')])
+    end
+  end
+
+  it 'skips a symlink named node_modules in a walk' do
+    Dir.mktmpdir do |dir|
+      Dir.mktmpdir do |other|
+        File.write(File.join(other, 'CLAUDE.md'), '')
+        File.symlink(other, File.join(dir, 'node_modules'))
+
+        expect(described_class.new.targets([dir])).to eq([])
+      end
     end
   end
 end

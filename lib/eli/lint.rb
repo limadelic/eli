@@ -1,13 +1,15 @@
 module Eli
   class Lint
-    def initialize(name, home = Dir.home)
+    def initialize(name, home = Dir.home, cwd = Dir.pwd)
       @name = name
       @home = Utf8.of(home)
-      @template = Template.new(name, Checks, section)
+      @cwd = cwd
+      @template = Template.new(name, Checks, section, label)
     end
 
     def lines
       raise Error, "no #{@template.file}" unless File.file?(path)
+      raise Error, "#{@template.file} cannot be read" unless readable?
 
       document = Md::Document.new(Utf8.read(path), File.dirname(path))
       sorted(faults(document)).map { |fault| text(fault) }
@@ -29,13 +31,24 @@ module Eli
     end
 
     def section
-      Settings::Config
-        .new(File.dirname(expand(Template.new(@name).file)))
-        .section(@name)
+      config.section(@name)
+    end
+
+    def label
+      config.label
+    end
+
+    def config
+      dir = File.dirname(expand(Template.new(@name).file))
+      Settings::Config.new(dir, @home, @cwd)
     end
 
     def path
       expand(@template.file)
+    end
+
+    def readable?
+      File.readable?(path)
     end
 
     def expand(file)

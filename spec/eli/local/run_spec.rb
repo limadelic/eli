@@ -25,7 +25,7 @@ RSpec.describe Eli::Local::Run do
       )
 
       expect(run(['CLAUDE.local.md'], dir))
-        .to eq([1, "CLAUDE.local.md:3 bullet * > -\n", ''])
+        .to eq([1, "CLAUDE.local.md:3 bullet * must be -\n", ''])
     end
   end
 
@@ -47,6 +47,94 @@ RSpec.describe Eli::Local::Run do
       real = File.realpath(dir)
 
       expect(run([], dir)).to eq([0, "#{real}/CLAUDE.local.md is clean\n", ''])
+    end
+  end
+
+  it 'checks the role of the local with no file given' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- mars: moon\n")
+      real = File.realpath(dir)
+
+      expect(run(['role'], dir))
+        .to eq(
+          [1, "#{real}/CLAUDE.local.md:1 local/role needs a role line\n", '']
+        )
+    end
+  end
+
+  it 'says the role line is there with no file given' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- role: core\n")
+      real = File.realpath(dir)
+
+      expect(run(['role'], dir))
+        .to eq([0, "#{real}/CLAUDE.local.md is clean\n", ''])
+    end
+  end
+
+  it 'checks the gig of the local with no file given' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- mars: moon\n")
+      real = File.realpath(dir)
+
+      expect(run(['gig'], dir))
+        .to eq(
+          [1, "#{real}/CLAUDE.local.md:1 local/gig needs a gig line\n", '']
+        )
+    end
+  end
+
+  it 'says the gig line is there with no file given' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- gig: solo\n")
+      real = File.realpath(dir)
+
+      expect(run(['gig'], dir))
+        .to eq([0, "#{real}/CLAUDE.local.md is clean\n", ''])
+    end
+  end
+
+  it 'reports a missing local for role and gig with no file given' do
+    Dir.mktmpdir do |dir|
+      real = File.realpath(dir)
+
+      %w[role gig].each do |mode|
+        expect(run([mode], dir))
+          .to eq([2, '', "no file #{real}/CLAUDE.local.md\n"])
+      end
+    end
+  end
+
+  it 'says a role line needs the role run in a gig run of a file' do
+    Dir.mktmpdir do |dir|
+      File.write(
+        File.join(dir, 'CLAUDE.local.md'),
+        "## Rules\n- role: core\n- gig: solo\n"
+      )
+
+      expect(run(%w[gig CLAUDE.local.md], dir))
+        .to eq(
+          [
+            1,
+            "CLAUDE.local.md:2 local/role a role line needs eli local role\n",
+            ''
+          ]
+        )
+    end
+  end
+
+  it 'says a role line needs the role run in a plain run' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- role: core\n")
+
+      expect(run(['CLAUDE.local.md'], dir))
+        .to eq(
+          [
+            1,
+            "CLAUDE.local.md:2 local/role a role line needs eli local role\n",
+            ''
+          ]
+        )
     end
   end
 
@@ -111,9 +199,8 @@ RSpec.describe Eli::Local::Run do
       Dir.mkdir(File.join(dir, 'short'))
       File.write(File.join(dir, 'short', 'SKILL.md'), "## Rules\n- no key\n")
 
-      expect(run(['short/SKILL.md'], dir)[1]).to eq(
-        "short/SKILL.md:2 local/keyed must be \"- <key>: <words>\"\n"
-      )
+      expect(run(['short/SKILL.md'], dir)[1])
+        .to eq("short/SKILL.md:2 local/keyed must be \"- <key>: <words>\"\n")
     end
   end
 
@@ -135,10 +222,29 @@ RSpec.describe Eli::Local::Run do
       )
       real = File.realpath(dir)
 
-      expect(run(%w[fork mars], dir)[1]).to eq(
-        "#{real}/CLAUDE.local.mars.md:4 " \
-        "local/plans nul has no file plans/mars/a\\0b.md\n"
-      )
+      expect(run(%w[fork mars], dir)[1])
+        .to eq(
+          "#{real}/CLAUDE.local.mars.md:4 " \
+          "local/plans nul has no file plans/mars/a\\0b.md\n"
+        )
+    end
+  end
+
+  it 'sorts the hits by file, then by line' do
+    Dir.mktmpdir do |dir|
+      text = "## Rules\n- mars moon\n#{"\n" * 7}* moon: main lane\n"
+      File.write(File.join(dir, 'mars.md'), text)
+      File.write(File.join(dir, 'sol.md'), text)
+
+      expect(run(%w[sol.md mars.md], dir)[1].lines)
+        .to eq(
+          [
+            "mars.md:2 local/keyed must be \"- <key>: <words>\"\n",
+            "mars.md:10 bullet * must be -\n",
+            "sol.md:2 local/keyed must be \"- <key>: <words>\"\n",
+            "sol.md:10 bullet * must be -\n"
+          ]
+        )
     end
   end
 
@@ -193,11 +299,13 @@ RSpec.describe Eli::Local::Run do
       .to raise_error(Eli::Error, '.eli.yml sections: invalid value "off"')
   end
 
-  it 'names a parent .eli.yml fault with its relative path' do
-    expect { lint("sections: off\n", ['CLAUDE.local.md'], 'sub') }
-      .to raise_error(
-        Eli::Error, '../.eli.yml sections: invalid value "off"'
-      )
+  it 'names a parent .eli.yml fault with its full path outside home' do
+    Dir.mktmpdir do |dir|
+      tree(dir, "sections: off\n")
+      file = File.join(File.realpath(dir), '.eli.yml')
+      expect { run(['CLAUDE.local.md'], File.join(dir, 'sub')) }
+        .to raise_error(Eli::Error, "#{file} sections: invalid value \"off\"")
+    end
   end
 
   it 'lints a file with branches, global and patterns' do
@@ -205,6 +313,6 @@ RSpec.describe Eli::Local::Run do
            "patterns:\n  duo:\n    claude: CLAUDE.md\n"
 
     expect(lint(text))
-      .to eq([1, "CLAUDE.local.md:3 bullet * > -\n", ''])
+      .to eq([1, "CLAUDE.local.md:3 bullet * must be -\n", ''])
   end
 end

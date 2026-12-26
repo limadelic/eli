@@ -23,29 +23,25 @@ RSpec.describe Eli::Local::Checks::Row::Keyed do
   it 'reports the riley quote in rules at its line' do
     text = "## Riley\n- \"Get ready.\"\n\n## Rules\n- \"Get ready.\"\n"
 
-    expect(hits(text)).to eq(
-      [[5, 'local/keyed', 'must be "- <key>: <words>"']]
-    )
+    expect(hits(text))
+      .to eq([[5, 'local/keyed', 'must be "- <key>: <words>"']])
   end
 
   it 'reports a bare dash and space row' do
-    expect(hits("## Rules\n- kld: say it clean\n- \n")).to eq(
-      [[3, 'local/keyed', 'must be "- <key>: <words>"']]
-    )
+    expect(hits("## Rules\n- kld: say it clean\n- \n"))
+      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
   end
 
   it 'reports a bare dash row' do
-    expect(hits("## Rules\n- kld: say it clean\n-\n")).to eq(
-      [[3, 'local/keyed', 'must be "- <key>: <words>"']]
-    )
+    expect(hits("## Rules\n- kld: say it clean\n-\n"))
+      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
   end
 
   it 'reports a row after a row with a line separator at its line' do
     text = "## Rules\n\n- kld: say\u2028it clean\n- moon main lane\n"
 
-    expect(hits(text)).to eq(
-      [[4, 'local/keyed', 'must be "- <key>: <words>"']]
-    )
+    expect(hits(text))
+      .to eq([[4, 'local/keyed', 'must be "- <key>: <words>"']])
   end
 
   it 'leaves a riley quote with a line separator' do

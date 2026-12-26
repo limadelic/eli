@@ -7,10 +7,15 @@ module Eli
 
       def to_a
         @owner = nil
+        @top = top
         nodes.filter_map { |node| row(node) }
       end
 
       private
+
+      def top
+        @lines.index { |line| !Reader::Text.trim(line).empty? }.to_i + 1
+      end
 
       def nodes
         Reader::Blocks.new(@lines).nodes
@@ -24,7 +29,10 @@ module Eli
 
       def heading(node)
         @owner = node.label
-        Row.new(line: node.line, text: @owner, shown: node.shown)
+        Row.new(
+          line: node.line, text: @owner, shown: node.shown,
+          top: node.line == @top
+        )
       end
 
       def item(node)

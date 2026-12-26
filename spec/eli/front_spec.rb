@@ -28,8 +28,32 @@ RSpec.describe Eli::Agent::Front do
     expect(faults("# Mars\n")).to eq(missing)
   end
 
-  it 'reports name and description missing when unclosed' do
-    expect(faults("---\nname: mars\ndescription: Fixture.\n")).to eq(missing)
+  it 'reports a frontmatter that is not closed' do
+    expect(faults("---\nname: mars\ndescription: Fixture.\n"))
+      .to eq(['1 frontmatter has no closing "---"'])
+  end
+
+  it 'reports a frontmatter that is not closed after blank lines' do
+    expect(faults("---\n\nname: mars\n"))
+      .to eq(['1 frontmatter has no closing "---"'])
+  end
+
+  it 'reports a frontmatter that is not closed with windows line ends' do
+    expect(faults("---\r\nname: mars\r\n"))
+      .to eq(['1 frontmatter has no closing "---"'])
+  end
+
+  it 'reports a frontmatter that is not closed after a byte order mark' do
+    expect(faults("\uFEFF---\nname: mars\n"))
+      .to eq(['1 frontmatter has no closing "---"'])
+  end
+
+  it 'keeps the missing fields when no key is below the dashes' do
+    expect(faults("---\nMars text\n")).to eq(missing)
+  end
+
+  it 'keeps the missing fields when text is below the dashes after a blank' do
+    expect(faults("---\n\n# Mars\n")).to eq(missing)
   end
 
   it 'reports name and description missing when empty' do
@@ -58,6 +82,45 @@ RSpec.describe Eli::Agent::Front do
   it 'reports a key written two times in a nested map' do
     lines = ['name: mars', 'description: Fixture.', 'x:', '  a: 1', '  a: 2']
     expect(faults(front(*lines))).to eq(['1 frontmatter does not parse'])
+  end
+
+  it 'reports a tag in a frontmatter with a float' do
+    expect(faults(front('name: mars', 'description: !!float abc')))
+      .to eq(['3 frontmatter has a tag !!float, eli takes no tags'])
+  end
+
+  it 'reports a tag that harms nothing' do
+    expect(faults(front('name: mars', 'description: !!str x')))
+      .to eq(['3 frontmatter has a tag !!str, eli takes no tags'])
+  end
+
+  it 'reports each tag in the order of the file' do
+    expect(faults(front('name: !!str mars', 'description: !!float abc')))
+      .to eq(
+        [
+          '2 frontmatter has a tag !!str, eli takes no tags',
+          '3 frontmatter has a tag !!float, eli takes no tags'
+        ]
+      )
+  end
+
+  it 'reports a tag on a list at the line where it stands' do
+    text = front(
+      'name: mars', 'description: Fixture.', 'skills: !!seq', '  - pluto'
+    )
+    expect(faults(text))
+      .to eq(['4 frontmatter has a tag !!seq, eli takes no tags'])
+  end
+
+  it 'reports only the tag when a tag comes with a missing name' do
+    expect(faults(front('description: !!float abc')))
+      .to eq(['2 frontmatter has a tag !!float, eli takes no tags'])
+  end
+
+  it 'reports a tag in a skill' do
+    text = front('name: wide', 'description: !!float abc')
+    expect(faults(text, 'skill', 'wide/SKILL.md'))
+      .to eq(['3 frontmatter has a tag !!float, eli takes no tags'])
   end
 
   it 'reports a name that is missing' do
@@ -290,6 +353,11 @@ RSpec.describe Eli::Agent::Front do
   it 'reports a skill name with a dot' do
     expect(skill('mars.sun', 'mars.sun/SKILL.md'))
       .to eq(['2 name mars.sun has a character other than a-z, 0-9 and dash'])
+  end
+
+  it 'reports a skill name with an underscore' do
+    expect(skill('mars_sun', 'mars_sun/SKILL.md'))
+      .to eq(['2 name mars_sun has a character other than a-z, 0-9 and dash'])
   end
 
   it 'reads the folder of a path with a dot segment' do

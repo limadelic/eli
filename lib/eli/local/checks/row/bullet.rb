@@ -10,7 +10,7 @@ module Eli
               limit = @rules.bulleted[row.owner]
               next unless limit && row.mark != limit['mark']
 
-              hit(row, "#{row.mark} > #{limit['mark']}")
+              hit(row, "#{row.mark} must be #{limit['mark']}")
             end
           end
         end

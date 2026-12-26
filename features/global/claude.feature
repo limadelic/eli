@@ -12,6 +12,6 @@ Feature: Claude
         """
       * > eli moon
         """
-        moon/CLAUDE.md:3 bullet * > -
+        moon/CLAUDE.md:3 bullet * must be -
         moon/CLAUDE.md:3 link pluto.md does not exist
         """

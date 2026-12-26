@@ -8,17 +8,17 @@ RSpec.describe Eli::Claude::Lint do
     Dir.mktmpdir do |dir|
       file = File.join(dir, 'CLAUDE.md')
       File.write(file, text)
-      described_class.new(file, template).lines
+      described_class.new(file, template).hits.map(&:to_s)
         .map { |line| line.delete_prefix("#{file}:") }
     end
   end
 
   it 'flags a top level bullet with another mark' do
-    expect(lint("* one\n")).to eq(['1 bullet * > -'])
+    expect(lint("* one\n")).to eq(['1 bullet * must be -'])
   end
 
   it 'flags a numbered top level item' do
-    expect(lint("1. one\n")).to eq(['1 bullet 1. > -'])
+    expect(lint("1. one\n")).to eq(['1 bullet 1. must be -'])
   end
 
   it 'skips nested items and fenced code' do
@@ -42,6 +42,6 @@ RSpec.describe Eli::Claude::Lint do
   end
 
   it 'reads a front pair in full' do
-    expect(lint("---\n* one\n---\n")).to eq(['2 bullet * > -'])
+    expect(lint("---\n* one\n---\n")).to eq(['2 bullet * must be -'])
   end
 end

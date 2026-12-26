@@ -11,6 +11,36 @@ RSpec.describe Eli::Local::Reader::Inline do
     expect(described_class.plain('[mars](moon)')).to eq('mars')
   end
 
+  it 'counts all the characters of a target with two words' do
+    text = '[text](two words)'
+    expect(described_class.plain(text)).to eq(text)
+  end
+
+  it 'gives the text of a link with a title' do
+    expect(described_class.plain('[mars](moon.md "title")')).to eq('mars')
+  end
+
+  it 'gives the text of a link with a single quoted title' do
+    expect(described_class.plain("[mars](moon.md 'title')")).to eq('mars')
+  end
+
+  it 'gives the text of a link with a parenthesis title' do
+    expect(described_class.plain('[mars](moon.md (title))')).to eq('mars')
+  end
+
+  it 'gives the text of a link to a target in angle brackets' do
+    expect(described_class.plain('[mars](<two words.md>)')).to eq('mars')
+  end
+
+  it 'gives the text of a link with an empty target' do
+    expect(described_class.plain('[mars]()')).to eq('mars')
+  end
+
+  it 'counts all the characters of a target with one bracket pair' do
+    text = '[mars](moon(sol).md)'
+    expect(described_class.plain(text)).to eq(text)
+  end
+
   it 'gives no words for an image' do
     expect(described_class.plain('![mars](moon)')).to eq('')
   end
@@ -32,6 +62,10 @@ RSpec.describe Eli::Local::Reader::Inline do
     expect(described_class.plain('mars *moon sol*')).to eq('mars moon sol')
   end
 
+  it 'closes a star emphasis before a letter' do
+    expect(described_class.plain('*mars*moon')).to eq('marsmoon')
+  end
+
   it 'reads a line of many stars and underscores fast' do
     text = '*_' * 20_000
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -44,5 +78,16 @@ RSpec.describe Eli::Local::Reader::Inline do
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     described_class.plain(text)
     expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 5
+  end
+
+  it 'keeps a bracket that opens no link after accents' do
+    expect(described_class.plain('é [mars moon')).to eq('é [mars moon')
+  end
+
+  it 'reads a line of many plain words fast' do
+    text = 'mars moon sol ' * 200_000
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    described_class.plain(text)
+    expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 1
   end
 end

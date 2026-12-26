@@ -75,12 +75,13 @@ RSpec.describe Eli::Checks::Links do
   end
 
   it 'gives a fault for each link on a line' do
-    expect(faults("[a](x.md) and [b](y.md)\n")).to eq(
-      [
-        [1, nil, 'link x.md is not there'],
-        [1, nil, 'link y.md is not there']
-      ]
-    )
+    expect(faults("[a](x.md) and [b](y.md)\n"))
+      .to eq(
+        [
+          [1, nil, 'link x.md is not there'],
+          [1, nil, 'link y.md is not there']
+        ]
+      )
   end
 
   it 'decodes percent escapes before the look on disk' do

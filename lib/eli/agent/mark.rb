@@ -14,7 +14,7 @@ module Eli
       private
 
       def fault(item)
-        Fault.new(item.line, nil, "bullet #{item.mark} > #{@want}")
+        Fault.new(item.line, nil, "bullet #{item.mark} must be #{@want}")
       end
     end
   end

@@ -55,13 +55,29 @@ module Eli
 
         def judge(plan)
           key, path, row = plan
-          return [row, "#{key} is not in plans/#{fork}/"] unless inside?(path)
+          full = locate(path)
+          return [row, "#{key} is not in plans/#{fork}/"] unless inside?(full)
 
-          [row, "#{key} has no file #{path}"] unless Disk.file?(path)
+          [row, "#{key} has no file #{path}"] unless Disk.file?(full)
         end
 
-        def inside?(path)
-          path.start_with?("plans/#{fork}/")
+        def inside?(full)
+          full.start_with?(Disk.join(folder, "plans/#{fork}/"))
+        end
+
+        def locate(path)
+          return path if path.start_with?('/')
+          return home(path) if path.start_with?('~/')
+
+          Disk.join(folder, path)
+        end
+
+        def home(path)
+          Disk.join(Disk.expand('~'), path.delete_prefix('~/'))
+        end
+
+        def folder
+          File.dirname(File.expand_path(@file))
         end
       end
     end

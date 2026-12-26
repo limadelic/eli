@@ -20,5 +20,5 @@ Feature: Bullet
         """
       * > eli dash
         """
-        dash/SKILL.md:7 bullet - > *
+        dash/SKILL.md:7 bullet - must be *
         """

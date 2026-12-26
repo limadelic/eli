@@ -51,10 +51,11 @@ RSpec.describe Eli::Template do
     template = described_class.new('global')
 
     expect(template.file).to eq('~/.claude/CLAUDE.md')
-    expect(template.checks).to include(
-      'lines' => 200,
-      'bullets' => { 'mark' => '-', 'max' => 7, 'chars' => 255 }
-    )
+    expect(template.checks)
+      .to include(
+        'lines' => 200,
+        'bullets' => { 'mark' => '-', 'max' => 7, 'chars' => 255 }
+      )
     expect(template.checks).not_to have_key('regions')
   end
 
@@ -142,9 +143,10 @@ RSpec.describe Eli::Template do
       text = "file: ~/x.md\nregions:\n  Shortcuts:\n" \
              "    bullets:\n      maxx: 20\n"
 
-      expect { build(text) }.to raise_error(
-        Eli::Error, 'global.yml regions.Shortcuts.bullets.maxx: unknown key'
-      )
+      expect { build(text) }
+        .to raise_error(
+          Eli::Error, 'global.yml regions.Shortcuts.bullets.maxx: unknown key'
+        )
     end
 
     it 'raises for a done min key that eli does not know' do

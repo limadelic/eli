@@ -1,3 +1,4 @@
+require 'pathname'
 require 'yaml'
 require_relative 'patterns'
 require_relative 'pattern_entry'
@@ -5,21 +6,46 @@ require_relative 'pattern_entry'
 module Eli
   module Settings
     class Layer
-      attr_reader :map, :note
+      attr_reader :map, :notes
 
-      def initialize(path, cwd)
+      def self.label(path, cwd, home)
+        file = place(path)
+        return file.basename.to_s if file.dirname == real(cwd)
+
+        top = real(home)
+        return "~/#{file.relative_path_from(top)}" if file.ascend.include?(top)
+
+        Pathname.new(path).expand_path.to_s
+      end
+
+      def self.place(path)
+        path = Pathname.new(path).expand_path
+        real(path.dirname) + path.basename
+      end
+
+      def self.real(path)
+        path = Pathname.new(path).expand_path
+        path.exist? ? path.realpath : path
+      end
+
+      def initialize(path, cwd, home = Dir.home)
         @path = path
         @cwd = cwd
+        @home = home
         @map = {}
-        @note = path.readable? ? read : "#{rel} cannot be read"
+        @notes = path.readable? ? read : ["#{rel} cannot be read"]
+      end
+
+      def note
+        notes.first
       end
 
       def ok?
-        note.nil?
+        notes.empty?
       end
 
       def rel
-        @path.relative_path_from(@cwd).to_s
+        self.class.label(@path, @cwd, @home)
       end
 
       def patterns
@@ -34,11 +60,23 @@ module Eli
       private
 
       def read
-        data = Yaml.settings(Utf8.read(@path))
-        @map = Keys.plain(data.to_h) if map?(data)
-        map?(data) ? nil : "#{rel} is not a map"
+        text = Utf8.read(@path)
+        tags = Yaml.tags(text)
+        tags.any? ? tags.map { |tag| tagged(tag) } : settings(text)
       rescue Psych::Exception
-        "#{rel} does not parse"
+        ["#{rel} does not parse"]
+      end
+
+      def settings(text)
+        data = Yaml.settings(text)
+        return ["#{rel} is not a map"] unless map?(data)
+
+        @map = Keys.plain(data.to_h)
+        []
+      end
+
+      def tagged(tag)
+        "#{rel} has a tag #{tag}, eli takes no tags"
       end
 
       def map?(data)

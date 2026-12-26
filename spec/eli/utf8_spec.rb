@@ -22,6 +22,10 @@ RSpec.describe Eli::Utf8 do
     expect(described_class.show("a\e")).to eq('a\x1b')
   end
 
+  it 'shows a delete byte as \x7f' do
+    expect(described_class.show("a\x7f")).to eq('a\x7f')
+  end
+
   it 'leaves a tab and a newline as they are' do
     expect(described_class.show("a\tb\n")).to eq("a\tb\n")
   end

@@ -68,6 +68,26 @@ RSpec.describe RuboCop::Cop::Eli::MethodName, :config do
       .to eq([many('check_each_file')])
   end
 
+  it 'checks an attr_writer name' do
+    expect(found('attr_writer :pattern_faults'))
+      .to eq([long('pattern_faults')])
+  end
+
+  it 'checks a let name' do
+    expect(found('let(:pattern_faults) { 1 }'))
+      .to eq([long('pattern_faults')])
+  end
+
+  it 'checks a let! name' do
+    expect(found('let!(:pattern_faults) { 1 }'))
+      .to eq([long('pattern_faults')])
+  end
+
+  it 'checks a subject name' do
+    expect(found('subject(:pattern_faults) { 1 }'))
+      .to eq([long('pattern_faults')])
+  end
+
   it 'checks a define_method symbol name' do
     expect(found('define_method(:check_each_file) { }'))
       .to eq([many('check_each_file')])

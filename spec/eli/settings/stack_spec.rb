@@ -1,5 +1,6 @@
 require 'fileutils'
 require 'tmpdir'
+require 'timeout'
 require_relative '../../spec_helper'
 
 RSpec.describe Eli::Settings::Stack do
@@ -30,7 +31,7 @@ RSpec.describe Eli::Settings::Stack do
     with_tree do |root, home, cwd|
       File.write(File.join(root, 'cwd', '.eli.yml'), "foo: 1\n")
       expect(described_class.new(cwd, home).notes)
-        .to eq(['../.eli.yml unknown rule foo'])
+        .to eq(["#{File.join(root, 'cwd', '.eli.yml')} unknown rule foo"])
     end
   end
 
@@ -72,6 +73,16 @@ RSpec.describe Eli::Settings::Stack do
       File.write(File.join(root, '.eli.yml'), "steps: 5\n")
       File.write(File.join(root, 'cwd', '.eli.yml'), "a: [unclosed\n")
       expect(described_class.new(cwd, home).merged).to eq('steps' => 5)
+    end
+  end
+
+  it 'reads a config that two paths reach once' do
+    with_tree do |root, home, cwd|
+      target = File.join(root, 'cwd', '.eli.yml')
+      File.write(target, "foo: 1\n")
+      File.symlink(target, File.join(home, '.claude', 'skills', '.eli.yml'))
+      expect(described_class.new(cwd, home).notes)
+        .to eq(["#{target} unknown rule foo"])
     end
   end
 
@@ -180,10 +191,37 @@ RSpec.describe Eli::Settings::Stack do
     end
   end
 
+  it 'lists the notes by group, then by file order' do
+    text = "patterns:\n  sol:\n    bogus: x\nmoon: 1\nmars: 1\n" \
+           "sections: moon\nbullet: mars\n"
+
+    expect(notes_of(text))
+      .to eq(
+        [
+          '.eli.yml sections: invalid value "moon"',
+          '.eli.yml bullet: invalid value "mars"',
+          '.eli.yml unknown rule moon',
+          '.eli.yml unknown rule mars',
+          '.eli.yml patterns: sol unknown kind "bogus", ' \
+          'use agent, claude, local or skill'
+        ]
+      )
+  end
+
   it 'skips a folder named .eli.yml' do
     with_tree do |_root, home, cwd|
       FileUtils.mkdir_p(File.join(cwd, '.eli.yml'))
       expect(described_class.new(cwd, home).notes).to eq([])
+    end
+  end
+
+  it 'skips a pipe named .eli.yml' do
+    with_tree do |_root, home, cwd|
+      File.mkfifo(File.join(cwd, '.eli.yml'))
+      Timeout.timeout(2) do
+        stack = described_class.new(cwd, home)
+        expect([stack.notes, stack.merged]).to eq([[], {}])
+      end
     end
   end
 end

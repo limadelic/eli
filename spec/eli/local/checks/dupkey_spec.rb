@@ -15,8 +15,7 @@ RSpec.describe Eli::Local::Checks::Row::Dupkey do
   end
 
   it 'flags a repeated two-word key at its second line' do
-    expect(hits("## Rules\n\n- error exit: a\n- error exit: b\n")).to eq(
-      [[4, 'local/dupkey', 'repeats key error exit']]
-    )
+    expect(hits("## Rules\n\n- error exit: a\n- error exit: b\n"))
+      .to eq([[4, 'local/dupkey', 'repeats key error exit']])
   end
 end

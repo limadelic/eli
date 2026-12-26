@@ -45,7 +45,7 @@ RSpec.describe 'a CLAUDE.md that cannot be read' do
       Dir.mkdir(folder)
       File.write(File.join(folder, 'CLAUDE.md'), "* one\n")
       expect(run_in(dir, [folder])[1])
-        .to eq("#{folder}/CLAUDE.md:1 bullet * > -\n")
+        .to eq("#{folder}/CLAUDE.md:1 bullet * must be -\n")
     end
   end
 end

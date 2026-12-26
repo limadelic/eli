@@ -5,9 +5,9 @@ module Eli
       CLOSE = /\A\s*(`{3,}|~{3,})\s*\z/
       BARE = /\A[ #]*\z/
 
-      def initialize(rows, front: true)
+      def initialize(rows)
         @rows = rows
-        @front = front ? top : 0
+        @front = top
       end
 
       def rows

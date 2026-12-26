@@ -11,8 +11,11 @@ module Eli
         HTML = %r{<!--.*?-->|</?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>}m
         AUTO = %r{<([A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*|[^<>\s@]+@[^<>\s]+)>}
         IMAGE = %r{!\[[^\]]*\]\([^)]*\)}
-        LINK = %r{\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\([^()]*\)}
+        TITLE = /(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?/
+        TARGET = %r{\(\s*(?:<[^<>\n]*>|[^\s()]*)#{TITLE}\s*\)}
+        LINK = %r{\[((?:[^\[\]]|\[[^\[\]]*\])*)\]#{TARGET}}
         DELIM = /\*+|_+/
+        PLAIN = /[^\\&`<!\[*_]+/
         NUMBER = '#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}'
         ENTITY = /&(?:#{NUMBER}|[A-Za-z][A-Za-z0-9]{1,31});/
         RULES = %i[
@@ -59,6 +62,8 @@ module Eli
         private
 
         def token
+          return [:text, @scan.scan(PLAIN)] if @scan.match?(PLAIN)
+
           found = RULES.lazy.filter_map { |rule| send(rule) }.first
           found || [:text, @scan.getch]
         end
@@ -100,8 +105,8 @@ module Eli
         end
 
         def link
-          start = @scan.charpos
-          return unless @scan.scan(@pattern)
+          start = @scan.charpos if @scan.match?(@pattern)
+          return unless start && @scan.scan(@pattern)
 
           [:link, nested(@scan[1], start + 1).tokens, @scan[2], @at + start]
         end

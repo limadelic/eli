@@ -54,7 +54,8 @@ RSpec.describe Eli::CLI do
       Dir.chdir(dir) do
         expect(
           described_class.new(%w[CLAUDE.local.md CLAUDE.local.mars.md]).run
-        ).to eq(2)
+        )
+          .to eq(2)
       end
     end
   end
@@ -262,6 +263,16 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'prints nothing and returns 0 for an agents folder with no md' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'agents/notes.txt', "# Notes\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[agents]).run).to eq(0) }
+          .to output('').to_stdout
+      end
+    end
+  end
+
   it 'prints the files of a folder typed with ./ with the ./' do
     Dir.mktmpdir do |dir|
       put_file(dir, 'agents/x.md', "---\ndescription: Fixture.\n---\n")
@@ -309,7 +320,7 @@ RSpec.describe Eli::CLI do
       Dir.chdir(dir) do
         unlocked(skill, 0o000) do
           expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
-            .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+            .to output("moon/CLAUDE.md:3 bullet * must be -\n").to_stdout
             .and output("moon/.claude/skills/moon/SKILL.md cannot be read\n")
             .to_stderr
         end
@@ -325,7 +336,7 @@ RSpec.describe Eli::CLI do
         [0o000, 0o644].each do |mode|
           unlocked(claude, mode) do
             expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
-              .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+              .to output("moon/CLAUDE.md:3 bullet * must be -\n").to_stdout
               .and output("moon/.claude cannot be read\n").to_stderr
           end
         end
@@ -340,7 +351,7 @@ RSpec.describe Eli::CLI do
       Dir.chdir(dir) do
         unlocked(claude, 0o311) do
           expect { expect(described_class.new(%w[solo moon]).run).to eq(1) }
-            .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+            .to output("moon/CLAUDE.md:3 bullet * must be -\n").to_stdout
             .and output('').to_stderr
         end
       end
@@ -354,7 +365,7 @@ RSpec.describe Eli::CLI do
       Dir.chdir(dir) do
         unlocked(File.join(dir, 'locked'), 0o000) do
           expect { expect(described_class.new(%w[.]).run).to eq(2) }
-            .to output("CLAUDE.md:3 bullet * > -\n").to_stdout
+            .to output("CLAUDE.md:3 bullet * must be -\n").to_stdout
             .and output("locked cannot be read\n").to_stderr
         end
       end
@@ -369,7 +380,7 @@ RSpec.describe Eli::CLI do
       Dir.chdir(dir) do
         unlocked(File.join(dir, 'nox'), 0o644) do
           expect { expect(described_class.new(%w[.]).run).to eq(2) }
-            .to output("CLAUDE.md:3 bullet * > -\n").to_stdout
+            .to output("CLAUDE.md:3 bullet * must be -\n").to_stdout
             .and output("nox cannot be read\n").to_stderr
         end
       end
@@ -423,8 +434,8 @@ RSpec.describe Eli::CLI do
       put_file(dir, '.eli.yml', "colour: red\n")
       Dir.chdir(dir) do
         {
-          %w[local CLAUDE.local.md] => "CLAUDE.local.md:3 bullet * > -\n",
-          %w[CLAUDE.local.md] => "CLAUDE.local.md:3 bullet * > -\n",
+          %w[local CLAUDE.local.md] => "CLAUDE.local.md:3 bullet * must be -\n",
+          %w[CLAUDE.local.md] => "CLAUDE.local.md:3 bullet * must be -\n",
           %w[pr] => "pr/repo is not a git repo\n"
         }.each do |argv, out|
           expect { expect(described_class.new(argv).run).to eq(2) }
@@ -440,7 +451,11 @@ RSpec.describe Eli::CLI do
     "patterns:\n  solo:\n    local: CLAUDE.local.md\n" =>
       '.eli.yml patterns: solo.local must have {name} one time',
     "sections: [\n" => '.eli.yml does not parse',
-    "- sol\n" => '.eli.yml is not a map'
+    "- sol\n" => '.eli.yml is not a map',
+    "sections: !!binary /w==\n" =>
+      '.eli.yml has a tag !!binary, eli takes no tags',
+    "x: !ruby/object:Object {}\n" =>
+      '.eli.yml has a tag !ruby/object:Object, eli takes no tags'
   }.each do |text, fault|
     it "names #{fault} on stderr for eli . and returns 2" do
       Dir.mktmpdir do |dir|
@@ -460,7 +475,7 @@ RSpec.describe Eli::CLI do
       File.write(File.join(dir, '.eli.yml'), "bogus: 1\n")
       Dir.chdir(dir) do
         expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
-          .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+          .to output("moon/CLAUDE.md:3 bullet * must be -\n").to_stdout
           .and output(".eli.yml unknown rule bogus\n").to_stderr
       end
     end
@@ -579,6 +594,28 @@ RSpec.describe Eli::CLI do
       .and output(usage).to_stderr
   end
 
+  it 'refuses a path after global and checks nothing, returns 1' do
+    Dir.mktmpdir do |home|
+      expect { expect(described_class.new(%w[global x.md], home).run).to eq(1) }
+        .to output('').to_stdout
+        .and output("usage: global takes no path\n").to_stderr
+    end
+  end
+
+  it 'refuses an empty path after global and returns 1' do
+    Dir.mktmpdir do |home|
+      expect { expect(described_class.new(['global', ''], home).run).to eq(1) }
+        .to output('').to_stdout
+        .and output("usage: global takes no path\n").to_stderr
+    end
+  end
+
+  it 'refuses a word after pr and returns 1' do
+    expect { expect(described_class.new(%w[pr main]).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("usage: pr takes no word\n").to_stderr
+  end
+
   it 'runs only global, pr and local of the templates' do
     names = Dir[File.join(Eli::Template::DIR, '*.yml')]
       .map { |path| File.basename(path, '.yml') }
@@ -595,35 +632,44 @@ RSpec.describe Eli::CLI do
     end
   end
 
-  it 'prints the global lines and returns 1' do
-    lint = instance_double(
-      Eli::Lint, lines: ['~/.claude/CLAUDE.md:201 lines 201 > 200']
-    )
-    allow(Eli::Lint).to receive(:new).with('global').and_return(lint)
-    cli = described_class.new(%w[global])
+  it 'prints the global lines of the home and returns 1' do
+    Dir.mktmpdir do |home|
+      put_file(home, '.claude/CLAUDE.md', "x\n" * 201)
 
-    expect { expect(cli.run).to eq(1) }
-      .to output("~/.claude/CLAUDE.md:201 lines 201 > 200\n").to_stdout
+      expect { expect(described_class.new(%w[global], home).run).to eq(1) }
+        .to output("~/.claude/CLAUDE.md:201 lines 201 > 200\n").to_stdout
+    end
   end
 
   it 'prints nothing and returns 0 when global is clean' do
-    lint = instance_double(Eli::Lint, lines: [])
-    allow(Eli::Lint).to receive(:new).with('global').and_return(lint)
-    cli = described_class.new(%w[global])
+    Dir.mktmpdir do |home|
+      put_file(home, '.claude/CLAUDE.md', "# Moon\n")
 
-    expect { expect(cli.run).to eq(0) }.to output('').to_stdout
+      expect { expect(described_class.new(%w[global], home).run).to eq(0) }
+        .to output('').to_stdout
+    end
+  end
+
+  it 'names each tag of the global config on stderr and returns 2' do
+    Dir.mktmpdir do |home|
+      put_file(home, '.claude/CLAUDE.md', "# Moon\n")
+      put_file(home, '.claude/.eli.yml', "x: !foo 1\ny: !!binary /w==\n")
+
+      expect { expect(described_class.new(%w[global], home).run).to eq(2) }
+        .to output('').to_stdout
+        .and output(
+          "~/.claude/.eli.yml has a tag !foo, eli takes no tags\n" \
+          "~/.claude/.eli.yml has a tag !!binary, eli takes no tags\n"
+        ).to_stderr
+    end
   end
 
   it 'prints a missing global CLAUDE.md to stderr and returns 2' do
-    lint = instance_double(Eli::Lint)
-    allow(lint).to receive(:lines)
-      .and_raise(Eli::Error, 'no ~/.claude/CLAUDE.md')
-    allow(Eli::Lint).to receive(:new).with('global').and_return(lint)
-    cli = described_class.new(%w[global])
-
-    expect { expect(cli.run).to eq(2) }
-      .to output('').to_stdout
-      .and output("no ~/.claude/CLAUDE.md\n").to_stderr
+    Dir.mktmpdir do |home|
+      expect { expect(described_class.new(%w[global], home).run).to eq(2) }
+        .to output('').to_stdout
+        .and output("no ~/.claude/CLAUDE.md\n").to_stderr
+    end
   end
 
   it 'shows a bell in a word on stderr as \x07' do
@@ -654,11 +700,13 @@ RSpec.describe Eli::CLI do
         { 'LC_ALL' => 'C' }, RbConfig.ruby, bin, 'local', name, chdir: dir
       )
 
-      expect(out.dup.force_encoding(Encoding::UTF_8)).to eq(
-        "CLAUDE.local.café.md:1 local/shape a fork has no \"## Riley\"\n" \
-        "CLAUDE.local.café.md:3 local/shape \"## Locals\" is not for a fork, " \
-        "use \"## Riley\", \"## Todo\" or \"## Rules\"\n"
-      )
+      expect(out.dup.force_encoding(Encoding::UTF_8))
+        .to eq(
+          "CLAUDE.local.café.md:1 local/shape a fork has no \"## Riley\"\n" \
+          "CLAUDE.local.café.md:3 local/shape " \
+          "\"## Locals\" is not for a fork, " \
+          "use \"## Riley\", \"## Todo\" or \"## Rules\"\n"
+        )
     end
   end
 end

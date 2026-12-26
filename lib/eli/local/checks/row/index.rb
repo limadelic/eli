@@ -6,6 +6,7 @@ module Eli
           ID = 'local/index'.freeze
           ABSOLUTE = %r{\A/.*\.md\z}
           FORM = 'row must be "- <fork name>: <abs path>"'.freeze
+          PATH = 'must be the full path of an .md file'.freeze
           RULE = '- Each "## Locals" row is ' \
                  '"- <fork name>: <absolute path to an .md>".'
 
@@ -22,7 +23,7 @@ module Eli
           def message(row)
             return FORM unless row.text.include?(': ')
 
-            'row is not a path' unless ABSOLUTE.match?(value(row))
+            PATH unless ABSOLUTE.match?(value(row))
           end
 
           def value(row)

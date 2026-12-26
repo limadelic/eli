@@ -16,15 +16,13 @@ RSpec.describe Eli::Local::Rows do
   end
 
   it 'gives headings and top-level items in line order' do
-    expect(rows("# mars\n\n- moon\n- sol\n")).to eq(
-      [[1, '# mars'], [3, '- moon'], [4, '- sol']]
-    )
+    expect(rows("# mars\n\n- moon\n- sol\n"))
+      .to eq([[1, '# mars'], [3, '- moon'], [4, '- sol']])
   end
 
   it 'gives the last heading before a list as owner' do
-    expect(rows("# a\n- x\n## b\n- y\n").map(&:last)).to eq(
-      ['# a', '- x', '## b', '- y']
-    )
+    expect(rows("# a\n- x\n## b\n- y\n").map(&:last))
+      .to eq(['# a', '- x', '## b', '- y'])
   end
 
   it 'gives no row for a nested item' do
@@ -45,6 +43,10 @@ RSpec.describe Eli::Local::Rows do
 
   it 'gives no row inside an html comment' do
     expect(rows("<!--\n- moon\n-->\n- sol\n")).to eq([[4, '- sol']])
+  end
+
+  it 'gives no row inside a details block after a paragraph' do
+    expect(rows("mars\n<details>\n- moon\n\n- sol\n")).to eq([[5, '- sol']])
   end
 
   it 'gives a setext heading as a row' do
@@ -92,15 +94,15 @@ RSpec.describe Eli::Local::Rows do
   end
 
   it 'gives the rows after a fence in a list item' do
-    expect(rows("## Rules\n- item\n\n  ```\n- one\n  ```\n- five\n")).to eq(
-      [[1, '## Rules'], [2, '- item'], [5, '- one'], [7, '- five']]
-    )
+    expect(rows("## Rules\n- item\n\n  ```\n- one\n  ```\n- five\n"))
+      .to eq([[1, '## Rules'], [2, '- item'], [5, '- one'], [7, '- five']])
   end
 
   it 'gives a row with one space of indent' do
-    expect(rows("## Rules\n- moon: main lane\n - moon: again\n")).to eq(
-      [[1, '## Rules'], [2, '- moon: main lane'], [3, '- moon: again']]
-    )
+    expect(rows("## Rules\n- moon: main lane\n - moon: again\n"))
+      .to eq(
+        [[1, '## Rules'], [2, '- moon: main lane'], [3, '- moon: again']]
+      )
   end
 
   it 'gives a sibling item its own row' do

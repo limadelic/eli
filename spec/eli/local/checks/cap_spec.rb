@@ -11,9 +11,8 @@ RSpec.describe Eli::Local::Checks::Cap do
   end
 
   it 'flags the fifty-first rule' do
-    expect(hits(rows('## Rules', 51))).to eq(
-      [[52, 'local/cap', 'over 50 rules']]
-    )
+    expect(hits(rows('## Rules', 51)))
+      .to eq([[52, 'local/cap', 'over 50 rules']])
   end
 
   it 'leaves fifty rules' do
@@ -39,8 +38,7 @@ RSpec.describe Eli::Local::Checks::Cap do
   end
 
   it 'counts a bare dash row in the todos' do
-    expect(hits("#{rows('## Todo', 10)}-\n")).to eq(
-      [[12, 'local/cap', 'over 10 todos']]
-    )
+    expect(hits("#{rows('## Todo', 10)}-\n"))
+      .to eq([[12, 'local/cap', 'over 10 todos']])
   end
 end

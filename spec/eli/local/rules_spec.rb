@@ -4,10 +4,11 @@ RSpec.describe Eli::Local::Rules do
   end
 
   it 'reads the bullets of the todo and rules sections' do
-    expect(described_class.new.bulleted).to eq(
-      '## Todo' => { 'mark' => '-', 'max' => 10, 'chars' => 200 },
-      '## Rules' => { 'mark' => '-', 'max' => 50, 'chars' => 200 }
-    )
+    expect(described_class.new.bulleted)
+      .to eq(
+        '## Todo' => { 'mark' => '-', 'max' => 10, 'chars' => 200 },
+        '## Rules' => { 'mark' => '-', 'max' => 50, 'chars' => 200 }
+      )
   end
 
   it 'reads the words of a key' do

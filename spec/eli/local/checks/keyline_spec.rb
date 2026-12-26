@@ -10,21 +10,24 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'flags a role line in a fork' do
-    expect(fork("## Riley\n- role: idol\n")).to eq(
-      [[2, 'local/role', 'only an idol or core has a role']]
-    )
+    expect(fork("## Riley\n- role: idol\n"))
+      .to eq(
+        [[2, 'local/role', 'a role line needs eli local role']]
+      )
   end
 
   it 'flags a role line in a core' do
-    expect(hits("## Rules\n- role: core\n")).to eq(
-      [[2, 'local/role', 'only an idol or core has a role']]
-    )
+    expect(hits("## Rules\n- role: core\n"))
+      .to eq(
+        [[2, 'local/role', 'a role line needs eli local role']]
+      )
   end
 
   it 'needs a role line in role mode' do
-    expect(hits("## Rules\n- mars: moon\n", mode: 'role')).to eq(
-      [[1, 'local/role', 'needs a role line']]
-    )
+    expect(hits("## Rules\n- mars: moon\n", mode: 'role'))
+      .to eq(
+        [[1, 'local/role', 'needs a role line']]
+      )
   end
 
   it 'leaves a core with a role line in role mode' do
@@ -36,15 +39,17 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'flags a gig line in a fork' do
-    expect(fork("## Riley\n- gig: sol\n")).to eq(
-      [[2, 'local/gig', 'a fork has no gig']]
-    )
+    expect(fork("## Riley\n- gig: sol\n"))
+      .to eq(
+        [[2, 'local/gig', 'a fork has no gig']]
+      )
   end
 
   it 'needs a gig line in a core in gig mode' do
-    expect(hits("## Rules\n- mars: moon\n", mode: 'gig')).to eq(
-      [[1, 'local/gig', 'needs a gig line']]
-    )
+    expect(hits("## Rules\n- mars: moon\n", mode: 'gig'))
+      .to eq(
+        [[1, 'local/gig', 'needs a gig line']]
+      )
   end
 
   it 'leaves a core gig line alone outside gig mode' do
@@ -52,9 +57,10 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'flags a fork gig line in gig mode' do
-    expect(fork("## Riley\n- gig: sol\n", mode: 'gig')).to eq(
-      [[2, 'local/gig', 'a fork has no gig']]
-    )
+    expect(fork("## Riley\n- gig: sol\n", mode: 'gig'))
+      .to eq(
+        [[2, 'local/gig', 'a fork has no gig']]
+      )
   end
 
   it 'leaves a solo gig line in gig mode' do
@@ -64,13 +70,14 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'runs the normal rules in gig mode' do
-    expect(hits("# Locals\n\n- main lane here\n", mode: 'gig')).to eq(
-      [
-        [1, 'local/gig', 'needs a gig line'],
-        [1, 'local/shape', '"# Locals" is not a section, use "## Locals"'],
-        [3, 'local/keyed', 'must be "- <key>: <words>"']
-      ]
-    )
+    expect(hits("# Locals\n\n- main lane here\n", mode: 'gig'))
+      .to eq(
+        [
+          [1, 'local/gig', 'needs a gig line'],
+          [1, 'local/shape', '"# Locals" is not a section, use "## Locals"'],
+          [3, 'local/keyed', 'must be "- <key>: <words>"']
+        ]
+      )
   end
 
   it 'leaves a fork with no gig line' do
@@ -82,15 +89,17 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'flags a locals row that is not a path' do
-    expect(hits("## Locals\n- mars: moon\n")).to eq(
-      [[2, 'local/index', 'row is not a path']]
-    )
+    expect(hits("## Locals\n- mars: moon\n"))
+      .to eq(
+        [[2, 'local/index', 'must be the full path of an .md file']]
+      )
   end
 
   it 'flags a locals row with no colon' do
-    expect(hits("## Locals\n- mars moon\n")).to eq(
-      [[2, 'local/index', 'row must be "- <fork name>: <abs path>"']]
-    )
+    expect(hits("## Locals\n- mars moon\n"))
+      .to eq(
+        [[2, 'local/index', 'row must be "- <fork name>: <abs path>"']]
+      )
   end
 
   it 'leaves a locals row with an absolute md path' do
