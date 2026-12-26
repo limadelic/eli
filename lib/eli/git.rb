@@ -19,7 +19,7 @@ module Eli
     end
 
     def heads
-      git('for-each-ref', 'refs/heads', '--format=%(refname:short)')
+      git('for-each-ref', 'refs/heads', '--format=%(refname:lstrip=2)')
         .split("\n")
     end
 

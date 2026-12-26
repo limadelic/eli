@@ -27,6 +27,7 @@
 - `eli pr` with no `git` on the PATH says `git is not installed` on stderr, exit 2.
 - `eli pr` says when its `git diff` fails: one line on stderr, exit 2, not a clean PR.
 - `eli pr` gives the reason when git refuses a repo, as `git: <reason>`, exit 2. Only "not a git repository" is "not a git repo".
+- `eli pr` compares the branches, not a tag with the same name as `main`, `wip` or `done`.
 
 ## 0.0.1
 

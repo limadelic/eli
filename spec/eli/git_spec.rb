@@ -36,7 +36,7 @@ RSpec.describe Eli::Git do
   it 'gives the local branch names' do
     allow(Open3).to receive(:capture3)
       .with(c_locale, 'git', '-C', '/moon', 'for-each-ref', 'refs/heads',
-        '--format=%(refname:short)'
+        '--format=%(refname:lstrip=2)'
       )
       .and_return(["main\nwip\n", '', nil])
 
@@ -172,6 +172,26 @@ RSpec.describe Eli::Git do
 
       expect { described_class.new(dir).numstat('main', 'wip') }
         .to raise_error(Eli::Error, 'git diff: main...wip: no merge base')
+    end
+  end
+
+  it 'compares the branch main and not a tag main' do
+    Dir.mktmpdir do |dir|
+      git_in(dir, 'init', '-q', '-b', 'main')
+      git_in(dir, 'commit', '-q', '--allow-empty', '-m', 'old')
+      git_in(dir, 'tag', 'main')
+      File.write(File.join(dir, 'b.md'), "two\n")
+      git_in(dir, 'add', 'b.md')
+      git_in(dir, 'commit', '-q', '-m', 'new')
+      git_in(dir, 'checkout', '-q', '-b', 'wip')
+      File.write(File.join(dir, 'a.md'), "one\n")
+      git_in(dir, 'add', 'a.md')
+      git_in(dir, 'commit', '-q', '-m', 'wip')
+      git = described_class.new(dir)
+      refs = Eli::Pr::Refs.new(git)
+
+      expect(git.heads).to eq(%w[main wip])
+      expect(git.numstat(refs.base, refs.tip('wip'))).to eq("1\t0\ta.md\n")
     end
   end
 end

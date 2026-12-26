@@ -14,11 +14,11 @@ module Eli
       end
 
       def base
-        @git.ref?('main') ? 'origin/main' : 'main'
+        @git.ref?('main') ? 'origin/main' : 'heads/main'
       end
 
       def tip(name)
-        name == 'done' && @git.ref?('done') ? 'origin/done' : name
+        name == 'done' && @git.ref?('done') ? 'origin/done' : "heads/#{name}"
       end
 
       private
