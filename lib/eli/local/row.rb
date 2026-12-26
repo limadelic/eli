@@ -1,7 +1,7 @@
 module Eli
   module Local
     class Row < Struct.new(
-      :line, :text, :shown, :owner, :mark, :size,
+      :line, :text, :shown, :owner, :mark, :size, :top,
       keyword_init: true
     )
       def heading?

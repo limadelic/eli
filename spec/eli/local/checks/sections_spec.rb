@@ -111,6 +111,22 @@ RSpec.describe Eli::Local::Scan do
     expect(hits("# Mars\n## Rules\n")).to eq([])
   end
 
+  it 'leaves a title after blank lines' do
+    expect(hits("\n\n# Mars\n## Rules\n- kld: say it\n")).to eq([])
+  end
+
+  it 'flags a title after a line of text' do
+    expect(hits("some text\n# Moon\n## Rules\n- kld: say it\n"))
+      .to eq(
+        [
+          [
+            2, 'local/shape', '"# Moon" is not a section, use ' \
+                 '"## Locals", "## Riley", "## Todo" or "## Rules"'
+          ]
+        ]
+      )
+  end
+
   it 'flags locals after a title that is not first' do
     expect(hits("# mars\n## Riley\n## Locals\n"))
       .to eq(
