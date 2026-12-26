@@ -9,6 +9,13 @@ RSpec.describe Eli::Local::Scan do
     hits(text, 'CLAUDE.local.moon.md', mode:)
   end
 
+  def row(line, id, text) = [line, id, text]
+
+  def gig(line)
+    text = 'needs a gig line, add "- gig: <words>" to "## Rules"'
+    row(line, 'local/gig', text)
+  end
+
   it 'flags a role line in a fork' do
     expect(fork("## Riley\n- role: idol\n"))
       .to eq(
@@ -24,16 +31,9 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'needs a role line in role mode' do
-    expect(hits("## Rules\n- mars: moon\n", mode: 'role'))
-      .to eq(
-        [
-          [
-            1,
-            'local/role',
-            'needs a role line, add "- role: <words>" to "## Rules"'
-          ]
-        ]
-      )
+    text = "## Rules\n- mars: moon\n"
+    msg = 'needs a role line, add "- role: <words>" to "## Rules"'
+    expect(hits(text, mode: 'role')).to eq([row(1, 'local/role', msg)])
   end
 
   it 'leaves a core with a role line in role mode' do
@@ -57,16 +57,7 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'needs a gig line when a heading has content in gig mode' do
-    expect(hits("# mars\nmoon main lane\n", mode: 'gig'))
-      .to eq(
-        [
-          [
-            1,
-            'local/gig',
-            'needs a gig line, add "- gig: <words>" to "## Rules"'
-          ]
-        ]
-      )
+    expect(hits("# mars\nmoon main lane\n", mode: 'gig')).to eq([gig(1)])
   end
 
   it 'flags a gig line in a fork' do
@@ -77,16 +68,7 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'needs a gig line in a core in gig mode' do
-    expect(hits("## Rules\n- mars: moon\n", mode: 'gig'))
-      .to eq(
-        [
-          [
-            1,
-            'local/gig',
-            'needs a gig line, add "- gig: <words>" to "## Rules"'
-          ]
-        ]
-      )
+    expect(hits("## Rules\n- mars: moon\n", mode: 'gig')).to eq([gig(1)])
   end
 
   it 'leaves a core gig line alone outside gig mode' do
@@ -107,18 +89,11 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'runs the normal rules in gig mode' do
-    expect(hits("# Locals\n\n- main lane here\n", mode: 'gig'))
-      .to eq(
-        [
-          [
-            1,
-            'local/gig',
-            'needs a gig line, add "- gig: <words>" to "## Rules"'
-          ],
-          [1, 'local/shape', '"# Locals" is not a section, use "## Locals"'],
-          [3, 'local/keyed', 'must be "- <key>: <words>"']
-        ]
-      )
+    text = "# Locals\n\n- main lane here\n"
+    msg = '"# Locals" is not a section, use "## Locals"'
+    shape = row(1, 'local/shape', msg)
+    keyed = row(3, 'local/keyed', 'must be "- <key>: <words>"')
+    expect(hits(text, mode: 'gig')).to eq([gig(1), shape, keyed])
   end
 
   it 'leaves a fork with no gig line' do
@@ -163,23 +138,15 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'flags a fork plan whose file is missing' do
-    expect(
-      fork("## Riley\n- note: [mars] x\n## Plans\n- mars: plans/moon/mars.md\n")
-    )
-      .to eq(
-        [[4, 'local/plans', 'mars has no file plans/moon/mars.md']]
-      )
+    text = "## Riley\n- note: [mars] x\n## Plans\n- mars: plans/moon/mars.md\n"
+    miss = row(4, 'local/plans', 'mars has no file plans/moon/mars.md')
+    expect(fork(text)).to eq([miss])
   end
 
   it 'flags a used key with no plan' do
-    expect(
-      fork("## Riley\n- note: [sol] x\n## Plans\n- mars: plans/moon/mars.md\n")
-    )
-      .to eq(
-        [
-          [2, 'local/plans', '[sol] has no plan'],
-          [4, 'local/plans', 'mars has no file plans/moon/mars.md']
-        ]
-      )
+    text = "## Riley\n- note: [sol] x\n## Plans\n- mars: plans/moon/mars.md\n"
+    nokey = row(2, 'local/plans', '[sol] has no plan')
+    nofile = row(4, 'local/plans', 'mars has no file plans/moon/mars.md')
+    expect(fork(text)).to eq([nokey, nofile])
   end
 end

@@ -74,7 +74,6 @@ Eli/ExampleLength:
     - spec/eli/fork/word_spec.rb
     - spec/eli/front_spec.rb
     - spec/eli/local/checks/keyed_spec.rb
-    - spec/eli/local/checks/keyline_spec.rb
     - spec/eli/local/checks/linelen_spec.rb
     - spec/eli/local/checks/nodate_spec.rb
     - spec/eli/local/checks/swear_spec.rb
