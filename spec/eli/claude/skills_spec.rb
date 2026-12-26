@@ -2,15 +2,15 @@ require 'fileutils'
 require 'tmpdir'
 require_relative '../../spec_helper'
 
-RSpec.describe Eli::Claude::Skills do
+RSpec.describe Eli::CLI do
   def skill(dir, name, *lines)
     path = File.join(dir, name, 'SKILL.md')
     FileUtils.mkdir_p(File.dirname(path))
     File.write(path, "---\n#{lines.join("\n")}\n---\n")
   end
 
-  def check(dir, args, home = dir)
-    Dir.chdir(dir) { described_class.new(args, home).code }
+  def check(dir, args)
+    Dir.chdir(dir) { described_class.new(args).run }
   end
 
   it 'prints each fault sorted by path and checks past a broken file' do
@@ -27,12 +27,15 @@ RSpec.describe Eli::Claude::Skills do
     end
   end
 
-  it 'walks a folder for SKILL.md files and leaves the others out' do
+  it 'walks a folder for every kind of file it checks' do
     Dir.mktmpdir do |dir|
       skill(dir, 'mars/sub', 'description: Fixture.')
       File.write(File.join(dir, 'mars', 'CLAUDE.md'), "* one\n")
       expect { expect(check(dir, %w[mars])).to eq(1) }
-        .to output("mars/sub/SKILL.md:1 name missing\n").to_stdout
+        .to output(
+          "mars/CLAUDE.md:1 bullet * > -\n" \
+          "mars/sub/SKILL.md:1 name missing\n"
+        ).to_stdout
     end
   end
 

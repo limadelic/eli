@@ -67,4 +67,69 @@ RSpec.describe Eli::CLI do
         )
     end
   end
+
+  it 'checks a skill, a CLAUDE.md and a local in a folder, by path' do
+    Dir.mktmpdir do |dir|
+      write_kinds(dir)
+      expect(run_in(dir, ['mars']))
+        .to eq(
+          [
+            1,
+            "mars/CLAUDE.local.md:3 " \
+            "local/keyed must be \"- <key>: <words>\"\n" \
+            "mars/CLAUDE.md:1 bullet * > -\n" \
+            "mars/SKILL.md:2 name moon is not its folder mars\n",
+            ''
+          ]
+        )
+    end
+  end
+
+  it 'checks the skill, CLAUDE.md and local given as two words' do
+    Dir.mktmpdir do |dir|
+      write_kinds(dir)
+      expect(run_in(dir, ['mars/SKILL.md', 'mars/CLAUDE.md']))
+        .to eq(
+          [
+            1,
+            "mars/CLAUDE.md:1 bullet * > -\n" \
+            "mars/SKILL.md:2 name moon is not its folder mars\n",
+            ''
+          ]
+        )
+    end
+  end
+
+  it 'halts a folder of three kinds on a bad .eli.yml' do
+    Dir.mktmpdir do |dir|
+      write_kinds(dir)
+      File.write(File.join(dir, '.eli.yml'), "a: [unclosed\n")
+      expect(run_in(dir, ['mars'])).to eq([2, '', ".eli.yml does not parse\n"])
+    end
+  end
+
+  it 'returns 0 for a folder of three clean kinds' do
+    Dir.mktmpdir do |dir|
+      mars = File.join(dir, 'mars')
+      Dir.mkdir(mars)
+      File.write(
+        File.join(mars, 'SKILL.md'), "---\nname: mars\ndescription: x\n---\n"
+      )
+      File.write(File.join(mars, 'CLAUDE.md'), "- one\n")
+      File.write(File.join(mars, 'CLAUDE.local.md'), "## Rules\n\n- moon: a\n")
+      expect(run_in(dir, ['mars'])).to eq([0, '', ''])
+    end
+  end
+
+  def write_kinds(dir)
+    mars = File.join(dir, 'mars')
+    Dir.mkdir(mars)
+    File.write(
+      File.join(mars, 'SKILL.md'), "---\nname: moon\ndescription: x\n---\n"
+    )
+    File.write(File.join(mars, 'CLAUDE.md'), "* one\n")
+    File.write(
+      File.join(mars, 'CLAUDE.local.md'), "## Rules\n\n- main lane here\n"
+    )
+  end
 end

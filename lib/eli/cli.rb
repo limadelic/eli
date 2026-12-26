@@ -20,15 +20,10 @@ module Eli
     def dispatch
       return Rulebook.new(@argv.drop(1)).code if rules?
       return Local::Run.new(local_argv, @dir).code if local?
+      return report if checks?
 
       files = Claude::Files.new(@argv).list
-      return Claude::Run.new(files).code if files
-
-      checks? ? report : rest
-    end
-
-    def rest
-      skills? ? Claude::Skills.new(@argv).code : unrun
+      files ? Claude::Run.new(files).code : unrun
     end
 
     def unrun
@@ -63,10 +58,6 @@ module Eli
 
     def local_files?
       @argv.any? && @argv.all? { |arg| arg.match?(LOCAL) }
-    end
-
-    def skills?
-      @argv.any? && @argv.all? { |arg| Claude::Skills.takes?(arg) }
     end
 
     def checks?

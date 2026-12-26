@@ -5,6 +5,7 @@ module Eli
         @files = files
         @stack = Settings::Stack.new(dir)
         @template = Template.new('claude', Shape)
+        @skills = Skills.new(@stack)
       end
 
       def code
@@ -18,8 +19,17 @@ module Eli
       private
 
       def lint
-        hits = @files.flat_map { |file| Lint.new(file, @template).hits }
-        hits.sort_by.with_index { |hit, i| [*hit.key, i] }.map(&:to_s)
+        readable = @files.select { |file| File.readable?(file) }
+        hits = readable.flat_map { |file| hits_of(file) }
+        hits.sort_by(&:key).map(&:to_s)
+      end
+
+      def hits_of(file)
+        case Kind.of(file)
+        when :skill then @skills.hits(file)
+        when :claude then Lint.new(file, @template).hits
+        when :local then Local::Lint.new(file).hits
+        end
       end
 
       def warn_notes

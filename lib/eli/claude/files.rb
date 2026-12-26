@@ -3,8 +3,6 @@ require 'pathname'
 module Eli
   module Claude
     class Files
-      NAME = %r{(\A|/)CLAUDE\.md\z}
-
       def initialize(argv)
         @argv = argv
       end
@@ -21,12 +19,11 @@ module Eli
       def arg_files(arg)
         return folder(arg) if File.directory?(arg)
 
-        [arg] if NAME.match?(arg) && (File.file?(arg) || !File.exist?(arg))
+        [arg] if Kind.of(arg) && (File.file?(arg) || !File.exist?(arg))
       end
 
       def folder(dir)
-        found = Local::Walk.new.targets([dir])
-        found if found.all? { |path| NAME.match?(path) }
+        Local::Walk.new.targets([dir]).select { |path| Kind.of(path) }
       end
     end
   end

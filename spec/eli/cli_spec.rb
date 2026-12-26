@@ -176,16 +176,18 @@ RSpec.describe Eli::CLI do
       .and output("eli does not run \"../global\"\n").to_stderr
   end
 
-  it 'names the first file that ruby does not run in a mix with a CLAUDE.md' do
+  it 'checks a SKILL.md and a CLAUDE.md given as two words and returns 1' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'CLAUDE.md'), "- one\n")
       File.write(File.join(dir, 'SKILL.md'), "x\n")
       Dir.chdir(dir) do
-        expect do
-          expect(described_class.new(%w[CLAUDE.md SKILL.md]).run).to eq(1)
-        end
-          .to output('').to_stdout
-          .and output("eli does not run \"SKILL.md\"\n").to_stderr
+        words = %w[CLAUDE.md SKILL.md]
+        expect { expect(described_class.new(words).run).to eq(1) }
+          .to output(
+            "SKILL.md:1 description missing\n" \
+            "SKILL.md:1 name missing\n"
+          ).to_stdout
+          .and output('').to_stderr
       end
     end
   end
