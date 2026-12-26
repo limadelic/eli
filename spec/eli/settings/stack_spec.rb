@@ -1,5 +1,6 @@
 require 'fileutils'
 require 'tmpdir'
+require 'timeout'
 require_relative '../../spec_helper'
 
 RSpec.describe Eli::Settings::Stack do
@@ -201,6 +202,16 @@ RSpec.describe Eli::Settings::Stack do
     with_tree do |_root, home, cwd|
       FileUtils.mkdir_p(File.join(cwd, '.eli.yml'))
       expect(described_class.new(cwd, home).notes).to eq([])
+    end
+  end
+
+  it 'skips a pipe named .eli.yml' do
+    with_tree do |_root, home, cwd|
+      File.mkfifo(File.join(cwd, '.eli.yml'))
+      Timeout.timeout(2) do
+        stack = described_class.new(cwd, home)
+        expect([stack.notes, stack.merged]).to eq([[], {}])
+      end
     end
   end
 end
