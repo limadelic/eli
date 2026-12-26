@@ -16,9 +16,22 @@ RSpec.describe Eli::Lint do
     File.write(file, text)
   end
 
+  def yml(text)
+    FileUtils.mkdir_p(File.dirname(file))
+    File.write(File.join(File.dirname(file), '.eli.yml'), text)
+  end
+
   def template(text)
     File.write(File.join(dir, 'moon.yml'), text)
     stub_const('Eli::Template::DIR', dir)
+  end
+
+  def sample(name)
+    fixtures = File.expand_path('../../features/support/fixtures', __dir__)
+    folder = File.join(fixtures, name)
+    stub_const('Eli::Template::DIR', folder)
+    FileUtils.cp(File.join(folder, 'moon.md'), home)
+    described_class.new('moon', home).lines
   end
 
   it 'gives no lines when the global CLAUDE.md is clean' do
@@ -46,8 +59,6 @@ RSpec.describe Eli::Lint do
 
     expect { described_class.new('global', home).lines }
       .to raise_error(Eli::Error, '~/.claude/CLAUDE.md cannot be read')
-  ensure
-    File.chmod(0o644, file)
   end
 
   it 'raises when the global CLAUDE.md is UTF-16' do
@@ -85,33 +96,27 @@ RSpec.describe Eli::Lint do
       .to eq(['~/moon.md:2 Moon mark * is not -', '~/moon.md:3 lines 4 > 2'])
   end
 
-  it 'checks each region with its own limits and the regions of the template' do
-    template(<<~YAML)
-      file: ~/moon.md
-      bullets:
-        mark: "-"
-        max: 7
-      regions:
-        Mars:
-          required: true
-        Moon:
-          bullets:
-            max: 20
-        Sol:
-    YAML
-    rows = ['# Pluto', '- a', '# Moon', *Array.new(10, '- b'), '# Sol']
-    rows += [*Array.new(7, '- c'), '* d']
-    File.write(File.join(home, 'moon.md'), rows.join("\n") + "\n")
+  it 'gives the region fault for a heading that is not a region' do
+    expect(sample('solregions'))
+      .to include('~/moon.md:1 Pluto is not a region')
+  end
 
-    expect(described_class.new('moon', home).lines)
-      .to eq(
-        [
-          '~/moon.md:1 Pluto is not a region',
-          '~/moon.md:1 Mars is missing',
-          '~/moon.md:22 Sol mark * is not -',
-          '~/moon.md:22 Sol bullets 8 > 7'
-        ]
-      )
+  it 'gives the missing fault for a region that is required' do
+    expect(sample('solregions')).to include('~/moon.md:1 Mars is missing')
+  end
+
+  it 'gives the mark fault of a region with its own bullets' do
+    expect(sample('solregions'))
+      .to include('~/moon.md:7 Sol mark * is not -')
+  end
+
+  it 'gives the bullets fault of a region over its own limit' do
+    expect(sample('solregions'))
+      .to include('~/moon.md:7 Sol bullets 2 > 1')
+  end
+
+  it 'gives only the four faults of the regions sample' do
+    expect(sample('solregions').size).to eq(4)
   end
 
   it 'raises for a key that eli does not know, before the file check' do
@@ -122,13 +127,7 @@ RSpec.describe Eli::Lint do
   end
 
   it 'checks the bullets of a region when the template has no bullets' do
-    template(<<~YAML)
-      file: ~/moon.md
-      regions:
-        Moon:
-          bullets:
-            max: 2
-    YAML
+    template("file: ~/moon.md\nregions:\n  Moon: { bullets: { max: 2 } }\n")
     File.write(File.join(home, 'moon.md'), "# Moon\n- a\n- b\n- c\n")
 
     expect(described_class.new('moon', home).lines)
@@ -137,11 +136,7 @@ RSpec.describe Eli::Lint do
 
   it 'reads the global section of the .eli.yml next to the file' do
     write("# Sol\n- a\n- b\n")
-    FileUtils.mkdir_p(File.dirname(file))
-    File.write(
-      File.join(File.dirname(file), '.eli.yml'),
-      "global:\n  bullets:\n    max: 1\n"
-    )
+    yml("global:\n  bullets:\n    max: 1\n")
 
     expect(described_class.new('global', home).lines)
       .to eq(['~/.claude/CLAUDE.md:3 Sol bullets 2 > 1'])
@@ -149,15 +144,10 @@ RSpec.describe Eli::Lint do
 
   it 'reads the global .eli.yml whatever the cwd is' do
     write("# Sol\n- a\n- b\n- c\n")
-    File.write(
-      File.join(File.dirname(file), '.eli.yml'),
-      "global:\n  bullets:\n    max: 2\n"
-    )
+    yml("global:\n  bullets:\n    max: 2\n")
+    lines = Dir.chdir(dir) { described_class.new('global', home).lines }
 
-    Dir.chdir(dir) do
-      expect(described_class.new('global', home).lines)
-        .to eq(['~/.claude/CLAUDE.md:4 Sol bullets 3 > 2'])
-    end
+    expect(lines).to eq(['~/.claude/CLAUDE.md:4 Sol bullets 3 > 2'])
   end
 
   it 'gives no lines for a file with only Shortcuts and one bullet' do
@@ -174,16 +164,9 @@ RSpec.describe Eli::Lint do
 
   it 'ignores the branches of the global .eli.yml' do
     write("# Sol\n- a\n")
-    File.write(
-      File.join(File.dirname(file), '.eli.yml'),
-      "branches: [mars]\nglobal:\n  bullets:\n    max: 2\n"
-    )
+    yml("branches: [mars]\nglobal:\n  bullets:\n    max: 2\n")
 
     expect(described_class.new('global', home).lines).to eq([])
-  end
-
-  def yml(text)
-    File.write(File.join(File.dirname(file), '.eli.yml'), text)
   end
 
   it 'names a global .eli.yml that does not parse by its home path' do
@@ -212,7 +195,6 @@ RSpec.describe Eli::Lint do
   end
 
   it 'names a global bad value by its home path, the template way' do
-    write("# Core rules\n")
     yml("global:\n  bullets:\n    maxx: 1\n")
 
     expect { described_class.new('global', home, dir).lines }
@@ -264,7 +246,6 @@ RSpec.describe Eli::Lint do
     end
 
     it 'refuses a user open key as an unknown key' do
-      write('')
       yml("global:\n  open: true\n")
 
       expect { described_class.new('global', home, dir).lines }
