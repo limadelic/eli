@@ -37,12 +37,19 @@ module RuboCop
         def disk?(node)
           return false if TEXT.include?(node.method_name)
 
-          DISK.include?(node.receiver&.source)
+          DISK.include?(owner(node))
         end
 
         def run?(node)
-          owner = node.receiver&.source
-          RUN.include?(node.method_name) && OWNERS.include?(owner)
+          RUN.include?(node.method_name) && OWNERS.include?(owner(node))
+        end
+
+        def owner(node)
+          rec = node.receiver
+          return unless rec
+          return rec.const_name if rec.const_type?
+
+          rec.source
         end
 
         def lib?(node)

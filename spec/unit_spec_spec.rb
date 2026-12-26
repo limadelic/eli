@@ -21,6 +21,10 @@ RSpec.describe RuboCop::Cop::Eli::UnitSpec, :config do
     expect(found('File.write(mars)')).to eq([msg('File.write(mars)')])
   end
 
+  it 'finds a write to disk behind two colons' do
+    expect(found('::File.write(mars)')).to eq([msg('::File.write(mars)')])
+  end
+
   it 'finds a read from disk' do
     expect(found('File.read(mars)')).to eq([msg('File.read(mars)')])
   end
@@ -49,12 +53,9 @@ RSpec.describe RuboCop::Cop::Eli::UnitSpec, :config do
     expect(found("require 'tmpdir'")).to eq([msg("require 'tmpdir'")])
   end
 
-  it 'finds a require of pty' do
-    expect(found("require 'pty'")).to eq([msg("require 'pty'")])
-  end
-
-  it 'finds a require of pathname' do
-    expect(found("require 'pathname'")).to eq([msg("require 'pathname'")])
+  it 'finds a require of pty and pathname' do
+    expect(found("require 'pty'\nrequire 'pathname'"))
+      .to eq([msg("require 'pty'"), msg("require 'pathname'")])
   end
 
   it 'finds system with no receiver' do
