@@ -3,7 +3,6 @@ module RuboCop
     module Eli
       class RealObject < RuboCop::Cop::Base
         MESSAGE = 'Real %s in the spec of %s; mock it with rr.'
-        OURS = 'Eli::'.freeze
 
         def on_send(node)
           rec = node.receiver
@@ -16,8 +15,13 @@ module RuboCop
         private
 
         def real?(rec, node)
-          name_of(rec).start_with?(OURS) && name_of(rec) != subject &&
+          ours?(rec) && name_of(rec) != subject &&
             !value?(rec, node) && !listed?(rec)
+        end
+
+        def ours?(rec)
+          ours = cop_config['Ours']
+          !ours.nil? && name_of(rec).start_with?("#{ours}::")
         end
 
         def value?(rec, node)

@@ -17,6 +17,7 @@ Eli/MethodName:
     - external_dependency_checksum
 
 Eli/RealObject:
+  Ours: Eli
   Values:
     - Eli::Fault
     - Eli::Local::Hit

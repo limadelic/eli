@@ -5,7 +5,7 @@ require_relative '../cops/real_object'
 RSpec.describe RuboCop::Cop::Eli::RealObject do
   include RuboCop::RSpec::ExpectOffense
 
-  let(:cop_config) { {} }
+  let(:cop_config) { { 'Ours' => 'Eli' } }
   let(:config) { RuboCop::Config.new('Eli/RealObject' => cop_config) }
   let(:cop) { described_class.new(config) }
 
@@ -103,8 +103,31 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
     expect(found('RSpec.describe Eli::CLI; File.read(x)')).to eq([])
   end
 
+  context 'with another namespace in the config' do
+    let(:cop_config) { { 'Ours' => 'Dude' } }
+
+    it 'finds a call on our class' do
+      expect(found('RSpec.describe Dude::CLI; Dude::Mars.new(x)'))
+        .to eq([msg('Dude::Mars', 'Dude::CLI')])
+    end
+
+    it 'accepts a call on a class of another namespace' do
+      expect(found('RSpec.describe Dude::CLI; Eli::Mars.new(x)')).to eq([])
+    end
+  end
+
+  context 'with no namespace in the config' do
+    let(:cop_config) { {} }
+
+    it 'finds nothing' do
+      expect(found('RSpec.describe Eli::CLI; Eli::Mars.new(x)')).to eq([])
+    end
+  end
+
   context 'with value classes in the config' do
-    let(:cop_config) { { 'Values' => ['Eli::Fault', 'Eli::Local::Hit'] } }
+    let(:cop_config) do
+      { 'Ours' => 'Eli', 'Values' => ['Eli::Fault', 'Eli::Local::Hit'] }
+    end
 
     it 'accepts a call on a listed value class' do
       expect(found('RSpec.describe Eli::CLI; Eli::Fault.new(x)')).to eq([])
