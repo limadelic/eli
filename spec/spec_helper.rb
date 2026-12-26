@@ -6,12 +6,8 @@ require 'rr'
 require_relative '../lib/eli'
 
 RSpec.configure do |config|
+  config.mock_with :rr
   config.include RR::DSL
-  config.after(:each) do
-    RR.verify
-  ensure
-    RR.reset
-  end
   config.around do |example|
     was = ENV.fetch('HOME', nil)
     Dir.mktmpdir do |home|
