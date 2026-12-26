@@ -2,7 +2,7 @@ Feature: Output
 
   Rule: hits come out in line order
 
-    @local:mixed
+    @local:lines/mixed
     Scenario: hits from several rules come out in line order
       * > cat CLAUDE.local.md
         """

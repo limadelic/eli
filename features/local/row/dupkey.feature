@@ -2,7 +2,7 @@ Feature: Dupkey
 
   Rule: a key is used one time in a section
 
-    @local:twomoons
+    @local:rows/twomoons
     Scenario: a key used two times is reported
       * > cat CLAUDE.local.md
         """
@@ -16,7 +16,7 @@ Feature: Dupkey
         $HOME/.claude/skills/CLAUDE.local.md:4 local/dupkey repeats key moon, keep one
         """
 
-    @local:twofoos
+    @local:rows/twofoos
     Scenario: a key used two times under Locals is reported
       * > cat CLAUDE.local.md
         """
@@ -30,7 +30,7 @@ Feature: Dupkey
         CLAUDE.local.md:4 local/dupkey repeats key foo, keep one
         """
 
-    @local:nosection
+    @local:rows/nosection
     Scenario: a key used two times under no section is reported
       * > cat CLAUDE.local.md
         """

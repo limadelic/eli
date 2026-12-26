@@ -2,7 +2,7 @@ Feature: Swear
 
   Rule: a ruling has no swear word
 
-    @local:swears
+    @local:rows/swears
     Scenario: each line with a swear word is reported
       * > cat CLAUDE.local.md
         """

@@ -2,7 +2,7 @@ Feature: Cap
 
   Rule: a local has at most 10 todos
 
-    @local:manytodos
+    @local:lines/manytodos
     Scenario: more than 10 todos is reported
       * > cat CLAUDE.local.md
         """
