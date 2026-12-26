@@ -1,7 +1,7 @@
 module Eli
   module Local
     class Rows
-      LOOSE = %i[para code quote].freeze
+      LOOSE = %i[para code quote html].freeze
 
       def initialize(text)
         @lines = Reader::Text.lines(text)

@@ -135,7 +135,28 @@ RSpec.describe Eli::Local::Checks::Row::Keyed do
     expect(hits("main lane here\n")).to eq([])
   end
 
-  it 'leaves a comment block and a rule' do
-    expect(hits("## Rules\n\n<!-- main lane here -->\n\n---\n")).to eq([])
+  it 'reports a comment on one line at its line' do
+    expect(hits("## Rules\n\n<!-- main lane here -->\n"))
+      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
+  end
+
+  it 'reports a comment over three lines once at its first line' do
+    text = "## Rules\n\n<!--\nmain lane\nhere\n-->\n"
+
+    expect(hits(text))
+      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
+  end
+
+  it 'reports a comment right under a row once, and leaves the row' do
+    expect(hits("## Rules\n- moon: main lane\n<!-- sol here -->\n"))
+      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
+  end
+
+  it 'leaves a comment under riley' do
+    expect(hits("## Riley\n\n<!-- main lane here -->\n")).to eq([])
+  end
+
+  it 'leaves a rule' do
+    expect(hits("## Rules\n\n---\n")).to eq([])
   end
 end
