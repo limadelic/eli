@@ -7,7 +7,8 @@ module Eli
       def self.keys(_data)
         {
           'sections' => {
-            'Locals' => {}, 'Riley' => {}, 'Todo' => SECTION, 'Rules' => SECTION
+            'Locals' => {}, 'Riley' => {}, 'Todo' => SECTION,
+            'Plans' => SECTION, 'Cards' => SECTION, 'Rules' => SECTION
           },
           'key' => { 'words' => :number },
           'swears' => :list

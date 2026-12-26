@@ -104,6 +104,15 @@ RSpec.describe Eli::Settings::Layer do
     expect([layer.ok?, layer.map]).to eq([true, { 'step' => '2024-01-01' }])
   end
 
+  it 'says a file that is UTF-16' do
+    Dir.mktmpdir do |dir|
+      path = Pathname.new(dir) + '.eli.yml'
+      File.binwrite(path, "\uFEFFa: 1\n".encode('UTF-16LE'))
+      expect(described_class.new(path, Pathname.new(dir)).note)
+        .to eq('.eli.yml is not UTF-8')
+    end
+  end
+
   it 'says a file that cannot be read' do
     Dir.mktmpdir do |dir|
       path = Pathname.new(dir) + '.eli.yml'

@@ -14,6 +14,6 @@ Feature: Nohuman
         """
       * > eli local
         """
-        $HOME/.claude/skills/CLAUDE.local.md:3 local/nohuman names the human
-        $HOME/.claude/skills/CLAUDE.local.md:4 local/nohuman names the human
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/nohuman names the human, cut the name
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/nohuman names the human, cut the name
         """

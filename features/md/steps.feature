@@ -23,5 +23,5 @@ Feature: Steps
         """
       * > eli few
         """
-        few/SKILL.md:10 steps 3 > 2
+        few/SKILL.md:10 steps 3 > 2, cut 1 or split the section
         """

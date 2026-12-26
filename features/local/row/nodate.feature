@@ -14,6 +14,6 @@ Feature: Nodate
         """
       * > eli local
         """
-        $HOME/.claude/skills/CLAUDE.local.md:3 local/nodate has a date
-        $HOME/.claude/skills/CLAUDE.local.md:4 local/nodate has a date
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/nodate has a date, cut it
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/nodate has a date, cut it
         """

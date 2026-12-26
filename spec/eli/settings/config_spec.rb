@@ -118,6 +118,24 @@ RSpec.describe Eli::Settings::Config do
       .to raise_error(Eli::Error, '.eli.yml cannot be read')
   end
 
+  it 'raises for a link to nothing' do
+    File.symlink(tree('nowhere'), tree('.eli.yml'))
+
+    expect { described_class.new(tree, home).branches }
+      .to raise_error(Eli::Error, '.eli.yml cannot be read')
+    expect { described_class.new(tree, home).section('global') }
+      .to raise_error(Eli::Error, '.eli.yml cannot be read')
+  end
+
+  it 'raises for a link to itself' do
+    File.symlink(tree('.eli.yml'), tree('.eli.yml'))
+
+    expect { described_class.new(tree, home).branches }
+      .to raise_error(Eli::Error, '.eli.yml cannot be read')
+    expect { described_class.new(tree, home).section('global') }
+      .to raise_error(Eli::Error, '.eli.yml cannot be read')
+  end
+
   it 'skips a named pipe named like the file' do
     File.mkfifo(tree('.eli.yml'))
 

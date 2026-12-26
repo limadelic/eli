@@ -12,6 +12,19 @@ RSpec.describe Eli::Local::Checks::Row::Keylen do
 
   it 'flags a key of four words at its line' do
     expect(hits("## Rules\n\n- error exit code now: a\n"))
-      .to eq([[3, 'local/keylen', 'key has more than 3 words']])
+      .to eq([[3, 'local/keylen', 'key has more than 3 words, use 3 or less']])
+  end
+
+  it 'leaves a long key that has a date' do
+    expect(hits("## Rules\n\n- dec 21 2025 kld now x: keep it\n")).to eq([])
+  end
+
+  it 'flags a long key with no date at its line' do
+    expect(hits("## Rules\n\n- error exit code now and then: a\n"))
+      .to eq([[3, 'local/keylen', 'key has more than 3 words, use 3 or less']])
+  end
+
+  it 'leaves a key split over the line end' do
+    expect(hits("## Rules\n- error exit\n  code now: a\n")).to eq([])
   end
 end

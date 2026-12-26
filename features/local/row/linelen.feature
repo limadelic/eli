@@ -15,6 +15,6 @@ Feature: Linelen
         """
       * > eli local
         """
-        $HOME/.claude/skills/CLAUDE.local.md:3 local/linelen over 200 characters
-        $HOME/.claude/skills/CLAUDE.local.md:4 local/linelen over 200 characters
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/linelen over 200 characters, cut 4
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/linelen over 200 characters, cut 4
         """

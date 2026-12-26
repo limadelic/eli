@@ -244,7 +244,9 @@ RSpec.describe Eli::CLI do
 
     it 'reports 8 steps past the limit of 7' do
       expect(lint_body("## a\n" + "One.\n\n" * 8))
-        .to eq([1, "mars/SKILL.md:20 steps 8 > 7\n", ''])
+        .to eq(
+          [1, "mars/SKILL.md:20 steps 8 > 7, cut 1 or split the section\n", '']
+        )
     end
 
     it 'gives no fault for a step of 255 characters' do
@@ -253,7 +255,7 @@ RSpec.describe Eli::CLI do
 
     it 'reports a step of 256 characters' do
       expect(lint_body("## a\n#{'a' * 256}\n"))
-        .to eq([1, "mars/SKILL.md:6 step 256 > 255\n", ''])
+        .to eq([1, "mars/SKILL.md:6 step 256 > 255, cut 1\n", ''])
     end
 
     it 'gives no fault for a dash bullet' do

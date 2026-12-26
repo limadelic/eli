@@ -12,7 +12,19 @@ Feature: Gig
         """
       * > eli local gig CLAUDE.local.md
         """
-        CLAUDE.local.md:1 local/gig needs a gig line
+        CLAUDE.local.md:1 local/gig needs a gig line, add "- gig: <words>" to "## Rules"
+        """
+
+  Rule: a local with only its heading passes the gig check
+
+    @local:headgig
+    Scenario: a heading-only local is clean
+      * > cat CLAUDE.local.md
+        """
+        # mars
+        """
+      * > eli local gig CLAUDE.local.md
+        """
         """
 
   Rule: a fork has no gig line

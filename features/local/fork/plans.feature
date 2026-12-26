@@ -71,3 +71,28 @@ Feature: Fork plans
         - flags: cut them [cut]
         """
       * > eli local mars/CLAUDE.local.moon.md
+
+  Rule: a plan row may say what the plan is before its path
+
+    @local:commaplans
+    Scenario: the path is read after the last comma of a plan row
+      * > cat plans/mars/cut.md
+        """
+        # Cut
+        """
+      * > cat CLAUDE.local.mars.md
+        """
+        ## Riley
+        - "Cut the flags [cut]."
+
+        ## Plans
+        - cut: what it is, plans/mars/cut.md
+        - trim: what it is, plans/mars/gone.md
+
+        ## Todo
+        - flags: cut them [cut]
+        """
+      * > eli CLAUDE.local.mars.md
+        """
+        CLAUDE.local.mars.md:6 local/plans trim has no file plans/mars/gone.md
+        """

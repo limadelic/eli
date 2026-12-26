@@ -328,6 +328,31 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'reports a UTF-16 skill as not UTF-8 and lints the other files' do
+    Dir.mktmpdir do |dir|
+      solo_files(dir)
+      skill = File.join(dir, 'moon', '.claude', 'skills', 'moon', 'SKILL.md')
+      File.binwrite(skill, "\uFEFF#{File.read(skill)}".encode('UTF-16LE'))
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
+          .to output("moon/CLAUDE.md:3 bullet * must be -\n").to_stdout
+          .and output("moon/.claude/skills/moon/SKILL.md is not UTF-8\n")
+          .to_stderr
+      end
+    end
+  end
+
+  it 'exits 2 and names a UTF-16 skill given by its path' do
+    Dir.mktmpdir do |dir|
+      solo_files(dir)
+      skill = File.join(dir, 'moon', '.claude', 'skills', 'moon', 'SKILL.md')
+      File.binwrite(skill, "\uFEFF#{File.read(skill)}".encode('UTF-16LE'))
+
+      expect(run_in(dir, ['moon/.claude/skills/moon/SKILL.md']))
+        .to eq([2, '', "moon/.claude/skills/moon/SKILL.md is not UTF-8\n"])
+    end
+  end
+
   it 'reports an unreadable folder once and gives no missing files' do
     Dir.mktmpdir do |dir|
       solo_files(dir)
@@ -705,7 +730,8 @@ RSpec.describe Eli::CLI do
           "CLAUDE.local.café.md:1 local/shape a fork has no \"## Riley\"\n" \
           "CLAUDE.local.café.md:3 local/shape " \
           "\"## Locals\" is not for a fork, " \
-          "use \"## Riley\", \"## Todo\" or \"## Rules\"\n"
+          "use \"## Riley\", \"## Todo\", \"## Plans\", " \
+          "\"## Cards\" or \"## Rules\"\n"
         )
     end
   end

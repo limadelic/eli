@@ -25,6 +25,21 @@ RSpec.describe Eli::Pr do
     expect(described_class.new(git, config).lines).to eq([])
   end
 
+  it 'makes no diff of a branch that is not there' do
+    git = instance_double(
+      Eli::Git, repo?: true, branch: 'moon',
+      heads: %w[main moon], ref?: false
+    )
+
+    expect(described_class.new(git, config).lines)
+      .to eq(
+        [
+          'pr/branch is moon, use wip',
+          'pr/branches moon is not main, wip or done'
+        ]
+      )
+  end
+
   it 'gives the branch line in a git repo off wip' do
     git = instance_double(
       Eli::Git, repo?: true, branch: 'moon',
@@ -119,7 +134,8 @@ RSpec.describe Eli::Pr do
     )
     allow(git).to receive(:ref?).with('main').and_return(true)
     allow(git).to receive(:ref?).with('done').and_return(true)
-    allow(git).to receive(:numstat).with('origin/main', 'wip').and_return('')
+    allow(git).to receive(:numstat).with('origin/main', 'heads/wip')
+      .and_return('')
     allow(git).to receive(:numstat).with('origin/main', 'done')
       .and_return("1\t0\ta.md\n" * 3)
     allow(git).to receive(:numstat).with('origin/main', 'origin/done')
@@ -135,9 +151,9 @@ RSpec.describe Eli::Pr do
     )
     allow(git).to receive(:ref?).with('main').and_return(false)
     allow(git).to receive(:ref?).with('done').and_return(true)
-    allow(git).to receive(:numstat).with('main', 'wip')
+    allow(git).to receive(:numstat).with('heads/main', 'heads/wip')
       .and_return("1\t0\ta.md\n" * 101)
-    allow(git).to receive(:numstat).with('main', 'origin/done')
+    allow(git).to receive(:numstat).with('heads/main', 'origin/done')
       .and_return("1\t0\ta.md\n" * 51)
 
     expect(described_class.new(git, config).lines).to eq([])
@@ -149,7 +165,7 @@ RSpec.describe Eli::Pr do
     )
     allow(git).to receive(:ref?).with('main').and_return(true)
     allow(git).to receive(:ref?).with('done').and_return(false)
-    allow(git).to receive(:numstat).with('origin/main', 'wip')
+    allow(git).to receive(:numstat).with('origin/main', 'heads/wip')
       .and_return("1\t0\ta.md\n" * 60)
     allow(git).to receive(:numstat).with('origin/main', 'done').and_return('')
 

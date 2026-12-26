@@ -41,6 +41,18 @@ RSpec.describe Eli::Local::Run do
     end
   end
 
+  it 'reports a UTF-16 file as not UTF-8 on stderr and returns 2' do
+    Dir.mktmpdir do |dir|
+      File.binwrite(
+        File.join(dir, 'CLAUDE.local.md'),
+        "\uFEFF## Rules\n\n- moon: main lane\n".encode('UTF-16LE')
+      )
+
+      expect(run(['CLAUDE.local.md'], dir))
+        .to eq([2, '', "CLAUDE.local.md is not UTF-8\n"])
+    end
+  end
+
   it 'says the file is clean and returns 0 with no file given' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- mars: moon\n")
@@ -57,7 +69,12 @@ RSpec.describe Eli::Local::Run do
 
       expect(run(['role'], dir))
         .to eq(
-          [1, "#{real}/CLAUDE.local.md:1 local/role needs a role line\n", '']
+          [
+            1,
+            "#{real}/CLAUDE.local.md:1 local/role needs a role line, " \
+            "add \"- role: <words>\" to \"## Rules\"\n",
+            ''
+          ]
         )
     end
   end
@@ -79,7 +96,12 @@ RSpec.describe Eli::Local::Run do
 
       expect(run(['gig'], dir))
         .to eq(
-          [1, "#{real}/CLAUDE.local.md:1 local/gig needs a gig line\n", '']
+          [
+            1,
+            "#{real}/CLAUDE.local.md:1 local/gig needs a gig line, " \
+            "add \"- gig: <words>\" to \"## Rules\"\n",
+            ''
+          ]
         )
     end
   end
@@ -157,6 +179,130 @@ RSpec.describe Eli::Local::Run do
     end
   end
 
+  it 'reports a missing file beside a finding and returns 2' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- mars moon\n")
+
+      expect(run(%w[nope.md CLAUDE.local.md], dir))
+        .to eq(
+          [
+            2,
+            "CLAUDE.local.md:2 local/keyed must be \"- <key>: <words>\"\n",
+            "no file nope.md\n"
+          ]
+        )
+    end
+  end
+
+  it 'says no file for a folder with no local and returns 2' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+
+      expect(run(['moon'], dir))
+        .to eq([2, '', "no file moon/CLAUDE.local.md\n"])
+    end
+  end
+
+  it 'says no file for a folder with only a clean CLAUDE.md and returns 2' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "# Moon\n")
+
+      expect(run(['moon'], dir))
+        .to eq([2, '', "no file moon/CLAUDE.local.md\n"])
+    end
+  end
+
+  it 'says no file for a folder with only a clean SKILL.md and returns 2' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      File.write(
+        File.join(dir, 'moon', 'SKILL.md'),
+        "---\nname: moon\n---\n# Moon\n\n## Steps\n- mars: moon\n"
+      )
+
+      expect(run(['moon'], dir))
+        .to eq([2, '', "no file moon/CLAUDE.local.md\n"])
+    end
+  end
+
+  it 'checks only the local of a folder with other lintable files' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      Dir.mkdir(File.join(dir, 'moon', 'agents'))
+      File.write(
+        File.join(dir, 'moon', 'SKILL.md'),
+        "---\nname: moon\n---\n# Moon\n\n## Steps\n- mars: moon\n"
+      )
+      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "# Moon\n")
+      File.write(File.join(dir, 'moon', 'agents', 'moon.md'), "# Moon\n")
+      File.write(
+        File.join(dir, 'moon', 'CLAUDE.local.md'), "## Rules\n- mars moon\n"
+      )
+
+      expect(run(['moon'], dir))
+        .to eq(
+          [
+            1,
+            "moon/CLAUDE.local.md:2 local/keyed must be \"- <key>: <words>\"\n",
+            ''
+          ]
+        )
+    end
+  end
+
+  it 'says no file for a folder with only a local backup and returns 2' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      File.write(
+        File.join(dir, 'moon', 'CLAUDE.local.md.bak'), "## Rules\n- mars moon\n"
+      )
+
+      expect(run(['moon'], dir))
+        .to eq([2, '', "no file moon/CLAUDE.local.md\n"])
+    end
+  end
+
+  it 'prints the findings of a folder beside an empty one' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      Dir.mkdir(File.join(dir, 'mars'))
+      File.write(
+        File.join(dir, 'mars', 'CLAUDE.local.md'), "## Rules\n- mars moon\n"
+      )
+
+      expect(run(%w[moon mars], dir))
+        .to eq(
+          [
+            2,
+            "mars/CLAUDE.local.md:2 local/keyed must be \"- <key>: <words>\"\n",
+            "no file moon/CLAUDE.local.md\n"
+          ]
+        )
+    end
+  end
+
+  it 'gives one slash for a folder typed with a slash' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+
+      expect(run(['moon/'], dir))
+        .to eq([2, '', "no file moon/CLAUDE.local.md\n"])
+    end
+  end
+
+  it 'holds a folder with only a fork local' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      File.write(
+        File.join(dir, 'moon', 'CLAUDE.local.mars.md'),
+        "## Riley\n- \"Get eli local done.\"\n\n## Rules\n- mars: moon\n"
+      )
+
+      expect(run(['moon'], dir)).to eq([0, '', ''])
+    end
+  end
+
   it 'reports a missing fork on stderr and returns 2' do
     Dir.mktmpdir do |dir|
       real = File.realpath(dir)
@@ -176,7 +322,10 @@ RSpec.describe Eli::Local::Run do
       real = File.realpath(dir)
 
       expect(run(%w[fork mars], dir)[1])
-        .to eq("#{real}/CLAUDE.local.mars.md:5 local/nohuman names the human\n")
+        .to eq(
+          "#{real}/CLAUDE.local.mars.md:5 local/nohuman " \
+          "names the human, cut the name\n"
+        )
     end
   end
 

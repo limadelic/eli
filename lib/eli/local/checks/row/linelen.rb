@@ -22,7 +22,7 @@ module Eli
           end
 
           def message(row)
-            "over #{limit(row)} characters"
+            "over #{limit(row)} characters, cut #{row.size - limit(row)}"
           end
 
           private

@@ -12,6 +12,28 @@ RSpec.describe Eli::Local::Scan do
       .to eq([[2, 'local/keyed', 'must be "- <key>: <words>"']])
   end
 
+  it 'gives a text block under rules only the keyed finding' do
+    expect(hits("## Rules\n\nshit on 12 dec\n"))
+      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
+  end
+
+  it 'gives a nested row no swear, date or length on its parent' do
+    long = 'moon ' * 40
+    text = "## Rules\n- mars: main lane\n  - sol: shit on 12 dec #{long}\n"
+
+    expect(hits(text))
+      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
+  end
+
+  it 'gives a text block under todo in a fork no plan finding' do
+    text = "## Riley\n## Todo\n\nship [cut] now\n"
+    found = described_class.new(text, file: 'CLAUDE.local.moon.md').hits
+    ids = found.map(&:id)
+
+    expect(ids).to include('local/keyed')
+    expect(ids).not_to include('local/plans')
+  end
+
   it 'leaves a quoted row in riley' do
     expect(hits("## Riley\n- \"mars moon\"\n")).to eq([])
   end
@@ -30,12 +52,12 @@ RSpec.describe Eli::Local::Scan do
 
   it 'flags a key of more than 3 words' do
     expect(hits("## Rules\n- mars moon sol moon: x\n"))
-      .to eq([[2, 'local/keylen', 'key has more than 3 words']])
+      .to eq([[2, 'local/keylen', 'key has more than 3 words, use 3 or less']])
   end
 
   it 'flags a key that repeats in its section' do
     expect(hits("## Rules\n- mars: a\n- mars: b\n"))
-      .to eq([[3, 'local/dupkey', 'repeats key mars']])
+      .to eq([[3, 'local/dupkey', 'repeats key mars, keep one']])
   end
 
   it 'flags a key that repeats under locals in a fork' do
@@ -49,12 +71,12 @@ RSpec.describe Eli::Local::Scan do
 
   it 'flags a date' do
     expect(hits("## Rules\n- mars: 2026-12-24\n"))
-      .to eq([[2, 'local/nodate', 'has a date']])
+      .to eq([[2, 'local/nodate', 'has a date, cut it']])
   end
 
   it 'flags a row that names the human' do
     expect(hits("## Rules\n- mars: the human\n"))
-      .to eq([[2, 'local/nohuman', 'names the human']])
+      .to eq([[2, 'local/nohuman', 'names the human, cut the name']])
   end
 
   it 'flags a swear word of the rules' do
@@ -81,7 +103,8 @@ RSpec.describe Eli::Local::Scan do
   it 'flags a todo row of more than 200 characters' do
     text = "## Todo\n- mars: #{'moon ' * 38}moons\n"
 
-    expect(hits(text)).to eq([[2, 'local/linelen', 'over 200 characters']])
+    expect(hits(text))
+      .to eq([[2, 'local/linelen', 'over 200 characters, cut 1']])
   end
 
   it 'leaves a todo row of 200 characters' do

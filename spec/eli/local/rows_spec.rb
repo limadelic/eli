@@ -57,8 +57,8 @@ RSpec.describe Eli::Local::Rows do
     expect(described_class.new("## mars ##\n").to_a.first.text).to eq('## mars')
   end
 
-  it 'counts the words of a nested item in its size' do
-    expect(item("- mars\n  - moon sol\n").size).to eq(13)
+  it 'leaves the words of a nested item out of its size' do
+    expect(item("- mars\n  - moon sol\n").size).to eq(4)
   end
 
   it 'gives the mark of an ordered item' do
@@ -77,6 +77,14 @@ RSpec.describe Eli::Local::Rows do
     expect(item("-\tmars\n").text).to eq('- mars')
   end
 
+  it 'counts a tab between the words of a row as a space' do
+    expect(item("- mars:\tmoon\n").size).to eq(10)
+  end
+
+  it 'keeps a tab between the words of a row in its text' do
+    expect(item("- mars:\tmoon\n").text).to eq("- mars:\tmoon")
+  end
+
   it 'reads a line separator as a space' do
     expect(item("- mars\u2028moon\n").size).to eq(9)
   end
@@ -85,8 +93,8 @@ RSpec.describe Eli::Local::Rows do
     expect(item("- mars &amp; moon\n").size).to eq(11)
   end
 
-  it 'counts a tab gap of a nested item as four columns' do
-    expect(item("- mars\n\t- moon\n").size).to eq(9)
+  it 'leaves a tab nested item out of its size' do
+    expect(item("- mars\n\t- moon\n").size).to eq(4)
   end
 
   it 'gives no fence for a backtick in its info' do
@@ -115,5 +123,14 @@ RSpec.describe Eli::Local::Rows do
 
   it 'counts a strong run with no spaces as its words' do
     expect(item('- __a__b').size).to eq(6)
+  end
+
+  it 'parses the lines one time for both lists' do
+    text = "# mars\n- moon\n"
+    lines = Eli::Local::Reader::Text.lines(text)
+    allow(Eli::Local::Reader::Blocks).to receive(:new).and_call_original
+    described_class.new(text).both
+    expect(Eli::Local::Reader::Blocks)
+      .to have_received(:new).with(lines).once
   end
 end

@@ -17,7 +17,7 @@ module Eli
         end
 
         def message(_row)
-          'has a swear word'
+          'has a swear word, cut it'
         end
       end
     end

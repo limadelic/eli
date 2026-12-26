@@ -7,7 +7,11 @@ module Eli
     end
 
     def repo?
-      git('rev-parse', '--is-inside-work-tree').strip == 'true'
+      text, err, status = capture('rev-parse', '--is-inside-work-tree')
+      return Utf8.of(text).strip == 'true' if status.success?
+      return false if reason(err).match?(/\Anot a git repository/i)
+
+      raise Error, "git: #{reason(err)}"
     end
 
     def branch
@@ -15,7 +19,7 @@ module Eli
     end
 
     def heads
-      git('for-each-ref', 'refs/heads', '--format=%(refname:short)')
+      git('for-each-ref', 'refs/heads', '--format=%(refname:lstrip=2)')
         .split("\n")
     end
 
@@ -24,21 +28,33 @@ module Eli
     end
 
     def numstat(base, tip)
-      git('diff', '--numstat', "#{base}...#{tip}")
+      range = "#{base}...#{tip}"
+      text, err, status = capture('diff', '--numstat', range)
+      raise Error, "git diff: #{reason(err)}" unless status.success?
+
+      Utf8.of(text)
     end
 
     private
 
     def git(*args)
-      Utf8.of(Open3.capture3('git', '-C', @dir, *args).first)
+      Utf8.of(capture(*args).first)
+    end
+
+    def capture(*args)
+      Open3.capture3({ 'LC_ALL' => 'C' }, 'git', '-C', @dir, *args)
     rescue Errno::ENOENT
-      ''
+      raise Error, 'git is not installed'
+    end
+
+    def reason(err)
+      lines = Utf8.of(err).lines
+      (lines.find { |line| line.start_with?('fatal: ') } || lines.first.to_s)
+        .strip.delete_prefix('fatal: ')
     end
 
     def probe(*args)
-      Open3.capture3('git', '-C', @dir, *args).last.success?
-    rescue Errno::ENOENT
-      false
+      capture(*args).last.success?
     end
   end
 end

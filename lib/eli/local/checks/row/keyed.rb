@@ -17,6 +17,15 @@ module Eli
 
           private
 
+          def rulings(rows)
+            super + rows.select { |row| row.block && checked?(row) }
+          end
+
+          def checked?(row)
+            [TODO, RULES].include?(row.owner) ||
+              (@kind == 'fork' && row.owner == PLANS)
+          end
+
           def quoted?(row)
             row.owner == RILEY && QUOTE.match?(row.text)
           end

@@ -4,8 +4,19 @@ module Eli
       PUNCT = " _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$".freeze
 
       def self.key(text)
+        return table_key(text) if text.ascii_only?
+
         groups = letters(text)
         [ranks(groups), marks(groups), uppers(groups)]
+      end
+
+      def self.table_key(text)
+        cells = text.each_char.map { |char| TABLE[char.ord] }
+        [cells.map(&:first), cells.map { [] }, cells.map(&:last)]
+      end
+
+      def self.memo
+        Hash.new { |cache, text| cache[text] = key(text) }
       end
 
       def self.letters(text)
@@ -40,6 +51,8 @@ module Eli
       def self.upper?(char)
         char == char.downcase ? 0 : 1
       end
+
+      TABLE = (0..127).map { |code| [rank(code.chr), upper?(code.chr)] }.freeze
     end
   end
 end

@@ -47,7 +47,7 @@ module Eli
         end
 
         def folded(row)
-          row.text.downcase(:ascii)
+          row.whole.downcase(:ascii)
         end
 
         def hit(row, text)

@@ -248,7 +248,7 @@ RSpec.describe Eli::Pattern::Word do
         - nova: shipped 2026-12-08
       MD
       expect(fork_lines(home, proj))
-        .to eq(['moon/CLAUDE.local.nova.md:5 local/nodate has a date'])
+        .to eq(['moon/CLAUDE.local.nova.md:5 local/nodate has a date, cut it'])
     end
   end
 
@@ -291,7 +291,7 @@ RSpec.describe Eli::Pattern::Word do
           [
             'moon/L-nova.md:1 local/shape a fork has no "## Riley"',
             'moon/L-nova.md:3 local/shape "## Locals" is not for a fork, ' \
-            'use "## Riley", "## Todo" or "## Rules"'
+            'use "## Riley", "## Todo", "## Plans", "## Cards" or "## Rules"'
           ]
         )
     end

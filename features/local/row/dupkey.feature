@@ -13,7 +13,7 @@ Feature: Dupkey
         """
       * > eli local
         """
-        $HOME/.claude/skills/CLAUDE.local.md:4 local/dupkey repeats key moon
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/dupkey repeats key moon, keep one
         """
 
     @local:twofoos
@@ -27,7 +27,7 @@ Feature: Dupkey
         """
       * > eli CLAUDE.local.md
         """
-        CLAUDE.local.md:4 local/dupkey repeats key foo
+        CLAUDE.local.md:4 local/dupkey repeats key foo, keep one
         """
 
     @local:nosection
@@ -39,6 +39,6 @@ Feature: Dupkey
         """
       * > eli CLAUDE.local.md
         """
-        CLAUDE.local.md:1 local/shape row is under no section, use "## Locals", "## Riley", "## Todo" or "## Rules"
-        CLAUDE.local.md:2 local/dupkey repeats key kld
+        CLAUDE.local.md:1 local/shape row is under no section, use "## Locals", "## Riley", "## Todo", "## Plans", "## Cards" or "## Rules"
+        CLAUDE.local.md:2 local/dupkey repeats key kld, keep one
         """

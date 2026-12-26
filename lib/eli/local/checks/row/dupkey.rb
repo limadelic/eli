@@ -10,7 +10,9 @@ module Eli
           def hits(rows)
             keyed = rows.filter_map { |row| entry(row) }
             keyed.each_with_index.filter_map do |(row, key), at|
-              hit(row, "repeats key #{key}") if seen?(keyed.first(at), row, key)
+              next unless seen?(keyed.first(at), row, key)
+
+              hit(row, "repeats key #{key}, keep one")
             end
           end
 
@@ -18,7 +20,7 @@ module Eli
 
           def entry(row)
             key = Key.of(row.text)
-            [row, key] if key
+            [row, key] if key && !Key.dated?(row.text)
           end
 
           def seen?(before, row, key)

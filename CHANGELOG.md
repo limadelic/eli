@@ -10,9 +10,28 @@
 - A `global:` key in `~/.claude/.eli.yml` sets the regions and the limits of `eli global`.
 - A region can have a number for a name.
 - A broken or unreadable `.eli.yml` is a clean error, exit 2.
+- A `.eli.yml` link to nothing or to itself is a clean error, exit 2.
+- A file that starts with a UTF-16 mark is not UTF-8: one line, exit 2, the other files are still checked.
 - A folder named `.eli.yml` is no config.
+- A fork's plan can be in `plans/<fork>/` beside the local or in `~/.claude/plans/`.
 - `eli global` and `eli pr` read UTF-8 in any locale. 0.0.1 counted accents as bytes and crashed on an accented branch.
 - `eli help` prints the usage line in ruby, exit 0.
+- `eli FILE` and `eli FOLDER` check skill files: frontmatter, sections, steps, bullets and links.
+- `eli agents/NAME.md` checks an agent file.
+- A broken or looping link to a `SKILL.md` gives a finding: `SKILL.md cannot be read`, exit 2.
+- `eli solo`, `eli idol` and `eli fork` check that a folder has the files of the pattern; your own patterns go in `patterns` of `.eli.yml`.
+- The limits are keys in `.eli.yml`.
+- `eli local` reads a row over more than one line to its end.
+- `eli local`: text that is not a row under `## Todo`, `## Rules` or a fork's `## Plans` is a finding.
+- `eli local`: a key with a date gives one finding, unless its words have a date too.
+- `## Plans` and `## Cards` are known sections of a local, optional, after `## Todo`.
+- A local with only its heading passes `eli local role` and `eli local gig`.
+- `eli local FOLDER` with no local says `no file FOLDER/CLAUDE.local.md`, exit 2.
+- The findings of `eli local` say the repair, for example `has a date, cut it`.
+- `eli pr` with no `git` on the PATH says `git is not installed` on stderr, exit 2.
+- `eli pr` says when its `git diff` fails: one line on stderr, exit 2, not a clean PR.
+- `eli pr` gives the reason when git refuses a repo, as `git: <reason>`, exit 2. Only "not a git repository" is "not a git repo".
+- `eli pr` compares the branches, not a tag with the same name as `main`, `wip` or `done`.
 
 ## 0.0.1
 

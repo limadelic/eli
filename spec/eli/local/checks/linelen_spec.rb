@@ -13,7 +13,7 @@ RSpec.describe Eli::Local::Checks::Row::Linelen do
   it 'flags a row of 201 characters at its line' do
     expect(hits("## Rules\n\n- kld: #{'x' * 196}\n"))
       .to eq(
-        [[3, 'local/linelen', 'over 200 characters']]
+        [[3, 'local/linelen', 'over 200 characters, cut 1']]
       )
   end
 
@@ -29,7 +29,8 @@ RSpec.describe Eli::Local::Checks::Row::Linelen do
   it 'states the shipped limit of todo and rules' do
     expect(described_class.rule(Eli::Local::Rules.new))
       .to eq(
-        '- A row in Todo or Rules has 200 characters or fewer.'
+        '- A row in Todo or Plans or Cards or Rules ' \
+        'has 200 characters or fewer.'
       )
   end
 
@@ -41,7 +42,7 @@ RSpec.describe Eli::Local::Checks::Row::Linelen do
     expect(described_class.rule(rules))
       .to eq(
         '- A row in Todo has 150 characters or fewer. ' \
-          'A row in Rules has 200 characters or fewer.'
+          'A row in Plans or Cards or Rules has 200 characters or fewer.'
       )
   end
 end

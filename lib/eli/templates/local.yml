@@ -2,6 +2,8 @@ sections:
   Locals:
   Riley:
   Todo: { bullets: { mark: "-", max: 10, chars: 200 } }
+  Plans: { bullets: { mark: "-", max: 10, chars: 200 } }
+  Cards: { bullets: { mark: "-", max: 10, chars: 200 } }
   Rules: { bullets: { mark: "-", max: 50, chars: 200 } }
 key: { words: 3 }
 swears:
@@ -25,3 +27,5 @@ swears:
   - mierda
   - mofo
   - mofos
+  - sht
+  - wtf

@@ -11,11 +11,17 @@ module Eli
       raise Error, "no #{@template.file}" unless File.file?(path)
       raise Error, "#{@template.file} cannot be read" unless readable?
 
-      document = Md::Document.new(Utf8.read(path), File.dirname(path))
+      document = Md::Document.new(source, File.dirname(path))
       sorted(faults(document)).map { |fault| text(fault) }
     end
 
     private
+
+    def source
+      Utf8.read(path)
+    rescue Wide
+      raise Error, "#{@template.file} is not UTF-8"
+    end
 
     def faults(document)
       @template.checks.flat_map { |key, value| check(document, key, value) }

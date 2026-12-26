@@ -11,11 +11,14 @@ module Eli
 
           def flag?(row)
             key = Key.of(row.text)
-            key ? key.split(' ').size > @rules.words : false
+            return false if key.nil? || Key.dated?(row.text)
+
+            key.split(' ').size > @rules.words
           end
 
           def message(_row)
-            "key has more than #{@rules.words} words"
+            max = @rules.words
+            "key has more than #{max} words, use #{max} or less"
           end
         end
       end

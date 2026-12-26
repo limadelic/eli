@@ -7,11 +7,11 @@ module Eli
         HUMAN = word('the human')
 
         def flag?(row)
-          HUMAN.match?(folded(row))
+          HUMAN.match?(Key.body(folded(row)))
         end
 
         def message(_row)
-          'names the human'
+          'names the human, cut the name'
         end
       end
     end

@@ -12,5 +12,5 @@ Feature: Keylen
         """
       * > eli local
         """
-        $HOME/.claude/skills/CLAUDE.local.md:3 local/keylen key has more than 3 words
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/keylen key has more than 3 words, use 3 or less
         """

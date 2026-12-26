@@ -26,7 +26,13 @@ RSpec.describe Eli::Local::Scan do
   it 'needs a role line in role mode' do
     expect(hits("## Rules\n- mars: moon\n", mode: 'role'))
       .to eq(
-        [[1, 'local/role', 'needs a role line']]
+        [
+          [
+            1,
+            'local/role',
+            'needs a role line, add "- role: <words>" to "## Rules"'
+          ]
+        ]
       )
   end
 
@@ -36,6 +42,31 @@ RSpec.describe Eli::Local::Scan do
 
   it 'leaves an idol with a role line in role mode' do
     expect(hits("## Rules\n- role: idol\n", mode: 'role')).to eq([])
+  end
+
+  it 'leaves a heading-only core in gig mode' do
+    expect(hits("# mars\n", mode: 'gig')).to eq([])
+  end
+
+  it 'leaves a heading and blank lines in gig mode' do
+    expect(hits("# mars\n\n\n", mode: 'gig')).to eq([])
+  end
+
+  it 'leaves a heading-only core in role mode' do
+    expect(hits("# mars\n", mode: 'role')).to eq([])
+  end
+
+  it 'needs a gig line when a heading has content in gig mode' do
+    expect(hits("# mars\nmoon main lane\n", mode: 'gig'))
+      .to eq(
+        [
+          [
+            1,
+            'local/gig',
+            'needs a gig line, add "- gig: <words>" to "## Rules"'
+          ]
+        ]
+      )
   end
 
   it 'flags a gig line in a fork' do
@@ -48,7 +79,13 @@ RSpec.describe Eli::Local::Scan do
   it 'needs a gig line in a core in gig mode' do
     expect(hits("## Rules\n- mars: moon\n", mode: 'gig'))
       .to eq(
-        [[1, 'local/gig', 'needs a gig line']]
+        [
+          [
+            1,
+            'local/gig',
+            'needs a gig line, add "- gig: <words>" to "## Rules"'
+          ]
+        ]
       )
   end
 
@@ -73,7 +110,11 @@ RSpec.describe Eli::Local::Scan do
     expect(hits("# Locals\n\n- main lane here\n", mode: 'gig'))
       .to eq(
         [
-          [1, 'local/gig', 'needs a gig line'],
+          [
+            1,
+            'local/gig',
+            'needs a gig line, add "- gig: <words>" to "## Rules"'
+          ],
           [1, 'local/shape', '"# Locals" is not a section, use "## Locals"'],
           [3, 'local/keyed', 'must be "- <key>: <words>"']
         ]

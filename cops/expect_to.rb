@@ -22,10 +22,14 @@ module RuboCop
         end
 
         def check(node)
-          return if unjoinable?(node) || own_line?(node)
+          return if unjoinable?(node) || own_line?(node) || wrapped?(node)
           return unless long?(node)
 
           add_offense(node, message: format(MESSAGE, max))
+        end
+
+        def wrapped?(node)
+          node.receiver.multiline?
         end
 
         def unjoinable?(node)

@@ -19,6 +19,32 @@ RSpec.describe Eli::Local::Checks::Swear do
 
   it 'flags a swear in capitals at its line, id and text' do
     expect(hits("## Rules\n- comet: SHIT\n"))
-      .to eq([[2, 'local/swear', 'has a swear word']])
+      .to eq([[2, 'local/swear', 'has a swear word, cut it']])
+  end
+
+  %w[sht wtf pinga pingas cojones].each do |word|
+    it "flags #{word} as a swear word" do
+      expect(hits("## Rules\n- comet: #{word}\n"))
+        .to eq([[2, 'local/swear', 'has a swear word, cut it']])
+    end
+  end
+
+  it 'leaves pingable, cojon and damn alone' do
+    expect(hits("## Rules\n- comet: pingable cojon damn\n")).to eq([])
+  end
+
+  it 'flags a swear on a wrapped second line at the row line' do
+    expect(hits("## Rules\n- moon: the wind is strong\n  pingas today\n"))
+      .to eq([[2, 'local/swear', 'has a swear word, cut it']])
+  end
+
+  it 'flags a swear in code, a link label and bold at the row line' do
+    text = "## Rules\n- comet: `shit`\n- sol: [shit](x)\n- mars: **shit**\n"
+    expect(hits(text).map(&:first)).to eq([2, 3, 4])
+  end
+
+  it 'flags a swear on a deeper indented second line at the row line' do
+    expect(hits("## Rules\n- moon: the wind\n    pingas today\n"))
+      .to eq([[2, 'local/swear', 'has a swear word, cut it']])
   end
 end

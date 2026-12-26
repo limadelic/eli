@@ -28,6 +28,10 @@ module Eli
         path.exist? ? path.realpath : path
       end
 
+      def self.present?(path)
+        path.file? || (path.symlink? && !path.exist?)
+      end
+
       def initialize(path, cwd, home = Dir.home)
         @path = path
         @cwd = cwd
@@ -60,11 +64,17 @@ module Eli
       private
 
       def read
+        body
+      rescue Psych::Exception
+        ["#{rel} does not parse"]
+      rescue Wide
+        ["#{rel} is not UTF-8"]
+      end
+
+      def body
         text = Utf8.read(@path)
         tags = Yaml.tags(text)
         tags.any? ? tags.map { |tag| tagged(tag) } : settings(text)
-      rescue Psych::Exception
-        ["#{rel} does not parse"]
       end
 
       def settings(text)

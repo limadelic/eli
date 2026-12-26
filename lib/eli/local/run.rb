@@ -8,13 +8,14 @@ module Eli
         @dir = dir
         @out = out
         @err = err
+        @wide = []
       end
 
       def code
         config = check_config
-        return absent if missing.any?
+        return absent if bare? && missing.any?
 
-        [config, clean(report(hits))].max
+        [config, clean(report(hits)), absent].max
       end
 
       def check_config
@@ -24,14 +25,21 @@ module Eli
       def report(found)
         found.each { |hit| @out.puts(Utf8.show(line(*hit))) }
         unread.each { |path| @err.puts(Utf8.show("#{path} cannot be read")) }
+        @wide.each { |path| @err.puts(Utf8.show("#{path} is not UTF-8")) }
         status(found)
       end
 
       private
 
       def absent
-        missing.each { |name| @err.puts(Utf8.show("no file #{name}")) }
-        2
+        missing.each { |name| @err.puts(Utf8.show("no file #{shown(name)}")) }
+        missing.any? ? 2 : 0
+      end
+
+      def shown(name)
+        return name if bare? || !File.directory?(name)
+
+        "#{name.sub(%r{/+\z}, '')}/#{file_name}"
       end
 
       def clean(code)
@@ -40,7 +48,7 @@ module Eli
       end
 
       def status(found)
-        return 2 if unread.any?
+        return 2 if unread.any? || @wide.any?
 
         found.any? ? 1 : 0
       end
@@ -54,35 +62,50 @@ module Eli
       end
 
       def sorted(pairs)
-        pairs.each_with_index.sort_by { |pair, at| key(*pair, at) }.map(&:first)
+        memo = Order.memo
+        pairs.each_with_index.sort_by { |pair, at| key(memo, *pair, at) }
+          .map(&:first)
       end
 
-      def key(path, hit, at)
-        [Order.key(path), hit.line, Order.key(hit.id), at]
-      end
+      def key(memo, path, hit, at) = [memo[path], hit.line, memo[hit.id], at]
 
       def scan(path)
         Scan.new(Utf8.read(path), file: path, mode: mode).hits
+      rescue Wide
+        @wide << path
+        []
       end
 
       def good
         targets.select { |path| Walk.open?(path) }
       end
 
-      def unread
-        targets.reject { |path| Walk.open?(path) }
-      end
+      def unread = targets.reject { |path| Walk.open?(path) }
 
       def targets
-        @targets ||= Walk.new.targets(names)
+        @targets ||=
+          names.select { |name| exists?(name) }.flat_map { |name| walked(name) }
+      end
+
+      def walked(name)
+        @walked ||= {}
+        @walked[name] ||= Walk.new.targets([name]).select do |path|
+          path == name || File.directory?(path) || path.match?(CLI::LOCAL)
+        end
       end
 
       def missing
-        names.reject { |name| bare? ? file?(name) : File.exist?(name) }
+        @missing ||= names.reject { |name| present?(name) }
       end
 
-      def file?(name)
-        File.exist?(name) && !File.directory?(name)
+      def present?(name)
+        return walked(name).any? if !bare? && File.directory?(name)
+
+        exists?(name)
+      end
+
+      def exists?(name)
+        File.exist?(name) && !(bare? && File.directory?(name))
       end
 
       def names

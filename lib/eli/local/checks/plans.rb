@@ -9,7 +9,7 @@ module Eli
                "and each row's file is under plans/<fork>/."
         USED = /\[([a-z]+)\](?!\()/
         BOX = /\A- \[x\]/
-        PLAN = /\A- ([a-z]+): (\S+)/
+        PLAN = /\A- ([a-z]+): (\S.*)/
         USING = [RILEY, TODO].freeze
 
         def hits(rows)
@@ -29,9 +29,15 @@ module Eli
         def plan_rows(rows)
           owned = rows.select { |row| row.owner == PLANS }
           owned.filter_map do |row|
-            key, path = PLAN.match(row.text)&.captures
-            [key, clean(path), row] if key
+            key, rest = PLAN.match(row.text)&.captures
+            [key, clean(path_of(rest)), row] if key
           end
+        end
+
+        def path_of(rest)
+          return rest[/\S+/] unless rest.include?(', ')
+
+          rest.split(', ').last
         end
 
         def clean(path)
@@ -62,7 +68,8 @@ module Eli
         end
 
         def inside?(full)
-          full.start_with?(Disk.join(folder, "plans/#{fork}/"))
+          [Disk.join(folder, "plans/#{fork}/"), home('~/.claude/plans/')]
+            .any? { |dir| full.start_with?(dir) }
         end
 
         def locate(path)

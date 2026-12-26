@@ -29,6 +29,6 @@ Feature: Fork shape
         """
       * > eli CLAUDE.local.mars.md
         """
-        CLAUDE.local.mars.md:4 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo" or "## Rules"
+        CLAUDE.local.mars.md:4 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo", "## Plans", "## Cards" or "## Rules"
         CLAUDE.local.mars.md:7 local/shape "## Riley" is already at line 1
         """
