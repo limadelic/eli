@@ -11,8 +11,12 @@ RSpec.describe Eli::Pattern::Word do
     state('clean')
     usage(%w[moon sun])
     folder('moon', lines: ['moon has no file a'])
-    folder('sun', lines: ['sun has no file b'], locked: ['sun/CLAUDE.local.md'])
+    folder('sun', lines: ['sun has no file b'])
     run('/moon')
+    usage(%w[ice fog])
+    folder('ice', locked: ['ice/CLAUDE.local.md'])
+    folder('fog', locked: ['fog/CLAUDE.local.md'])
+    run('/ice')
     usage(%w[hits more])
     folder(
       'hits', lines: ['hits has no file a'],
@@ -47,10 +51,14 @@ RSpec.describe Eli::Pattern::Word do
     'refuses a bad usage' => [[], [1, '', "usage: fork needs a folder\n"]],
     'finds nothing' => [%w[clean], [0, '', '']],
     'prints the lines of two folders in order' => [
-      %w[moon sun],
+      %w[moon sun], [1, "moon has no file a\nsun has no file b\n", '']
+    ],
+    'names the locked paths of two folders' => [
+      %w[ice fog],
       [
-        2, "moon has no file a\nsun has no file b\n",
-        "sun/CLAUDE.local.md cannot be read\n"
+        2, '',
+        "ice/CLAUDE.local.md cannot be read\n" \
+        "fog/CLAUDE.local.md cannot be read\n"
       ]
     ],
     'prints the hits of two folders after all the missing lines' => [
