@@ -91,7 +91,6 @@ Eli/ExampleLength:
     - spec/eli/pr/wip_spec.rb
     - spec/eli/rulebook_spec.rb
     - spec/eli/settings/config_spec.rb
-    - spec/eli/settings/layer_spec.rb
     - spec/eli/settings/stack_spec.rb
     - spec/eli/template_spec.rb
     - spec/eli/utf8_spec.rb
