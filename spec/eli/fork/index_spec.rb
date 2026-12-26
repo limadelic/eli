@@ -35,7 +35,6 @@ RSpec.describe Eli::Fork::Index do
       stub(File).readable?('/sun/CLAUDE.local.md') { false }
       dont_allow(Eli::Utf8).read('/sun/CLAUDE.local.md')
       stub(File).file?('/mars/CLAUDE.local.md') { false }
-      stub(File).readable?('/mars/CLAUDE.local.md') { false }
     end
 
     it 'gives the path of a name' do
