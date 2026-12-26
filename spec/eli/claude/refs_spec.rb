@@ -96,6 +96,14 @@ RSpec.describe Eli::Agent::Refs do
     end
   end
 
+  it 'reads skills after a key that is an alias' do
+    Dir.mktmpdir do |root|
+      lines = text('base: &mars moon', '*mars: 1', 'skills: pluto')
+      expect(check(lines, agent(root), root))
+        .to eq(['6 skills pluto does not exist'])
+    end
+  end
+
   it 'is clean when the frontmatter does not parse' do
     Dir.mktmpdir do |root|
       expect(check(text('skills: [pluto'), agent(root), root)).to eq([])

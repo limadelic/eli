@@ -207,6 +207,33 @@ RSpec.describe Eli::Agent::Front do
       .to eq(['6 description is not a string'])
   end
 
+  it 'keeps the line of a name after a key that is an alias' do
+    text = front(
+      'base: &mars moon', '*mars: 1',
+      "name: #{'a' * 257}", 'description: Fixture.'
+    )
+    expect(faults(text)).to eq(['4 name 257 > 256'])
+  end
+
+  it 'checks an alias name as its anchor value on the alias line' do
+    text = front(
+      "base: &long #{'a' * 257}", 'name: *long', 'description: Fixture.'
+    )
+    expect(faults(text)).to eq(['3 name 257 > 256'])
+  end
+
+  it 'checks an alias description that is a map as not a string' do
+    text = front('base: &b', '  a: 1', 'name: mars', 'description: *b')
+    expect(faults(text)).to eq(['5 description is not a string'])
+  end
+
+  it 'takes the fields of a merge key' do
+    text = front(
+      'base: &b', '  name: mars', '  description: Fixture.', '<<: *b'
+    )
+    expect(faults(text)).to eq([])
+  end
+
   it 'keeps the line of a quoted name key' do
     expect(faults("---\ndescription: Fixture.\n\"name\": {}\n---\n"))
       .to eq(['3 name is not a string'])
