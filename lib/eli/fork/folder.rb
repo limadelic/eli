@@ -11,6 +11,8 @@ module Eli
       end
 
       def lines
+        return [] if @index.unread?
+
         template ? unrowed + super : super
       end
 
@@ -18,6 +20,10 @@ module Eli
         super.filter_map do |kind, disk, shown|
           [:fork, disk, shown] if kind == :local
         end
+      end
+
+      def locked
+        (super + unread_index + unlisted).uniq
       end
 
       private
@@ -28,6 +34,14 @@ module Eli
 
       def unrowed
         Orphans.new(@folder, template, skip).lines(names)
+      end
+
+      def unread_index
+        @index.unread? ? [@index.file] : []
+      end
+
+      def unlisted
+        template ? Orphans.new(@folder, template, skip).locked : []
       end
 
       def wrong(name)

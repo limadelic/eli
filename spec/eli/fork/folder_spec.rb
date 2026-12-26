@@ -3,9 +3,13 @@ require 'tmpdir'
 require_relative '../../spec_helper'
 
 RSpec.describe Eli::Fork::Folder do
+  include Capture
+
+  RILEY_NOVA = "## Riley\n- \"Fixture.\"\n\n## Rules\n- nova: Fixture.\n".freeze
+
   def in_folder
     Dir.mktmpdir do |root|
-      folder = File.join(root, 'moon')
+      folder = File.join(File.realpath(root), 'moon')
       FileUtils.mkdir_p(folder)
       yield folder
     end
@@ -33,6 +37,18 @@ RSpec.describe Eli::Fork::Folder do
 
   def lines_of(folder, rows: [[:local, 'CLAUDE.local.{name}.md']], home: nil)
     described_class.new('fork', folder, rows, home || Dir.home).lines
+  end
+
+  def locked_of(folder, rows: [[:local, 'CLAUDE.local.{name}.md']])
+    described_class.new('fork', folder, rows, Dir.home).locked
+  end
+
+  def without(path, mode)
+    kept = File.stat(path).mode & 0o7777
+    File.chmod(mode, path)
+    yield
+  ensure
+    File.chmod(kept, path)
   end
 
   it 'a fork with its local is clean' do
@@ -216,6 +232,107 @@ RSpec.describe Eli::Fork::Folder do
       expect(lines_of(folder, rows: rows)).to eq(
         [says(folder, 'L-sol.md has no row')]
       )
+    end
+  end
+
+  it 'a fork folder that cannot be listed is locked' do
+    in_folder do |folder|
+      locals(folder, row('nova', "#{folder}/CLAUDE.local.nova.md"))
+      write(folder, 'CLAUDE.local.nova.md', RILEY_NOVA)
+      without(folder, 0o311) do
+        expect(locked_of(folder)).to eq([folder])
+      end
+    end
+  end
+
+  it 'a fork folder that cannot be listed has no lines' do
+    in_folder do |folder|
+      locals(folder, row('nova', "#{folder}/CLAUDE.local.nova.md"))
+      write(folder, 'CLAUDE.local.nova.md', RILEY_NOVA)
+      without(folder, 0o311) do
+        expect(lines_of(folder)).to eq([])
+      end
+    end
+  end
+
+  it 'a fork with an unreadable index has no lines' do
+    in_folder do |folder|
+      locals(folder, row('nova', "#{folder}/CLAUDE.local.nova.md"))
+      without(File.join(folder, 'CLAUDE.local.md'), 0o000) do
+        expect(lines_of(folder)).to eq([])
+      end
+    end
+  end
+
+  it 'a fork with an unreadable index is locked' do
+    in_folder do |folder|
+      locals(folder, row('nova', "#{folder}/CLAUDE.local.nova.md"))
+      without(File.join(folder, 'CLAUDE.local.md'), 0o000) do
+        expect(locked_of(folder)).to eq([File.join(folder, 'CLAUDE.local.md')])
+      end
+    end
+  end
+
+  it 'a fork template folder that cannot be read is locked' do
+    in_folder do |folder|
+      Dir.mkdir(File.join(folder, 'locals'))
+      rows = [[:local, 'locals/{name}.md']]
+      locals(folder, row('nova', "#{folder}/locals/nova.md"))
+      write(File.join(folder, 'locals'), 'nova.md')
+      without(File.join(folder, 'locals'), 0o000) do
+        expect(locked_of(folder, rows: rows))
+          .to eq([File.join(folder, 'locals')])
+      end
+    end
+  end
+
+  it 'a fork folder that cannot be listed exits 2 and names it' do
+    in_folder do |folder|
+      locals(folder, row('nova', "#{folder}/CLAUDE.local.nova.md"))
+      write(folder, 'CLAUDE.local.nova.md', RILEY_NOVA)
+      without(folder, 0o311) do
+        expect(run_in(File.dirname(folder), %w[fork moon]))
+          .to eq([2, '', "moon cannot be read\n"])
+      end
+    end
+  end
+
+  it 'a fork with an unreadable index exits 2 and names it' do
+    in_folder do |folder|
+      locals(folder, row('nova', "#{folder}/CLAUDE.local.nova.md"))
+      without(File.join(folder, 'CLAUDE.local.md'), 0o000) do
+        expect(run_in(File.dirname(folder), %w[fork moon]))
+          .to eq([2, '', "moon/CLAUDE.local.md cannot be read\n"])
+      end
+    end
+  end
+
+  it 'an unreadable fork local exits 2 and names it' do
+    in_folder do |folder|
+      locals(folder, row('nova', "#{folder}/CLAUDE.local.nova.md"))
+      write(folder, 'CLAUDE.local.nova.md')
+      without(File.join(folder, 'CLAUDE.local.nova.md'), 0o000) do
+        expect(run_in(File.dirname(folder), %w[fork moon]))
+          .to eq([2, '', "moon/CLAUDE.local.nova.md cannot be read\n"])
+      end
+    end
+  end
+
+  it 'a fork template folder that cannot be read exits 2 and names it' do
+    in_folder do |folder|
+      root = File.dirname(folder)
+      File.write(File.join(root, '.eli.yml'), <<~YAML)
+        patterns:
+          fork:
+            local: "locals/{name}.md"
+      YAML
+      Dir.mkdir(File.join(folder, 'locals'))
+      write(File.join(folder, 'locals'), 'nova.md')
+      locals(folder, row('nova', "#{folder}/locals/nova.md"))
+      without(File.join(folder, 'locals'), 0o000) do
+        expect(run_in(root, %w[fork moon]))
+          .to eq([2, '', "moon/locals cannot be read\n"])
+      end
     end
   end
 end

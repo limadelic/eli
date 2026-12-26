@@ -13,12 +13,22 @@ module Eli
           .map { |file| "#{@folder} fork/local #{file} has no row" }
       end
 
+      def locked
+        return [] if home? || listable? || !File.directory?(scope)
+
+        [File.dirname(File.join(@folder, @rel))]
+      end
+
       private
 
       def files
-        return [] if home? || !File.directory?(scope)
+        return [] if home? || !listable?
 
         Dir.children(scope).sort.select { |file| wanted?(file) }
+      end
+
+      def listable?
+        File.directory?(scope) && File.readable?(scope)
       end
 
       def wanted?(file)

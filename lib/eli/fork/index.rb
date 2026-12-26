@@ -4,6 +4,7 @@ module Eli
       FILE = 'CLAUDE.local.md'.freeze
       ROW = /\A- ([^:\s]+): (.+)\z/
       LOCALS = Local::Checks::Check::LOCALS
+      attr_reader :file
 
       def initialize(file)
         @file = file
@@ -21,6 +22,10 @@ module Eli
         pairs.map(&:first)
       end
 
+      def unread?
+        File.file?(@file) && !File.readable?(@file)
+      end
+
       private
 
       def rows
@@ -29,7 +34,7 @@ module Eli
       end
 
       def text
-        File.file?(@file) ? Utf8.read(@file) : ''
+        File.file?(@file) && File.readable?(@file) ? Utf8.read(@file) : ''
       end
     end
   end
