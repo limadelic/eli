@@ -86,14 +86,15 @@ RSpec.describe Eli::Lint do
     rows += [*Array.new(7, '- c'), '* d']
     File.write(File.join(home, 'moon.md'), rows.join("\n") + "\n")
 
-    expect(described_class.new('moon', home).lines).to eq(
-      [
-        '~/moon.md:1 Pluto is not a region',
-        '~/moon.md:1 Mars is missing',
-        '~/moon.md:22 Sol mark * is not -',
-        '~/moon.md:22 Sol bullets 8 > 7'
-      ]
-    )
+    expect(described_class.new('moon', home).lines)
+      .to eq(
+        [
+          '~/moon.md:1 Pluto is not a region',
+          '~/moon.md:1 Mars is missing',
+          '~/moon.md:22 Sol mark * is not -',
+          '~/moon.md:22 Sol bullets 8 > 7'
+        ]
+      )
   end
 
   it 'raises for a key that eli does not know, before the file check' do

@@ -54,7 +54,8 @@ RSpec.describe Eli::CLI do
       Dir.chdir(dir) do
         expect(
           described_class.new(%w[CLAUDE.local.md CLAUDE.local.mars.md]).run
-        ).to eq(2)
+        )
+          .to eq(2)
       end
     end
   end
@@ -654,11 +655,13 @@ RSpec.describe Eli::CLI do
         { 'LC_ALL' => 'C' }, RbConfig.ruby, bin, 'local', name, chdir: dir
       )
 
-      expect(out.dup.force_encoding(Encoding::UTF_8)).to eq(
-        "CLAUDE.local.café.md:1 local/shape a fork has no \"## Riley\"\n" \
-        "CLAUDE.local.café.md:3 local/shape \"## Locals\" is not for a fork, " \
-        "use \"## Riley\", \"## Todo\" or \"## Rules\"\n"
-      )
+      expect(out.dup.force_encoding(Encoding::UTF_8))
+        .to eq(
+          "CLAUDE.local.café.md:1 local/shape a fork has no \"## Riley\"\n" \
+          "CLAUDE.local.café.md:3 local/shape " \
+          "\"## Locals\" is not for a fork, " \
+          "use \"## Riley\", \"## Todo\" or \"## Rules\"\n"
+        )
     end
   end
 end

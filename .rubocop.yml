@@ -59,13 +59,6 @@ Eli/ExpectTo:
   Severity: error
   Include:
     - spec/**/*.rb
-  Exclude:
-    - spec/eli/checks/links_spec.rb
-    - spec/eli/cli_spec.rb
-    - spec/eli/lint_spec.rb
-    - spec/eli/settings/keys_spec.rb
-    - spec/eli/settings/stack_spec.rb
-    - spec/eli/template_spec.rb
   Max: 80
 
 Eli/FilesPerFolder:

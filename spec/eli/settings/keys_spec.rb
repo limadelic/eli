@@ -4,7 +4,8 @@ RSpec.describe Eli::Settings::Keys do
   it 'lists unknown keys and skips patterns' do
     expect(
       described_class.unknown({ 'sections' => 1, 'foo' => 2, 'patterns' => {} })
-    ).to eq(['foo'])
+    )
+      .to eq(['foo'])
   end
 
   it 'lists known keys with a bad value' do
