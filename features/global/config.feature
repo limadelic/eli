@@ -12,3 +12,16 @@ Feature: Global config
         """
         ~/.claude/.eli.yml does not parse
         """
+
+    @global:taggedhome
+    Scenario: a tag in a global config is named by its path
+      * > cat ../.eli.yml
+        """
+        x: !foo 1
+        y: !!binary /w==
+        """
+      * > eli global
+        """
+        ~/.claude/.eli.yml has a tag !foo, eli takes no tags
+        ~/.claude/.eli.yml has a tag !!binary, eli takes no tags
+        """
