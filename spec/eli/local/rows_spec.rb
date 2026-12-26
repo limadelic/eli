@@ -77,6 +77,14 @@ RSpec.describe Eli::Local::Rows do
     expect(item("-\tmars\n").text).to eq('- mars')
   end
 
+  it 'counts a tab between the words of a row as a space' do
+    expect(item("- mars:\tmoon\n").size).to eq(10)
+  end
+
+  it 'keeps a tab between the words of a row in its text' do
+    expect(item("- mars:\tmoon\n").text).to eq("- mars:\tmoon")
+  end
+
   it 'reads a line separator as a space' do
     expect(item("- mars\u2028moon\n").size).to eq(9)
   end
