@@ -40,8 +40,9 @@ RSpec.describe Eli::Template do
   end
 
   describe '.sections' do
+    let(:text) { "sections:\n  Mars:\n  Moon:\n  Sol:\n" }
+
     it 'gives the section names in order' do
-      stub(Eli::Utf8).read { "sections:\n  Mars:\n  Moon:\n  Sol:\n" }
       expect(described_class.sections('moon')).to eq(%w[Mars Moon Sol])
     end
   end
