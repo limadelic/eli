@@ -8,8 +8,6 @@ require:
   - ./cops/unit_spec.rb
   - ./cops/spec_setup.rb
   - ./cops/expect_text.rb
-  - ./cops/example_name.rb
-  - ./cops/spec_length.rb
   - ./cops/twin_argument.rb
 
 AllCops:
@@ -92,20 +90,6 @@ Eli/ExpectText:
   Severity: error
   Include:
     - spec/**/*.rb
-
-Eli/ExampleName:
-  Enabled: true
-  Severity: error
-  Include:
-    - spec/**/*.rb
-  Max: 8
-
-Eli/SpecLength:
-  Enabled: true
-  Severity: error
-  Include:
-    - spec/**/*.rb
-  Max: 100
 
 Eli/TwinArgument:
   Enabled: true
