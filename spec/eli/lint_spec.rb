@@ -76,44 +76,44 @@ RSpec.describe Eli::Lint do
     end
   end
 
-  context 'with two checks at once' do
-    let(:checks) { { 'lines' => 2, 'bullets' => 2 } }
-    let(:faults) { [Eli::Fault.new(5, nil, 'lines 5 > 2')] }
+  context 'with a region check' do
     let(:region) { Object.new }
-    let(:bullet) { Object.new }
-    let(:bullet_hits) { [Eli::Fault.new(3, 'Moon', 'bullets 3 > 1')] }
 
     before do
       stub(Eli::Checks::Bullets).whole? { false }
       stub(document).regions { [region] }
       stub(region).name { 'Moon' }
       stub(template).limit('Moon', 'bullets', 2) { 1 }
-      stub(Eli::Checks::Bullets).new(region, 1) { bullet }
-      stub(bullet).faults { bullet_hits }
     end
 
-    it 'sorts the faults of both checks by line' do
-      expect(lines)
-        .to eq(['~/moon.md:3 Moon bullets 3 > 1', '~/moon.md:5 lines 5 > 2'])
-    end
-  end
+    context 'with two checks at once' do
+      let(:checks) { { 'lines' => 2, 'bullets' => 2 } }
+      let(:faults) { [Eli::Fault.new(5, nil, 'lines 5 > 2')] }
+      let(:bullet) { Object.new }
+      let(:bullet_hits) { [Eli::Fault.new(3, 'Moon', 'bullets 3 > 1')] }
 
-  context 'with a check that runs per region' do
-    let(:checks) { { 'bullets' => 2 } }
-    let(:region) { Object.new }
-    let(:checker) { Object.new }
-    let(:faults) { [Eli::Fault.new(3, 'Moon', 'bullets 3 > 1')] }
+      before do
+        stub(Eli::Checks::Bullets).new(region, 1) { bullet }
+        stub(bullet).faults { bullet_hits }
+      end
 
-    before do
-      stub(Eli::Checks::Bullets).whole? { false }
-      stub(document).regions { [region] }
-      stub(region).name { 'Moon' }
-      stub(template).limit('Moon', 'bullets', 2) { 1 }
-      stub(Eli::Checks::Bullets).new(region, 1) { checker }
+      it 'sorts the faults of both checks by line' do
+        expect(lines)
+          .to eq(['~/moon.md:3 Moon bullets 3 > 1', '~/moon.md:5 lines 5 > 2'])
+      end
     end
 
-    it 'checks each region with its own limit' do
-      expect(lines).to eq(['~/moon.md:3 Moon bullets 3 > 1'])
+    context 'with a check that runs per region' do
+      let(:checks) { { 'bullets' => 2 } }
+      let(:faults) { [Eli::Fault.new(3, 'Moon', 'bullets 3 > 1')] }
+
+      before do
+        stub(Eli::Checks::Bullets).new(region, 1) { checker }
+      end
+
+      it 'checks each region with its own limit' do
+        expect(lines).to eq(['~/moon.md:3 Moon bullets 3 > 1'])
+      end
     end
   end
 
