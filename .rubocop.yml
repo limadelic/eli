@@ -72,7 +72,6 @@ Eli/ExampleLength:
     - spec/eli/claude/files_spec.rb
     - spec/eli/claude/refs_spec.rb
     - spec/eli/claude/unreadable_spec.rb
-    - spec/eli/fork/folder_spec.rb
     - spec/eli/fork/word_spec.rb
     - spec/eli/front_spec.rb
     - spec/eli/git_spec.rb
