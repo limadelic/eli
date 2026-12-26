@@ -34,6 +34,21 @@ RSpec.describe Eli::Local::Checks::Row::Linelen do
       )
   end
 
+  context 'with a section that has no chars' do
+    let(:rules) { Object.new }
+    let(:row) { Object.new }
+
+    before do
+      stub(rules).bulleted { { '## Rules' => { 'mark' => '-' } } }
+      stub(row).ruled? { true }
+      stub(row).owner { '## Rules' }
+    end
+
+    it 'leaves a row of any length' do
+      expect(described_class.new(rules).hits([row])).to eq([])
+    end
+  end
+
   it 'states each limit when todo and rules differ' do
     user = { 'sections' => { 'Todo' => { 'bullets' => { 'chars' => 150 } } } }
     template = Eli::Template.new('local', Eli::Local::Rules, user)

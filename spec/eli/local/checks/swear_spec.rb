@@ -47,4 +47,19 @@ RSpec.describe Eli::Local::Checks::Swear do
     expect(hits("## Rules\n- moon: the wind\n    pingas today\n"))
       .to eq([[2, 'local/swear', 'has a swear word, cut it']])
   end
+
+  context 'with no swears in the rules' do
+    let(:rules) { Object.new }
+    let(:row) { Object.new }
+
+    before do
+      stub(rules).swears { [] }
+      stub(row).ruled? { true }
+      stub(row).owner { '## Rules' }
+    end
+
+    it 'leaves a ruling with a swear word' do
+      expect(described_class.new(rules).hits([row])).to eq([])
+    end
+  end
 end
