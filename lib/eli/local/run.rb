@@ -8,6 +8,7 @@ module Eli
         @dir = dir
         @out = out
         @err = err
+        @wide = []
       end
 
       def code
@@ -24,6 +25,7 @@ module Eli
       def report(found)
         found.each { |hit| @out.puts(Utf8.show(line(*hit))) }
         unread.each { |path| @err.puts(Utf8.show("#{path} cannot be read")) }
+        @wide.each { |path| @err.puts(Utf8.show("#{path} is not UTF-8")) }
         status(found)
       end
 
@@ -46,7 +48,7 @@ module Eli
       end
 
       def status(found)
-        return 2 if unread.any?
+        return 2 if unread.any? || @wide.any?
 
         found.any? ? 1 : 0
       end
@@ -69,15 +71,16 @@ module Eli
 
       def scan(path)
         Scan.new(Utf8.read(path), file: path, mode: mode).hits
+      rescue Wide
+        @wide << path
+        []
       end
 
       def good
         targets.select { |path| Walk.open?(path) }
       end
 
-      def unread
-        targets.reject { |path| Walk.open?(path) }
-      end
+      def unread = targets.reject { |path| Walk.open?(path) }
 
       def targets
         @targets ||=

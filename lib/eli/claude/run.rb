@@ -1,11 +1,14 @@
 module Eli
   module Claude
     class Run
+      attr_reader :wide
+
       def initialize(files, dir = Dir.pwd, home = Dir.home)
         @files = files
         @stack = Settings::Stack.new(dir, home)
         @template = Template.new('claude', Shape)
         @skills = Skills.new(@stack, home)
+        @wide = []
       end
 
       def code
@@ -18,7 +21,14 @@ module Eli
 
       def hits(pairs)
         readable = pairs.select { |_, file| Local::Walk.open?(file) }
-        readable.flat_map { |kind, file| hits_of(kind, file) }.sort_by(&:key)
+        readable.flat_map { |kind, file| safe(kind, file) }.sort_by(&:key)
+      end
+
+      def safe(kind, file)
+        hits_of(kind, file)
+      rescue Wide
+        @wide << file
+        []
       end
 
       def patterns
@@ -53,7 +63,7 @@ module Eli
 
       def report_lines(lines)
         lines.each { |line| puts Utf8.show(line) }
-        return locked if unreadable.any?
+        return locked if unreadable.any? || wide.any?
         return 2 if @stack.unknown?
 
         lines.empty? ? 0 : 1
@@ -65,6 +75,7 @@ module Eli
 
       def locked
         unreadable.each { |file| warn Utf8.show("#{file} cannot be read") }
+        wide.each { |file| warn Utf8.show("#{file} is not UTF-8") }
         2
       end
 

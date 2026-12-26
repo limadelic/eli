@@ -1,6 +1,9 @@
+require_relative 'wide'
+
 module Eli
   module Utf8
     CONTROL = /[\x00-\x08\x0b-\x1f\x7f]/
+    MARKS = ["\xFF\xFE".b, "\xFE\xFF".b].freeze
 
     def self.of(text)
       text.dup.force_encoding(Encoding::UTF_8).scrub
@@ -13,7 +16,14 @@ module Eli
     end
 
     def self.read(path)
-      of(File.binread(path))
+      bytes = File.binread(path)
+      raise Wide, "#{path} is not UTF-8" if wide?(bytes)
+
+      of(bytes)
+    end
+
+    def self.wide?(bytes)
+      MARKS.any? { |mark| bytes.start_with?(mark) }
     end
   end
 end

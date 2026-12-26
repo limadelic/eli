@@ -1,4 +1,27 @@
+require 'tmpdir'
+
 RSpec.describe Eli::Utf8 do
+  it 'raises on a file that starts with a UTF-16 mark' do
+    Dir.mktmpdir do |dir|
+      %w[UTF-16LE UTF-16BE].each do |enc|
+        path = File.join(dir, "moon-#{enc}.md")
+        File.binwrite(path, "\uFEFFmoon".encode(enc))
+
+        expect { described_class.read(path) }
+          .to raise_error(Eli::Wide, "#{path} is not UTF-8")
+      end
+    end
+  end
+
+  it 'reads a UTF-16 mark in the middle of a file as before' do
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, 'moon.md')
+      File.binwrite(path, "a\xFF\xFEb".b)
+
+      expect(described_class.read(path)).to eq("a\uFFFD\uFFFDb")
+    end
+  end
+
   it 'reads bytes as UTF-8 whatever the locale' do
     expect(described_class.of("caf\u00e9".b)).to eq('café')
   end

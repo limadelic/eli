@@ -41,6 +41,18 @@ RSpec.describe Eli::Local::Run do
     end
   end
 
+  it 'reports a UTF-16 file as not UTF-8 on stderr and returns 2' do
+    Dir.mktmpdir do |dir|
+      File.binwrite(
+        File.join(dir, 'CLAUDE.local.md'),
+        "\uFEFF## Rules\n\n- moon: main lane\n".encode('UTF-16LE')
+      )
+
+      expect(run(['CLAUDE.local.md'], dir))
+        .to eq([2, '', "CLAUDE.local.md is not UTF-8\n"])
+    end
+  end
+
   it 'says the file is clean and returns 0 with no file given' do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'CLAUDE.local.md'), "## Rules\n- mars: moon\n")

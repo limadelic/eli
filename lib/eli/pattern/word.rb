@@ -32,10 +32,15 @@ module Eli
 
       def report(found)
         found.each { |line| puts Utf8.show(line) }
-        locked.each { |path| warn Utf8.show("#{path} cannot be read") }
-        return 2 if locked.any? || @run.unknown?
+        faults.each { |path, why| warn Utf8.show("#{path} #{why}") }
+        return 2 if faults.any? || @run.unknown?
 
         found.empty? ? 0 : 1
+      end
+
+      def faults
+        locked.map { |path| [path, 'cannot be read'] } +
+          @run.wide.map { |path| [path, 'is not UTF-8'] }
       end
 
       def missing

@@ -50,6 +50,13 @@ RSpec.describe Eli::Lint do
     File.chmod(0o644, file)
   end
 
+  it 'raises when the global CLAUDE.md is UTF-16' do
+    write("\uFEFF# Core rules\n".encode('UTF-16LE'))
+
+    expect { described_class.new('global', home).lines }
+      .to raise_error(Eli::Error, '~/.claude/CLAUDE.md is not UTF-8')
+  end
+
   it 'checks a file with bytes that are not UTF-8' do
     write("# Core rules\n" + "x\xFF\n" * 200)
 
