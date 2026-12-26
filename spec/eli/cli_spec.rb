@@ -13,10 +13,19 @@ RSpec.describe Eli::CLI do
   end
 
   def dir = Dir.pwd
+  def home = "#{dir}/home"
   def run(*words) = run_in(dir, words)
   def bullet(file, line) = "#{file}:#{line} bullet * must be -\n"
   def gone(slot, path) = "moon solo/#{slot} has no file #{path}\n"
   def tag(name) = "~/.claude/.eli.yml has a tag #{name}, eli takes no tags\n"
+  def fork_row(file, line, text) = "#{file}:#{line} local/shape #{text}\n"
+
+  def fork_rows(file, one, three)
+    late = '"## Locals" is not for a fork, use "## Riley", ' \
+           '"## Todo", "## Plans", "## Cards" or "## Rules"'
+    fork_row(file, one, 'a fork has no "## Riley"') +
+      fork_row(file, three, late)
+  end
 
   let(:usage) do
     "usage: eli global | pr | local | rules | solo | idol | fork | PATH...\n"
@@ -452,13 +461,13 @@ RSpec.describe Eli::CLI do
   end
 
   it 'refuses a path after global and checks nothing, returns 1' do
-    expect { expect(described_class.new(%w[global x.md], dir).run).to eq(1) }
+    expect { expect(described_class.new(%w[global x.md], home).run).to eq(1) }
       .to output('').to_stdout
       .and output("usage: global takes no path\n").to_stderr
   end
 
   it 'refuses an empty path after global and returns 1' do
-    expect { expect(described_class.new(['global', ''], dir).run).to eq(1) }
+    expect { expect(described_class.new(['global', ''], home).run).to eq(1) }
       .to output('').to_stdout
       .and output("usage: global takes no path\n").to_stderr
   end
@@ -480,27 +489,27 @@ RSpec.describe Eli::CLI do
   end
 
   it 'prints the global lines of the home and returns 1' do
-    put_file(dir, '.claude/CLAUDE.md', "x\n" * 201)
-    expect { expect(described_class.new(%w[global], dir).run).to eq(1) }
+    put_file(home, '.claude/CLAUDE.md', "x\n" * 201)
+    expect { expect(described_class.new(%w[global], home).run).to eq(1) }
       .to output("~/.claude/CLAUDE.md:201 lines 201 > 200\n").to_stdout
   end
 
   it 'prints nothing and returns 0 when global is clean' do
-    put_file(dir, '.claude/CLAUDE.md', "# Moon\n")
-    expect { expect(described_class.new(%w[global], dir).run).to eq(0) }
+    put_file(home, '.claude/CLAUDE.md', "# Moon\n")
+    expect { expect(described_class.new(%w[global], home).run).to eq(0) }
       .to output('').to_stdout
   end
 
   it 'names each tag of the global config on stderr and returns 2' do
-    put_file(dir, '.claude/CLAUDE.md', "# Moon\n")
-    put_file(dir, '.claude/.eli.yml', "x: !foo 1\ny: !!binary /w==\n")
-    expect { expect(described_class.new(%w[global], dir).run).to eq(2) }
+    put_file(home, '.claude/CLAUDE.md', "# Moon\n")
+    put_file(home, '.claude/.eli.yml', "x: !foo 1\ny: !!binary /w==\n")
+    expect { expect(described_class.new(%w[global], home).run).to eq(2) }
       .to output('').to_stdout
       .and output(tag('!foo') + tag('!!binary')).to_stderr
   end
 
   it 'prints a missing global CLAUDE.md to stderr and returns 2' do
-    expect { expect(described_class.new(%w[global], dir).run).to eq(2) }
+    expect { expect(described_class.new(%w[global], home).run).to eq(2) }
       .to output('').to_stdout
       .and output("no ~/.claude/CLAUDE.md\n").to_stderr
   end
@@ -524,10 +533,9 @@ RSpec.describe Eli::CLI do
   end
 
   it 'reads a fork file with an accent in its name under the C locale' do
-    put_file(dir, 'CLAUDE.local.café.md', "## Rules\n## Locals\n")
-    out = under_c('local', 'CLAUDE.local.café.md')
-    first = "CLAUDE.local.café.md:1 local/shape a fork has no \"## Riley\"\n"
-    expect(out).to start_with(first)
-    expect(out.lines.size).to eq(2)
+    name = 'CLAUDE.local.café.md'
+    put_file(dir, name, "## Rules\n- cukes: write it\n## Locals\n")
+    expect(under_c('local', name))
+      .to eq(fork_rows(name, 1, 3))
   end
 end
