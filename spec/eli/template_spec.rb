@@ -39,6 +39,13 @@ RSpec.describe Eli::Template do
     stub(Eli::Checks).keys { shape }
   end
 
+  describe '.sections' do
+    it 'gives the section names in order' do
+      stub(Eli::Utf8).read { "sections:\n  Mars:\n  Moon:\n  Sol:\n" }
+      expect(described_class.sections('moon')).to eq(%w[Mars Moon Sol])
+    end
+  end
+
   describe '#file' do
     it 'gives the file of the template' do
       expect(template.file).to eq('~/moon.md')
