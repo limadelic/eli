@@ -122,7 +122,7 @@ DEPENDENCIES
   rake
   rr
   rspec
-  rubocop
+  rubocop (= 1.92.2)
   simplecov
 
 CHECKSUMS
