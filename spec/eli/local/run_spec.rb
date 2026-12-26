@@ -111,9 +111,8 @@ RSpec.describe Eli::Local::Run do
       Dir.mkdir(File.join(dir, 'short'))
       File.write(File.join(dir, 'short', 'SKILL.md'), "## Rules\n- no key\n")
 
-      expect(run(['short/SKILL.md'], dir)[1]).to eq(
-        "short/SKILL.md:2 local/keyed must be \"- <key>: <words>\"\n"
-      )
+      expect(run(['short/SKILL.md'], dir)[1])
+        .to eq("short/SKILL.md:2 local/keyed must be \"- <key>: <words>\"\n")
     end
   end
 
@@ -135,10 +134,11 @@ RSpec.describe Eli::Local::Run do
       )
       real = File.realpath(dir)
 
-      expect(run(%w[fork mars], dir)[1]).to eq(
-        "#{real}/CLAUDE.local.mars.md:4 " \
-        "local/plans nul has no file plans/mars/a\\0b.md\n"
-      )
+      expect(run(%w[fork mars], dir)[1])
+        .to eq(
+          "#{real}/CLAUDE.local.mars.md:4 " \
+          "local/plans nul has no file plans/mars/a\\0b.md\n"
+        )
     end
   end
 
@@ -148,14 +148,15 @@ RSpec.describe Eli::Local::Run do
       File.write(File.join(dir, 'mars.md'), text)
       File.write(File.join(dir, 'sol.md'), text)
 
-      expect(run(%w[sol.md mars.md], dir)[1].lines).to eq(
-        [
-          "mars.md:2 local/keyed must be \"- <key>: <words>\"\n",
-          "mars.md:10 bullet * > -\n",
-          "sol.md:2 local/keyed must be \"- <key>: <words>\"\n",
-          "sol.md:10 bullet * > -\n"
-        ]
-      )
+      expect(run(%w[sol.md mars.md], dir)[1].lines)
+        .to eq(
+          [
+            "mars.md:2 local/keyed must be \"- <key>: <words>\"\n",
+            "mars.md:10 bullet * > -\n",
+            "sol.md:2 local/keyed must be \"- <key>: <words>\"\n",
+            "sol.md:10 bullet * > -\n"
+          ]
+        )
     end
   end
 

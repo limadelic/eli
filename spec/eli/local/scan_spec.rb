@@ -8,9 +8,8 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'flags a ruling with no key' do
-    expect(hits("## Rules\n- mars moon\n")).to eq(
-      [[2, 'local/keyed', 'must be "- <key>: <words>"']]
-    )
+    expect(hits("## Rules\n- mars moon\n"))
+      .to eq([[2, 'local/keyed', 'must be "- <key>: <words>"']])
   end
 
   it 'leaves a quoted row in riley' do
@@ -21,9 +20,8 @@ RSpec.describe Eli::Local::Scan do
     text = "# Locals\n\n- main lane here\n"
     found = described_class.new(text, mode: 'role').hits
 
-    expect(found.map { |hit| [hit.line, hit.id] }).to eq(
-      [[1, 'local/role'], [1, 'local/shape'], [3, 'local/keyed']]
-    )
+    expect(found.map { |hit| [hit.line, hit.id] })
+      .to eq([[1, 'local/role'], [1, 'local/shape'], [3, 'local/keyed']])
   end
 
   it 'leaves the rows of locals that are a fork path' do
@@ -31,15 +29,13 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'flags a key of more than 3 words' do
-    expect(hits("## Rules\n- mars moon sol moon: x\n")).to eq(
-      [[2, 'local/keylen', 'key has more than 3 words']]
-    )
+    expect(hits("## Rules\n- mars moon sol moon: x\n"))
+      .to eq([[2, 'local/keylen', 'key has more than 3 words']])
   end
 
   it 'flags a key that repeats in its section' do
-    expect(hits("## Rules\n- mars: a\n- mars: b\n")).to eq(
-      [[3, 'local/dupkey', 'repeats key mars']]
-    )
+    expect(hits("## Rules\n- mars: a\n- mars: b\n"))
+      .to eq([[3, 'local/dupkey', 'repeats key mars']])
   end
 
   it 'flags a key that repeats under locals in a fork' do
@@ -52,15 +48,13 @@ RSpec.describe Eli::Local::Scan do
   end
 
   it 'flags a date' do
-    expect(hits("## Rules\n- mars: 2026-12-24\n")).to eq(
-      [[2, 'local/nodate', 'has a date']]
-    )
+    expect(hits("## Rules\n- mars: 2026-12-24\n"))
+      .to eq([[2, 'local/nodate', 'has a date']])
   end
 
   it 'flags a row that names the human' do
-    expect(hits("## Rules\n- mars: the human\n")).to eq(
-      [[2, 'local/nohuman', 'names the human']]
-    )
+    expect(hits("## Rules\n- mars: the human\n"))
+      .to eq([[2, 'local/nohuman', 'names the human']])
   end
 
   it 'flags a swear word of the rules' do
