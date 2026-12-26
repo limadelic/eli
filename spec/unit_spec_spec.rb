@@ -44,6 +44,28 @@ RSpec.describe RuboCop::Cop::Eli::UnitSpec do
     expect(found('Open3.capture2(mars)')).to eq([msg('Open3')])
   end
 
+  it 'accepts a stubbed system class' do
+    expect(found("stub(Open3).capture3('git', 'status') { mars }")).to eq([])
+    expect(found('stub!(Open3).capture3(mars)')).to eq([])
+  end
+
+  it 'accepts a mocked or forbidden system class' do
+    expect(found('mock(Open3).capture3(mars)')).to eq([])
+    expect(found('mock!(Open3).capture3(mars)')).to eq([])
+    expect(found('dont_allow(Open3)')).to eq([])
+  end
+
+  it 'finds a system class that is allowed or proxied' do
+    expect(found('allow(Open3)')).to eq([msg('Open3')])
+    expect(found('stub.proxy(Open3)')).to eq([msg('Open3')])
+  end
+
+  it 'finds a real use inside the block of a stub' do
+    expect(found('stub(mars).y { File.read(sol) }'))
+      .to eq([msg('File.read(sol)')])
+    expect(found('stub(mars).y { Open3.capture2(sol) }')).to eq([msg('Open3')])
+  end
+
   it 'finds Pathname' do
     expect(found('Pathname.new(mars)')).to eq([msg('Pathname')])
   end

@@ -4,6 +4,7 @@ module RuboCop
       class UnitSpec < RuboCop::Cop::Base
         MESSAGE = 'A spec is a unit test; %s needs a cuke.'.freeze
         CONSTS = %i[FileUtils Tempfile Open3 Pathname PTY].freeze
+        MOCKS = %i[stub stub! mock mock! dont_allow].freeze
         DISK = %w[File Dir IO].freeze
         TEXT = %i[
           join basename dirname extname split fnmatch fnmatch? expand_path
@@ -15,6 +16,7 @@ module RuboCop
 
         def on_const(node)
           return unless CONSTS.include?(node.short_name)
+          return if mocked?(node)
 
           report(node)
         end
@@ -33,6 +35,12 @@ module RuboCop
 
         def report(node)
           add_offense(node, message: format(MESSAGE, node.source))
+        end
+
+        def mocked?(node)
+          call = node.parent
+          call&.send_type? && call.receiver.nil? &&
+            MOCKS.include?(call.method_name) && call.first_argument.equal?(node)
         end
 
         def disk?(node)
