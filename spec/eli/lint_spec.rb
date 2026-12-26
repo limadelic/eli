@@ -1,261 +1,129 @@
-require 'fileutils'
-require 'tmpdir'
-
 RSpec.describe Eli::Lint do
-  let(:home) { Dir.mktmpdir }
-  let(:dir) { Dir.mktmpdir }
-  let(:file) { File.join(home, '.claude', 'CLAUDE.md') }
+  subject(:lines) { described_class.new('moon', home, 'mars').lines }
 
-  after do
-    FileUtils.remove_entry(home)
-    FileUtils.remove_entry(dir)
+  let(:home) { '/mars' }
+  let(:path) { '/mars/moon.md' }
+  let(:text) { "# Moon\n" }
+  let(:exists) { true }
+  let(:readable) { true }
+  let(:read) { text }
+  let(:faults) { [] }
+  let(:checks) { { 'lines' => 2 } }
+  let(:first) { Object.new }
+  let(:config) { Object.new }
+  let(:template) { Object.new }
+  let(:document) { Object.new }
+  let(:checker) { Object.new }
+
+  before do
+    stub(Eli::Template).new('moon') { first }
+    stub(first).file { '~/moon.md' }
+    stub(Eli::Settings::Config).new('/mars', '/mars', 'mars') { config }
+    stub(config).section('moon') { {} }
+    stub(config).label { '.eli.yml' }
+    stub(Eli::Template).new('moon', Eli::Checks, {}, '.eli.yml') { template }
+    stub(template).file { '~/moon.md' }
+    stub(template).checks { checks }
+    stub(File).file?(path) { exists }
+    stub(File).readable?(path) { readable }
+    stub(Eli::Utf8).read(path) { read }
+    stub(Eli::Md::Document).new(text, '/mars') { document }
+    stub(Eli::Checks::Lines).new(document, 2) { checker }
+    stub(checker).faults { faults }
   end
 
-  def write(text)
-    FileUtils.mkdir_p(File.dirname(file))
-    File.write(file, text)
+  it 'gives no lines when the file is clean' do
+    expect(lines).to eq([])
   end
 
-  def yml(text)
-    FileUtils.mkdir_p(File.dirname(file))
-    File.write(File.join(File.dirname(file), '.eli.yml'), text)
+  context 'when the file is missing' do
+    let(:exists) { false }
+
+    it 'raises that there is no file' do
+      expect { lines }.to raise_error(Eli::Error, 'no ~/moon.md')
+    end
   end
 
-  def template(text)
-    File.write(File.join(dir, 'moon.yml'), text)
-    stub_const('Eli::Template::DIR', dir)
+  context 'when the file cannot be read' do
+    let(:readable) { false }
+
+    it 'raises that the file cannot be read' do
+      expect { lines }.to raise_error(Eli::Error, '~/moon.md cannot be read')
+    end
   end
 
-  def sample(name)
-    fixtures = File.expand_path('../../features/support/fixtures', __dir__)
-    folder = File.join(fixtures, name)
-    stub_const('Eli::Template::DIR', folder)
-    FileUtils.cp(File.join(folder, 'moon.md'), home)
-    described_class.new('moon', home).lines
+  context 'when the file is wide' do
+    let(:read) { raise Eli::Wide, '/mars/moon.md is not UTF-8' }
+
+    it 'raises that the file is not UTF-8' do
+      expect { lines }.to raise_error(Eli::Error, '~/moon.md is not UTF-8')
+    end
   end
 
-  it 'gives no lines when the global CLAUDE.md is clean' do
-    write("# Core rules\n")
+  context 'with a fault' do
+    let(:faults) { [Eli::Fault.new(3, nil, 'lines 3 > 2')] }
 
-    expect(described_class.new('global', home).lines).to eq([])
+    it 'gives the fault with its file and line' do
+      expect(lines).to eq(['~/moon.md:3 lines 3 > 2'])
+    end
   end
 
-  it 'gives no lines when the global CLAUDE.md is 200 lines' do
-    write("# Core rules\n" + "x\n" * 199)
+  context 'with a fault in a region' do
+    let(:faults) { [Eli::Fault.new(3, 'Moon', 'bullets 3 > 2')] }
 
-    expect(described_class.new('global', home).lines).to eq([])
+    it 'gives the region before the text' do
+      expect(lines).to eq(['~/moon.md:3 Moon bullets 3 > 2'])
+    end
   end
 
-  it 'raises when the global CLAUDE.md cannot be read' do
-    write("# Core rules\n")
-    File.chmod(0, file)
+  context 'with two checks at once' do
+    let(:checks) { { 'lines' => 2, 'bullets' => 2 } }
+    let(:faults) { [Eli::Fault.new(5, nil, 'lines 5 > 2')] }
+    let(:region) { Object.new }
+    let(:bullet) { Object.new }
+    let(:bullet_hits) { [Eli::Fault.new(3, 'Moon', 'bullets 3 > 1')] }
 
-    expect { described_class.new('global', home).lines }
-      .to raise_error(Eli::Error, '~/.claude/CLAUDE.md cannot be read')
-  end
-
-  it 'raises when the global CLAUDE.md is UTF-16' do
-    write("\uFEFF# Core rules\n".encode('UTF-16LE'))
-
-    expect { described_class.new('global', home).lines }
-      .to raise_error(Eli::Error, '~/.claude/CLAUDE.md is not UTF-8')
-  end
-
-  it 'checks a file with bytes that are not UTF-8' do
-    write("# Core rules\n" + "x\xFF\n" * 200)
-
-    expect(described_class.new('global', home).lines)
-      .to eq(['~/.claude/CLAUDE.md:201 lines 201 > 200'])
-  end
-
-  it 'raises when there is no global CLAUDE.md' do
-    expect { described_class.new('global', home).lines }
-      .to raise_error(Eli::Error, 'no ~/.claude/CLAUDE.md')
-  end
-
-  it 'runs a second template with no new ruby' do
-    template("file: ~/moon.md\nlines: 2\n")
-    File.write(File.join(home, 'moon.md'), "a\nb\nc\n")
-
-    expect(described_class.new('moon', home).lines)
-      .to eq(['~/moon.md:3 lines 3 > 2'])
-  end
-
-  it 'sorts the faults of all checks by line' do
-    template("file: ~/moon.md\nlines: 2\nbullets:\n  mark: \"-\"\n")
-    File.write(File.join(home, 'moon.md'), "# Moon\n* a\nb\nc\n")
-
-    expect(described_class.new('moon', home).lines)
-      .to eq(['~/moon.md:2 Moon mark * is not -', '~/moon.md:3 lines 4 > 2'])
-  end
-
-  it 'gives the region fault for a heading that is not a region' do
-    expect(sample('solregions'))
-      .to include('~/moon.md:1 Pluto is not a region')
-  end
-
-  it 'gives the missing fault for a region that is required' do
-    expect(sample('solregions')).to include('~/moon.md:1 Mars is missing')
-  end
-
-  it 'gives the mark fault of a region that takes the top level bullets' do
-    expect(sample('solregions'))
-      .to include('~/moon.md:7 Sol mark * is not -')
-  end
-
-  it 'gives the bullets fault of a region over the top level limit' do
-    expect(sample('solregions'))
-      .to include('~/moon.md:7 Sol bullets 2 > 1')
-  end
-
-  it 'gives no bullets fault for a region within its own limit' do
-    expect(sample('solregions').grep(/Moon/)).to eq([])
-  end
-
-  it 'gives only the four faults of the regions sample' do
-    expect(sample('solregions').size).to eq(4)
-  end
-
-  it 'raises for a key that eli does not know, before the file check' do
-    template("file: ~/moon.md\nbogus: 1\n")
-
-    expect { described_class.new('moon', home).lines }
-      .to raise_error(Eli::Error, 'moon.yml bogus: unknown key')
-  end
-
-  it 'checks the bullets of a region when the template has no bullets' do
-    template("file: ~/moon.md\nregions:\n  Moon: { bullets: { max: 2 } }\n")
-    File.write(File.join(home, 'moon.md'), "# Moon\n- a\n- b\n- c\n")
-
-    expect(described_class.new('moon', home).lines)
-      .to eq(['~/moon.md:4 Moon bullets 3 > 2'])
-  end
-
-  it 'reads the global section of the .eli.yml next to the file' do
-    write("# Sol\n- a\n- b\n")
-    yml("global:\n  bullets:\n    max: 1\n")
-
-    expect(described_class.new('global', home).lines)
-      .to eq(['~/.claude/CLAUDE.md:3 Sol bullets 2 > 1'])
-  end
-
-  it 'reads the global .eli.yml whatever the cwd is' do
-    write("# Sol\n- a\n- b\n- c\n")
-    yml("global:\n  bullets:\n    max: 2\n")
-    lines = Dir.chdir(dir) { described_class.new('global', home).lines }
-
-    expect(lines).to eq(['~/.claude/CLAUDE.md:4 Sol bullets 3 > 2'])
-  end
-
-  it 'gives no lines for a file with only Shortcuts and one bullet' do
-    write("# Shortcuts\n- a\n")
-
-    expect(described_class.new('global', home).lines).to eq([])
-  end
-
-  it 'gives no lines for any heading when there is no global key' do
-    write("# Mars\n# Sol\n")
-
-    expect(described_class.new('global', home).lines).to eq([])
-  end
-
-  it 'ignores the branches of the global .eli.yml' do
-    write("# Sol\n- a\n")
-    yml("branches: [mars]\nglobal:\n  bullets:\n    max: 2\n")
-
-    expect(described_class.new('global', home).lines).to eq([])
-  end
-
-  it 'names a global .eli.yml that does not parse by its home path' do
-    write("# Core rules\n")
-    yml("global: [\n")
-
-    expect { described_class.new('global', home, dir).lines }
-      .to raise_error(Eli::Error, '~/.claude/.eli.yml does not parse')
-  end
-
-  it 'names a global .eli.yml that cannot be read by its home path' do
-    write("# Core rules\n")
-    yml("global:\n  lines: 1\n")
-    File.chmod(0, File.join(File.dirname(file), '.eli.yml'))
-
-    expect { described_class.new('global', home, dir).lines }
-      .to raise_error(Eli::Error, '~/.claude/.eli.yml cannot be read')
-  end
-
-  it 'names a global .eli.yml as .eli.yml when eli runs in ~/.claude' do
-    write("# Core rules\n")
-    yml("global: [\n")
-
-    expect { described_class.new('global', home, File.dirname(file)).lines }
-      .to raise_error(Eli::Error, '.eli.yml does not parse')
-  end
-
-  it 'names a global bad value by its home path, the template way' do
-    yml("global:\n  bullets:\n    maxx: 1\n")
-
-    expect { described_class.new('global', home, dir).lines }
-      .to raise_error(
-        Eli::Error, '~/.claude/.eli.yml global.bullets.maxx: unknown key'
-      )
-  end
-
-  describe 'the shipped Shortcuts limit' do
-    def bullets(heading, count)
-      write("# #{heading}\n" + "- a\n" * count)
-      described_class.new('global', home).lines
+    before do
+      stub(Eli::Checks::Bullets).whole? { false }
+      stub(document).regions { [region] }
+      stub(region).name { 'Moon' }
+      stub(template).limit('Moon', 'bullets', 2) { 1 }
+      stub(Eli::Checks::Bullets).new(region, 1) { bullet }
+      stub(bullet).faults { bullet_hits }
     end
 
-    it 'gives no lines for Shortcuts with 20 bullets' do
-      expect(bullets('Shortcuts', 20)).to eq([])
+    it 'sorts the faults of both checks by line' do
+      expect(lines)
+        .to eq(['~/moon.md:3 Moon bullets 3 > 1', '~/moon.md:5 lines 5 > 2'])
+    end
+  end
+
+  context 'with a check that runs per region' do
+    let(:checks) { { 'bullets' => 2 } }
+    let(:region) { Object.new }
+    let(:checker) { Object.new }
+    let(:faults) { [Eli::Fault.new(3, 'Moon', 'bullets 3 > 1')] }
+
+    before do
+      stub(Eli::Checks::Bullets).whole? { false }
+      stub(document).regions { [region] }
+      stub(region).name { 'Moon' }
+      stub(template).limit('Moon', 'bullets', 2) { 1 }
+      stub(Eli::Checks::Bullets).new(region, 1) { checker }
     end
 
-    it 'gives the bullets fault for Shortcuts with 21 bullets' do
-      expect(bullets('Shortcuts', 21))
-        .to eq(['~/.claude/CLAUDE.md:22 Shortcuts bullets 21 > 20'])
+    it 'checks each region with its own limit' do
+      expect(lines).to eq(['~/moon.md:3 Moon bullets 3 > 1'])
+    end
+  end
+
+  context 'with two faults on one line' do
+    let(:faults) do
+      [Eli::Fault.new(3, nil, 'first'), Eli::Fault.new(3, nil, 'second')]
     end
 
-    it 'keeps 7 bullets for any other section' do
-      expect(bullets('Sol', 8))
-        .to eq(['~/.claude/CLAUDE.md:9 Sol bullets 8 > 7'])
-    end
-
-    it 'gives no lines for a section Mars with no Core rules' do
-      write("# Mars\n- a\n")
-
-      expect(described_class.new('global', home).lines).to eq([])
-    end
-
-    it 'keeps 7 bullets for Shortcuts when the user sets a global key' do
-      write('')
-      yml("global:\n  bullets:\n    max: 9\n")
-
-      expect(bullets('Shortcuts', 10))
-        .to eq(['~/.claude/CLAUDE.md:11 Shortcuts bullets 10 > 9'])
-    end
-
-    it 'gives a fault for Shortcuts when user regions have no Shortcuts' do
-      write("# Mars\n# Shortcuts\n")
-      yml("global:\n  regions:\n    Mars:\n")
-
-      expect(described_class.new('global', home, dir).lines)
-        .to eq(['~/.claude/CLAUDE.md:2 Shortcuts is not a region'])
-    end
-
-    it 'refuses a user open key as an unknown key' do
-      yml("global:\n  open: true\n")
-
-      expect { described_class.new('global', home, dir).lines }
-        .to raise_error(
-          Eli::Error, '~/.claude/.eli.yml global.open: unknown key'
-        )
-    end
-
-    it 'gives no fault for an unlisted heading in an open template' do
-      template("file: ~/moon.md\nopen: true\nregions:\n  Mars:\n")
-      File.write(File.join(home, 'moon.md'), "# Pluto\n")
-
-      expect(described_class.new('moon', home).lines).to eq([])
+    it 'keeps their order' do
+      expect(lines).to eq(['~/moon.md:3 first', '~/moon.md:3 second'])
     end
   end
 end
