@@ -49,14 +49,8 @@ module RuboCop
 
         def files(folder)
           entries.count do |path|
-            File.dirname(path) == folder && wanted?(path)
+            File.dirname(path) == folder && File.file?(full(path))
           end
-        end
-
-        def wanted?(path)
-          name = File.basename(path)
-          File.file?(full(path)) &&
-            patterns.any? { |pattern| File.fnmatch(pattern, name) }
         end
 
         def entries
@@ -77,10 +71,6 @@ module RuboCop
 
         def roots
           cop_config['Roots']
-        end
-
-        def patterns
-          cop_config['Files']
         end
 
         def skip

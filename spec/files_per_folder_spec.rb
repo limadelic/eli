@@ -10,7 +10,6 @@ RSpec.describe RuboCop::Cop::Eli::FilesPerFolder, :config do
   let(:cop_config) do
     {
       'Roots' => %w[lib spec features cops],
-      'Files' => ['*.rb', '*.feature'],
       'Skip' => ['lib', 'features/support/fixtures*'],
       'Min' => 3,
       'Max' => 15
@@ -61,6 +60,18 @@ RSpec.describe RuboCop::Cop::Eli::FilesPerFolder, :config do
     expect(offenses).to eq([[line('lib/a', 2), line('lib/b', 16)].join("\n")])
   end
 
+  it 'flags a folder with only md files' do
+    make('lib/mars', 2, '.md')
+    expect(offenses).to eq([line('lib/mars', 2)])
+  end
+
+  it 'accepts a folder with 3 files of mixed kinds' do
+    make('lib/moon', 1)
+    make('lib/moon', 1, '.md')
+    make('lib/moon', 1, '.js')
+    expect(offenses).to eq([])
+  end
+
   it 'accepts a folder with only subfolders' do
     make('lib/a/b', 3)
     expect(offenses).to eq([])
@@ -74,13 +85,6 @@ RSpec.describe RuboCop::Cop::Eli::FilesPerFolder, :config do
   it 'flags a root cops with 2 files' do
     make('cops', 2)
     expect(offenses).to eq([line('cops', 2)])
-  end
-
-  it 'does not count other file types' do
-    make('lib/a', 2)
-    make('lib/a', 5, '.js')
-    make('lib/a', 5, '.md')
-    expect(offenses).to eq([line('lib/a', 2)])
   end
 
   it 'passes a skipped root but checks its subfolders' do

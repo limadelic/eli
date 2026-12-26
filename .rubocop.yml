@@ -68,12 +68,7 @@ Eli/FilesPerFolder:
     - Rakefile
   Roots:
     - lib
-    - spec
     - features
-    - cops
-  Files:
-    - "*.rb"
-    - "*.feature"
   Skip:
     - "lib"
     - "features/support/fixtures*"
