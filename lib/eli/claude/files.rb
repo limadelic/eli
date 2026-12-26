@@ -23,7 +23,9 @@ module Eli
       end
 
       def folder(dir)
-        Local::Walk.new.targets([dir]).select { |path| Kind.of(path) }
+        Local::Walk.new.targets([dir]).select do |path|
+          Kind.of(path) || File.directory?(path)
+        end
       end
     end
   end

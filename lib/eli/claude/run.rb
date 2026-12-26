@@ -17,7 +17,7 @@ module Eli
       end
 
       def hits(pairs)
-        readable = pairs.select { |_, file| File.readable?(file) }
+        readable = pairs.select { |_, file| Local::Walk.open?(file) }
         readable.flat_map { |kind, file| hits_of(kind, file) }.sort_by(&:key)
       end
 
@@ -60,7 +60,7 @@ module Eli
       end
 
       def unreadable
-        @files.reject { |file| File.readable?(file) }
+        @files.reject { |file| Local::Walk.open?(file) }
       end
 
       def locked

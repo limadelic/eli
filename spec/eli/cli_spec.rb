@@ -280,6 +280,49 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'reports a folder that cannot be read and lints the other files' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'CLAUDE.md', "# Moon\n\n* moon\n")
+      put_file(dir, 'locked/notes.txt', "moon\n")
+      Dir.chdir(dir) do
+        unlocked(File.join(dir, 'locked'), 0o000) do
+          expect { expect(described_class.new(%w[.]).run).to eq(2) }
+            .to output("CLAUDE.md:3 bullet * > -\n").to_stdout
+            .and output("locked cannot be read\n").to_stderr
+        end
+      end
+    end
+  end
+
+  it 'reports a folder that can be listed but not entered' do
+    Dir.mktmpdir do |dir|
+      front = "---\nname: nox\ndescription: Fixture.\n---\n"
+      put_file(dir, 'CLAUDE.md', "# Moon\n\n* moon\n")
+      put_file(dir, 'nox/SKILL.md', front)
+      Dir.chdir(dir) do
+        unlocked(File.join(dir, 'nox'), 0o644) do
+          expect { expect(described_class.new(%w[.]).run).to eq(2) }
+            .to output("CLAUDE.md:3 bullet * > -\n").to_stdout
+            .and output("nox cannot be read\n").to_stderr
+        end
+      end
+    end
+  end
+
+  it 'reports a folder local can list but not enter' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'CLAUDE.local.md', "## Rules\n\n- moon: main lane\n")
+      put_file(dir, 'nox/notes.txt', "moon\n")
+      Dir.chdir(dir) do
+        unlocked(File.join(dir, 'nox'), 0o644) do
+          expect { expect(described_class.new(%w[local .]).run).to eq(2) }
+            .to output('').to_stdout
+            .and output("nox cannot be read\n").to_stderr
+        end
+      end
+    end
+  end
+
   it 'gives no pattern lines for a broken config' do
     Dir.mktmpdir do |dir|
       Dir.mkdir(File.join(dir, 'moon'))

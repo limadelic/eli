@@ -66,11 +66,11 @@ module Eli
       end
 
       def good
-        targets.select { |path| File.readable?(path) }
+        targets.select { |path| Walk.open?(path) }
       end
 
       def unread
-        targets.reject { |path| File.readable?(path) }
+        targets.reject { |path| Walk.open?(path) }
       end
 
       def targets
