@@ -1,126 +1,102 @@
+require 'fileutils'
 require 'tmpdir'
 require_relative '../../spec_helper'
 
 RSpec.describe Eli::Claude::Files do
-  def list(args)
-    described_class.new(args).list
+  around do |example|
+    Dir.mktmpdir do |root|
+      Dir.chdir(File.realpath(root)) { example.run }
+    end
+  end
+
+  def dir = Dir.pwd
+
+  def at(name) = File.join(dir, name)
+
+  def put(name, text)
+    FileUtils.mkdir_p(File.dirname(name))
+    File.write(name, text)
+  end
+
+  def list(args) = described_class.new(args).list
+
+  def unlocked(path, mode)
+    File.chmod(mode, path)
+    yield
+  ensure
+    File.chmod(0o755, path)
   end
 
   it 'takes a CLAUDE.md file' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.md'), "x\n")
-      expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
-    end
+    put('CLAUDE.md', "x\n")
+    expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
   end
 
   it 'takes a folder that holds only CLAUDE.md files' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'moon'))
-      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "x\n")
-      Dir.chdir(dir) { expect(list(['moon'])).to eq(['moon/CLAUDE.md']) }
-    end
+    put('moon/CLAUDE.md', "x\n")
+    expect(list(['moon'])).to eq(['moon/CLAUDE.md'])
   end
 
   it 'takes a CLAUDE.md that is a link to a file' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'mars'))
-      File.write(File.join(dir, 'mars', 'CLAUDE.md'), "x\n")
-      File.symlink(
-        File.join(dir, 'mars', 'CLAUDE.md'), File.join(dir, 'CLAUDE.md')
-      )
-      Dir.chdir(dir) { expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md']) }
-    end
+    put('mars/CLAUDE.md', "x\n")
+    File.symlink(at('mars/CLAUDE.md'), 'CLAUDE.md')
+    expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
   end
 
   it 'takes a dangling CLAUDE.md link so it is named missing' do
-    Dir.mktmpdir do |dir|
-      File.symlink(File.join(dir, 'sol'), File.join(dir, 'CLAUDE.md'))
-      Dir.chdir(dir) { expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md']) }
-    end
+    File.symlink(at('sol'), 'CLAUDE.md')
+    expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
   end
 
   it 'takes a folder with a link to a folder of CLAUDE.md files' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'moon'))
-      Dir.mkdir(File.join(dir, 'mars'))
-      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "x\n")
-      File.write(File.join(dir, 'mars', 'CLAUDE.md'), "x\n")
-      File.symlink(File.join(dir, 'mars'), File.join(dir, 'moon', 'sol'))
-      Dir.chdir(dir) do
-        expect(list(['moon'])).to eq(['moon/CLAUDE.md', 'moon/sol/CLAUDE.md'])
-      end
-    end
+    put('moon/CLAUDE.md', "x\n")
+    put('mars/CLAUDE.md', "x\n")
+    File.symlink(at('mars'), 'moon/sol')
+    expect(list(['moon'])).to eq(['moon/CLAUDE.md', 'moon/sol/CLAUDE.md'])
   end
 
   it 'takes a folder with a loop back to itself' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'moon'))
-      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "x\n")
-      File.symlink(File.join(dir, 'moon'), File.join(dir, 'moon', 'moon'))
-      Dir.chdir(dir) { expect(list(['moon'])).to eq(['moon/CLAUDE.md']) }
-    end
+    put('moon/CLAUDE.md', "x\n")
+    File.symlink(at('moon'), 'moon/moon')
+    expect(list(['moon'])).to eq(['moon/CLAUDE.md'])
   end
 
   it 'takes a skill and a CLAUDE.md as two words' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'SKILL.md'), "x\n")
-      File.write(File.join(dir, 'CLAUDE.md'), "x\n")
-      expect(list(['SKILL.md', 'CLAUDE.md'])).to eq(['SKILL.md', 'CLAUDE.md'])
-    end
+    put('SKILL.md', "x\n")
+    put('CLAUDE.md', "x\n")
+    expect(list(['SKILL.md', 'CLAUDE.md'])).to eq(['SKILL.md', 'CLAUDE.md'])
   end
 
   it 'takes the skill in a folder' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'SKILL.md'), "x\n")
-      expect(list([dir])).to eq(["#{dir}/SKILL.md"])
-    end
+    put('SKILL.md', "x\n")
+    expect(list([dir])).to eq([at('SKILL.md')])
   end
 
   it 'takes an unreadable folder of a folder so it is reported' do
-    Dir.mktmpdir do |dir|
-      locked = File.join(dir, 'locked')
-      Dir.mkdir(locked)
-      File.chmod(0o000, locked)
-      expect(list([dir])).to eq([locked])
-    ensure
-      File.chmod(0o755, locked)
-    end
+    Dir.mkdir('locked')
+    got = unlocked(at('locked'), 0o000) { list([dir]) }
+    expect(got).to eq([at('locked')])
   end
 
   it 'takes a CLAUDE.md with patterns in a config' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, '.eli.yml'), "patterns: {}\n")
-      File.write(File.join(dir, 'CLAUDE.md'), "x\n")
-      expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
-    end
+    put('.eli.yml', "patterns: {}\n")
+    put('CLAUDE.md', "x\n")
+    expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
   end
 
   it 'takes an agent file given by its path' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'agents'))
-      File.write(File.join(dir, 'agents', 'mars.md'), "x\n")
-      Dir.chdir(dir) do
-        expect(list(['agents/mars.md'])).to eq(['agents/mars.md'])
-      end
-    end
+    put('agents/mars.md', "x\n")
+    expect(list(['agents/mars.md'])).to eq(['agents/mars.md'])
   end
 
   it 'takes the agent files of an agents folder and skips other md files' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'agents'))
-      Dir.mkdir(File.join(dir, 'notes'))
-      File.write(File.join(dir, 'agents', 'mars.md'), "x\n")
-      File.write(File.join(dir, 'notes', 'x.md'), "x\n")
-      Dir.chdir(dir) { expect(list(['.'])).to eq(['agents/mars.md']) }
-    end
+    put('agents/mars.md', "x\n")
+    put('notes/x.md', "x\n")
+    expect(list(['.'])).to eq(['agents/mars.md'])
   end
 
   it 'skips a folder in an agents folder that is named like an md file' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'agents'))
-      Dir.mkdir(File.join(dir, 'agents', 'pluto.md'))
-      File.write(File.join(dir, 'agents', 'pluto.md', 'notes.txt'), "x\n")
-      Dir.chdir(dir) { expect(list(['agents'])).to eq([]) }
-    end
+    put('agents/pluto.md/notes.txt', "x\n")
+    expect(list(['agents'])).to eq([])
   end
 end
