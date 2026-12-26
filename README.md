@@ -8,7 +8,7 @@
 
 <!-- badges-end -->
 
-eli lints the Markdown that steers Claude Code: your global `~/.claude/CLAUDE.md` and a session's `CLAUDE.local.md`. It also checks the branches of a repo. Rules files grow a line each time the agent annoys you, and eli keeps them short and straight, so the agent reads every line. It counts and measures, and never edits a file.
+eli lints the Markdown that steers Claude Code: your global `~/.claude/CLAUDE.md`, a session's `CLAUDE.local.md`, skills and agents. It also checks the branches of a repo. Rules files grow a line each time the agent annoys you, and eli keeps them short and straight, so the agent reads every line. It counts and measures, and never edits a file.
 
 ```sh
 gem install elint
@@ -21,7 +21,7 @@ See it in use in [The Dude's Guide to Extreme Vibe Coding](https://xvcd.org/), C
 
 Ruby 3.3 or later. The gem installs the command `eli`.
 
-`eli help` prints `usage: eli global | pr | local | rules`.
+`eli help` prints `usage: eli global | pr | local | rules | solo | idol | fork | PATH...`.
 
 ## eli global
 
@@ -35,8 +35,8 @@ Checks the global `~/.claude/CLAUDE.md`.
 Sample output, for a file with a bullet mark `*` and a missing link:
 
 ```text
-~/.claude/CLAUDE.md:5 Git mark * is not -
-~/.claude/CLAUDE.md:6 Git link moon.md is not there
+~/.claude/CLAUDE.md:3 Mars mark * is not -
+~/.claude/CLAUDE.md:4 Mars link moon.md is not there
 ```
 
 Be strict with regions: a `global` key in `~/.claude/.eli.yml` sets the regions and the limits. Without it, any heading is a region and no region is required. See Templates.
@@ -50,10 +50,9 @@ Checks the git repo of the current folder. Run it on the `wip` branch. It expect
 - size: `wip` has 100 files and 5000 added lines at most against `origin/main`, else `main`, unless there is a `done`. `done` has 100 files and 5000 added lines at most, and is a finding unless it has more than 50 files or more than 2000 added lines.
 - repo: a `main` branch and a work tree are needed.
 
-Sample output, for a repo with a branch `moon` and a `wip` of 101 files:
+Sample output, for a repo with a `wip` of 101 files and no `done`:
 
 ```text
-pr/branches moon is not main, wip or done
 pr/size wip has 101 files and no done
 ```
 
@@ -76,12 +75,86 @@ Checks the session local `CLAUDE.local.md` of the current folder, or the files a
 Sample output, for a file `sol/CLAUDE.local.md` with a ruling that has no colon under `## Rules`:
 
 ```text
-sol/CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
+sol/CLAUDE.local.md:5 local/keyed must be "- <key>: <words>"
 ```
 
-## eli CLAUDE.md
+## eli PATH
 
-`eli CLAUDE.md` runs in ruby. It checks a `CLAUDE.md` for size 200, bullets with mark `-`, and links that exist. A `.eli.yml` in the folder, a parent or `~/.claude/skills` is checked for its keys only: an unknown key is named and exit 2, a bad value stops the lint, exit 2.
+`eli PATH...` checks each file or folder you name. A file is checked by its name: `SKILL.md` is a skill, `agents/*.md` is an agent, `CLAUDE.md` is a Claude file and `CLAUDE.local*.md` is a session local. A folder is walked for these files.
+
+- skill: `name` and `description` in the frontmatter, not empty. `name` is the folder name, with only a-z, 0-9 and dash. `name` has 64 characters at most, `description` 1024.
+- skill body: 7 `##` sections at most, 7 steps at most in a section, 255 characters at most in a step. A step is a block under a `##` heading, such as a list item. A table counts its cells as step text. A bullet mark is `-`. A relative link must exist.
+- agent: `name` and `description` in the frontmatter, not empty. `name` has no colon and does not start with a dash, and has 256 characters at most. The body rules are the same as for a skill. In `.claude/agents/`, each skill in `skills` must exist as `.claude/skills/NAME/SKILL.md` in the project, in a folder above it, or in `~/.claude/skills`.
+- CLAUDE.md: 200 lines at most, bullet mark `-`, and relative links that exist.
+
+Sample output, for a folder with a skill that has a bullet mark `*` and a `CLAUDE.md` with a missing link:
+
+```sh
+eli .
+```
+
+```text
+moon/SKILL.md:8 bullet * > -
+sol/CLAUDE.md:3 link mars.md does not exist
+```
+
+A file with no rules is skipped among others. Alone, it gives the line `eli does not run "mars.md"`:
+
+```sh
+eli mars.md
+```
+
+```text
+eli does not run "mars.md"
+```
+
+## Patterns
+
+`eli WORD FOLDER...` checks each folder for the files of a word. A missing file is one line. The words are:
+
+| Word | Files of the folder |
+|------|---------------------|
+| `solo` | `CLAUDE.md`, `.claude/skills/{name}/SKILL.md`, `.claude/agents/{name}.md` |
+| `idol` | `CLAUDE.md`, `.claude/agents/{name}.md` |
+| `fork` | `CLAUDE.local.{name}.md`, one for each name in the `## Locals` rows of `CLAUDE.local.md` |
+
+`{name}` is the name of the folder. Example:
+
+```sh
+eli solo moon
+```
+
+```text
+moon solo/agent has no file .claude/agents/moon.md
+```
+
+Your own word goes in `patterns` of `.eli.yml`, in the folder, a folder above it or `~/.claude/skills`. The nearest file with the word wins. A kind is `agent`, `claude`, `local` or `skill`, and its path is relative to the folder. `{name}` is the folder name, and `local` needs `{name}` one time. A path that starts with `~/` is in your home folder. The command words `global`, `help`, `local`, `pr`, `rules` and `skill` cannot be a word. Example:
+
+```yaml
+patterns:
+  sol:
+    agent: .claude/agents/{name}.md
+```
+
+```sh
+eli sol moon
+```
+
+```text
+moon sol/agent has no file .claude/agents/moon.md
+```
+
+## .eli.yml
+
+`.eli.yml` is read from the folder, each folder above it, and `~/.claude/skills`. The nearest value of a key wins. A key that is not listed here is named as an unknown rule, and exit 2.
+
+- `sections`: `##` sections of a skill or agent. Default 7.
+- `steps`: steps in a section. Default 7.
+- `step`: characters in a step. Default 255.
+- `bullet`: the mark of a step, `-`, `*` or `+`. Default `-`.
+- `branches`: the names that `eli pr` allows, as a list. No default.
+- `patterns`: your own words, see Patterns.
+- `global`: the limits of `eli global`, see Templates.
 
 ## eli rules
 
@@ -91,9 +164,18 @@ Prints the rule texts of a list, one line each: `eli rules core`, `eli rules for
 
 All commands use the same codes:
 
-- `0`: clean, no output. `eli local` with no file, or `eli local fork NAME`, prints `<file> is clean`
-- `1`: a finding, one line for each; or a word eli does not run, with the line `eli does not run "WORD"`
-- `2`: an error on stderr, e.g. `no ~/.claude/CLAUDE.md` or `.eli.yml branches: invalid value 5`
+| Code | Case | Output |
+|------|------|--------|
+| 0 | clean | none. `eli local` and `eli local fork NAME` print the file path and `is clean` |
+| 1 | a finding | one line for each |
+| 1 | no word | the usage line |
+| 1 | a word with no folder | `usage: solo needs a folder` |
+| 1 | a word eli does not run | `eli does not run "skill"` |
+| 2 | a file that is missing | `no file moon.md` |
+| 2 | a file that cannot be read | `FILE cannot be read` |
+| 2 | a bad value in `.eli.yml` | `.eli.yml branches: invalid value 5` |
+| 2 | an unknown key in `.eli.yml` | `.eli.yml unknown rule colour` |
+| 2 | an unknown name for `eli rules` | `unknown rules list moon, use core, fork or local` |
 
 ## Templates
 
