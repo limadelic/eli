@@ -51,7 +51,8 @@ RSpec.describe Eli::Agent::Doc do
     'is nested for a map value' => ["a:\n  b: 1\n", 'a', true],
     'is nested for a list value' => ["a:\n  - 1\n", 'a', true],
     'is not nested for a string' => ["a: moon\n", 'a', false],
-    'is not nested for a key that is not there' => ["a: moon\n", 'b', false]
+    'is not nested for a key that is not there' => ["a: moon\n", 'b', false],
+    'is not nested for a yaml that is a list' => ["- pluto\n", 'skills', false]
   }.each do |title, (yaml, id, expected)|
     it title do
       expect(doc(yaml).nested?(id)).to eq(expected)
@@ -65,7 +66,12 @@ RSpec.describe Eli::Agent::Doc do
     'gives the text of a date' => ["d: 2026-12-26\n", 'd', '2026-12-26'],
     'gives an empty value for a list' => ["a:\n  - 1\n", 'a', ''],
     'gives an empty value for a map' => ["a:\n  b: 1\n", 'a', ''],
-    'gives an empty value for a key that is not there' => ["a: moon\n", 'b', '']
+    'gives an empty value for a key that is not there' => [
+      "a: moon\n", 'b', ''
+    ],
+    'gives an empty value for a yaml that is a list' => [
+      "- pluto\n", 'skills', ''
+    ]
   }.each do |title, (yaml, id, expected)|
     it title do
       expect(doc(yaml).value(id)).to eq(expected)
