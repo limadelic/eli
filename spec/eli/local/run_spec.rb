@@ -105,14 +105,21 @@ RSpec.describe Eli::Local::Run do
     end
   end
 
-  it 'says nothing for a gig run of a core with a role and a gig line' do
+  it 'says a role line needs the role run in a gig run of a file' do
     Dir.mktmpdir do |dir|
       File.write(
         File.join(dir, 'CLAUDE.local.md'),
         "## Rules\n- role: core\n- gig: solo\n"
       )
 
-      expect(run(%w[gig CLAUDE.local.md], dir)).to eq([0, '', ''])
+      expect(run(%w[gig CLAUDE.local.md], dir))
+        .to eq(
+          [
+            1,
+            "CLAUDE.local.md:2 local/role a role line needs eli local role\n",
+            ''
+          ]
+        )
     end
   end
 

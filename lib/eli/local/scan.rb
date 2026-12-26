@@ -18,7 +18,7 @@ module Eli
       end
 
       def hits
-        found = checks.flat_map { |check| built(check).hits(@rows) }
+        found = CHECKS.flat_map { |check| built(check).hits(@rows) }
         ordered = found.each_with_index.sort_by do |hit, at|
           [hit.line, hit.id, at]
         end
@@ -26,10 +26,6 @@ module Eli
       end
 
       private
-
-      def checks
-        @mode == 'gig' ? CHECKS - [Checks::Role] : CHECKS
-      end
 
       def built(check)
         return Checks::Need.new(@mode) if swapped?(check)
