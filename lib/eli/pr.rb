@@ -35,6 +35,8 @@ module Eli
     end
 
     def diff(name)
+      return Diff.new('') unless refs.names.include?(name)
+
       Diff.new(@git.numstat(refs.base, refs.tip(name)))
     end
   end

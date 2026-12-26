@@ -25,6 +25,7 @@
 - `eli local FOLDER` with no local says `no file FOLDER/CLAUDE.local.md`, exit 2.
 - The findings of `eli local` say the repair, for example `has a date, cut it`.
 - `eli pr` with no `git` on the PATH says `git is not installed` on stderr, exit 2.
+- `eli pr` says when its `git diff` fails: one line on stderr, exit 2, not a clean PR.
 
 ## 0.0.1
 

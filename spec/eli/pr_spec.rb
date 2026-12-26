@@ -25,6 +25,21 @@ RSpec.describe Eli::Pr do
     expect(described_class.new(git, config).lines).to eq([])
   end
 
+  it 'makes no diff of a branch that is not there' do
+    git = instance_double(
+      Eli::Git, repo?: true, branch: 'moon',
+      heads: %w[main moon], ref?: false
+    )
+
+    expect(described_class.new(git, config).lines)
+      .to eq(
+        [
+          'pr/branch is moon, use wip',
+          'pr/branches moon is not main, wip or done'
+        ]
+      )
+  end
+
   it 'gives the branch line in a git repo off wip' do
     git = instance_double(
       Eli::Git, repo?: true, branch: 'moon',

@@ -24,15 +24,27 @@ module Eli
     end
 
     def numstat(base, tip)
-      git('diff', '--numstat', "#{base}...#{tip}")
+      range = "#{base}...#{tip}"
+      text, err, status = capture('diff', '--numstat', range)
+      raise Error, "git diff: #{reason(err)}" unless status.success?
+
+      Utf8.of(text)
     end
 
     private
 
     def git(*args)
-      Utf8.of(Open3.capture3('git', '-C', @dir, *args).first)
+      Utf8.of(capture(*args).first)
+    end
+
+    def capture(*args)
+      Open3.capture3('git', '-C', @dir, *args)
     rescue Errno::ENOENT
       raise Error, 'git is not installed'
+    end
+
+    def reason(err)
+      Utf8.of(err).lines.first.to_s.strip.delete_prefix('fatal: ')
     end
 
     def probe(*args)

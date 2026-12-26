@@ -86,11 +86,30 @@ RSpec.describe Eli::Git do
   end
 
   it 'gives the numstat from base to tip' do
+    status = instance_double(Process::Status, success?: true)
     allow(Open3).to receive(:capture3)
       .with('git', '-C', '/moon', 'diff', '--numstat', 'origin/main...wip')
-      .and_return(["3\t0\tmoon.md\n", '', nil])
+      .and_return(["3\t0\tmoon.md\n", '', status])
 
     expect(described_class.new('/moon').numstat('origin/main', 'wip'))
       .to eq("3\t0\tmoon.md\n")
+  end
+
+  def git_in(dir, *args)
+    ident = %w[-c user.name=eli -c user.email=eli@example.com]
+    cmd = ['git', '-C', dir, *ident, *args]
+    system(*cmd, out: File::NULL, err: File::NULL, exception: true)
+  end
+
+  it 'raises git first line when a diff has no merge base' do
+    Dir.mktmpdir do |dir|
+      git_in(dir, 'init', '-q', '-b', 'main')
+      git_in(dir, 'commit', '-q', '--allow-empty', '-m', 'main')
+      git_in(dir, 'checkout', '-q', '--orphan', 'wip')
+      git_in(dir, 'commit', '-q', '--allow-empty', '-m', 'wip')
+
+      expect { described_class.new(dir).numstat('main', 'wip') }
+        .to raise_error(Eli::Error, 'git diff: main...wip: no merge base')
+    end
   end
 end
