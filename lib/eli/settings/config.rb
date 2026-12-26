@@ -1,6 +1,5 @@
 require 'json'
 require 'pathname'
-require 'yaml'
 
 module Eli
   module Settings
@@ -50,22 +49,10 @@ module Eli
       end
 
       def data(path)
-        map = Yaml.load(text(path))
-        return {} if map.nil?
+        layer = Layer.new(path, @dir)
+        raise Error, layer.note unless layer.ok?
 
-        map.is_a?(Hash) ? map : invalid(path)
-      rescue Psych::Exception
-        invalid(path)
-      end
-
-      def text(path)
-        Utf8.read(path)
-      rescue SystemCallError
-        raise Error, "#{path.relative_path_from(@dir)} cannot be read"
-      end
-
-      def invalid(path)
-        raise Error, "#{path.relative_path_from(@dir)}: invalid yaml"
+        layer.map
       end
 
       def list(path)

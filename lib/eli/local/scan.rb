@@ -9,12 +9,12 @@ module Eli
       ].freeze
       FORK = %r{(\A|/)CLAUDE\.local\.[^/]+\.md\z}
 
-      def initialize(text, rules = Rules.new, file: nil, mode: nil)
+      def initialize(text, rules = Rules.new, file: nil, mode: nil, kind: nil)
         @rows = Rows.new(text).to_a
         @rules = rules
         @file = file
         @mode = mode
-        @kind = FORK.match?(file.to_s) ? 'fork' : 'core'
+        @kind = kind || (FORK.match?(file.to_s) ? 'fork' : 'core')
       end
 
       def hits

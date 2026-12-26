@@ -214,6 +214,14 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'shows a null byte in a link target as \0' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'CLAUDE.md'), "- [a](a\0b.md)\n")
+      expect(run_in(dir, ['CLAUDE.md']))
+        .to eq([1, "CLAUDE.md:1 link a\\0b.md does not exist\n", ''])
+    end
+  end
+
   def write_kinds(dir)
     mars = File.join(dir, 'mars')
     Dir.mkdir(mars)

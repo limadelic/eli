@@ -1,4 +1,5 @@
 require 'uri'
+require_relative '../disk'
 
 module Eli
   module Checks
@@ -37,7 +38,7 @@ module Eli
 
       def exist?(file)
         path = URI::DEFAULT_PARSER.unescape(file)
-        File.exist?(File.join(@document.folder, path))
+        Disk.exist?(Disk.join(@document.folder, path))
       end
 
       def fault(link, file)

@@ -1,4 +1,6 @@
 require 'yaml'
+require_relative 'patterns'
+require_relative 'pattern_entry'
 
 module Eli
   module Settings
@@ -20,10 +22,19 @@ module Eli
         @path.relative_path_from(@cwd).to_s
       end
 
+      def patterns
+        value = map['patterns']
+        value.is_a?(Hash) ? value.select { |_, entry| entry.is_a?(Hash) } : {}
+      end
+
+      def bad_patterns
+        Patterns.faults(map['patterns'])
+      end
+
       private
 
       def read
-        data = Yaml.load(Utf8.read(@path), aliases: true)
+        data = Yaml.settings(Utf8.read(@path))
         @map = Keys.plain(data.to_h) if map?(data)
         map?(data) ? nil : "#{rel} is not a map"
       rescue Psych::Exception

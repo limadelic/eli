@@ -1,4 +1,3 @@
-@todo
 Feature: Pattern config
 
   Rule: patterns merge per name, the nearest config wins

@@ -4,9 +4,15 @@ require 'rbconfig'
 require 'tmpdir'
 
 RSpec.describe Eli::CLI do
+  include Capture
+
+  let(:usage) do
+    "usage: eli global | pr | local | rules | solo | idol | fork | PATH...\n"
+  end
+
   it 'prints the usage and returns 0 for help' do
     expect { expect(described_class.new(%w[help]).run).to eq(0) }
-      .to output("usage: eli global | pr | local | rules\n").to_stdout
+      .to output(usage).to_stdout
   end
 
   it 'prints the usage for help when a file named help is in the folder' do
@@ -14,7 +20,7 @@ RSpec.describe Eli::CLI do
       File.write(File.join(dir, 'help'), '')
       Dir.chdir(dir) do
         expect { expect(described_class.new(%w[help]).run).to eq(0) }
-          .to output("usage: eli global | pr | local | rules\n").to_stdout
+          .to output(usage).to_stdout
       end
     end
   end
@@ -30,6 +36,15 @@ RSpec.describe Eli::CLI do
       Dir.chdir(dir) do
         expect(described_class.new(%w[local nope.md]).run)
           .to eq(2)
+      end
+    end
+  end
+
+  it 'runs fork in ruby' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[fork nope]).run).to eq(1) }
+          .to output("usage: nope is not a folder\n").to_stderr
       end
     end
   end
@@ -111,6 +126,47 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'skips a file with no rules that comes after a CLAUDE.md' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'CLAUDE.md', "- one\n")
+      put_file(dir, 'notes.md', "x\n")
+      expect(run_in(dir, %w[CLAUDE.md notes.md])).to eq([0, '', ''])
+    end
+  end
+
+  it 'skips a file with no rules that comes before a CLAUDE.md' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'CLAUDE.md', "- one\n")
+      put_file(dir, 'notes.md', "x\n")
+      expect(run_in(dir, %w[notes.md CLAUDE.md])).to eq([0, '', ''])
+    end
+  end
+
+  it 'skips a file with no rules when a folder is also given' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'notes.md', "x\n")
+      Dir.mkdir(File.join(dir, 'mars'))
+      expect(run_in(dir, %w[notes.md mars])).to eq([0, '', ''])
+    end
+  end
+
+  it 'names each file with no rules when no word has rules' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'notes.md', "x\n")
+      put_file(dir, 'other.md', "x\n")
+      lines = "eli does not run \"notes.md\"\neli does not run \"other.md\"\n"
+      expect(run_in(dir, %w[notes.md other.md])).to eq([1, '', lines])
+    end
+  end
+
+  it 'says a missing file is no file when another file has no rules' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'notes.md', "x\n")
+      expect(run_in(dir, %w[notes.md nope.md]))
+        .to eq([2, '', "no file nope.md\n"])
+    end
+  end
+
   it 'prints no local config line to stdout' do
     Dir.mktmpdir do |dir|
       File.write(
@@ -181,10 +237,284 @@ RSpec.describe Eli::CLI do
     end
   end
 
-  it 'names a word with a slash that ruby does not run' do
-    expect { expect(described_class.new(%w[../global]).run).to eq(1) }
+  it 'prints the solo lines of a folder and returns 1' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[solo moon]).run).to eq(1) }
+          .to output(
+            "moon solo/claude has no file CLAUDE.md\n" \
+            "moon solo/skill has no file .claude/skills/moon/SKILL.md\n" \
+            "moon solo/agent has no file .claude/agents/moon.md\n"
+          ).to_stdout
+      end
+    end
+  end
+
+  it 'lints a path such as ./solo as a folder and returns 0' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'solo'))
+      File.write(File.join(dir, 'solo', 'CLAUDE.md'), "# Solo\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[./solo]).run).to eq(0) }
+          .to output('').to_stdout
+      end
+    end
+  end
+
+  it 'prints the files of a folder typed with ./ with the ./' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'agents/x.md', "---\ndescription: Fixture.\n---\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[./agents]).run).to eq(1) }
+          .to output("./agents/x.md:1 name missing\n").to_stdout
+      end
+    end
+  end
+
+  it 'prints one slash for a folder typed with a trailing slash' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'agents/x.md', "---\ndescription: Fixture.\n---\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[agents/]).run).to eq(1) }
+          .to output("agents/x.md:1 name missing\n").to_stdout
+      end
+    end
+  end
+
+  def solo_files(dir)
+    front = "---\nname: moon\ndescription: Fixture.\n---\n"
+    put_file(dir, 'moon/CLAUDE.md', "# Moon\n\n* moon\n")
+    put_file(dir, 'moon/.claude/skills/moon/SKILL.md', front)
+    put_file(dir, 'moon/.claude/agents/moon.md', front)
+  end
+
+  def put_file(dir, rel, body)
+    path = File.join(dir, rel)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.write(path, body)
+  end
+
+  def unlocked(path, mode)
+    File.chmod(mode, path)
+    yield
+  ensure
+    File.chmod(0o755, path)
+  end
+
+  it 'reports an unreadable file and lints the other files' do
+    Dir.mktmpdir do |dir|
+      solo_files(dir)
+      skill = File.join(dir, 'moon', '.claude', 'skills', 'moon', 'SKILL.md')
+      Dir.chdir(dir) do
+        unlocked(skill, 0o000) do
+          expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
+            .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+            .and output("moon/.claude/skills/moon/SKILL.md cannot be read\n")
+            .to_stderr
+        end
+      end
+    end
+  end
+
+  it 'reports an unreadable folder once and gives no missing files' do
+    Dir.mktmpdir do |dir|
+      solo_files(dir)
+      claude = File.join(dir, 'moon', '.claude')
+      Dir.chdir(dir) do
+        [0o000, 0o644].each do |mode|
+          unlocked(claude, mode) do
+            expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
+              .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+              .and output("moon/.claude cannot be read\n").to_stderr
+          end
+        end
+      end
+    end
+  end
+
+  it 'checks the files of a folder that can be entered but not listed' do
+    Dir.mktmpdir do |dir|
+      solo_files(dir)
+      claude = File.join(dir, 'moon', '.claude')
+      Dir.chdir(dir) do
+        unlocked(claude, 0o311) do
+          expect { expect(described_class.new(%w[solo moon]).run).to eq(1) }
+            .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+            .and output('').to_stderr
+        end
+      end
+    end
+  end
+
+  it 'reports a folder that cannot be read and lints the other files' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'CLAUDE.md', "# Moon\n\n* moon\n")
+      put_file(dir, 'locked/notes.txt', "moon\n")
+      Dir.chdir(dir) do
+        unlocked(File.join(dir, 'locked'), 0o000) do
+          expect { expect(described_class.new(%w[.]).run).to eq(2) }
+            .to output("CLAUDE.md:3 bullet * > -\n").to_stdout
+            .and output("locked cannot be read\n").to_stderr
+        end
+      end
+    end
+  end
+
+  it 'reports a folder that can be listed but not entered' do
+    Dir.mktmpdir do |dir|
+      front = "---\nname: nox\ndescription: Fixture.\n---\n"
+      put_file(dir, 'CLAUDE.md', "# Moon\n\n* moon\n")
+      put_file(dir, 'nox/SKILL.md', front)
+      Dir.chdir(dir) do
+        unlocked(File.join(dir, 'nox'), 0o644) do
+          expect { expect(described_class.new(%w[.]).run).to eq(2) }
+            .to output("CLAUDE.md:3 bullet * > -\n").to_stdout
+            .and output("nox cannot be read\n").to_stderr
+        end
+      end
+    end
+  end
+
+  it 'reports a folder local can list but not enter' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'CLAUDE.local.md', "## Rules\n\n- moon: main lane\n")
+      put_file(dir, 'nox/notes.txt', "moon\n")
+      Dir.chdir(dir) do
+        unlocked(File.join(dir, 'nox'), 0o644) do
+          expect { expect(described_class.new(%w[local .]).run).to eq(2) }
+            .to output('').to_stdout
+            .and output("nox cannot be read\n").to_stderr
+        end
+      end
+    end
+  end
+
+  it 'gives no pattern lines for a broken config' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "# Moon\n")
+      File.write(File.join(dir, '.eli.yml'), "width: [\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
+          .to output('').to_stdout
+          .and output(".eli.yml does not parse\n").to_stderr
+      end
+    end
+  end
+
+  it 'names a .eli.yml fault on stderr for local, a file and pr' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'CLAUDE.local.md', "## Rules\n\n* moon: main lane\n")
+      put_file(dir, '.eli.yml', "sections: off\n")
+      Dir.chdir(dir) do
+        %w[local CLAUDE.local.md pr].each do |word|
+          expect { expect(described_class.new([word]).run).to eq(2) }
+            .to output('').to_stdout
+            .and output(".eli.yml sections: invalid value \"off\"\n").to_stderr
+        end
+      end
+    end
+  end
+
+  it 'names an unknown rule once and lints on for local, a file and pr' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'CLAUDE.local.md', "## Rules\n\n* moon: main lane\n")
+      put_file(dir, '.eli.yml', "colour: red\n")
+      Dir.chdir(dir) do
+        {
+          %w[local CLAUDE.local.md] => "CLAUDE.local.md:3 bullet * > -\n",
+          %w[CLAUDE.local.md] => "CLAUDE.local.md:3 bullet * > -\n",
+          %w[pr] => "pr/repo is not a git repo\n"
+        }.each do |argv, out|
+          expect { expect(described_class.new(argv).run).to eq(2) }
+            .to output(out).to_stdout
+            .and output(".eli.yml unknown rule colour\n").to_stderr
+        end
+      end
+    end
+  end
+
+  {
+    "sections: off\n" => '.eli.yml sections: invalid value "off"',
+    "patterns:\n  solo:\n    local: CLAUDE.local.md\n" =>
+      '.eli.yml patterns: solo.local must have {name} one time',
+    "sections: [\n" => '.eli.yml does not parse',
+    "- sol\n" => '.eli.yml is not a map'
+  }.each do |text, fault|
+    it "names #{fault} on stderr for eli . and returns 2" do
+      Dir.mktmpdir do |dir|
+        put_file(dir, '.eli.yml', text)
+        Dir.chdir(dir) do
+          expect { expect(described_class.new(%w[.]).run).to eq(2) }
+            .to output('').to_stdout
+            .and output("#{fault}\n").to_stderr
+        end
+      end
+    end
+  end
+
+  it 'keeps the hits of a config with an unknown rule' do
+    Dir.mktmpdir do |dir|
+      solo_files(dir)
+      File.write(File.join(dir, '.eli.yml'), "bogus: 1\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[solo moon]).run).to eq(2) }
+          .to output("moon/CLAUDE.md:3 bullet * > -\n").to_stdout
+          .and output(".eli.yml unknown rule bogus\n").to_stderr
+      end
+    end
+  end
+
+  it 'names a pattern with no folder on stderr and returns 1' do
+    expect { expect(described_class.new(%w[solo]).run).to eq(1) }
       .to output('').to_stdout
-      .and output("eli does not run \"../global\"\n").to_stderr
+      .and output("usage: solo needs a folder\n").to_stderr
+  end
+
+  it 'names the root folder on stderr and returns 1' do
+    expect { expect(described_class.new(%w[solo /]).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("usage: solo needs a named folder\n").to_stderr
+  end
+
+  it 'names a folder that is not there and checks no other folder' do
+    Dir.mktmpdir do |dir|
+      solo_files(dir)
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[solo nope moon]).run).to eq(1) }
+          .to output('').to_stdout
+          .and output("usage: nope is not a folder\n").to_stderr
+      end
+    end
+  end
+
+  it 'says a missing path with a slash is no file and returns 2' do
+    expect { expect(described_class.new(%w[../global]).run).to eq(2) }
+      .to output('').to_stdout
+      .and output("no file ../global\n").to_stderr
+  end
+
+  it 'says a missing markdown file is no file and returns 2' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[nothere.md]).run).to eq(2) }
+          .to output('').to_stdout
+          .and output("no file nothere.md\n").to_stderr
+      end
+    end
+  end
+
+  it 'names each missing file and lints none of the others' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'CLAUDE.md', "# Moon\n\n* moon\n")
+      words = %w[CLAUDE.md nope.md nothere.md]
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(words).run).to eq(2) }
+          .to output('').to_stdout
+          .and output("no file nope.md\nno file nothere.md\n").to_stderr
+      end
+    end
   end
 
   it 'checks a SKILL.md and a CLAUDE.md given as two words and returns 1' do
@@ -246,7 +576,7 @@ RSpec.describe Eli::CLI do
   it 'prints the usage to stderr and returns 1 with no word' do
     expect { expect(described_class.new([]).run).to eq(1) }
       .to output('').to_stdout
-      .and output("usage: eli global | pr | local | rules\n").to_stderr
+      .and output(usage).to_stderr
   end
 
   it 'runs only global, pr and local of the templates' do
@@ -294,6 +624,24 @@ RSpec.describe Eli::CLI do
     expect { expect(cli.run).to eq(2) }
       .to output('').to_stdout
       .and output("no ~/.claude/CLAUDE.md\n").to_stderr
+  end
+
+  it 'shows a bell in a word on stderr as \x07' do
+    expect { expect(described_class.new(["a\u0007b"]).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("eli does not run \"a\\x07b\"\n").to_stderr
+  end
+
+  it 'shows an escape in a word on stderr as \x1b' do
+    expect { expect(described_class.new(["a\e[31m"]).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("eli does not run \"a\\x1b[31m\"\n").to_stderr
+  end
+
+  it 'leaves an accent and an emoji in a word on stderr' do
+    expect { expect(described_class.new(['café🎉']).run).to eq(1) }
+      .to output('').to_stdout
+      .and output("eli does not run \"café🎉\"\n").to_stderr
   end
 
   it 'reads a fork file with an accent in its name under the C locale' do

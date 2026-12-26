@@ -1,17 +1,19 @@
 module Eli
   class CLI
     LOCAL = %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}
-    USAGE = 'usage: eli global | pr | local | rules'
+    USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
+            'PATH...'
 
-    def initialize(argv)
+    def initialize(argv, home = Dir.home)
       @argv = argv.map { |arg| Utf8.of(arg) }
       @dir = Utf8.of(Dir.pwd)
+      @home = home
     end
 
     def run
       help? ? help : dispatch
     rescue Error => e
-      warn e.message
+      warn Utf8.show(e.message)
       2
     end
 
@@ -22,17 +24,21 @@ module Eli
       return Local::Run.new(local_argv, @dir).code if local?
       return report if checks?
 
-      files = Claude::Files.new(@argv).list
-      files ? Claude::Run.new(files).code : unrun
+      pattern? ? pattern : run_files
     end
 
-    def unrun
-      warn(@argv.empty? ? USAGE : %(eli does not run "#{word}"))
+    def run_files
+      files = Claude::Files.new(@argv)
+      list = files.list
+      return Claude::Run.new(list).code if list && files.ruled?
+
+      unrun(files.unrun)
+    end
+
+    def unrun(words)
+      warn(USAGE) if words.empty?
+      words.each { |word| warn(Utf8.show(%(eli does not run "#{word}"))) }
       1
-    end
-
-    def word
-      @argv.find { |arg| Claude::Files.new([arg]).list.nil? }
     end
 
     def help?
@@ -64,9 +70,28 @@ module Eli
       %w[pr global].include?(@argv[0])
     end
 
+    def pattern?
+      Pattern::Table.known?(@argv[0], names)
+    end
+
+    def names
+      Settings::Stack.new(@dir, @home).patterns
+    end
+
+    def pattern
+      Pattern::Word.new(@argv[0], @argv.drop(1), @dir, @home).code
+    end
+
     def report
-      lines = check
-      lines.each { |line| puts line }
+      [settings, show(check)].max
+    end
+
+    def settings
+      @argv[0] == 'pr' ? Settings::Stack.new(@dir).check : 0
+    end
+
+    def show(lines)
+      lines.each { |line| puts Utf8.show(line) }
       lines.empty? ? 0 : 1
     end
 

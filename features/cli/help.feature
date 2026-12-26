@@ -1,9 +1,9 @@
 Feature: Help
 
-  Rule: eli help
+  Rule: help names the words eli runs
 
-    Scenario: eli help prints the usage line
+    Scenario: the usage line
       * > eli help
-          """
-          usage: eli global | pr | local | rules
-          """
+        """
+        usage: eli global | pr | local | rules | solo | idol | fork | PATH...
+        """

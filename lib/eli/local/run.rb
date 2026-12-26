@@ -11,31 +11,31 @@ module Eli
       end
 
       def code
-        check_config
+        config = check_config
         return absent if missing.any?
 
-        clean(report(hits))
+        [config, clean(report(hits))].max
       end
 
       def check_config
-        Settings::Config.new(@dir).branches
+        Settings::Stack.new(@dir).check
       end
 
       def report(found)
-        found.each { |hit| @out.puts(line(*hit)) }
-        unread.each { |path| @err.puts("#{path} cannot be read") }
+        found.each { |hit| @out.puts(Utf8.show(line(*hit))) }
+        unread.each { |path| @err.puts(Utf8.show("#{path} cannot be read")) }
         status(found)
       end
 
       private
 
       def absent
-        missing.each { |name| @err.puts("no file #{name}") }
+        missing.each { |name| @err.puts(Utf8.show("no file #{name}")) }
         2
       end
 
       def clean(code)
-        @out.puts("#{names.first} is clean") if bare? && code.zero?
+        @out.puts(Utf8.show("#{names.first} is clean")) if bare? && code.zero?
         code
       end
 
@@ -66,11 +66,11 @@ module Eli
       end
 
       def good
-        targets.select { |path| File.readable?(path) }
+        targets.select { |path| Walk.open?(path) }
       end
 
       def unread
-        targets.reject { |path| File.readable?(path) }
+        targets.reject { |path| Walk.open?(path) }
       end
 
       def targets

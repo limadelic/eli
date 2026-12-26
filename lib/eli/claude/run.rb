@@ -16,28 +16,43 @@ module Eli
         @stack.halted? ? 2 : report_lines(lint)
       end
 
-      private
-
-      def lint
-        readable = @files.select { |file| File.readable?(file) }
-        hits = readable.flat_map { |file| hits_of(file) }
-        hits.sort_by(&:key).map(&:to_s)
+      def hits(pairs)
+        readable = pairs.select { |_, file| Local::Walk.open?(file) }
+        readable.flat_map { |kind, file| hits_of(kind, file) }.sort_by(&:key)
       end
 
-      def hits_of(file)
-        case Kind.of(file)
-        when :skill, :agent then @skills.hits(file)
-        when :claude then Lint.new(file, @template).hits
-        when :local then Local::Lint.new(file).hits
-        end
+      def patterns
+        @stack.patterns
       end
 
       def warn_notes
-        @stack.notes.each { |note| warn note }
+        @stack.notes.each { |note| warn Utf8.show(note) }
+      end
+
+      def halted?
+        @stack.halted?
+      end
+
+      def unknown?
+        @stack.unknown?
+      end
+
+      private
+
+      def lint
+        hits(@files.map { |file| [Kind.of(file), file] }).map(&:to_s)
+      end
+
+      def hits_of(kind, file)
+        case kind
+        when :skill, :agent then @skills.hits(file)
+        when :claude then Lint.new(file, @template).hits
+        when :local, :fork then Local::Lint.new(file, kind).hits
+        end
       end
 
       def report_lines(lines)
-        lines.each { |line| puts line }
+        lines.each { |line| puts Utf8.show(line) }
         return locked if unreadable.any?
         return 2 if @stack.unknown?
 
@@ -45,16 +60,16 @@ module Eli
       end
 
       def unreadable
-        @files.reject { |file| File.readable?(file) }
+        @files.reject { |file| Local::Walk.open?(file) }
       end
 
       def locked
-        unreadable.each { |file| warn "#{file} cannot be read" }
+        unreadable.each { |file| warn Utf8.show("#{file} cannot be read") }
         2
       end
 
       def absent(files)
-        files.each { |file| warn "no file #{file}" }
+        files.each { |file| warn Utf8.show("no file #{file}") }
         2
       end
     end

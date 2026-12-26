@@ -33,9 +33,9 @@ RSpec.describe Eli::Settings::Layer do
       .to eq('.eli.yml does not parse')
   end
 
-  it 'says a yaml date does not parse' do
-    expect(layer_of("step: 2024-01-01\n").note)
-      .to eq('.eli.yml does not parse')
+  it 'reads a yaml date as its text' do
+    layer = layer_of("step: 2024-01-01\n")
+    expect([layer.ok?, layer.map]).to eq([true, { 'step' => '2024-01-01' }])
   end
 
   it 'says a file that cannot be read' do

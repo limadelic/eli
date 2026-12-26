@@ -98,9 +98,29 @@ RSpec.describe Eli::Settings::Stack do
       .to eq(['.eli.yml step: invalid value {"a":1}'])
   end
 
-  it 'reports a number that is a boolean' do
-    expect(notes_of("sections: off\n"))
-      .to eq(['.eli.yml sections: invalid value false'])
+  {
+    'sections: off' => 'sections: invalid value "off"',
+    'sections: no' => 'sections: invalid value "no"',
+    'sections: yes' => 'sections: invalid value "yes"',
+    'sections: on' => 'sections: invalid value "on"',
+    'sections: false' => 'sections: invalid value false',
+    'sections: true' => 'sections: invalid value true',
+    'sections:' => 'sections: invalid value null',
+    'sections: "7"' => 'sections: invalid value "7"',
+    'sections: 7.5' => 'sections: invalid value 7.5',
+    'step: 2024-01-01' => 'step: invalid value "2024-01-01"'
+  }.each do |text, fault|
+    it "reports #{fault} as written" do
+      expect(notes_of("#{text}\n")).to eq([".eli.yml #{fault}"])
+    end
+  end
+
+  it 'reads a branch named no or off as text' do
+    with_tree do |_root, home, cwd|
+      File.write(File.join(cwd, '.eli.yml'), "branches: [no, off]\n")
+      expect(described_class.new(cwd, home).merged)
+        .to eq('branches' => %w[no off])
+    end
   end
 
   it 'reports a bullet that is a number' do
@@ -110,6 +130,54 @@ RSpec.describe Eli::Settings::Stack do
   it 'reports a bullet that is a list' do
     expect(notes_of("bullet: [warn, x]\n"))
       .to eq(['.eli.yml bullet: invalid value ["warn","x"]'])
+  end
+
+  it 'takes a pattern name whole from the nearest layer that names it' do
+    with_tree do |root, home, cwd|
+      home_file = File.join(home, '.claude', 'skills', '.eli.yml')
+      home_text = "patterns:\n  duo:\n    claude: CLAUDE.md\n    skill: x\n"
+      cwd_text = "patterns:\n  duo:\n    claude: NOTES.md\n"
+      File.write(home_file, home_text)
+      File.write(File.join(root, 'cwd', '.eli.yml'), cwd_text)
+      expect(described_class.new(cwd, home).patterns)
+        .to eq('duo' => { 'claude' => 'NOTES.md' })
+    end
+  end
+
+  it 'keeps the pattern names of every layer' do
+    with_tree do |_root, home, cwd|
+      home_file = File.join(home, '.claude', 'skills', '.eli.yml')
+      File.write(home_file, "patterns:\n  duo:\n    claude: CLAUDE.md\n")
+      trio_text = "patterns:\n  trio:\n    claude: CLAUDE.md\n"
+      File.write(File.join(cwd, '.eli.yml'), trio_text)
+      expect(described_class.new(cwd, home).patterns.keys)
+        .to contain_exactly('duo', 'trio')
+    end
+  end
+
+  it 'skips a pattern name whose entry is not a map' do
+    with_tree do |_root, home, cwd|
+      File.write(File.join(cwd, '.eli.yml'), "patterns:\n  duo: 5\n")
+      expect(described_class.new(cwd, home).patterns).to eq({})
+    end
+  end
+
+  it 'gives no patterns for a patterns block that is not a map' do
+    with_tree do |_root, home, cwd|
+      File.write(File.join(cwd, '.eli.yml'), "patterns: 5\n")
+      expect(described_class.new(cwd, home).patterns).to eq({})
+    end
+  end
+
+  it 'reports a pattern fault with its config path and halts' do
+    with_tree do |_root, home, cwd|
+      text = "patterns:\n  duo:\n    bogus: x\n"
+      File.write(File.join(cwd, '.eli.yml'), text)
+      stack = described_class.new(cwd, home)
+      fault = '.eli.yml patterns: duo unknown kind "bogus", ' \
+              'use agent, claude, local or skill'
+      expect([stack.notes, stack.halted?]).to eq([[fault], true])
+    end
   end
 
   it 'skips a folder named .eli.yml' do

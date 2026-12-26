@@ -1,0 +1,51 @@
+require 'pathname'
+
+module Eli
+  module Disk
+    def self.join(*parts)
+      return File.join(*parts) if parts.none? { |part| nul?(part) }
+
+      parts.join('/')
+    end
+
+    def self.nul?(path)
+      path.include?("\0")
+    end
+
+    def self.exist?(path)
+      !nul?(path) && File.exist?(path)
+    end
+
+    def self.file?(path)
+      !nul?(path) && File.file?(path)
+    end
+
+    def self.directory?(path)
+      !nul?(path) && File.directory?(path)
+    end
+
+    def self.readable?(path)
+      !nul?(path) && File.readable?(path)
+    end
+
+    def self.expand(path)
+      nul?(path) ? path : File.expand_path(path)
+    end
+
+    def self.clean(path)
+      nul?(path) ? path : Pathname.new(path).cleanpath.to_s
+    end
+
+    def self.dirname(path)
+      nul?(path) ? path : File.dirname(path)
+    end
+
+    def self.basename(path)
+      nul?(path) ? path : File.basename(path)
+    end
+
+    def self.ascend(path)
+      nul?(path) ? [] : Pathname.new(path).ascend.map(&:to_s)
+    end
+  end
+end

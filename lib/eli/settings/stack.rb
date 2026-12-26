@@ -12,15 +12,26 @@ module Eli
       end
 
       def notes
-        broken + invalid + unknown
+        broken + invalid + unknown + faulty
+      end
+
+      def check
+        raise Error, notes.join("\n") if halted?
+
+        notes.each { |note| warn Utf8.show(note) }
+        unknown? ? 2 : 0
       end
 
       def merged
         ok.reverse.reduce({}) { |map, layer| map.merge(layer.map) }
       end
 
+      def patterns
+        ok.reverse.reduce({}) { |map, layer| map.merge(layer.patterns) }
+      end
+
       def halted?
-        broken.any? || invalid.any?
+        broken.any? || invalid.any? || faulty.any?
       end
 
       def unknown?
@@ -48,6 +59,12 @@ module Eli
           Keys.invalid(layer.map).map do |key, value|
             "#{layer.rel} #{key}: invalid value #{Keys.json(value)}"
           end
+        end
+      end
+
+      def faulty
+        ok.flat_map do |layer|
+          layer.bad_patterns.map { |why| "#{layer.rel} #{why}" }
         end
       end
 

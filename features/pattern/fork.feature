@@ -1,4 +1,3 @@
-@todo
 Feature: Fork
 
   Rule: each fork in the locals index has its own local

@@ -12,6 +12,10 @@ module Eli
         [Local::Order.key(file), fault.line, Local::Order.key(fault.text)]
       end
 
+      def labeled(label)
+        Hit.new(label, fault)
+      end
+
       def to_s
         "#{file}:#{fault.line} #{fault.text}"
       end

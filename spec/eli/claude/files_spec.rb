@@ -76,12 +76,12 @@ RSpec.describe Eli::Claude::Files do
     end
   end
 
-  it 'takes the readable files of a folder with an unreadable part' do
+  it 'takes an unreadable folder of a folder so it is reported' do
     Dir.mktmpdir do |dir|
       locked = File.join(dir, 'locked')
       Dir.mkdir(locked)
       File.chmod(0o000, locked)
-      expect(list([dir])).to eq([])
+      expect(list([dir])).to eq([locked])
     ensure
       File.chmod(0o755, locked)
     end

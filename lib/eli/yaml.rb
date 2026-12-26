@@ -1,10 +1,23 @@
 require 'psych'
+require_relative 'settings/scanner'
 
 module Eli
   module Yaml
     def self.load(text, **options)
       check(Psych.parse(text))
       Psych.safe_load(text, **options)
+    end
+
+    def self.settings(text)
+      tree = Psych.parse(text)
+      check(tree)
+      revive(tree) if tree
+    end
+
+    def self.revive(tree)
+      loader = Psych::ClassLoader::Restricted.new([], [])
+      scanner = Settings::Scanner.new(loader)
+      Psych::Visitors::ToRuby.new(scanner, loader).accept(tree)
     end
 
     def self.check(node)

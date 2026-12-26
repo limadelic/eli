@@ -1,7 +1,7 @@
 Gem::Specification.new do |spec|
   spec.name = 'elint'
   spec.version = '0.0.2'
-  spec.summary = 'An md linter for Claude skills and agents'
+  spec.summary = 'Lints CLAUDE files, skills, agents, patterns and PR branches'
   spec.authors = ['limadelic']
   spec.homepage = 'https://github.com/limadelic/eli'
   spec.files = Dir.glob('lib/**/*.{rb,yml}', base: __dir__) + ['bin/eli']

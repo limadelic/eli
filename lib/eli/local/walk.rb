@@ -6,6 +6,12 @@ module Eli
         %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}, %r{(\A|/)CLAUDE\.md\z}
       ].freeze
 
+      def self.open?(path)
+        return File.readable?(path) unless File.directory?(path)
+
+        File.readable?(path) && File.executable?(path)
+      end
+
       def targets(args)
         args.flat_map { |arg| top(arg) }
       end
@@ -19,7 +25,7 @@ module Eli
       end
 
       def dir(path, seen)
-        return [path] unless File.readable?(path)
+        return [path] unless Walk.open?(path)
 
         names = Dir.children(path).map { |name| join(path, Utf8.of(name)) }
         names.sort.flat_map { |child| entry(child, seen) }
@@ -38,7 +44,9 @@ module Eli
       end
 
       def join(dir, name)
-        "#{dir.sub(%r{/+\z}, '')}/#{name}".delete_prefix('./')
+        return name if dir == '.'
+
+        "#{dir.sub(%r{/+\z}, '')}/#{name}"
       end
 
       def lintable?(path)
