@@ -105,4 +105,85 @@ RSpec.describe RuboCop::Cop::Eli::SpecSetup, :config do
   it 'accepts a set in a def inside an example' do
     expect(found("it('x') { def x; mars = 1; end }")).to eq([])
   end
+
+  it 'finds a hash set inside it' do
+    expect(found("it('x') { h[:k] = 1 }")).to eq([msg('h[:k]')])
+  end
+
+  it 'finds an attribute set inside it' do
+    expect(found("it('x') { mars.name = 1 }")).to eq([msg('mars.name')])
+  end
+
+  it 'finds an attribute set with safe navigation' do
+    expect(found("it('x') { mars&.name = 1 }")).to eq([msg('mars.name')])
+  end
+
+  it 'finds an or assign to an attribute' do
+    expect(found("it('x') { mars.name ||= 1 }")).to eq([msg('mars.name')])
+  end
+
+  it 'finds an op assign to an attribute' do
+    expect(found("it('x') { mars.name += 1 }")).to eq([msg('mars.name')])
+  end
+
+  it 'finds an or assign to a hash key' do
+    expect(found("it('x') { h[:k] ||= 1 }")).to eq([msg('h[:k]')])
+  end
+
+  it 'finds an instance variable set by call' do
+    expect(found("it('x') { x.instance_variable_set(:@a, 1) }"))
+      .to eq([msg('x.instance_variable_set(:@a, 1)')])
+  end
+
+  it 'accepts a comparison in example' do
+    expect(found("it('x') { mars.name == 1 }")).to eq([])
+  end
+
+  it 'accepts a hash set in let' do
+    expect(found('let(:x) { h[:k] = 1 }')).to eq([])
+  end
+
+  it 'accepts an attribute set in a def' do
+    expect(found('def x; mars.name = 1; end')).to eq([])
+  end
+
+  it 'finds an ENV set outside an example' do
+    expect(found("ENV['X'] = '1'")).to eq([msg("ENV['X']")])
+  end
+
+  it 'finds an ENV set in a def' do
+    expect(found("def x; ENV['X'] = '1'; end")).to eq([msg("ENV['X']")])
+  end
+
+  it 'finds an ENV set in a let' do
+    expect(found("let(:x) { ENV['X'] = '1' }")).to eq([msg("ENV['X']")])
+  end
+
+  it 'finds an ENV set in a before' do
+    expect(found("before { ENV['X'] ||= '1' }")).to eq([msg("ENV['X']")])
+  end
+
+  it 'finds ENV.store' do
+    expect(found("ENV.store('X', '1')")).to eq([msg('ENV.store')])
+  end
+
+  it 'finds ENV.update' do
+    expect(found("ENV.update('X' => '1')")).to eq([msg('ENV.update')])
+  end
+
+  it 'finds ENV.delete in a helper' do
+    expect(found("def x; ENV.delete('X'); end")).to eq([msg('ENV.delete')])
+  end
+
+  it 'finds ENV.replace' do
+    expect(found("ENV.replace({})")).to eq([msg('ENV.replace')])
+  end
+
+  it 'accepts an ENV read' do
+    expect(found("it('x') { ENV['X'] }")).to eq([])
+  end
+
+  it 'accepts ENV.fetch' do
+    expect(found("ENV.fetch('X')")).to eq([])
+  end
 end

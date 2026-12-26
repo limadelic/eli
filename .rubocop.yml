@@ -55,6 +55,7 @@ Eli/MethodName:
     - Rakefile
   Allowed:
     - on_new_investigation
+    - on_or_asgn
     - external_dependency_checksum
 
 Eli/ExpectTo:
