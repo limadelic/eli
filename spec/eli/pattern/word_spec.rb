@@ -248,7 +248,7 @@ RSpec.describe Eli::Pattern::Word do
         - nova: shipped 2026-12-08
       MD
       expect(fork_lines(home, proj))
-        .to eq(['moon/CLAUDE.local.nova.md:5 local/nodate has a date'])
+        .to eq(['moon/CLAUDE.local.nova.md:5 local/nodate has a date, cut it'])
     end
   end
 

@@ -13,6 +13,6 @@ RSpec.describe Eli::Local::Checks::Nodate do
 
   it 'flags a date after a Unicode line separator at its line, id and text' do
     expect(hits("## Rules\n\n- kld: say\u2028it on 12 dec\n"))
-      .to eq([[3, 'local/nodate', 'has a date']])
+      .to eq([[3, 'local/nodate', 'has a date, cut it']])
   end
 end

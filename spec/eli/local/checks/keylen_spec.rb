@@ -12,6 +12,6 @@ RSpec.describe Eli::Local::Checks::Row::Keylen do
 
   it 'flags a key of four words at its line' do
     expect(hits("## Rules\n\n- error exit code now: a\n"))
-      .to eq([[3, 'local/keylen', 'key has more than 3 words']])
+      .to eq([[3, 'local/keylen', 'key has more than 3 words, use 3 or less']])
   end
 end

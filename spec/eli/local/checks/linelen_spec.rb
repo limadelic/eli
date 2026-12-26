@@ -13,7 +13,7 @@ RSpec.describe Eli::Local::Checks::Row::Linelen do
   it 'flags a row of 201 characters at its line' do
     expect(hits("## Rules\n\n- kld: #{'x' * 196}\n"))
       .to eq(
-        [[3, 'local/linelen', 'over 200 characters']]
+        [[3, 'local/linelen', 'over 200 characters, cut 1']]
       )
   end
 

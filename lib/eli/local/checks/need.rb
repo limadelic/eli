@@ -10,7 +10,13 @@ module Eli
         def hits(rows)
           return [] if lines(rows, @key).any?
 
-          [Hit.new(line: 1, id: "local/#{@key}", text: "needs a #{@key} line")]
+          [Hit.new(line: 1, id: "local/#{@key}", text: advice)]
+        end
+
+        private
+
+        def advice
+          "needs a #{@key} line, add \"- #{@key}: <words>\" to \"## Rules\""
         end
       end
     end

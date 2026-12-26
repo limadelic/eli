@@ -19,6 +19,6 @@ RSpec.describe Eli::Local::Checks::Swear do
 
   it 'flags a swear in capitals at its line, id and text' do
     expect(hits("## Rules\n- comet: SHIT\n"))
-      .to eq([[2, 'local/swear', 'has a swear word']])
+      .to eq([[2, 'local/swear', 'has a swear word, cut it']])
   end
 end

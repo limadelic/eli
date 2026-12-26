@@ -14,6 +14,6 @@ Feature: Swear
         """
       * > eli CLAUDE.local.md
         """
-        CLAUDE.local.md:3 local/swear has a swear word
-        CLAUDE.local.md:4 local/swear has a swear word
+        CLAUDE.local.md:3 local/swear has a swear word, cut it
+        CLAUDE.local.md:4 local/swear has a swear word, cut it
         """

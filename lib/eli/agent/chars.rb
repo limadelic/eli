@@ -18,7 +18,11 @@ module Eli
       end
 
       def fault(step)
-        Fault.new(step.line, nil, "step #{size(step)} > #{@max}")
+        Fault.new(step.line, nil, advice(size(step)))
+      end
+
+      def advice(count)
+        "step #{count} > #{@max}, cut #{count - @max}"
       end
     end
   end

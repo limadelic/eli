@@ -20,7 +20,7 @@ module Eli
         end
 
         def message(_row)
-          'has a date'
+          'has a date, cut it'
         end
       end
     end

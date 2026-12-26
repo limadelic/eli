@@ -29,5 +29,5 @@ Feature: Merge
         """
         mix/SKILL.md:7 bullet - must be *
         mix/SKILL.md:8 bullet - must be *
-        mix/SKILL.md:8 steps 2 > 1
+        mix/SKILL.md:8 steps 2 > 1, cut 1 or split the section
         """

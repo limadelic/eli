@@ -11,7 +11,7 @@ module Eli
         end
 
         def message(_row)
-          'names the human'
+          'names the human, cut the name'
         end
       end
     end

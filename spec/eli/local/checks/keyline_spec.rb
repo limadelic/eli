@@ -26,7 +26,13 @@ RSpec.describe Eli::Local::Scan do
   it 'needs a role line in role mode' do
     expect(hits("## Rules\n- mars: moon\n", mode: 'role'))
       .to eq(
-        [[1, 'local/role', 'needs a role line']]
+        [
+          [
+            1,
+            'local/role',
+            'needs a role line, add "- role: <words>" to "## Rules"'
+          ]
+        ]
       )
   end
 
@@ -48,7 +54,13 @@ RSpec.describe Eli::Local::Scan do
   it 'needs a gig line in a core in gig mode' do
     expect(hits("## Rules\n- mars: moon\n", mode: 'gig'))
       .to eq(
-        [[1, 'local/gig', 'needs a gig line']]
+        [
+          [
+            1,
+            'local/gig',
+            'needs a gig line, add "- gig: <words>" to "## Rules"'
+          ]
+        ]
       )
   end
 
@@ -73,7 +85,11 @@ RSpec.describe Eli::Local::Scan do
     expect(hits("# Locals\n\n- main lane here\n", mode: 'gig'))
       .to eq(
         [
-          [1, 'local/gig', 'needs a gig line'],
+          [
+            1,
+            'local/gig',
+            'needs a gig line, add "- gig: <words>" to "## Rules"'
+          ],
           [1, 'local/shape', '"# Locals" is not a section, use "## Locals"'],
           [3, 'local/keyed', 'must be "- <key>: <words>"']
         ]

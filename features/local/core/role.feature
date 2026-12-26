@@ -12,7 +12,7 @@ Feature: Role
         """
       * > eli local role CLAUDE.local.md
         """
-        CLAUDE.local.md:1 local/role needs a role line
+        CLAUDE.local.md:1 local/role needs a role line, add "- role: <words>" to "## Rules"
         CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
         """
 

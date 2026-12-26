@@ -14,7 +14,11 @@ module Eli
       private
 
       def fault(steps)
-        Fault.new(steps[@max].line, nil, "steps #{steps.size} > #{@max}")
+        Fault.new(steps[@max].line, nil, advice(steps.size))
+      end
+
+      def advice(count)
+        "steps #{count} > #{@max}, cut #{count - @max} or split the section"
       end
     end
   end

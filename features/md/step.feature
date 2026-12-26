@@ -20,5 +20,5 @@ Feature: Step
         """
       * > eli long
         """
-        long/SKILL.md:6 step 26 > 20
+        long/SKILL.md:6 step 26 > 20, cut 6
         """

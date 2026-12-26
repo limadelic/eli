@@ -15,7 +15,8 @@ module Eli
           end
 
           def message(_row)
-            "key has more than #{@rules.words} words"
+            max = @rules.words
+            "key has more than #{max} words, use #{max} or less"
           end
         end
       end

@@ -13,8 +13,8 @@ Feature: Output
         """
       * > eli CLAUDE.local.md
         """
-        CLAUDE.local.md:2 local/nohuman names the human
-        CLAUDE.local.md:3 local/nodate has a date
+        CLAUDE.local.md:2 local/nohuman names the human, cut the name
+        CLAUDE.local.md:3 local/nodate has a date, cut it
         CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
         """
 
