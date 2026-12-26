@@ -31,12 +31,12 @@ RSpec.describe Eli::CLI do
 
   def miss(name) = row("#{name}/SKILL.md", 1, 'name missing')
 
-  it 'exits 1 and checks past a broken file' do
-    put('mars/SKILL.md', "---\nname: [mars\ndescription: Fixture.\n---\n")
-    nameless('moon')
-    faults = row('mars/SKILL.md', 1, 'frontmatter does not parse') +
-      miss('moon')
-    expect(run(%w[moon mars])).to eq([1, faults, ''])
+  it 'prints the faults of all files by path and exits 1' do
+    put('pluto/SKILL.md', "---\nname: [pluto\ndescription: Fixture.\n---\n")
+    nameless('mars')
+    faults = miss('mars') +
+      row('pluto/SKILL.md', 1, 'frontmatter does not parse')
+    expect(run(%w[pluto mars])).to eq([1, faults, ''])
   end
 
   it 'prints the frontmatter fault of a broken file' do
