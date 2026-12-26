@@ -8,6 +8,7 @@ require:
   - ./cops/unit_spec.rb
   - ./cops/spec_setup.rb
   - ./cops/expect_text.rb
+  - ./cops/example_name.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -89,6 +90,13 @@ Eli/ExpectText:
   Severity: error
   Include:
     - spec/**/*.rb
+
+Eli/ExampleName:
+  Enabled: true
+  Severity: error
+  Include:
+    - spec/**/*.rb
+  Max: 8
 
 Eli/FilesPerFolder:
   Enabled: true

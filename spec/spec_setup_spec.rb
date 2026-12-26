@@ -25,7 +25,7 @@ RSpec.describe RuboCop::Cop::Eli::SpecSetup, :config do
     expect(found("example('x') { mars = 1 }")).to eq([msg('mars')])
   end
 
-  it 'finds a set inside an it with a receiver' do
+  it 'finds a set inside it with a receiver' do
     expect(found("dude.it('x') { mars = 1 }")).to eq([msg('mars')])
   end
 

@@ -41,7 +41,7 @@ RSpec.describe RuboCop::Cop::Eli::ExpectText, :config do
     expect(found("expect(mars).to eq(<<~TXT)\n\#{sol}\nTXT")).to eq([msg])
   end
 
-  it 'finds one offense for two fields in one string' do
+  it 'finds one offense per string, not per field' do
     expect(found('expect(mars).to eq("#{sol}#{moon}")')).to eq([msg])
   end
 
