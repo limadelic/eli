@@ -10,12 +10,13 @@ RSpec.describe Eli::Local::Checks::Plans do
   let(:rows) { [riley, plans] }
   let(:owner) { '## Riley' }
   let(:riley_text) { '- ship: it' }
-  let(:rest) { raw }
   let(:plan) { "- cut: #{rest}" }
+  let(:rest) { raw }
   let(:raw) { 'plans/moon/cut.md' }
   let(:clean_to) { raw }
   let(:full) { '/mars/plans/moon/cut.md' }
   let(:there) { true }
+  let(:want) { [] }
 
   before do
     stub(riley).owner { owner }
@@ -94,214 +95,91 @@ RSpec.describe Eli::Local::Checks::Plans do
     end
   end
 
-  table = [
-    [
-      'keeps the slash of a folder',
-      'plans/moon/',
-      'plans/moon/',
-      'plans/moon',
-      '/mars/plans/moon/',
-      false,
-      ['cut has no file plans/moon/']
-    ],
-    [
-      'keeps the slash of a file',
-      'plans/moon/ok.md/',
-      'plans/moon/ok.md/',
-      'plans/moon/ok.md',
-      '/mars/plans/moon/ok.md/',
-      false,
-      ['cut has no file plans/moon/ok.md/']
-    ],
-    [
-      'flags a path that climbs out',
-      'plans/moon/../sol/cut.md',
-      'plans/moon/../sol/cut.md',
-      'plans/sol/cut.md',
-      '/mars/plans/sol/cut.md',
-      true,
-      ['cut is not in plans/moon/']
-    ],
-    [
-      'flags a relative path out to a file',
-      'plans/moon/../../x.md',
-      'plans/moon/../../x.md',
-      'x.md',
-      '/mars/x.md',
-      true,
-      ['cut is not in plans/moon/']
-    ],
-    [
-      'flags a full path out to a file',
-      '/mars/plans/moon/../../x.md',
-      '/mars/plans/moon/../../x.md',
-      '/x.md',
-      '/x.md',
-      true,
-      ['cut is not in plans/moon/']
-    ],
-    [
-      'flags a ~/ path out to a file',
-      '~/mars/plans/moon/../../x.md',
-      '~/mars/plans/moon/../../x.md',
-      '~/mars/x.md',
-      '/home/mars/x.md',
-      true,
-      ['cut is not in plans/moon/']
-    ],
-    [
-      'flags a home plan in another folder',
-      '~/other/cut.md',
-      '~/other/cut.md',
-      '~/other/cut.md',
-      '/home/other/cut.md',
-      true,
-      ['cut is not in plans/moon/']
-    ],
-    [
-      'flags a home path out of home plans',
-      '~/.claude/plans/../x.md',
-      '~/.claude/plans/../x.md',
-      '~/.claude/x.md',
-      '/home/.claude/x.md',
-      true,
-      ['cut is not in plans/moon/']
-    ],
-    [
-      'keeps a .. that stays in the folder',
-      'plans/moon/a/../cut.md',
-      'plans/moon/a/../cut.md',
-      'plans/moon/cut.md',
-      '/mars/plans/moon/cut.md',
-      true,
-      []
-    ],
-    [
-      'reads a home plan in the home plans',
-      '~/.claude/plans/cut.md',
-      '~/.claude/plans/cut.md',
-      '~/.claude/plans/cut.md',
-      '/home/.claude/plans/cut.md',
-      true,
-      []
-    ],
-    [
-      'reads a full plan path as it is',
-      '/mars/plans/moon/cut.md',
-      '/mars/plans/moon/cut.md',
-      '/mars/plans/moon/cut.md',
-      '/mars/plans/moon/cut.md',
-      true,
-      []
-    ],
-    [
-      'reads the path after a comma',
-      'what it is, plans/moon/cut.md',
-      'plans/moon/cut.md',
-      'plans/moon/cut.md',
-      '/mars/plans/moon/cut.md',
-      true,
-      []
-    ],
-    [
-      'reads the path after the last comma',
-      'a, b, plans/moon/cut.md',
-      'plans/moon/cut.md',
-      'plans/moon/cut.md',
-      '/mars/plans/moon/cut.md',
-      true,
-      []
-    ],
-    [
-      'reads a plan row with no comma',
-      'plans/moon/cut.md',
-      'plans/moon/cut.md',
-      'plans/moon/cut.md',
-      '/mars/plans/moon/cut.md',
-      true,
-      []
-    ],
-    [
-      'reads a path with a space after the comma',
-      'what it is, plans/moon/my cut.md',
-      'plans/moon/my cut.md',
-      'plans/moon/my cut.md',
-      '/mars/plans/moon/my cut.md',
-      true,
-      []
-    ],
-    [
-      'reads a plan beside the local',
-      'plans/moon/cut.md',
-      'plans/moon/cut.md',
-      'plans/moon/cut.md',
-      '/mars/plans/moon/cut.md',
-      true,
-      []
-    ],
-    [
-      'flags a plan missing beside the local',
-      'plans/moon/cut.md',
-      'plans/moon/cut.md',
-      'plans/moon/cut.md',
-      '/mars/plans/moon/cut.md',
-      false,
-      ['cut has no file plans/moon/cut.md']
-    ],
-    [
-      'flags a plan only in the folder where you stand',
-      'plans/moon/cut.md',
-      'plans/moon/cut.md',
-      'plans/moon/cut.md',
-      '/mars/plans/moon/cut.md',
-      false,
-      ['cut has no file plans/moon/cut.md']
-    ],
-    [
-      'flags a home plan with no file',
-      '~/.claude/plans/gone.md',
-      '~/.claude/plans/gone.md',
-      '~/.claude/plans/gone.md',
-      '/home/.claude/plans/gone.md',
-      false,
-      ['cut has no file ~/.claude/plans/gone.md']
-    ],
-    [
-      'names the path after a comma when missing',
-      'what it is, plans/moon/gone.md',
-      'plans/moon/gone.md',
-      'plans/moon/gone.md',
-      '/mars/plans/moon/gone.md',
-      false,
-      ['cut has no file plans/moon/gone.md']
-    ],
-    [
-      'gives a fault for a null byte',
-      "plans/moon/a\0b.md",
-      "plans/moon/a\0b.md",
-      "plans/moon/a\0b.md",
-      "/mars/plans/moon/a\0b.md",
-      false,
-      ["cut has no file plans/moon/a\0b.md"]
-    ],
-    [
-      'flags a name too long to stat',
-      "plans/moon/#{'a' * 300}.md",
-      "plans/moon/#{'a' * 300}.md",
-      "plans/moon/#{'a' * 300}.md",
-      "/mars/plans/moon/#{'a' * 300}.md",
-      false,
-      ["cut has no file plans/moon/#{'a' * 300}.md"]
-    ]
-  ]
+  table = {
+    'keeps the slash of a folder' => {
+      raw: 'plans/moon/', clean_to: 'plans/moon', full: '/mars/plans/moon/',
+      there: false, want: ['cut has no file plans/moon/']
+    },
+    'keeps the slash of a file' => {
+      raw: 'plans/moon/ok.md/', clean_to: 'plans/moon/ok.md',
+      full: '/mars/plans/moon/ok.md/', there: false,
+      want: ['cut has no file plans/moon/ok.md/']
+    },
+    'flags a path that climbs out' => {
+      raw: 'plans/moon/../sol/cut.md', clean_to: 'plans/sol/cut.md',
+      full: '/mars/plans/sol/cut.md', want: ['cut is not in plans/moon/']
+    },
+    'flags a relative path out to a file' => {
+      raw: 'plans/moon/../../x.md', clean_to: 'x.md', full: '/mars/x.md',
+      want: ['cut is not in plans/moon/']
+    },
+    'flags a full path out to a file' => {
+      raw: '/mars/plans/moon/../../x.md', clean_to: '/x.md', full: '/x.md',
+      want: ['cut is not in plans/moon/']
+    },
+    'flags a ~/ path out to a file' => {
+      raw: '~/mars/plans/moon/../../x.md', clean_to: '~/mars/x.md',
+      full: '/home/mars/x.md', want: ['cut is not in plans/moon/']
+    },
+    'flags a home plan in another folder' => {
+      raw: '~/other/cut.md', full: '/home/other/cut.md',
+      want: ['cut is not in plans/moon/']
+    },
+    'flags a home path out of home plans' => {
+      raw: '~/.claude/plans/../x.md', clean_to: '~/.claude/x.md',
+      full: '/home/.claude/x.md', want: ['cut is not in plans/moon/']
+    },
+    'keeps a .. that stays in the folder' => {
+      raw: 'plans/moon/a/../cut.md', clean_to: 'plans/moon/cut.md'
+    },
+    'reads a home plan in the home plans' => {
+      raw: '~/.claude/plans/cut.md', full: '/home/.claude/plans/cut.md'
+    },
+    'reads a full plan path as it is' => {
+      raw: '/mars/plans/moon/cut.md'
+    },
+    'reads the path after a comma' => {
+      rest: 'what it is, plans/moon/cut.md', clean_to: 'plans/moon/cut.md'
+    },
+    'reads the path after the last comma' => {
+      rest: 'a, b, plans/moon/cut.md', clean_to: 'plans/moon/cut.md'
+    },
+    'reads a plan row with no comma' => {},
+    'reads a path with a space after the comma' => {
+      rest: 'what it is, plans/moon/my cut.md', raw: 'plans/moon/my cut.md',
+      clean_to: 'plans/moon/my cut.md', full: '/mars/plans/moon/my cut.md'
+    },
+    'reads a plan beside the local' => {},
+    'flags a plan missing beside the local' => {
+      there: false, want: ['cut has no file plans/moon/cut.md']
+    },
+    'flags a plan only in the folder where you stand' => {
+      there: false, want: ['cut has no file plans/moon/cut.md']
+    },
+    'flags a home plan with no file' => {
+      raw: '~/.claude/plans/gone.md', full: '/home/.claude/plans/gone.md',
+      there: false, want: ['cut has no file ~/.claude/plans/gone.md']
+    },
+    'names the path after a comma when missing' => {
+      rest: 'what it is, plans/moon/gone.md', raw: 'plans/moon/gone.md',
+      clean_to: 'plans/moon/gone.md',
+      full: '/mars/plans/moon/gone.md', there: false,
+      want: ['cut has no file plans/moon/gone.md']
+    },
+    'gives a fault for a null byte' => {
+      raw: "plans/moon/a\0b.md", full: "/mars/plans/moon/a\0b.md",
+      there: false, want: ["cut has no file plans/moon/a\0b.md"]
+    },
+    'flags a name too long to stat' => {
+      raw: "plans/moon/#{'a' * 300}.md",
+      full: "/mars/plans/moon/#{'a' * 300}.md", there: false,
+      want: ["cut has no file plans/moon/#{'a' * 300}.md"]
+    }
+  }
 
-  table.each do |name, rest_in, raw_in, clean_in, full_in, there_in, want|
+  table.each do |name, row|
     context name do
-      let(:rest) { rest_in }
-      let(:raw) { raw_in }
-      let(:clean_to) { clean_in }
-      let(:full) { full_in }
-      let(:there) { there_in }
+      row.each { |key, value| let(key) { value } }
 
       it 'gives the exact fault or none' do
         expect(texts).to eq(want)
