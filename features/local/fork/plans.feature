@@ -50,3 +50,24 @@ Feature: Fork plans
         CLAUDE.local.mars.md:6 local/plans trim has no file plans/mars/trim.md
         CLAUDE.local.mars.md:10 local/plans [wax] has no plan
         """
+
+  Rule: a plan path is read from the folder of the local
+
+    @local:farplans
+    Scenario: a plan beside the local is found from another folder
+      * > cat mars/plans/moon/cut.md
+        """
+        # Cut
+        """
+      * > cat mars/CLAUDE.local.moon.md
+        """
+        ## Riley
+        - "Cut the flags [cut]."
+
+        ## Plans
+        - cut: plans/moon/cut.md
+
+        ## Todo
+        - flags: cut them [cut]
+        """
+      * > eli local mars/CLAUDE.local.moon.md

@@ -101,4 +101,79 @@ RSpec.describe Eli::Local::Checks::Plans do
     text = "## Riley\n## Todo\n- read: [cut](https://x.y/cut)\n"
     expect(hits(text)).to eq([])
   end
+
+  it 'reads a plan beside the local from another folder' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        Dir.mkdir('mars')
+        Dir.mkdir('mars/plans')
+        Dir.mkdir('mars/plans/moon')
+        File.write('mars/plans/moon/cut.md', '')
+
+        text = "## Riley\n## Plans\n- cut: plans/moon/cut.md\n"
+        expect(hits(text, 'mars/CLAUDE.local.moon.md')).to eq([])
+      end
+    end
+  end
+
+  it 'flags a plan that is missing beside the local' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        Dir.mkdir('mars')
+
+        text = "## Riley\n## Plans\n- cut: plans/moon/cut.md\n"
+        expect(hits(text, 'mars/CLAUDE.local.moon.md'))
+          .to eq(['cut has no file plans/moon/cut.md'])
+      end
+    end
+  end
+
+  it 'flags a plan that is only in the folder where the person stands' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        Dir.mkdir('plans')
+        Dir.mkdir('plans/moon')
+        File.write('plans/moon/cut.md', '')
+        Dir.mkdir('mars')
+
+        text = "## Riley\n## Plans\n- cut: plans/moon/cut.md\n"
+        expect(hits(text, 'mars/CLAUDE.local.moon.md'))
+          .to eq(['cut has no file plans/moon/cut.md'])
+      end
+    end
+  end
+
+  it 'reads a ~/ plan path from the home' do
+    Dir.mktmpdir do |home|
+      Dir.mkdir("#{home}/mars")
+      Dir.mkdir("#{home}/mars/plans")
+      Dir.mkdir("#{home}/mars/plans/moon")
+      File.write("#{home}/mars/plans/moon/cut.md", '')
+
+      with_home(home) do
+        text = "## Riley\n## Plans\n- cut: ~/mars/plans/moon/cut.md\n"
+        expect(hits(text, "#{home}/mars/CLAUDE.local.moon.md")).to eq([])
+      end
+    end
+  end
+
+  it 'reads a full plan path as it is' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir("#{dir}/mars")
+      Dir.mkdir("#{dir}/mars/plans")
+      Dir.mkdir("#{dir}/mars/plans/moon")
+      File.write("#{dir}/mars/plans/moon/cut.md", '')
+
+      text = "## Riley\n## Plans\n- cut: #{dir}/mars/plans/moon/cut.md\n"
+      expect(hits(text, "#{dir}/mars/CLAUDE.local.moon.md")).to eq([])
+    end
+  end
+
+  def with_home(home)
+    was = ENV.fetch('HOME', nil)
+    ENV['HOME'] = home
+    yield
+  ensure
+    ENV['HOME'] = was
+  end
 end
