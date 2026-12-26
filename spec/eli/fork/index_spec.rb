@@ -15,6 +15,10 @@ RSpec.describe Eli::Fork::Index do
     expect(index_of(text)).to eq([%w[nova /a/nova.md]])
   end
 
+  it 'gives no names for an index with no locals section' do
+    expect(index_of("# Top\n## Rules\n- moon: /b.md\n")).to eq([])
+  end
+
   it 'takes the first row of a name' do
     text = "## Locals\n- nova: /a.md\n- nova: /b.md\n"
     expect(index_of(text)).to eq([%w[nova /a.md]])
