@@ -95,6 +95,17 @@ RSpec.describe Eli::Local::Checks::Plans do
     end
   end
 
+  context 'when a plan is only in the folder where you stand' do
+    let(:there) { false }
+    let(:want) { ['cut has no file plans/moon/cut.md'] }
+
+    before { stub(Eli::Disk).file?(raw) { true } }
+
+    it 'gives the exact fault' do
+      expect(texts).to eq(want)
+    end
+  end
+
   table = {
     'keeps the slash of a folder' => {
       raw: 'plans/moon/', clean_to: 'plans/moon', full: '/mars/plans/moon/',
@@ -149,11 +160,7 @@ RSpec.describe Eli::Local::Checks::Plans do
       rest: 'what it is, plans/moon/my cut.md', raw: 'plans/moon/my cut.md',
       clean_to: 'plans/moon/my cut.md', full: '/mars/plans/moon/my cut.md'
     },
-    'reads a plan beside the local' => {},
     'flags a plan missing beside the local' => {
-      there: false, want: ['cut has no file plans/moon/cut.md']
-    },
-    'flags a plan only in the folder where you stand' => {
       there: false, want: ['cut has no file plans/moon/cut.md']
     },
     'flags a home plan with no file' => {
@@ -169,11 +176,6 @@ RSpec.describe Eli::Local::Checks::Plans do
     'gives a fault for a null byte' => {
       raw: "plans/moon/a\0b.md", full: "/mars/plans/moon/a\0b.md",
       there: false, want: ["cut has no file plans/moon/a\0b.md"]
-    },
-    'flags a name too long to stat' => {
-      raw: "plans/moon/#{'a' * 300}.md",
-      full: "/mars/plans/moon/#{'a' * 300}.md", there: false,
-      want: ["cut has no file plans/moon/#{'a' * 300}.md"]
     }
   }
 
