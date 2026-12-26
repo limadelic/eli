@@ -127,6 +127,41 @@ RSpec.describe Eli::Pr do
     end
   end
 
+  context 'when wip is not there' do
+    let(:names) { %w[main moon] }
+
+    before { stub(Eli::Pr::Wip).new(names, empty, rules) { wip } }
+
+    it 'makes no diff of wip' do
+      dont_allow(git).numstat('origin/main', 'heads/wip')
+      lines
+    end
+  end
+
+  it 'gives the config branches to strays' do
+    mock(Eli::Pr::Strays).new(names, extra, rules) { strays }
+    lines
+  end
+
+  context 'with a stale local main' do
+    before { stub(refs).base { 'heads/main' } }
+
+    it 'sizes wip from the base of refs' do
+      mock(git).numstat('heads/main', 'heads/wip') { 'wip text' }
+      lines
+    end
+  end
+
+  context 'when the pr template is bad' do
+    before do
+      stub(Eli::Template).new('pr', Eli::Pr::Rules) { raise Eli::Error, 'bad' }
+    end
+
+    it 'reads the pr template before any git check' do
+      expect { described_class.new(git, config) }.to raise_error(Eli::Error)
+    end
+  end
+
   context 'when the dir is checked' do
     let(:pr) { Object.new }
 
