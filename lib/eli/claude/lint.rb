@@ -6,10 +6,6 @@ module Eli
         @template = template
       end
 
-      def lines
-        hits.map(&:to_s)
-      end
-
       def hits
         return [] unless File.readable?(@file)
 
