@@ -1,3 +1,5 @@
+require_relative '../disk'
+
 module Eli
   module Fork
     class Folder < Pattern::Folder
@@ -53,7 +55,7 @@ module Eli
       end
 
       def expected(name)
-        File.expand_path(disk(template.gsub('{name}', name)))
+        Disk.expand(disk(template.gsub('{name}', name)))
       end
 
       def skip
@@ -67,13 +69,13 @@ module Eli
 
       def fits?(path, want)
         return false unless path.start_with?('/')
-        return File.expand_path(path) == want unless present?(path, want)
+        return Disk.expand(path) == want unless present?(path, want)
 
         File.realpath(path) == File.realpath(want)
       end
 
       def present?(path, want)
-        File.exist?(path) && File.exist?(want)
+        Disk.exist?(path) && Disk.exist?(want)
       end
     end
   end

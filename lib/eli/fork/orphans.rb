@@ -1,3 +1,5 @@
+require_relative '../disk'
+
 module Eli
   module Fork
     class Orphans
@@ -14,9 +16,9 @@ module Eli
       end
 
       def locked
-        return [] if home? || listable? || !File.directory?(scope)
+        return [] if home? || listable? || !Disk.directory?(scope)
 
-        [File.dirname(File.join(@folder, @rel))]
+        [Disk.dirname(Disk.join(@folder, @rel))]
       end
 
       private
@@ -28,7 +30,7 @@ module Eli
       end
 
       def listable?
-        File.directory?(scope) && File.readable?(scope)
+        Disk.directory?(scope) && Disk.readable?(scope)
       end
 
       def wanted?(file)
@@ -45,7 +47,7 @@ module Eli
       end
 
       def scope
-        File.join(@folder, File.dirname(@rel))
+        Disk.join(@folder, Disk.dirname(@rel))
       end
     end
   end

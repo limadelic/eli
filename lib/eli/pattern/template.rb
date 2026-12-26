@@ -1,3 +1,5 @@
+require_relative '../disk'
+
 module Eli
   module Pattern
     class Template
@@ -20,7 +22,7 @@ module Eli
       private
 
       def parts
-        File.basename(@rel).split('{name}').map { |part| Regexp.escape(part) }
+        Disk.basename(@rel).split('{name}').map { |part| Regexp.escape(part) }
       end
     end
   end

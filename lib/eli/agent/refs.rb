@@ -1,4 +1,5 @@
 require 'pathname'
+require_relative '../disk'
 
 module Eli
   module Agent
@@ -51,12 +52,12 @@ module Eli
       end
 
       def found?(name)
-        paths(name).any? { |path| File.file?(path) }
+        paths(name).any? { |path| Disk.file?(path) }
       end
 
       def paths(name)
         (Pathname.new(project).ascend.map(&:to_s) << @home).map do |dir|
-          File.join(dir, '.claude', 'skills', name, 'SKILL.md')
+          Disk.join(dir, '.claude', 'skills', name, 'SKILL.md')
         end
       end
 

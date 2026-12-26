@@ -70,6 +70,15 @@ RSpec.describe Eli::Fork::Folder do
     end
   end
 
+  it 'a fork name with a null byte has no file' do
+    in_folder do |folder|
+      locals(folder, row("a\0b", "#{folder}/CLAUDE.local.a\0b.md"))
+      expect(lines_of(folder)).to eq(
+        [says(folder, "has no file CLAUDE.local.a\0b.md")]
+      )
+    end
+  end
+
   it 'a fork named two times is reported once' do
     in_folder do |folder|
       line = row('nova', "#{folder}/CLAUDE.local.nova.md")

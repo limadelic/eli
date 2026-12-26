@@ -55,6 +55,18 @@ RSpec.describe Eli::Local::Checks::Plans do
     end
   end
 
+  it 'gives a fault for a plan path with a null byte' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        Dir.mkdir('plans')
+        Dir.mkdir('plans/moon')
+
+        text = "## Riley\n## Plans\n- d: plans/moon/a\0b.md\n"
+        expect(hits(text)).to eq(["d has no file plans/moon/a\0b.md"])
+      end
+    end
+  end
+
   it 'keeps the plans folder of a dotted fork name' do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do

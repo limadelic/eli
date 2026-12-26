@@ -1,4 +1,4 @@
-require 'pathname'
+require_relative '../../disk'
 
 module Eli
   module Local
@@ -35,7 +35,7 @@ module Eli
         end
 
         def clean(path)
-          tidy = Pathname.new(path).cleanpath.to_s
+          tidy = Disk.clean(path)
           path.end_with?('/') ? "#{tidy}/" : tidy
         end
 
@@ -57,7 +57,7 @@ module Eli
           key, path, row = plan
           return [row, "#{key} is not in plans/#{fork}/"] unless inside?(path)
 
-          [row, "#{key} has no file #{path}"] unless File.file?(path)
+          [row, "#{key} has no file #{path}"] unless Disk.file?(path)
         end
 
         def inside?(path)

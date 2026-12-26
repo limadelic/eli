@@ -52,6 +52,18 @@ RSpec.describe Eli::Pattern::Folder do
     end
   end
 
+  it 'gives a line for a path with a null byte' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        FileUtils.mkdir('moon')
+        rows = [[:local, "{name}\0.md"]]
+        expect(described_class.new('solo', 'moon', rows).lines).to eq(
+          ["moon solo/local has no file moon\0.md"]
+        )
+      end
+    end
+  end
+
   it 'takes the name of the real folder for a dot' do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do

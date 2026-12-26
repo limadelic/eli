@@ -89,6 +89,13 @@ RSpec.describe Eli::Agent::Refs do
     end
   end
 
+  it 'gives a fault for a skill name with a null byte' do
+    Dir.mktmpdir do |root|
+      expect(check(text('skills: "pluto\\0sol"'), agent(root), root))
+        .to eq(["4 skills pluto\0sol does not exist"])
+    end
+  end
+
   it 'is clean when the frontmatter does not parse' do
     Dir.mktmpdir do |root|
       expect(check(text('skills: [pluto'), agent(root), root)).to eq([])

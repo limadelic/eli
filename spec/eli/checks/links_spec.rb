@@ -88,6 +88,11 @@ RSpec.describe Eli::Checks::Links do
     expect(faults("[a](my%20notes.md)\n")).to eq([])
   end
 
+  it 'gives a fault for a link to a path with a null byte' do
+    expect(faults("[a](a%00b.md)\n"))
+      .to eq([[1, nil, 'link a%00b.md is not there']])
+  end
+
   it 'gives no fault for an image' do
     expect(faults("![a](moon.md)\n")).to eq([])
   end

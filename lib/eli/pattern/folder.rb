@@ -1,4 +1,4 @@
-require 'pathname'
+require_relative '../disk'
 require_relative 'template'
 
 module Eli
@@ -60,17 +60,17 @@ module Eli
       end
 
       def stuck(path)
-        Pathname.new(path).ascend.map(&:to_s).select do |dir|
+        Disk.ascend(path).select do |dir|
           File.directory?(dir) && !File.executable?(dir)
         end
       end
 
       def readable?(rel)
-        File.readable?(disk(rel))
+        Disk.readable?(disk(rel))
       end
 
       def exist?(rel)
-        File.exist?(disk(rel))
+        Disk.exist?(disk(rel))
       end
 
       def home?(rel)
@@ -78,11 +78,11 @@ module Eli
       end
 
       def disk(rel)
-        home?(rel) ? File.join(@home, rel.delete_prefix('~/')) : shown(rel)
+        home?(rel) ? Disk.join(@home, rel.delete_prefix('~/')) : shown(rel)
       end
 
       def shown(rel)
-        home?(rel) ? rel : File.join(@folder, rel)
+        home?(rel) ? rel : Disk.join(@folder, rel)
       end
 
       def paths(name)
