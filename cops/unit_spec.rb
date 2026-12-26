@@ -10,6 +10,7 @@ module RuboCop
         ].freeze
         LIBS = %w[tmpdir tempfile fileutils open3 pathname pty].freeze
         RUN = %i[system spawn exec].freeze
+        LOADS = %i[load_file safe_load_file unsafe_load_file].freeze
         OWNERS = [nil, 'Kernel', 'Process'].freeze
 
         def on_const(node)
@@ -19,7 +20,7 @@ module RuboCop
         end
 
         def on_send(node)
-          return unless disk?(node) || run?(node) || lib?(node)
+          return unless disk?(node) || run?(node) || lib?(node) || load?(node)
 
           report(node)
         end
@@ -42,6 +43,10 @@ module RuboCop
 
         def run?(node)
           RUN.include?(node.method_name) && OWNERS.include?(owner(node))
+        end
+
+        def load?(node)
+          LOADS.include?(node.method_name)
         end
 
         def owner(node)

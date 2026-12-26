@@ -78,12 +78,13 @@ RSpec.describe RuboCop::Cop::Eli::UnitSpec, :config do
     expect(found('%x(ls)')).to eq([msg('%x(ls)')])
   end
 
-  it 'accepts File.join' do
+  it 'accepts File.join and File.basename' do
     expect(found('File.join(mars, sol)')).to eq([])
+    expect(found('File.basename(mars)')).to eq([])
   end
 
-  it 'accepts File.basename' do
-    expect(found('File.basename(mars)')).to eq([])
+  it 'finds load_file in a spec' do
+    expect(found('YAML.load_file(mars)')).to eq([msg('YAML.load_file(mars)')])
   end
 
   it 'accepts File as an argument' do
