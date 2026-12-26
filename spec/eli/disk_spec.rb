@@ -18,4 +18,50 @@ RSpec.describe Eli::Disk do
   it 'finds a NUL in a path' do
     expect(described_class.nul?("plans/a\0b.md")).to eq(true)
   end
+
+  describe 'on a stubbed disk' do
+    before do
+      stub(File).exist?('moon/a.md') { true }
+      stub(File).exist?('moon/b.md') { false }
+      stub(File).exist?("moon/a\0b") { true }
+      stub(File).readable?('moon/a.md') { true }
+      stub(File).readable?("moon/a\0b") { true }
+    end
+
+    it 'an existing path exists' do
+      expect(described_class.exist?('moon/a.md')).to eq(true)
+    end
+
+    it 'a missing path does not exist' do
+      expect(described_class.exist?('moon/b.md')).to eq(false)
+    end
+
+    it 'a path with a NUL does not exist' do
+      expect(described_class.exist?("moon/a\0b")).to eq(false)
+    end
+
+    it 'a readable path is readable' do
+      expect(described_class.readable?('moon/a.md')).to eq(true)
+    end
+
+    it 'a path with a NUL is not readable' do
+      expect(described_class.readable?("moon/a\0b")).to eq(false)
+    end
+
+    it 'joins parts with a NUL in them by a slash' do
+      expect(described_class.join('moon', "/a\0b")).to eq("moon//a\0b")
+    end
+
+    it 'expands a path with a NUL as it is' do
+      expect(described_class.expand("moon/a\0b")).to eq("moon/a\0b")
+    end
+
+    it 'gives the dirname of a path with a NUL as it is' do
+      expect(described_class.dirname("moon/a\0b/x.md")).to eq("moon/a\0b/x.md")
+    end
+
+    it 'ascends a path with a NUL to nothing' do
+      expect(described_class.ascend("moon/a\0b")).to eq([])
+    end
+  end
 end
