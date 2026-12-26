@@ -89,7 +89,6 @@ Eli/ExampleLength:
     - spec/eli/pr/done_spec.rb
     - spec/eli/pr/rules_spec.rb
     - spec/eli/pr/wip_spec.rb
-    - spec/eli/pr_spec.rb
     - spec/eli/rulebook_spec.rb
     - spec/eli/settings/config_spec.rb
     - spec/eli/settings/layer_spec.rb
