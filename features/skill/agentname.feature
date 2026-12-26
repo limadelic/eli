@@ -1,4 +1,3 @@
-@todo
 Feature: Agent name
 
   Rule: an agent name has no colon

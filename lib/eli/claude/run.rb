@@ -26,7 +26,7 @@ module Eli
 
       def hits_of(file)
         case Kind.of(file)
-        when :skill then @skills.hits(file)
+        when :skill, :agent then @skills.hits(file)
         when :claude then Lint.new(file, @template).hits
         when :local then Local::Lint.new(file).hits
         end

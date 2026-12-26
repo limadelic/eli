@@ -108,6 +108,32 @@ RSpec.describe Eli::CLI do
     end
   end
 
+  it 'checks an agent file given by its path with the agent name rules' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'agents'))
+      File.write(
+        File.join(dir, 'agents', 'mars.md'),
+        "---\nname: mars:sol\ndescription: Fixture.\n---\n"
+      )
+      expect(run_in(dir, ['agents/mars.md']))
+        .to eq([1, "agents/mars.md:2 name mars:sol has a colon\n", ''])
+    end
+  end
+
+  it 'checks a SKILL.md in an agents folder with the skill name rules' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'agents'))
+      File.write(
+        File.join(dir, 'agents', 'SKILL.md'),
+        "---\nname: pluto\ndescription: Fixture.\n---\n"
+      )
+      expect(run_in(dir, ['agents/SKILL.md']))
+        .to eq(
+          [1, "agents/SKILL.md:2 name pluto is not its folder agents\n", '']
+        )
+    end
+  end
+
   it 'returns 0 for a folder of three clean kinds' do
     Dir.mktmpdir do |dir|
       mars = File.join(dir, 'mars')

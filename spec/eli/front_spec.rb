@@ -88,6 +88,10 @@ RSpec.describe Eli::Agent::Front do
       .to eq([])
   end
 
+  it 'accepts an agent name with a dot' do
+    expect(faults(front('name: mars.sol', 'description: Fixture.'))).to eq([])
+  end
+
   it 'reports a name of 257 characters' do
     expect(faults(front("name: #{'mars' * 64}s", 'description: Fixture.')))
       .to eq(['2 name 257 > 256'])

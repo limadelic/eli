@@ -9,7 +9,7 @@ module Eli
 
       def hits(file)
         text = Utf8.read(file)
-        found = Agent::Front.new(text, 'skill', file).faults +
+        found = Agent::Front.new(text, Kind.of(file).to_s, file).faults +
           links(text, file) + body(text)
         found.map { |fault| Hit.new(file, fault) }
       end

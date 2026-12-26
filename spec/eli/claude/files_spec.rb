@@ -94,4 +94,33 @@ RSpec.describe Eli::Claude::Files do
       expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
     end
   end
+
+  it 'takes an agent file given by its path' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'agents'))
+      File.write(File.join(dir, 'agents', 'mars.md'), "x\n")
+      Dir.chdir(dir) do
+        expect(list(['agents/mars.md'])).to eq(['agents/mars.md'])
+      end
+    end
+  end
+
+  it 'takes the agent files of an agents folder and skips other md files' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'agents'))
+      Dir.mkdir(File.join(dir, 'notes'))
+      File.write(File.join(dir, 'agents', 'mars.md'), "x\n")
+      File.write(File.join(dir, 'notes', 'x.md'), "x\n")
+      Dir.chdir(dir) { expect(list(['.'])).to eq(['agents/mars.md']) }
+    end
+  end
+
+  it 'skips a folder in an agents folder that is named like an md file' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'agents'))
+      Dir.mkdir(File.join(dir, 'agents', 'pluto.md'))
+      File.write(File.join(dir, 'agents', 'pluto.md', 'notes.txt'), "x\n")
+      Dir.chdir(dir) { expect(list(['agents'])).to eq([]) }
+    end
+  end
 end
