@@ -12,19 +12,24 @@ RSpec.describe Eli::Agent::Chars do
   before do
     stub(body).steps { [step] }
     stub(step).line { 6 }
-    stub(Eli::Agent::Table).plain(step) { 'mars  moon' }
     stub(Eli::Local::Reader::Text).squeeze('mars  moon') { 'mars moon' }
   end
 
-  it 'gives no fault for a step within the limit' do
-    expect(faults).to eq([])
-  end
+  context 'when the step is a table of mars and moon' do
+    before do
+      stub(Eli::Agent::Table).plain(step) { 'mars  moon' }
+    end
 
-  context 'when the step is over the limit' do
-    let(:max) { 8 }
+    it 'gives no fault for a step within the limit' do
+      expect(faults).to eq([])
+    end
 
-    it 'gives the line, region and count of the step' do
-      expect(faults).to eq([[6, nil, 'step 9 > 8, cut 1']])
+    context 'when the step is over the limit' do
+      let(:max) { 8 }
+
+      it 'gives the line, region and count of the step' do
+        expect(faults).to eq([[6, nil, 'step 9 > 8, cut 1']])
+      end
     end
   end
 
