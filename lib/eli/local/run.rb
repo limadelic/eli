@@ -80,7 +80,8 @@ module Eli
       end
 
       def targets
-        @targets ||= (names - missing).flat_map { |name| walked(name) }
+        @targets ||=
+          names.select { |name| exists?(name) }.flat_map { |name| walked(name) }
       end
 
       def walked(name)
@@ -93,14 +94,19 @@ module Eli
       end
 
       def present?(name)
-        return file?(name) if bare?
-        return File.exist?(name) unless File.directory?(name)
+        return local?(name) if !bare? && File.directory?(name)
 
-        walked(name).any?
+        exists?(name)
       end
 
-      def file?(name)
-        File.exist?(name) && !File.directory?(name)
+      def exists?(name)
+        File.exist?(name) && !(bare? && File.directory?(name))
+      end
+
+      def local?(name)
+        walked(name).any? do |path|
+          File.basename(path).start_with?('CLAUDE.local')
+        end
       end
 
       def names

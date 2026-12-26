@@ -191,6 +191,32 @@ RSpec.describe Eli::Local::Run do
     end
   end
 
+  it 'says no file for a folder with only a clean CLAUDE.md and returns 2' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "# Moon\n")
+
+      expect(run(['moon'], dir))
+        .to eq([2, '', "no file moon/CLAUDE.local.md\n"])
+    end
+  end
+
+  it 'prints the finding and says no file for a folder with no local' do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'moon'))
+      File.write(File.join(dir, 'moon', 'SKILL.md'), "## Rules\n- mars moon\n")
+
+      expect(run(['moon'], dir))
+        .to eq(
+          [
+            2,
+            "moon/SKILL.md:2 local/keyed must be \"- <key>: <words>\"\n",
+            "no file moon/CLAUDE.local.md\n"
+          ]
+        )
+    end
+  end
+
   it 'prints the findings of a folder beside an empty one' do
     Dir.mktmpdir do |dir|
       Dir.mkdir(File.join(dir, 'moon'))
