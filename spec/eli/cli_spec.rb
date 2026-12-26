@@ -371,10 +371,32 @@ RSpec.describe Eli::CLI do
     end
   end
 
-  it 'names a word with a slash that ruby does not run' do
-    expect { expect(described_class.new(%w[../global]).run).to eq(1) }
+  it 'says a missing path with a slash is no file and returns 2' do
+    expect { expect(described_class.new(%w[../global]).run).to eq(2) }
       .to output('').to_stdout
-      .and output("eli does not run \"../global\"\n").to_stderr
+      .and output("no file ../global\n").to_stderr
+  end
+
+  it 'says a missing markdown file is no file and returns 2' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[nothere.md]).run).to eq(2) }
+          .to output('').to_stdout
+          .and output("no file nothere.md\n").to_stderr
+      end
+    end
+  end
+
+  it 'names each missing file and lints none of the others' do
+    Dir.mktmpdir do |dir|
+      put_file(dir, 'CLAUDE.md', "# Moon\n\n* moon\n")
+      words = %w[CLAUDE.md nope.md nothere.md]
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(words).run).to eq(2) }
+          .to output('').to_stdout
+          .and output("no file nope.md\nno file nothere.md\n").to_stderr
+      end
+    end
   end
 
   it 'checks a SKILL.md and a CLAUDE.md given as two words and returns 1' do

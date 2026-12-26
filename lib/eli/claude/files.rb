@@ -19,7 +19,13 @@ module Eli
       def arg_files(arg)
         return folder(arg) if File.directory?(arg)
 
-        [arg] if Kind.of(arg) && (File.file?(arg) || !File.exist?(arg))
+        return [arg] if missing?(arg)
+
+        [arg] if Kind.of(arg) && File.file?(arg)
+      end
+
+      def missing?(arg)
+        !File.exist?(arg) && (arg.end_with?('.md') || arg.include?('/'))
       end
 
       def folder(dir)
