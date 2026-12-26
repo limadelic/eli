@@ -10,7 +10,7 @@ module Eli
       end
 
       def added
-        @rows.reject { |row| row[0] == '-' }.sum { |row| row[0].to_i }
+        @rows.sum { |row| row[0].to_i }
       end
     end
   end
