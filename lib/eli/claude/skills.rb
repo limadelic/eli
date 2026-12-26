@@ -6,7 +6,6 @@ module Eli
       def initialize(stack, home)
         @stack = stack
         @home = home
-        @templates = {}
       end
 
       def hits(file)
@@ -30,8 +29,7 @@ module Eli
       end
 
       def limits
-        cfg = config
-        @templates[cfg] ||= Template.new('skill', Agent::Shape, cfg)
+        Template.new('skill', Agent::Shape, config)
       end
 
       def config

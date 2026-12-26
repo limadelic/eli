@@ -276,37 +276,3 @@ RSpec.describe Eli::CLI do
     end
   end
 end
-
-RSpec.describe Eli::Claude::Skills do
-  def write(dir, name, body = '')
-    path = File.join(dir, name, 'SKILL.md')
-    FileUtils.mkdir_p(File.dirname(path))
-    File.write(path, "---\nname: #{name}\ndescription: Fixture.\n---\n#{body}")
-    path
-  end
-
-  it 'makes the skill template one time for files with one config' do
-    Dir.mktmpdir do |dir|
-      mars = write(dir, 'mars')
-      moon = write(dir, 'moon')
-      skills = described_class.new(Eli::Settings::Stack.new(dir, dir), dir)
-      allow(Eli::Template).to receive(:new).and_call_original
-      skills.hits(mars)
-      skills.hits(moon)
-      expect(Eli::Template)
-        .to have_received(:new).with('skill', Eli::Agent::Shape, {}).once
-    end
-  end
-
-  it 'gives each config its own limits' do
-    Dir.mktmpdir do |dir|
-      mars = write(dir, 'mars', "## a\n## b\n## c\n")
-      moon = write(dir, 'moon', "## a\n## b\n## c\n")
-      stack = Eli::Settings::Stack.new(dir, dir)
-      allow(stack).to receive(:merged).and_return({ 'sections' => 2 }, {})
-      skills = described_class.new(stack, dir)
-      expect(skills.hits(mars).map(&:to_s)).to eq(["#{mars}:7 sections 3 > 2"])
-      expect(skills.hits(moon)).to eq([])
-    end
-  end
-end
