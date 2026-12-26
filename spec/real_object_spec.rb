@@ -1,0 +1,73 @@
+require 'rubocop'
+require 'rubocop/rspec/support'
+require_relative '../cops/real_object'
+
+RSpec.describe RuboCop::Cop::Eli::RealObject, :config do
+  include RuboCop::RSpec::ExpectOffense
+
+  def found(source)
+    inspect_source(source).map(&:message)
+  end
+
+  def msg(name, subject)
+    format('Real %s in the spec of %s; mock it with rr.', name, subject)
+  end
+
+  it 'finds a call on a dependency' do
+    expect(found('RSpec.describe Eli::CLI; Eli::Lint.new(x)'))
+      .to eq([msg('Eli::Lint', 'Eli::CLI')])
+  end
+
+  it 'finds a call on a dependency with no described class' do
+    expect(found('Eli::Lint.new(x)')).to eq([msg('Eli::Lint', 'this file')])
+  end
+
+  it 'finds a dependency behind two colons' do
+    expect(found('RSpec.describe Eli::CLI; ::Eli::Lint.new(x)'))
+      .to eq([msg('Eli::Lint', 'Eli::CLI')])
+  end
+
+  it 'finds a dependency with safe navigation' do
+    expect(found('RSpec.describe Eli::CLI; Eli::Git&.lines'))
+      .to eq([msg('Eli::Git', 'Eli::CLI')])
+  end
+
+  it 'finds a dependency in a let' do
+    expect(found('RSpec.describe Eli::CLI; let(:x) { Eli::Git.lines }'))
+      .to eq([msg('Eli::Git', 'Eli::CLI')])
+  end
+
+  it 'finds each call once' do
+    expect(found('RSpec.describe Eli::CLI; Eli::Lint.new(Eli::Git.lines)'))
+      .to eq([msg('Eli::Lint', 'Eli::CLI'), msg('Eli::Git', 'Eli::CLI')])
+  end
+
+  it 'accepts a call on the described class' do
+    expect(found('RSpec.describe Eli::CLI; Eli::CLI.new(x)')).to eq([])
+  end
+
+  it 'accepts a call on the described class behind two colons' do
+    expect(found('RSpec.describe ::Eli::CLI; ::Eli::CLI.new(x)')).to eq([])
+  end
+
+  it 'accepts a constant that is only an argument' do
+    expect(found('RSpec.describe Eli::CLI; stub(Eli::Lint).new')).to eq([])
+  end
+
+  it 'accepts a constant given to allow' do
+    expect(found('RSpec.describe Eli::CLI; allow(Eli::Git)')).to eq([])
+  end
+
+  it 'accepts a constant that is read' do
+    expect(found('RSpec.describe Eli::CLI; Eli::Lint::LIMIT')).to eq([])
+  end
+
+  it 'accepts a constant that is not ours' do
+    expect(found('RSpec.describe Eli::CLI; RuboCop::Cop::Eli::StepList.new'))
+      .to eq([])
+  end
+
+  it 'accepts File' do
+    expect(found('RSpec.describe Eli::CLI; File.read(x)')).to eq([])
+  end
+end
