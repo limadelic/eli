@@ -79,6 +79,13 @@ RSpec.describe Eli::Fork::Folder do
     end
   end
 
+  it 'gives no line for a non-local row with a null byte in its name' do
+    in_folder do |folder|
+      rows = [[:local, 'CLAUDE.local.{name}.md'], [:claude, "CLAUDE\0.md"]]
+      expect(described_class.new('fork', folder, rows, folder).lines).to eq([])
+    end
+  end
+
   it 'a fork named two times is reported once' do
     in_folder do |folder|
       line = row('nova', "#{folder}/CLAUDE.local.nova.md")
