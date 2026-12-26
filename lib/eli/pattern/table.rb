@@ -6,6 +6,10 @@ module Eli
           [:claude, 'CLAUDE.md'],
           [:skill, '.claude/skills/{name}/SKILL.md'],
           [:agent, '.claude/agents/{name}.md']
+        ],
+        'idol' => [
+          [:claude, 'CLAUDE.md'],
+          [:agent, '.claude/agents/{name}.md']
         ]
       }.freeze
 

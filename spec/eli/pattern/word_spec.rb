@@ -11,6 +11,43 @@ RSpec.describe Eli::Pattern::Word do
     ]
   end
 
+  def put(path)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.write(path, "x\n")
+  end
+
+  it 'gives no lines for an idol with all its files' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        put('mars/CLAUDE.md')
+        put('mars/.claude/agents/mars.md')
+        expect(described_class.new('idol', ['mars']).lines).to eq([])
+      end
+    end
+  end
+
+  it 'gives the missing CLAUDE.md of an idol' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        put('mars/.claude/agents/mars.md')
+        expect(described_class.new('idol', ['mars']).lines).to eq(
+          ['mars idol/claude has no file CLAUDE.md']
+        )
+      end
+    end
+  end
+
+  it 'gives the missing agent of an idol' do
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        put('mars/CLAUDE.md')
+        expect(described_class.new('idol', ['mars']).lines).to eq(
+          ['mars idol/agent has no file .claude/agents/mars.md']
+        )
+      end
+    end
+  end
+
   it 'gives the lines of each folder in the order typed' do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do

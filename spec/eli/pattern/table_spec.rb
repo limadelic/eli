@@ -11,6 +11,19 @@ RSpec.describe Eli::Pattern::Table do
     )
   end
 
+  it 'lists the files of idol in pattern order' do
+    expect(described_class.of('idol')).to eq(
+      [
+        [:claude, 'CLAUDE.md'],
+        [:agent, '.claude/agents/{name}.md']
+      ]
+    )
+  end
+
+  it 'knows idol as a pattern word' do
+    expect(described_class.known?('idol')).to be(true)
+  end
+
   it 'knows solo as a pattern word' do
     expect(described_class.known?('solo')).to be(true)
   end
