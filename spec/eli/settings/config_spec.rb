@@ -1,4 +1,5 @@
 require 'fileutils'
+require 'timeout'
 require 'tmpdir'
 
 RSpec.describe Eli::Settings::Config do
@@ -113,6 +114,15 @@ RSpec.describe Eli::Settings::Config do
 
     expect { described_class.new(tree, home).branches }
       .to raise_error(Eli::Error, '.eli.yml cannot be read')
+  end
+
+  it 'skips a named pipe named like the file' do
+    File.mkfifo(tree('.eli.yml'))
+
+    Timeout.timeout(2) do
+      expect(described_class.new(tree, home).section('global')).to eq({})
+      expect(described_class.new(tree, home).branches).to eq([])
+    end
   end
 
   it 'skips a folder named like the file' do
