@@ -3,9 +3,10 @@ module Eli
     LOCAL = %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}
     USAGE = 'usage: eli global | pr | local | rules'
 
-    def initialize(argv)
+    def initialize(argv, home = Dir.home)
       @argv = argv.map { |arg| Utf8.of(arg) }
       @dir = Utf8.of(Dir.pwd)
+      @home = home
     end
 
     def run
@@ -69,11 +70,15 @@ module Eli
     end
 
     def pattern?
-      Pattern::Table.known?(@argv[0])
+      Pattern::Table.known?(@argv[0], names)
+    end
+
+    def names
+      Settings::Stack.new(@dir, @home).patterns
     end
 
     def pattern
-      Pattern::Word.new(@argv[0], @argv.drop(1)).code
+      Pattern::Word.new(@argv[0], @argv.drop(1), @dir, @home).code
     end
 
     def report

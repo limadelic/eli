@@ -21,6 +21,10 @@ module Eli
         readable.flat_map { |kind, file| hits_of(kind, file) }.sort_by(&:key)
       end
 
+      def patterns
+        @stack.patterns
+      end
+
       def warn_notes
         @stack.notes.each { |note| warn note }
       end

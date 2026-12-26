@@ -13,12 +13,14 @@ module Eli
         ]
       }.freeze
 
-      def self.known?(word)
-        WORDS.key?(word)
+      def self.known?(word, names = {})
+        WORDS.key?(word) || names.key?(word)
       end
 
-      def self.of(word)
-        WORDS.fetch(word)
+      def self.of(word, names = {})
+        return WORDS.fetch(word) unless names.key?(word)
+
+        names[word].map { |kind, path| [kind.to_sym, path] }
       end
     end
   end

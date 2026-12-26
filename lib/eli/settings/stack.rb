@@ -19,6 +19,10 @@ module Eli
         ok.reverse.reduce({}) { |map, layer| map.merge(layer.map) }
       end
 
+      def patterns
+        ok.reverse.reduce({}) { |map, layer| map.merge(layer.patterns) }
+      end
+
       def halted?
         broken.any? || invalid.any?
       end

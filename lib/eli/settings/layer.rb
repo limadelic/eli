@@ -20,6 +20,11 @@ module Eli
         @path.relative_path_from(@cwd).to_s
       end
 
+      def patterns
+        value = map['patterns']
+        value.is_a?(Hash) ? value.select { |_, entry| entry.is_a?(Hash) } : {}
+      end
+
       private
 
       def read

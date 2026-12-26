@@ -31,4 +31,20 @@ RSpec.describe Eli::Pattern::Table do
   it 'does not know a word that is not a pattern' do
     expect(described_class.known?('moon')).to be(false)
   end
+
+  it 'knows a word that a config names' do
+    expect(described_class.known?('duo', { 'duo' => {} })).to be(true)
+  end
+
+  it 'gives the rows that a config names in its order' do
+    names = { 'duo' => { 'claude' => 'CLAUDE.md', 'agent' => 'a/{name}.md' } }
+    expect(described_class.of('duo', names)).to eq(
+      [[:claude, 'CLAUDE.md'], [:agent, 'a/{name}.md']]
+    )
+  end
+
+  it 'gives the rows of a config name over the built-in word' do
+    names = { 'solo' => { 'claude' => 'NOTES.md' } }
+    expect(described_class.of('solo', names)).to eq([[:claude, 'NOTES.md']])
+  end
 end

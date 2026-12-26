@@ -3,11 +3,12 @@ require 'pathname'
 module Eli
   module Pattern
     class Folder
-      def initialize(word, folder, rows)
+      def initialize(word, folder, rows, home = Dir.home)
         @word = word
         @folder = folder
         @name = name_of(folder)
         @rows = rows
+        @home = home
       end
 
       def lines
@@ -18,7 +19,7 @@ module Eli
 
       def files
         reachable.select { |_, rel| exist?(rel) }.map do |kind, rel|
-          [kind, full(rel)]
+          [kind, disk(rel), shown(rel)]
         end
       end
 
@@ -33,16 +34,16 @@ module Eli
       end
 
       def reachable
-        paths.reject { |_, rel| stuck(full(rel)).any? }
+        paths.reject { |_, rel| stuck(disk(rel)).any? }
       end
 
       def stuck_dirs
-        paths.flat_map { |_, rel| stuck(full(rel)) }.uniq
+        paths.flat_map { |_, rel| stuck(disk(rel)) }.uniq
       end
 
       def unreadable
         reachable.select { |_, rel| exist?(rel) && !readable?(rel) }
-          .map { |_, rel| full(rel) }
+          .map { |_, rel| shown(rel) }
       end
 
       def stuck(path)
@@ -52,15 +53,23 @@ module Eli
       end
 
       def readable?(rel)
-        File.readable?(full(rel))
+        File.readable?(disk(rel))
       end
 
       def exist?(rel)
-        File.exist?(full(rel))
+        File.exist?(disk(rel))
       end
 
-      def full(rel)
-        File.join(@folder, rel)
+      def home?(rel)
+        rel.start_with?('~/')
+      end
+
+      def disk(rel)
+        home?(rel) ? File.join(@home, rel.delete_prefix('~/')) : shown(rel)
+      end
+
+      def shown(rel)
+        home?(rel) ? rel : File.join(@folder, rel)
       end
 
       def paths

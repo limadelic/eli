@@ -109,4 +109,120 @@ RSpec.describe Eli::Pattern::Word do
       end
     end
   end
+
+  def with_dirs
+    Dir.mktmpdir do |home|
+      Dir.mktmpdir do |proj|
+        Dir.chdir(proj) { yield home, proj }
+      end
+    end
+  end
+
+  def home_config(home, text)
+    put(File.join(home, '.claude', 'skills', '.eli.yml'), text)
+  end
+
+  def project_config(proj, text)
+    put(File.join(proj, '.eli.yml'), text)
+  end
+
+  def home_gap
+    'kent idol/agent has no file ~/dude/silos/kent/.claude/agents/kent.md'
+  end
+
+  DUO_HOME = "patterns:\n  duo:\n    claude: CLAUDE.md\n" \
+             "    skill: .claude/skills/{name}/SKILL.md\n".freeze
+
+  it 'works a home pattern next to a project pattern' do
+    with_dirs do |home, proj|
+      home_config(home, DUO_HOME)
+      project_config(proj, "patterns:\n  trio:\n    claude: CLAUDE.md\n")
+      put('moon/CLAUDE.md')
+      expect(described_class.new('duo', ['moon'], proj, home).lines).to eq(
+        ['moon duo/skill has no file .claude/skills/moon/SKILL.md']
+      )
+    end
+  end
+
+  it 'the nearest pattern wins over the one above it' do
+    with_dirs do |home, proj|
+      home_config(home, DUO_HOME)
+      project_config(proj, "patterns:\n  duo:\n    claude: NOTES.md\n")
+      put('moon/CLAUDE.md')
+      expect(described_class.new('duo', ['moon'], proj, home).lines)
+        .to include('moon duo/claude has no file NOTES.md')
+    end
+  end
+
+  it 'the nearest pattern hides the home one' do
+    with_dirs do |home, proj|
+      home_config(home, DUO_HOME)
+      project_config(proj, "patterns:\n  duo:\n    claude: NOTES.md\n")
+      expect(described_class.new('duo', ['moon'], proj, home).lines).to eq(
+        ['moon duo/claude has no file NOTES.md']
+      )
+    end
+  end
+
+  it 'a config idol gives another path for the agent' do
+    with_dirs do |home, proj|
+      project_config(proj, <<~YAML)
+        patterns:
+          idol:
+            claude: CLAUDE.md
+            agent: ~/agents/{name}.md
+      YAML
+      put('kent/CLAUDE.md')
+      expect(described_class.new('idol', ['kent'], proj, home).lines).to eq(
+        ['kent idol/agent has no file ~/agents/kent.md']
+      )
+    end
+  end
+
+  it 'a hit in a home agent shows its home path' do
+    with_dirs do |home, proj|
+      home_config(home, <<~YAML)
+        patterns:
+          idol:
+            claude: CLAUDE.md
+            agent: ~/dude/silos/{name}/.claude/agents/{name}.md
+      YAML
+      agent = File.join(home, 'dude', 'silos', 'kent', '.claude', 'agents')
+      put(File.join(agent, 'kent.md'), "---\nname: kent\n---\n")
+      put('kent/CLAUDE.md')
+      expect(described_class.new('idol', ['kent'], proj, home).lines).to eq(
+        ['~/dude/silos/kent/.claude/agents/kent.md:1 description missing']
+      )
+    end
+  end
+
+  it 'a home that does not exist has no home files' do
+    with_dirs do |home, proj|
+      project_config(proj, <<~YAML)
+        patterns:
+          idol:
+            claude: CLAUDE.md
+            agent: ~/dude/silos/{name}/.claude/agents/{name}.md
+      YAML
+      put('kent/CLAUDE.md')
+      missing = File.join(home, 'none')
+      expect(described_class.new('idol', ['kent'], proj, missing).lines)
+        .to eq([home_gap])
+    end
+  end
+
+  it 'an empty home has no home files' do
+    with_dirs do |home, proj|
+      FileUtils.mkdir_p(home)
+      project_config(proj, <<~YAML)
+        patterns:
+          idol:
+            claude: CLAUDE.md
+            agent: ~/dude/silos/{name}/.claude/agents/{name}.md
+      YAML
+      put('kent/CLAUDE.md')
+      expect(described_class.new('idol', ['kent'], proj, home).lines)
+        .to eq([home_gap])
+    end
+  end
 end

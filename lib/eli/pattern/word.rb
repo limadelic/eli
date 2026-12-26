@@ -1,11 +1,11 @@
 module Eli
   module Pattern
     class Word
-      def initialize(word, folders)
+      def initialize(word, folders, dir = Dir.pwd, home = Dir.home)
+        @run = Claude::Run.new([], dir, home)
         @usage = Usage.new(word, folders)
-        @rows = Table.of(word)
-        @folders = folders.map { |folder| Folder.new(word, folder, @rows) }
-        @run = Claude::Run.new([])
+        rows = Table.of(word, @run.patterns)
+        @folders = folders.map { |folder| Folder.new(word, folder, rows, home) }
       end
 
       def code
@@ -42,7 +42,9 @@ module Eli
       end
 
       def hits
-        @run.hits(@folders.flat_map(&:files)).map(&:to_s)
+        pairs = @folders.flat_map(&:files)
+        names = pairs.to_h { |_, disk, label| [disk, label] }
+        @run.hits(pairs).map { |hit| hit.labeled(names.fetch(hit.file)).to_s }
       end
 
       def locked

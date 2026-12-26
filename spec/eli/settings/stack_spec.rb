@@ -112,6 +112,43 @@ RSpec.describe Eli::Settings::Stack do
       .to eq(['.eli.yml bullet: invalid value ["warn","x"]'])
   end
 
+  it 'takes a pattern name whole from the nearest layer that names it' do
+    with_tree do |root, home, cwd|
+      home_file = File.join(home, '.claude', 'skills', '.eli.yml')
+      home_text = "patterns:\n  duo:\n    claude: CLAUDE.md\n    skill: x\n"
+      cwd_text = "patterns:\n  duo:\n    claude: NOTES.md\n"
+      File.write(home_file, home_text)
+      File.write(File.join(root, 'cwd', '.eli.yml'), cwd_text)
+      expect(described_class.new(cwd, home).patterns)
+        .to eq('duo' => { 'claude' => 'NOTES.md' })
+    end
+  end
+
+  it 'keeps the pattern names of every layer' do
+    with_tree do |_root, home, cwd|
+      home_file = File.join(home, '.claude', 'skills', '.eli.yml')
+      File.write(home_file, "patterns:\n  duo:\n    claude: CLAUDE.md\n")
+      trio_text = "patterns:\n  trio:\n    claude: CLAUDE.md\n"
+      File.write(File.join(cwd, '.eli.yml'), trio_text)
+      expect(described_class.new(cwd, home).patterns.keys)
+        .to contain_exactly('duo', 'trio')
+    end
+  end
+
+  it 'skips a pattern name whose entry is not a map' do
+    with_tree do |_root, home, cwd|
+      File.write(File.join(cwd, '.eli.yml'), "patterns:\n  duo: 5\n")
+      expect(described_class.new(cwd, home).patterns).to eq({})
+    end
+  end
+
+  it 'gives no patterns for a patterns block that is not a map' do
+    with_tree do |_root, home, cwd|
+      File.write(File.join(cwd, '.eli.yml'), "patterns: 5\n")
+      expect(described_class.new(cwd, home).patterns).to eq({})
+    end
+  end
+
   it 'skips a folder named .eli.yml' do
     with_tree do |_root, home, cwd|
       FileUtils.mkdir_p(File.join(cwd, '.eli.yml'))
