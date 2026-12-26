@@ -1,47 +1,41 @@
 require_relative '../../spec_helper'
 
 RSpec.describe Eli::Pattern::Template do
-  it 'makes the name slot a capture of one or more characters' do
-    expect(described_class.new('{name}.md').regex).to eq(/\A(.+)\.md\z/)
+  def template(rel = '{name}.md')
+    described_class.new(rel)
   end
 
-  it 'matches a file of the template' do
-    expect(described_class.new('{name}.md').match?('nova.md')).to eq(true)
-  end
-
-  it 'does not match a file of another shape' do
-    expect(described_class.new('{name}.md').match?('nova.txt')).to eq(false)
-  end
-
-  it 'does not match a file that goes on past the template' do
-    expect(described_class.new('{name}.md').match?('nova.mdx')).to eq(false)
-  end
-
-  it 'does not match an empty name' do
-    expect(described_class.new('{name}.md').match?('.md')).to eq(false)
+  {
+    'matches a file of the template' => ['nova.md', true],
+    'does not match a file of another shape' => ['nova.txt', false],
+    'does not match a file past the template' => ['nova.mdx', false],
+    'does not match an empty name' => ['.md', false],
+    'reads a dot in the template as a literal dot' => ['novaxmd', false]
+  }.each do |title, (file, expected)|
+    it(title) { expect(template.match?(file)).to eq(expected) }
   end
 
   it 'gives the text of the name slot' do
-    expect(described_class.new('{name}.md').name('nova.md')).to eq('nova')
-  end
-
-  it 'takes the name at the end of a template' do
-    expect(described_class.new('L-{name}').name('L-nova')).to eq('nova')
+    expect(template.name('nova.md')).to eq('nova')
   end
 
   it 'gives nil for a file that does not match' do
-    expect(described_class.new('{name}.md').name('nova.txt')).to eq(nil)
+    expect(template.name('nova.txt')).to eq(nil)
   end
 
-  it 'reads a dot in the template as a literal dot' do
-    expect(described_class.new('{name}.md').match?('novaxmd')).to eq(false)
+  it 'takes the name at the end of a template' do
+    expect(template('L-{name}').name('L-nova')).to eq('nova')
+  end
+
+  it 'does not match text before the template' do
+    expect(template('L-{name}').match?('xL-nova')).to eq(false)
   end
 
   it 'matches a template without a slot to its own name' do
-    expect(described_class.new('CLAUDE.md').match?('CLAUDE.md')).to eq(true)
+    expect(template('CLAUDE.md').match?('CLAUDE.md')).to eq(true)
   end
 
   it 'leaves the folder of the template out of the match' do
-    expect(described_class.new('dir/{name}.md').match?('nova.md')).to eq(true)
+    expect(template('dir/{name}.md').match?('nova.md')).to eq(true)
   end
 end
