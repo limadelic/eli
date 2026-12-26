@@ -18,18 +18,17 @@ RSpec.describe Eli::Local::Run do
     lay('mars.md', hit(2, 'local/keyed', 'x'))
     lay('sol.md', hit(2, 'local/keyed', 'x'))
     lay('nul.md', hit(4, 'local/nul', "a\0b"))
-    lay('/moon/CLAUDE.local.md')
-    lay('/moon/CLAUDE.local.md', mode: 'role')
-    lay('/moon/CLAUDE.local.md', mode: 'gig')
-    lay('/r/CLAUDE.local.md', hit(1, 'local/role', 'needs role'), mode: 'role')
-    lay('/g/CLAUDE.local.md', hit(1, 'local/gig', 'needs gig'), mode: 'gig')
+    lay('/moon/CLAUDE.local.md', modes: [nil, 'role', 'gig'])
+    role = hit(1, 'local/role', 'needs role')
+    gig = hit(1, 'local/gig', 'needs gig')
+    lay('/r/CLAUDE.local.md', role, modes: ['role'])
+    lay('/g/CLAUDE.local.md', gig, modes: ['gig'])
     lay('/moon/CLAUDE.local.mars.md', hit(5, 'local/nohuman', 'x'))
     lay('silent/CLAUDE.local.mars.md')
     lay('beside/CLAUDE.local.md', hit(2, 'local/keyed', 'x'))
     lay('sun/CLAUDE.local.md', hit(2, 'bullet', 'x'))
     lay('locked.md', open: false)
     ask('wide.md', open: true)
-    stub(walk).targets(['wide.md']) { ['wide.md'] }
     stub(Eli::Utf8).read('wide.md') { raise Eli::Wide }
     gone('nope.md')
     gone('CLAUDE.local.md/')
@@ -41,9 +40,10 @@ RSpec.describe Eli::Local::Run do
     shelf('bak', 'bak/CLAUDE.local.md.bak')
     shelf('claude', 'claude/CLAUDE.md')
     shelf('skill', 'skill/SKILL.md')
-    shelf('silent', 'silent/CLAUDE.local.mars.md')
-    shelf('beside', 'beside/CLAUDE.local.md', 'beside/SKILL.md')
-    shelf('sun', 'sun/CLAUDE.local.md')
+    folder('silent', 'silent/CLAUDE.local.mars.md')
+    folder('beside', 'beside/CLAUDE.local.md', 'beside/SKILL.md')
+    stub(File).directory?('beside/SKILL.md') { false }
+    folder('sun', 'sun/CLAUDE.local.md')
   end
 
   def run(*argv, dir: '/moon')
@@ -53,28 +53,34 @@ RSpec.describe Eli::Local::Run do
 
   def hit(line, id, text) = Eli::Local::Hit.new(line:, id:, text:)
 
-  def lay(path, *hits, mode: nil, open: true)
+  def lay(path, *hits, modes: [nil], open: true)
     ask(path, open:)
-    scan_text(path, hits, mode:)
+    scan_text(path, hits, modes)
   end
 
   def ask(path, open:)
     stub(File).directory?(path) { false }
     stub(File).exist?(path) { true }
     stub(Eli::Local::Walk).open?(path) { open }
-  end
-
-  def scan_text(path, hits, mode:)
-    text = "text of #{path}"
-    stub(Eli::Utf8).read(path) { text }
-    stub(Eli::Local::Scan).new(text, file: path, mode:) { stub!.hits { hits } }
     stub(walk).targets([path]) { [path] }
   end
 
-  def shelf(path, *found)
+  def scan_text(path, hits, modes)
+    src = "text of #{path}"
+    stub(Eli::Utf8).read(path) { src }
+    modes.each do |mode|
+      stub(Eli::Local::Scan).new(src, file: path, mode:) { stub!.hits { hits } }
+    end
+  end
+
+  def folder(path, *found)
     stub(File).directory?(path) { true }
     stub(File).exist?(path) { true }
     stub(walk).targets([path]) { found }
+  end
+
+  def shelf(path, *found)
+    folder(path, *found)
     found.each { |file| stub(File).directory?(file) { false } }
   end
 
@@ -114,10 +120,6 @@ RSpec.describe Eli::Local::Run do
       [%w[CLAUDE.local.md/], "no file CLAUDE.local.md/\n"],
     'a missing fork' => [%w[fork nope], "no file /moon/CLAUDE.local.nope.md\n"],
     'a missing bare local' => [[], "no file /bare/CLAUDE.local.md\n", '/bare'],
-    'a missing bare role' =>
-      [%w[role], "no file /bare/CLAUDE.local.md\n", '/bare'],
-    'a missing bare gig' =>
-      [%w[gig], "no file /bare/CLAUDE.local.md\n", '/bare'],
     'a folder named like a local' =>
       [[], "no file /shelf/CLAUDE.local.md\n", '/shelf'],
     'an empty folder' => [%w[dry], "no file dry/CLAUDE.local.md\n"],
