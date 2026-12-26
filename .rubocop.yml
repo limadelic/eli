@@ -34,13 +34,6 @@ Eli/FilesPerFolder:
     - "lib"
     - "features/support/fixtures*"
 
-Naming/FileName:
-  Exclude:
-    - "spec/**/*"
-    - "bin/**/*"
-    - "features/support/eli_steps.rb"
-    - ".simplecov"
-
 Style/DisableCopsWithinSourceCodeDirective:
   Include:
     - spec/**/*.rb

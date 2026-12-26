@@ -167,6 +167,11 @@ Naming:
 
 Naming/FileName:
   Enabled: true
+  Exclude:
+    - "spec/**/*"
+    - "bin/**/*"
+    - "features/**/*_steps.rb"
+    - ".simplecov"
   ExpectMatchingDefinition: true
   CheckDefinitionPathHierarchy: true
   CheckDefinitionPathHierarchyRoots:
