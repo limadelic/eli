@@ -98,14 +98,18 @@ RSpec.describe Eli::Lint do
     expect(sample('solregions')).to include('~/moon.md:1 Mars is missing')
   end
 
-  it 'gives the mark fault of a region with its own bullets' do
+  it 'gives the mark fault of a region that takes the top level bullets' do
     expect(sample('solregions'))
       .to include('~/moon.md:7 Sol mark * is not -')
   end
 
-  it 'gives the bullets fault of a region over its own limit' do
+  it 'gives the bullets fault of a region over the top level limit' do
     expect(sample('solregions'))
       .to include('~/moon.md:7 Sol bullets 2 > 1')
+  end
+
+  it 'gives no bullets fault for a region within its own limit' do
+    expect(sample('solregions').grep(/Moon/)).to eq([])
   end
 
   it 'gives only the four faults of the regions sample' do
