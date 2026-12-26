@@ -9,7 +9,7 @@ RSpec.describe Eli::Template do
       'lines' => :number,
       'links' => 'exist',
       'branches' => :list,
-      'bullets' => { 'mark' => :text, 'max' => :number },
+      'bullets' => { 'mark' => :text, 'max' => :number, 'chars' => :number },
       'regions' => {
         'Mars' => { 'required' => :bool },
         'Moon' => { 'bullets' => { 'max' => :number } },
@@ -81,6 +81,18 @@ RSpec.describe Eli::Template do
 
       it 'overrides one number' do
         expect(section.checks['bullets']).to eq('mark' => '-', 'max' => 9)
+      end
+    end
+
+    context 'with one number and the chars limit of the file' do
+      let(:text) do
+        "file: ~/moon.md\nbullets:\n  mark: \"-\"\n  max: 7\n  chars: 255\n"
+      end
+      let(:user) { { 'bullets' => { 'max' => 9 } } }
+
+      it 'keeps the other limits' do
+        expect(section.checks['bullets'])
+          .to eq('mark' => '-', 'max' => 9, 'chars' => 255)
       end
     end
 
@@ -176,13 +188,25 @@ RSpec.describe Eli::Template do
   describe 'unknown keys' do
     {
       "bulets: 1\n" => 'moon.yml bulets: unknown key',
-      "bullets:\n  maxx: 7\n" => 'moon.yml bullets.maxx: unknown key'
+      "bullets:\n  maxx: 7\n" => 'moon.yml bullets.maxx: unknown key',
+      "regions:\n  Moon:\n    max: 20\n" =>
+        'moon.yml regions.Moon.max: unknown key',
+      "regions:\n  Moon:\n    bullets:\n      maxx: 20\n" =>
+        'moon.yml regions.Moon.bullets.maxx: unknown key'
     }.each do |yaml, message|
       context message do
         let(:text) { yaml }
 
         it('raises') { expect { template }.to raise_error(Eli::Error, message) }
       end
+    end
+
+    context 'with a done min key that is not known' do
+      let(:shape) { { 'done' => { 'min' => { 'files' => :number } } } }
+      let(:text) { "done:\n  min: { file: 50 }\n" }
+      let(:message) { 'moon.yml done.min.file: unknown key' }
+
+      it('raises') { expect { template }.to raise_error(Eli::Error, message) }
     end
   end
 
@@ -212,6 +236,14 @@ RSpec.describe Eli::Template do
       it 'accepts it' do
         expect { template }.not_to raise_error
       end
+    end
+
+    context 'with a done min files that is not a number' do
+      let(:shape) { { 'done' => { 'min' => { 'files' => :number } } } }
+      let(:text) { "done:\n  min: { files: x }\n" }
+      let(:message) { 'moon.yml done.min.files: wants a number' }
+
+      it('raises') { expect { template }.to raise_error(Eli::Error, message) }
     end
 
     context 'with no file' do
