@@ -17,12 +17,16 @@ module RuboCop
 
         def real?(rec, node)
           name_of(rec).start_with?(OURS) && name_of(rec) != subject &&
-            !value?(rec, node)
+            !value?(rec, node) && !listed?(rec)
         end
 
         def value?(rec, node)
           rec.children.last.to_s.match?(/\A[A-Z0-9_]+\z/) &&
             node.method_name != :new
+        end
+
+        def listed?(rec)
+          cop_config.fetch('Values', []).include?(name_of(rec))
         end
 
         def name_of(node)

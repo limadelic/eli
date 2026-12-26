@@ -97,6 +97,13 @@ Eli/RealObject:
   Severity: error
   Include:
     - spec/**/*.rb
+  Values:
+    - Eli::Fault
+    - Eli::Local::Hit
+    - Eli::Claude::Hit
+    - Eli::Md::Link
+    - Eli::Md::Region
+    - Eli::Md::Bullet
 
 Eli/FilesPerFolder:
   Enabled: true

@@ -98,4 +98,22 @@ RSpec.describe RuboCop::Cop::Eli::RealObject, :config do
   it 'accepts File' do
     expect(found('RSpec.describe Eli::CLI; File.read(x)')).to eq([])
   end
+
+  context 'with value classes in the config' do
+    let(:cop_config) { { 'Values' => ['Eli::Fault', 'Eli::Local::Hit'] } }
+
+    it 'accepts a call on a listed value class' do
+      expect(found('RSpec.describe Eli::CLI; Eli::Fault.new(x)')).to eq([])
+    end
+
+    it 'accepts a call on a listed value class behind two colons' do
+      expect(found('RSpec.describe Eli::CLI; ::Eli::Local::Hit.new(x)'))
+        .to eq([])
+    end
+
+    it 'finds a call on a class that is not listed' do
+      expect(found('RSpec.describe Eli::CLI; Eli::Local::Hits.new(x)'))
+        .to eq([msg('Eli::Local::Hits', 'Eli::CLI')])
+    end
+  end
 end
