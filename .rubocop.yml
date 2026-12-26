@@ -82,7 +82,6 @@ Eli/ExampleLength:
     - spec/eli/local/checks/keyline_spec.rb
     - spec/eli/local/checks/linelen_spec.rb
     - spec/eli/local/checks/nodate_spec.rb
-    - spec/eli/local/checks/plans_spec.rb
     - spec/eli/local/checks/swear_spec.rb
     - spec/eli/local/rows_spec.rb
     - spec/eli/local/rules_spec.rb
