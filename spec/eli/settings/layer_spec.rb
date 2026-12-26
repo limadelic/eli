@@ -51,6 +51,32 @@ RSpec.describe Eli::Settings::Layer do
     end
   end
 
+  it 'names a linked file in the cwd by its link' do
+    Dir.mktmpdir do |root|
+      FileUtils.mkdir_p(File.join(root, 'dots'))
+      File.write(File.join(root, 'dots', 'eli.yml'), "a: [\n")
+      cwd = File.join(root, 'proj')
+      FileUtils.mkdir_p(cwd)
+      path = File.join(cwd, '.eli.yml')
+      File.symlink(File.join(root, 'dots', 'eli.yml'), path)
+      expect(note_at(path, cwd, File.join(root, 'home')))
+        .to eq('.eli.yml does not parse')
+    end
+  end
+
+  it 'names a linked file under the home by its link with ~' do
+    Dir.mktmpdir do |root|
+      home = File.join(root, 'home')
+      FileUtils.mkdir_p(File.join(home, '.claude'))
+      FileUtils.mkdir_p(File.join(root, 'dots'))
+      File.write(File.join(root, 'dots', 'eli.yml'), "a: [\n")
+      path = File.join(home, '.claude', '.eli.yml')
+      File.symlink(File.join(root, 'dots', 'eli.yml'), path)
+      expect(note_at(path, root, home))
+        .to eq('~/.claude/.eli.yml does not parse')
+    end
+  end
+
   it 'reads a map' do
     layer = layer_of("bullet: '*'\n")
     expect([layer.ok?, layer.map]).to eq([true, { 'bullet' => '*' }])

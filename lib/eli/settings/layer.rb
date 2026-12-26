@@ -9,13 +9,18 @@ module Eli
       attr_reader :map, :note
 
       def self.label(path, cwd, home)
-        file = real(path)
+        file = place(path)
         return file.basename.to_s if file.dirname == real(cwd)
 
         top = real(home)
         return "~/#{file.relative_path_from(top)}" if file.ascend.include?(top)
 
         Pathname.new(path).expand_path.to_s
+      end
+
+      def self.place(path)
+        path = Pathname.new(path).expand_path
+        real(path.dirname) + path.basename
       end
 
       def self.real(path)
