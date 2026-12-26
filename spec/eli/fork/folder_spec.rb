@@ -27,8 +27,12 @@ RSpec.describe Eli::Fork::Folder do
     "#{folder} fork/local #{text}"
   end
 
-  def lines_of(folder)
-    described_class.new(folder).lines
+  def in_home
+    Dir.mktmpdir { |home| yield home }
+  end
+
+  def lines_of(folder, rows: [[:local, 'CLAUDE.local.{name}.md']], home: nil)
+    described_class.new('fork', folder, rows, home || Dir.home).lines
   end
 
   it 'a fork with its local is clean' do
@@ -133,6 +137,73 @@ RSpec.describe Eli::Fork::Folder do
       locals(folder, row('nova', "#{folder}/CLAUDE.local.nova.md"))
       expect(lines_of(folder)).to eq(
         [says(folder, 'has no file CLAUDE.local.nova.md')]
+      )
+    end
+  end
+
+  it 'a config fork local is checked' do
+    in_folder do |folder|
+      locals(folder, row('nova', "#{folder}/L-nova.md"))
+      rows = [[:local, 'L-{name}.md']]
+      expect(lines_of(folder, rows: rows)).to eq(
+        [says(folder, 'has no file L-nova.md')]
+      )
+    end
+  end
+
+  it 'a home fork local is checked in the home' do
+    in_folder do |folder|
+      in_home do |home|
+        write(home, 'L-nova.md')
+        locals(folder, row('nova', "#{home}/L-nova.md"))
+        rows = [[:local, '~/L-{name}.md']]
+        expect(lines_of(folder, rows: rows, home: home)).to eq([])
+      end
+    end
+  end
+
+  it 'a wrong row to a home fork local shows the full path' do
+    in_folder do |folder|
+      in_home do |home|
+        write(home, 'L-nova.md')
+        locals(folder, row('nova', '/moon/nova.md'))
+        rows = [[:local, '~/L-{name}.md']]
+        expect(lines_of(folder, rows: rows, home: home)).to eq(
+          [says(folder, "nova is /moon/nova.md, not #{home}/L-nova.md")]
+        )
+      end
+    end
+  end
+
+  it 'a home row is shown as written' do
+    in_folder do |folder|
+      in_home do |home|
+        write(home, 'L-nova.md')
+        locals(folder, row('nova', '~/L-nova.md'))
+        rows = [[:local, '~/L-{name}.md']]
+        expect(lines_of(folder, rows: rows, home: home)).to eq(
+          [says(folder, "nova is ~/L-nova.md, not #{home}/L-nova.md")]
+        )
+      end
+    end
+  end
+
+  it 'a file of another kind of a config fork is not a row orphan' do
+    in_folder do |folder|
+      write(folder, 'CLAUDE.md')
+      rows = [[:local, '{name}.md'], [:claude, 'CLAUDE.md']]
+      expect(lines_of(folder, rows: rows)).to eq([])
+    end
+  end
+
+  it 'a config fork local with no row is reported' do
+    in_folder do |folder|
+      locals(folder, row('nova', "#{folder}/L-nova.md"))
+      write(folder, 'L-nova.md')
+      write(folder, 'L-sol.md')
+      rows = [[:local, 'L-{name}.md']]
+      expect(lines_of(folder, rows: rows)).to eq(
+        [says(folder, 'L-sol.md has no row')]
       )
     end
   end

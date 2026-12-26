@@ -1,6 +1,7 @@
 module Eli
   module Fork
     class Index
+      FILE = 'CLAUDE.local.md'.freeze
       ROW = /\A- ([^:\s]+): (.+)\z/
       LOCALS = Local::Checks::Check::LOCALS
 
@@ -10,6 +11,10 @@ module Eli
 
       def pairs
         rows.uniq(&:first)
+      end
+
+      def path(name)
+        pairs.to_h[name]
       end
 
       def names

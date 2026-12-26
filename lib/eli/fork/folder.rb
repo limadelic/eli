@@ -1,49 +1,52 @@
 module Eli
   module Fork
-    class Folder
-      FILE = /\ACLAUDE\.local\.(.+)\.md\z/
+    class Folder < Pattern::Folder
+      def initialize(word, folder, rows, home = Dir.home)
+        super
+        @index = Index.new(File.join(folder, Index::FILE))
+      end
 
-      def initialize(folder)
-        @folder = folder
-        @index = Index.new(File.join(folder, 'CLAUDE.local.md'))
+      def names
+        @index.names
       end
 
       def lines
-        unrowed + @index.pairs.flat_map { |name, path| rowed(name, path) }
+        template ? unrowed + super : super
+      end
+
+      def files
+        []
       end
 
       private
 
-      def rowed(name, path)
-        wrong(name, path) + gone(name)
+      def name_lines(name)
+        template ? wrong(name) + super : super
       end
 
       def unrowed
-        files.reject { |file| @index.names.include?(FILE.match(file)[1]) }
-          .map { |file| "#{@folder} fork/local #{file} has no row" }
+        Orphans.new(@folder, template, skip).lines(names)
       end
 
-      def files
-        Dir.children(@folder).sort.select do |file|
-          FILE.match?(file) && File.file?(File.join(@folder, file))
-        end
-      end
-
-      def wrong(name, path)
-        want = right(name)
+      def wrong(name)
+        path = @index.path(name)
+        want = expected(name)
         return [] if fits?(path, want)
 
         ["#{@folder} fork/local #{name} is #{path}, not #{want}"]
       end
 
-      def gone(name)
-        return [] if File.exist?(right(name))
-
-        ["#{@folder} fork/local has no file CLAUDE.local.#{name}.md"]
+      def expected(name)
+        File.expand_path(disk(template.gsub('{name}', name)))
       end
 
-      def right(name)
-        File.expand_path(File.join(@folder, "CLAUDE.local.#{name}.md"))
+      def skip
+        @rows.reject { |kind, _| kind == :local }
+          .map { |_, rel| Pattern::Template.new(rel).regex }
+      end
+
+      def template
+        @rows.to_h[:local]
       end
 
       def fits?(path, want)

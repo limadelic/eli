@@ -28,6 +28,21 @@ RSpec.describe Eli::Pattern::Table do
     expect(described_class.known?('solo')).to be(true)
   end
 
+  it 'knows fork as a pattern word' do
+    expect(described_class.known?('fork')).to be(true)
+  end
+
+  it 'lists the local of fork' do
+    expect(described_class.of('fork')).to eq(
+      [[:local, 'CLAUDE.local.{name}.md']]
+    )
+  end
+
+  it 'gives the local of a config fork over the built-in one' do
+    names = { 'fork' => { 'local' => 'L-{name}.md' } }
+    expect(described_class.of('fork', names)).to eq([[:local, 'L-{name}.md']])
+  end
+
   it 'does not know a word that is not a pattern' do
     expect(described_class.known?('moon')).to be(false)
   end

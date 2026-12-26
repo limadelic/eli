@@ -10,6 +10,9 @@ module Eli
         'idol' => [
           [:claude, 'CLAUDE.md'],
           [:agent, '.claude/agents/{name}.md']
+        ],
+        'fork' => [
+          [:local, 'CLAUDE.local.{name}.md']
         ]
       }.freeze
 

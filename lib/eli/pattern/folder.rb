@@ -1,4 +1,5 @@
 require 'pathname'
+require_relative 'template'
 
 module Eli
   module Pattern
@@ -6,21 +7,20 @@ module Eli
       def initialize(word, folder, rows, home = Dir.home)
         @word = word
         @folder = folder
-        @name = name_of(folder)
         @rows = rows
         @home = home
       end
 
+      def names
+        [File.basename(File.expand_path(@folder))]
+      end
+
       def lines
-        reachable.reject { |_, rel| exist?(rel) }.map do |kind, rel|
-          "#{@folder} #{@word}/#{kind} has no file #{rel}"
-        end
+        names.flat_map { |name| name_lines(name) }
       end
 
       def files
-        reachable.select { |_, rel| exist?(rel) }.map do |kind, rel|
-          [kind, disk(rel), shown(rel)]
-        end
+        names.flat_map { |name| name_files(name) }
       end
 
       def locked
@@ -29,21 +29,34 @@ module Eli
 
       private
 
-      def name_of(folder)
-        File.basename(File.expand_path(folder))
+      def name_lines(name)
+        reachable(name).reject { |_, rel| exist?(rel) }.map do |kind, rel|
+          "#{@folder} #{@word}/#{kind} has no file #{rel}"
+        end
       end
 
-      def reachable
-        paths.reject { |_, rel| stuck(disk(rel)).any? }
+      def name_files(name)
+        reachable(name).select { |_, rel| exist?(rel) }.map do |kind, rel|
+          [kind, disk(rel), shown(rel)]
+        end
       end
 
       def stuck_dirs
-        paths.flat_map { |_, rel| stuck(disk(rel)) }.uniq
+        all_paths.flat_map { |_, rel| stuck(disk(rel)) }.uniq
       end
 
       def unreadable
-        reachable.select { |_, rel| exist?(rel) && !readable?(rel) }
+        names.flat_map { |name| reachable(name) }
+          .select { |_, rel| exist?(rel) && !readable?(rel) }
           .map { |_, rel| shown(rel) }
+      end
+
+      def all_paths
+        names.flat_map { |name| paths(name) }
+      end
+
+      def reachable(name)
+        paths(name).reject { |_, rel| stuck(disk(rel)).any? }
       end
 
       def stuck(path)
@@ -72,8 +85,8 @@ module Eli
         home?(rel) ? rel : File.join(@folder, rel)
       end
 
-      def paths
-        @rows.map { |kind, rel| [kind, rel.gsub('{name}') { @name }] }
+      def paths(name)
+        @rows.map { |kind, rel| [kind, rel.gsub('{name}') { name }] }
       end
     end
   end

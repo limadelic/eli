@@ -5,7 +5,8 @@ module Eli
         @run = Claude::Run.new([], dir, home)
         @usage = Usage.new(word, folders)
         rows = Table.of(word, @run.patterns)
-        @folders = folders.map { |folder| Folder.new(word, folder, rows, home) }
+        klass = word == 'fork' ? Fork::Folder : Folder
+        @folders = folders.map { |folder| klass.new(word, folder, rows, home) }
       end
 
       def code
