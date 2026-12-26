@@ -3,12 +3,22 @@ module Eli
     class Word
       def initialize(word, folders)
         @word = word
-        @folders = folders
         @rows = Table.of(word)
+        @folders = folders.map { |folder| Folder.new(word, folder, @rows) }
       end
 
       def lines
-        @folders.flat_map { |folder| Folder.new(@word, folder, @rows).lines }
+        missing + hits
+      end
+
+      private
+
+      def missing
+        @folders.flat_map(&:lines)
+      end
+
+      def hits
+        Claude::Run.new([]).hits(@folders.flat_map(&:files)).map(&:to_s)
       end
     end
   end

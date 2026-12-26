@@ -1,4 +1,3 @@
-@todo
 Feature: Solo
 
   Rule: a present file of a solo is linted by its kind

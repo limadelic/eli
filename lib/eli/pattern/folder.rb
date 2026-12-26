@@ -14,6 +14,10 @@ module Eli
         end
       end
 
+      def files
+        found.map { |kind, path| [kind, File.join(@folder, path)] }
+      end
+
       private
 
       def name_of(folder)
@@ -22,7 +26,15 @@ module Eli
       end
 
       def missing
-        paths.reject { |_, path| File.exist?(File.join(@folder, path)) }
+        paths.reject { |_, path| exist?(path) }
+      end
+
+      def found
+        paths.select { |_, path| exist?(path) }
+      end
+
+      def exist?(path)
+        File.exist?(File.join(@folder, path))
       end
 
       def paths

@@ -16,16 +16,19 @@ module Eli
         @stack.halted? ? 2 : report_lines(lint)
       end
 
+      def hits(pairs)
+        readable = pairs.select { |_, file| File.readable?(file) }
+        readable.flat_map { |kind, file| hits_of(kind, file) }.sort_by(&:key)
+      end
+
       private
 
       def lint
-        readable = @files.select { |file| File.readable?(file) }
-        hits = readable.flat_map { |file| hits_of(file) }
-        hits.sort_by(&:key).map(&:to_s)
+        hits(@files.map { |file| [Kind.of(file), file] }).map(&:to_s)
       end
 
-      def hits_of(file)
-        case Kind.of(file)
+      def hits_of(kind, file)
+        case kind
         when :skill, :agent then @skills.hits(file)
         when :claude then Lint.new(file, @template).hits
         when :local then Local::Lint.new(file).hits
