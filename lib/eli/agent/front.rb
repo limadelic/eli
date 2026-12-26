@@ -2,6 +2,7 @@ module Eli
   module Agent
     class Front
       HEAD = /\A---\n([\s\S]*?)\n---(?=\n|\z)/
+      OPEN = /\A---\n\s*["']?[\w.-]+["']?[ \t]*:/
       FIELDS = %w[name description].freeze
 
       def initialize(text, kind = 'agent', file = nil)
@@ -12,6 +13,8 @@ module Eli
 
       def faults
         return [Fault.new(1, nil, 'frontmatter does not parse')] if doc.broken?
+        return tagged if doc.tagged?
+        return [Fault.new(1, nil, 'frontmatter has no closing "---"')] if open?
 
         sorted(fields + names)
       end
@@ -21,6 +24,17 @@ module Eli
       end
 
       private
+
+      def open?
+        @text.match?(OPEN) && !@text.match?(HEAD)
+      end
+
+      def tagged
+        doc.tags.map do |line, tag|
+          text = "frontmatter has a tag #{tag}, eli takes no tags"
+          Fault.new(line, nil, text)
+        end
+      end
 
       def limits
         @limits ||= Template.new(@kind, Shape)

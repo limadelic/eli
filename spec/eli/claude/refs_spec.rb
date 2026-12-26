@@ -109,4 +109,11 @@ RSpec.describe Eli::Agent::Refs do
       expect(check(text('skills: [pluto'), agent(root), root)).to eq([])
     end
   end
+
+  it 'is clean when the frontmatter has a tag' do
+    Dir.mktmpdir do |root|
+      expect(check(text('skills: !!seq', '  - pluto'), agent(root), root))
+        .to eq([])
+    end
+  end
 end

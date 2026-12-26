@@ -21,14 +21,14 @@ module Eli
     end
 
     def self.tags(text)
-      tagged(Psych.parse(text)).map { |tag| written(tag) }
+      tagged(Psych.parse(text)).map { |node| written(node.tag) }
     end
 
     def self.tagged(node)
       return [] unless node.is_a?(Psych::Nodes::Node)
 
-      own = node.respond_to?(:tag) ? [node.tag] : []
-      own.compact + Array(node.children).flat_map { |child| tagged(child) }
+      own = node.respond_to?(:tag) && node.tag ? [node] : []
+      own + Array(node.children).flat_map { |child| tagged(child) }
     end
 
     def self.written(tag)

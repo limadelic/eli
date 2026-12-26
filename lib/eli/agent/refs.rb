@@ -13,7 +13,8 @@ module Eli
       end
 
       def faults
-        return [] unless @file.match?(AGENT) && !@doc.broken?
+        return [] unless @file.match?(AGENT)
+        return [] if @doc.broken? || @doc.tagged?
 
         missing.map do |name, line|
           Fault.new(line, nil, "skills #{name} does not exist")
