@@ -26,6 +26,21 @@ RSpec.describe Eli::Local::Checks::Nodate do
       .to eq([[3, 'local/nodate', 'key has a date, use "- <key>: <words>"']])
   end
 
+  it 'flags a key with a date and a time once, use the key form' do
+    expect(hits("## Rules\n\n- 2025-12-21 10:30: words\n"))
+      .to eq([[3, 'local/nodate', 'key has a date, use "- <key>: <words>"']])
+  end
+
+  it 'flags a time in the key and a date in the words, one line each' do
+    expect(hits("## Rules\n\n- 2025-12-21 10:30: cut it on 12 dec\n"))
+      .to eq(
+        [
+          [3, 'local/nodate', 'key has a date, use "- <key>: <words>"'],
+          [3, 'local/nodate', 'has a date, cut it']
+        ]
+      )
+  end
+
   it 'flags a date in the key and a date in the words, one line each' do
     expect(hits("## Rules\n\n- Dec 21 2025: cut it on 12 dec\n"))
       .to eq(

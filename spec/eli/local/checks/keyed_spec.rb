@@ -27,6 +27,15 @@ RSpec.describe Eli::Local::Checks::Row::Keyed do
       .to eq([[5, 'local/keyed', 'must be "- <key>: <words>"']])
   end
 
+  it 'leaves a key with a date and a time' do
+    expect(hits("## Rules\n- 2025-12-21 10:30: words\n")).to eq([])
+  end
+
+  it 'reports a key with a colon and no date at its line' do
+    expect(hits("## Rules\n- a:b: words\n"))
+      .to eq([[2, 'local/keyed', 'must be "- <key>: <words>"']])
+  end
+
   it 'reports a bare dash and space row' do
     expect(hits("## Rules\n- kld: say it clean\n- \n"))
       .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])

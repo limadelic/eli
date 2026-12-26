@@ -25,6 +25,11 @@ RSpec.describe Eli::Local::Checks::Nohuman do
       .to eq([[3, 'local/nohuman', 'names the human, cut the name']])
   end
 
+  it 'flags the name in the words of a ruling with a time in its key' do
+    expect(hits("## Rules\n\n- 2025-12-21 10:30: the human said keep\n"))
+      .to eq([[3, 'local/nohuman', 'names the human, cut the name']])
+  end
+
   it 'flags the name in a key with no date at its line' do
     expect(hits("## Rules\n\n- the human now: keep it\n"))
       .to eq([[3, 'local/nohuman', 'names the human, cut the name']])

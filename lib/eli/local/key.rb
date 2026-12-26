@@ -3,9 +3,15 @@ module Eli
     module Key
       S = Reader::Text::SPACES
       PATTERN = /\A- ([^#{S}:"][^#{S}:]*(?: [^#{S}:]+)*): [^#{S}]/
+      TIMED = /\A- ([^#{S}:]+(?:(?: |:(?=[^#{S}]))[^#{S}:]+)*): [^#{S}]/
 
       def self.of(text)
-        PATTERN.match(text)&.[](1)
+        PATTERN.match(text)&.[](1) || timed(text)
+      end
+
+      def self.timed(text)
+        key = TIMED.match(text)&.[](1)
+        key if key && Checks::Nodate::DATED.match?(key.downcase(:ascii))
       end
 
       def self.dated?(text)
@@ -14,7 +20,7 @@ module Eli
       end
 
       def self.body(text)
-        dated?(text) ? text.split(':', 2).last : text
+        dated?(text) ? text.split(': ', 2).last : text
       end
     end
   end
