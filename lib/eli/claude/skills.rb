@@ -2,9 +2,11 @@ module Eli
   module Claude
     class Skills
       NAME = %r{(\A|/)SKILL\.md\z}
+      LIMITS = %w[sections steps step bullet].freeze
 
-      def initialize(dirs)
+      def initialize(dirs, home = Dir.home)
         @dirs = dirs
+        @stack = Settings::Stack.new(Dir.pwd, home)
       end
 
       def code
@@ -32,7 +34,18 @@ module Eli
       end
 
       def body(text)
-        Agent::Body.new(text).faults(Template.new('skill', Agent::Shape))
+        Agent::Body.new(text).faults(limits)
+      end
+
+      def limits
+        Template.new('skill', Agent::Shape, config)
+      rescue Error
+        Template.new('skill', Agent::Shape)
+      end
+
+      def config
+        map = @stack.merged.slice(*LIMITS)
+        map.except(*Settings::Keys.invalid(map).keys)
       end
 
       def links(text, file)

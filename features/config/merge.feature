@@ -1,4 +1,3 @@
-@todo
 Feature: Merge
 
   Rule: the config of the folder wins over the config above it

@@ -43,6 +43,23 @@ RSpec.describe Eli::Settings::Stack do
     end
   end
 
+  it 'merges the layers with the nearest value winning' do
+    with_tree do |root, home, cwd|
+      File.write(File.join(root, '.eli.yml'), "steps: 5\nsections: 3\n")
+      File.write(File.join(root, 'cwd', '.eli.yml'), "steps: 1\n")
+      expect(described_class.new(cwd, home).merged)
+        .to eq('steps' => 1, 'sections' => 3)
+    end
+  end
+
+  it 'leaves out a layer that does not parse when it merges' do
+    with_tree do |root, home, cwd|
+      File.write(File.join(root, '.eli.yml'), "steps: 5\n")
+      File.write(File.join(root, 'cwd', '.eli.yml'), "a: [unclosed\n")
+      expect(described_class.new(cwd, home).merged).to eq('steps' => 5)
+    end
+  end
+
   it 'skips a folder named .eli.yml' do
     with_tree do |_root, home, cwd|
       FileUtils.mkdir_p(File.join(cwd, '.eli.yml'))

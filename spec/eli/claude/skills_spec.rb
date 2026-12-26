@@ -9,8 +9,8 @@ RSpec.describe Eli::Claude::Skills do
     File.write(path, "---\n#{lines.join("\n")}\n---\n")
   end
 
-  def check(dir, args)
-    Dir.chdir(dir) { described_class.new(args).code }
+  def check(dir, args, home = dir)
+    Dir.chdir(dir) { described_class.new(args, home).code }
   end
 
   it 'prints each fault sorted by path and checks past a broken file' do
@@ -63,6 +63,58 @@ RSpec.describe Eli::Claude::Skills do
 
   it 'reports a skill with more sections than the limit' do
     Dir.mktmpdir do |dir|
+      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
+      File.write(
+        File.join(dir, 'mars', 'SKILL.md'),
+        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
+      )
+      expect { expect(check(dir, %w[mars])).to eq(1) }
+        .to output("mars/SKILL.md:12 sections 8 > 7\n").to_stdout
+    end
+  end
+
+  it 'takes the section limit from the config over the template' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, '.eli.yml'), "sections: 2\n")
+      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
+      File.write(
+        File.join(dir, 'mars', 'SKILL.md'),
+        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 3
+      )
+      expect { expect(check(dir, %w[mars])).to eq(1) }
+        .to output("mars/SKILL.md:7 sections 3 > 2\n").to_stdout
+    end
+  end
+
+  it 'keeps the template limit for a key the config does not set' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, '.eli.yml'), "steps: 1\n")
+      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
+      File.write(
+        File.join(dir, 'mars', 'SKILL.md'),
+        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
+      )
+      expect { expect(check(dir, %w[mars])).to eq(1) }
+        .to output("mars/SKILL.md:12 sections 8 > 7\n").to_stdout
+    end
+  end
+
+  it 'keeps the template limit for a config that is not a whole number' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, '.eli.yml'), "steps: 2.5\n")
+      skill(dir, 'mars', 'name: mars', 'description: Fixture.')
+      File.write(
+        File.join(dir, 'mars', 'SKILL.md'),
+        "---\nname: mars\ndescription: Fixture.\n---\n" + "## a\n" * 8
+      )
+      expect { expect(check(dir, %w[mars])).to eq(1) }
+        .to output("mars/SKILL.md:12 sections 8 > 7\n").to_stdout
+    end
+  end
+
+  it 'does not crash on a config that does not parse' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, '.eli.yml'), "a: [unclosed\n")
       skill(dir, 'mars', 'name: mars', 'description: Fixture.')
       File.write(
         File.join(dir, 'mars', 'SKILL.md'),

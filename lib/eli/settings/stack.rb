@@ -15,6 +15,10 @@ module Eli
         broken + invalid + unknown
       end
 
+      def merged
+        ok.reverse.reduce({}) { |map, layer| map.merge(layer.map) }
+      end
+
       def halted?
         broken.any? || invalid.any?
       end

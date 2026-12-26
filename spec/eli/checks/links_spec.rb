@@ -47,6 +47,11 @@ RSpec.describe Eli::Checks::Links do
       .to eq([[1, nil, 'link notes.md/ is not there']])
   end
 
+  it 'gives a fault for a link to a folder that is not there' do
+    expect(faults("[a](sol/)\n"))
+      .to eq([[1, nil, 'link sol/ is not there']])
+  end
+
   it 'cuts an anchor before the look on disk' do
     touch('moon.md')
     expect(faults("[a](moon.md#part)\n")).to eq([])

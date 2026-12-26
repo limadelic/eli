@@ -11,6 +11,14 @@ RSpec.describe Eli::Agent::Mark do
     expect(faults("## a\n1. one\n", '+')).to eq([[6, 'bullet 1. > +']])
   end
 
+  it 'reports a step with a star marker' do
+    expect(faults("## a\n* one\n", '+')).to eq([[6, 'bullet * > +']])
+  end
+
+  it 'reports a step with a plus marker' do
+    expect(faults("## a\n+ one\n", '*')).to eq([[6, 'bullet + > *']])
+  end
+
   it 'does not report the bullet that has the wanted mark' do
     expect(faults("## a\n* one\n- two\n", '*')).to eq([[7, 'bullet - > *']])
   end

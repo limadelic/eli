@@ -1,4 +1,3 @@
-@todo
 Feature: Steps
 
   Rule: the config sets the most steps in a section
