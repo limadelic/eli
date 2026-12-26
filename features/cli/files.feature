@@ -22,7 +22,6 @@ Feature: Files
       * > eli notes.md CLAUDE.md
         """
         """
-      * > mkdir mars
       * > eli notes.md mars
         """
         """
@@ -41,8 +40,8 @@ Feature: Files
 
   Rule: a folder with no md file is checked
 
+    @local:moon
     Scenario: solo names the files that an empty folder lacks
-      * > mkdir moon
       * > eli solo moon
         """
         moon solo/claude has no file CLAUDE.md
@@ -52,14 +51,13 @@ Feature: Files
 
     @local:moon
     Scenario: a folder with no md file is silent
-      * > mkdir solo
-      * > cp CLAUDE.md solo/
-      * > eli ./solo
-        """
-        """
-      * > mkdir agents
-      * > cp notes.md agents/notes.txt
       * > eli agents
+        """
+        """
+
+    @local:moon
+    Scenario: a clean folder is silent
+      * > eli ./solo
         """
         """
 
