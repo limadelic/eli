@@ -1,43 +1,84 @@
 RSpec.describe Eli::Pr::Wip do
-  def wip(names, files, added)
-    diff = instance_double(Eli::Pr::Diff, files: files, added: added)
+  subject(:lines) { described_class.new(names, diff, rules).lines }
 
-    described_class.new(names, diff).lines
+  let(:names) { %w[main wip] }
+  let(:files) { 1 }
+  let(:added) { 0 }
+  let(:diff) { Object.new }
+  let(:rules) { Object.new }
+
+  before do
+    stub(rules).max { { 'files' => 100, 'lines' => 5000 } }
+    stub(diff).files { files }
+    stub(diff).added { added }
   end
 
-  it 'is clean at 100 files' do
-    expect(wip(%w[main wip], 100, 0)).to eq([])
+  it 'gives no lines within both caps' do
+    expect(lines).to eq([])
   end
 
-  it 'reports 101 files with no done' do
-    expect(wip(%w[main wip], 101, 0))
-      .to eq(['pr/size wip has 101 files and no done'])
+  context 'with files at the cap' do
+    let(:files) { 100 }
+
+    it 'gives no lines' do
+      expect(lines).to eq([])
+    end
   end
 
-  it 'is clean at 5000 lines' do
-    expect(wip(%w[main wip], 1, 5000)).to eq([])
+  context 'with lines at the cap' do
+    let(:added) { 5000 }
+
+    it 'gives no lines' do
+      expect(lines).to eq([])
+    end
   end
 
-  it 'reports 5001 lines with no done' do
-    expect(wip(%w[main wip], 1, 5001))
-      .to eq(['pr/size wip has 5001 lines and no done'])
+  context 'with 101 files' do
+    let(:files) { 101 }
+
+    it 'reports the files with no done' do
+      expect(lines).to eq(['pr/size wip has 101 files and no done'])
+    end
   end
 
-  it 'reports both caps in order' do
-    expect(wip(%w[main wip], 101, 5050))
-      .to eq(
-        [
-          'pr/size wip has 101 files and no done',
-          'pr/size wip has 5050 lines and no done'
-        ]
-      )
+  context 'with 5001 lines' do
+    let(:added) { 5001 }
+
+    it 'reports the lines with no done' do
+      expect(lines).to eq(['pr/size wip has 5001 lines and no done'])
+    end
   end
 
-  it 'is clean with a done' do
-    expect(wip(%w[main wip done], 101, 0)).to eq([])
+  context 'with both caps passed' do
+    let(:files) { 101 }
+    let(:added) { 5050 }
+    let(:cuts) do
+      [
+        'pr/size wip has 101 files and no done',
+        'pr/size wip has 5050 lines and no done'
+      ]
+    end
+
+    it 'reports the files, then the lines' do
+      expect(lines).to eq(cuts)
+    end
   end
 
-  it 'is clean with no wip' do
-    expect(wip(%w[main], 101, 0)).to eq([])
+  context 'with a done' do
+    let(:names) { %w[main wip done] }
+    let(:files) { 101 }
+
+    it 'gives no lines' do
+      expect(lines).to eq([])
+    end
+  end
+
+  context 'with no wip' do
+    let(:names) { %w[main] }
+    let(:files) { 101 }
+
+    it 'gives no lines' do
+      expect(lines).to eq([])
+    end
   end
 end
