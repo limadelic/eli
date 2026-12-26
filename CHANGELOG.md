@@ -13,6 +13,7 @@
 - A `.eli.yml` link to nothing or to itself is a clean error, exit 2.
 - A file that starts with a UTF-16 mark is not UTF-8: one line, exit 2, the other files are still checked.
 - A folder named `.eli.yml` is no config.
+- A fork's plan can be in `plans/<fork>/` beside the local or in `~/.claude/plans/`.
 - `eli global` and `eli pr` read UTF-8 in any locale. 0.0.1 counted accents as bytes and crashed on an accented branch.
 - `eli help` prints the usage line in ruby, exit 0.
 - `eli FILE` and `eli FOLDER` check skill files: frontmatter, sections, steps, bullets and links.

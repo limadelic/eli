@@ -184,6 +184,63 @@ RSpec.describe Eli::Local::Checks::Plans do
     end
   end
 
+  it 'reads a home plan in the home plans folder' do
+    Dir.mktmpdir do |home|
+      Dir.mkdir("#{home}/.claude")
+      Dir.mkdir("#{home}/.claude/plans")
+      File.write("#{home}/.claude/plans/cut.md", '')
+      Dir.mkdir("#{home}/mars")
+
+      with_home(home) do
+        text = "## Riley\n## Plans\n- cut: ~/.claude/plans/cut.md\n"
+        expect(hits(text, "#{home}/mars/CLAUDE.local.moon.md")).to eq([])
+      end
+    end
+  end
+
+  it 'flags a home plan with no file' do
+    Dir.mktmpdir do |home|
+      Dir.mkdir("#{home}/.claude")
+      Dir.mkdir("#{home}/.claude/plans")
+      Dir.mkdir("#{home}/mars")
+
+      with_home(home) do
+        text = "## Riley\n## Plans\n- cut: ~/.claude/plans/gone.md\n"
+        expect(hits(text, "#{home}/mars/CLAUDE.local.moon.md"))
+          .to eq(['cut has no file ~/.claude/plans/gone.md'])
+      end
+    end
+  end
+
+  it 'flags a plan in another folder of the home' do
+    Dir.mktmpdir do |home|
+      Dir.mkdir("#{home}/other")
+      File.write("#{home}/other/cut.md", '')
+      Dir.mkdir("#{home}/mars")
+
+      with_home(home) do
+        text = "## Riley\n## Plans\n- cut: ~/other/cut.md\n"
+        expect(hits(text, "#{home}/mars/CLAUDE.local.moon.md"))
+          .to eq(['cut is not in plans/moon/'])
+      end
+    end
+  end
+
+  it 'flags a home plan path that climbs out of the home plans folder' do
+    Dir.mktmpdir do |home|
+      Dir.mkdir("#{home}/.claude")
+      Dir.mkdir("#{home}/.claude/plans")
+      File.write("#{home}/x.md", '')
+      Dir.mkdir("#{home}/mars")
+
+      with_home(home) do
+        text = "## Riley\n## Plans\n- cut: ~/.claude/plans/../x.md\n"
+        expect(hits(text, "#{home}/mars/CLAUDE.local.moon.md"))
+          .to eq(['cut is not in plans/moon/'])
+      end
+    end
+  end
+
   it 'flags a plan that is only in the folder where the person stands' do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do

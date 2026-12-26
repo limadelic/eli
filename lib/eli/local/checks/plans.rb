@@ -68,7 +68,8 @@ module Eli
         end
 
         def inside?(full)
-          full.start_with?(Disk.join(folder, "plans/#{fork}/"))
+          [Disk.join(folder, "plans/#{fork}/"), home('~/.claude/plans/')]
+            .any? { |dir| full.start_with?(dir) }
         end
 
         def locate(path)
