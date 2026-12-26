@@ -6,6 +6,7 @@ module RuboCop
         EXAMPLES = %i[it specify example].freeze
         ENV_MUTATORS = %i[store update delete replace].freeze
         INDEXES = %i[[] []=].freeze
+        STUBS = %i[stub stub!].freeze
 
         def on_lvasgn(node)
           check_set(node, node.children.first)
@@ -47,11 +48,15 @@ module RuboCop
 
         def set_send?(node)
           node.method_name == :instance_variable_set ||
-            node.assignment_method? || env_mutator?(node)
+            node.assignment_method? || env_mutator?(node) || stub?(node)
         end
 
         def env_mutator?(node)
           env?(node) && ENV_MUTATORS.include?(node.method_name)
+        end
+
+        def stub?(node)
+          node.receiver.nil? && STUBS.include?(node.method_name)
         end
 
         def env?(node)
@@ -61,6 +66,7 @@ module RuboCop
 
         def name_of(node)
           return node.source if node.method_name == :instance_variable_set
+          return node.source if stub?(node)
           return index_name(node) if INDEXES.include?(node.method_name)
 
           "#{node.receiver.source}.#{node.method_name.to_s.chomp('=')}"

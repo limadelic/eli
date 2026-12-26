@@ -189,4 +189,33 @@ RSpec.describe RuboCop::Cop::Eli::SpecSetup do
   it 'accepts ENV.fetch' do
     expect(found("ENV.fetch('X')")).to eq([])
   end
+
+  it 'finds a stub inside it' do
+    expect(found("it('x') { stub(Mars).read { 1 } }"))
+      .to eq([msg('stub(Mars)')])
+  end
+
+  it 'finds a stub! inside it' do
+    expect(found("it('x') { stub!(Mars) }")).to eq([msg('stub!(Mars)')])
+  end
+
+  it 'accepts a stub in before' do
+    expect(found("before { stub(Mars).read { 1 } }")).to eq([])
+  end
+
+  it 'accepts a stub in let' do
+    expect(found("let(:x) { stub(Mars).read { 1 } }")).to eq([])
+  end
+
+  it 'accepts a stub in subject' do
+    expect(found("subject { stub(Mars).read { 1 } }")).to eq([])
+  end
+
+  it 'accepts a mock in an example' do
+    expect(found("it('x') { mock(Mars).read { 1 } }")).to eq([])
+  end
+
+  it 'accepts dont_allow in an example' do
+    expect(found("it('x') { dont_allow(Mars).read }")).to eq([])
+  end
 end
