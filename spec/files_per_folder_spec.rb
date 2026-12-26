@@ -85,10 +85,10 @@ RSpec.describe RuboCop::Cop::Eli::FilesPerFolder do
 
   context 'with 16 files in lib/a and 17 in lib/b' do
     let(:lib) { files('a', 16) + files('b', 17) }
+    let(:want) { [most('lib/a', 16), most('lib/b', 17)].join("\n") }
 
     it 'names each bad folder on its own line' do
-      expect(offenses)
-        .to eq([[most('lib/a', 16), most('lib/b', 17)].join("\n")])
+      expect(offenses).to eq([want])
     end
   end
 
@@ -112,8 +112,7 @@ RSpec.describe RuboCop::Cop::Eli::FilesPerFolder do
     let(:features) { files('support/fixtures/a', 16) }
 
     it 'flags it, no skip' do
-      expect(offenses)
-        .to eq([most('features/support/fixtures/a', 16)])
+      expect(offenses).to eq([most('features/support/fixtures/a', 16)])
     end
   end
 

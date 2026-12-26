@@ -125,10 +125,10 @@ RSpec.describe RuboCop::Cop::Eli::FewFiles do
 
   context 'with 2 files in lib/a and 2 in lib/b' do
     let(:lib) { files('a', 2) + files('b', 2) }
+    let(:want) { [least('lib/a', 2), least('lib/b', 2)].join("\n") }
 
     it 'names each bad folder on its own line' do
-      expect(offenses)
-        .to eq([[least('lib/a', 2), least('lib/b', 2)].join("\n")])
+      expect(offenses).to eq([want])
     end
   end
 
