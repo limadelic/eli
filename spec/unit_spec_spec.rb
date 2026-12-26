@@ -66,6 +66,10 @@ RSpec.describe RuboCop::Cop::Eli::UnitSpec do
     expect(found('stub(mars).y { Open3.capture2(sol) }')).to eq([msg('Open3')])
   end
 
+  it 'finds a real call inside the block of a stub of the same class' do
+    expect(found('stub(Open3) { Open3.capture3(mars) }')).to eq([msg('Open3')])
+  end
+
   it 'finds Pathname' do
     expect(found('Pathname.new(mars)')).to eq([msg('Pathname')])
   end
