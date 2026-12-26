@@ -100,6 +100,17 @@ RSpec.describe Eli::CLI do
       .and output("eli does not run \"claude\"\n").to_stderr
   end
 
+  it 'names a file that is there and has no rules, and returns 1' do
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'notes.md'), "x\n")
+      Dir.chdir(dir) do
+        expect { expect(described_class.new(%w[notes.md]).run).to eq(1) }
+          .to output('').to_stdout
+          .and output("eli does not run \"notes.md\"\n").to_stderr
+      end
+    end
+  end
+
   it 'prints no local config line to stdout' do
     Dir.mktmpdir do |dir|
       File.write(
