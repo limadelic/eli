@@ -15,7 +15,9 @@ module Eli
       end
 
       def files
-        []
+        super.filter_map do |kind, disk, shown|
+          [:fork, disk, shown] if kind == :local
+        end
       end
 
       private

@@ -196,6 +196,17 @@ RSpec.describe Eli::Fork::Folder do
     end
   end
 
+  it 'gives a fork local as a fork file' do
+    in_folder do |folder|
+      locals(folder, row('nova', "#{folder}/CLAUDE.local.nova.md"))
+      write(folder, 'CLAUDE.local.nova.md')
+      path = "#{folder}/CLAUDE.local.nova.md"
+      rows = [[:local, 'CLAUDE.local.{name}.md']]
+      expect(described_class.new('fork', folder, rows).files)
+        .to eq([[:fork, path, path]])
+    end
+  end
+
   it 'a config fork local with no row is reported' do
     in_folder do |folder|
       locals(folder, row('nova', "#{folder}/L-nova.md"))

@@ -225,4 +225,112 @@ RSpec.describe Eli::Pattern::Word do
         .to eq([home_gap])
     end
   end
+
+  def fork_index(proj, slot)
+    put('moon/CLAUDE.local.md', "## Locals\n- nova: #{proj}/moon/#{slot}\n")
+  end
+
+  def fork_lines(home, proj, word = 'fork')
+    described_class.new(word, ['moon'], proj, home).lines
+  end
+
+  it 'a fork local is linted by the local rules' do
+    with_dirs do |home, proj|
+      fork_index(proj, 'CLAUDE.local.nova.md')
+      put('moon/CLAUDE.local.nova.md', <<~MD)
+        ## Riley
+        - "Fixture."
+
+        ## Rules
+        - nova: shipped 2026-12-08
+      MD
+      expect(fork_lines(home, proj)).to eq(
+        ['moon/CLAUDE.local.nova.md:5 local/nodate has a date']
+      )
+    end
+  end
+
+  it 'a fork local with todo first is linted by the fork rules' do
+    with_dirs do |home, proj|
+      fork_index(proj, 'CLAUDE.local.nova.md')
+      put('moon/CLAUDE.local.nova.md', <<~MD)
+        ## Todo
+        - nova: Fixture.
+
+        ## Riley
+        - "Fixture."
+      MD
+      expect(fork_lines(home, proj)).to eq(
+        [
+          'moon/CLAUDE.local.nova.md:4 local/shape "## Riley" must be ' \
+          'the first section of a fork'
+        ]
+      )
+    end
+  end
+
+  it 'a config fork local is linted by the fork rules' do
+    with_dirs do |home, proj|
+      project_config(proj, <<~YAML)
+        patterns:
+          fork:
+            local: "L-{name}.md"
+      YAML
+      fork_index(proj, 'L-nova.md')
+      put('moon/L-nova.md', <<~MD)
+        # nova
+
+        ## Locals
+        - nova: #{proj}/moon/L-nova.md
+      MD
+      expect(fork_lines(home, proj)).to eq(
+        [
+          'moon/L-nova.md:1 local/shape a fork has no "## Riley"',
+          'moon/L-nova.md:3 local/shape "## Locals" is not for a fork, ' \
+          'use "## Riley", "## Todo" or "## Rules"'
+        ]
+      )
+    end
+  end
+
+  it 'a fork slot file is a fork whatever its name' do
+    with_dirs do |home, proj|
+      project_config(proj, <<~YAML)
+        patterns:
+          fork:
+            local: "{name}.md"
+      YAML
+      fork_index(proj, 'nova.md')
+      put('moon/nova.md', "## Rules\n- nova: Fixture.\n")
+      expect(fork_lines(home, proj)).to eq(
+        ['moon/nova.md:1 local/shape a fork has no "## Riley"']
+      )
+    end
+  end
+
+  it 'a name like a fork is a fork in a local slot of another word' do
+    with_dirs do |home, proj|
+      project_config(proj, <<~YAML)
+        patterns:
+          duo:
+            local: "CLAUDE.local.{name}.md"
+      YAML
+      put('moon/CLAUDE.local.moon.md', "# moon\n\n## Rules\n- moon: Fixture.\n")
+      expect(fork_lines(home, proj, 'duo')).to eq(
+        ['moon/CLAUDE.local.moon.md:1 local/shape a fork has no "## Riley"']
+      )
+    end
+  end
+
+  it 'a name like a core is a core in a local slot of another word' do
+    with_dirs do |home, proj|
+      project_config(proj, <<~YAML)
+        patterns:
+          duo:
+            local: "L-{name}.md"
+      YAML
+      put('moon/L-moon.md', "# moon\n\n## Rules\n- moon: Fixture.\n")
+      expect(fork_lines(home, proj, 'duo')).to eq([])
+    end
+  end
 end
