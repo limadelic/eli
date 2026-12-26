@@ -161,6 +161,13 @@ RSpec.describe Eli::Settings::Config do
       .to eq('lines' => 1)
   end
 
+  it 'reads only the global section of a file with other keys' do
+    write(tree('.eli.yml'), "branches: [mars]\nglobal:\n  lines: 1\n")
+
+    expect(described_class.new(tree, home).section('global'))
+      .to eq('lines' => 1)
+  end
+
   it 'is empty for a section when there is no file' do
     expect(described_class.new(tree, home).section('global')).to eq({})
   end

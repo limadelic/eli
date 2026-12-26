@@ -63,6 +63,17 @@ RSpec.describe Eli::Template do
     it 'gives the chars' do
       expect(template.checks['bullets']).to eq('chars' => 255)
     end
+
+    context 'with a region limit and no top bullets' do
+      let(:text) do
+        "file: ~/moon.md\nregions:\n  Moon:\n    bullets:\n      max: 2\n"
+      end
+
+      it 'gives the region its limit' do
+        expect(template.limit('Moon', 'bullets', template.checks['bullets']))
+          .to eq('max' => 2)
+      end
+    end
   end
 
   describe '#limit' do
@@ -117,6 +128,22 @@ RSpec.describe Eli::Template do
 
       it 'overrides one number' do
         expect(section.checks['bullets']).to eq('mark' => '-', 'max' => 9)
+      end
+    end
+
+    context 'with a top limit and a region that has its own limit' do
+      subject(:limit) do
+        section.limit('Moon', 'bullets', section.checks['bullets'])
+      end
+
+      let(:text) do
+        "file: ~/moon.md\nbullets:\n  mark: \"-\"\n  max: 7\n" \
+          "regions:\n  Moon:\n    bullets:\n      max: 20\n"
+      end
+      let(:user) { { 'bullets' => { 'max' => 9 } } }
+
+      it 'drops the region limit for the user max' do
+        expect(limit).to eq('mark' => '-', 'max' => 9)
       end
     end
 
@@ -192,8 +219,6 @@ RSpec.describe Eli::Template do
   end
 
   describe 'an open template' do
-    subject(:section) { described_class.new('moon', Eli::Checks, user) }
-
     context 'with regions' do
       let(:text) { "open: true\nregions:\n  Moon:\n" }
 
