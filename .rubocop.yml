@@ -68,7 +68,6 @@ Eli/ExampleLength:
     - spec/**/*_spec.rb
   Exclude:
     - spec/eli/checks/links_spec.rb
-    - spec/eli/claude/config_spec.rb
     - spec/eli/claude/refs_spec.rb
     - spec/eli/claude/unreadable_spec.rb
     - spec/eli/fork/word_spec.rb
