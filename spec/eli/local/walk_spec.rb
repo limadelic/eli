@@ -96,4 +96,29 @@ RSpec.describe Eli::Local::Walk do
     File.symlink(link, link)
     expect(walk(dir)).to eq([link])
   end
+
+  describe '.open?' do
+    def opens(path, directory:, readable: true, executable: true)
+      stub(File).directory?(path) { directory }
+      stub(File).readable?(path) { readable }
+      stub(File).executable?(path) { executable }
+      described_class.open?(path)
+    end
+
+    it 'opens a readable file' do
+      expect(opens('f', directory: false, readable: true)).to be true
+    end
+
+    it 'does not open a file that is not readable' do
+      expect(opens('f', directory: false, readable: false)).to be false
+    end
+
+    it 'opens a readable and executable folder' do
+      expect(opens('d', directory: true, readable: true)).to be true
+    end
+
+    it 'does not open a folder that is not executable' do
+      expect(opens('d', directory: true, executable: false)).to be false
+    end
+  end
 end
