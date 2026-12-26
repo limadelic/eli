@@ -27,6 +27,11 @@ RSpec.describe Eli::Disk do
       stub(File).readable?('moon/a.md') { true }
       stub(File).readable?("moon/a\0b") { true }
       stub(File).directory?("moon/a\0b") { true }
+      stub(File).file?('moon/a.md') { true }
+    end
+
+    it 'a file that is there is a file' do
+      expect(described_class.file?('moon/a.md')).to eq(true)
     end
 
     it 'an existing path exists' do
