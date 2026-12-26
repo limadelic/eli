@@ -12,7 +12,7 @@ RSpec.describe Eli::Local::Reader::Blocks do
   end
 
   cases = {
-    'nested item' => [
+    'reads a nested item under its parent item' => [
       "- mars\n  - moon\n",
       [
         {
@@ -27,7 +27,7 @@ RSpec.describe Eli::Local::Reader::Blocks do
         }
       ]
     ],
-    'fence' => [
+    'reads a fence as one code node' => [
       "```\n- moon\n```\n- sol\n",
       [
         { kind: :code, line: 1, text: '- moon' },
@@ -37,7 +37,7 @@ RSpec.describe Eli::Local::Reader::Blocks do
         }
       ]
     ],
-    'indented code' => [
+    'reads indented code as one code node' => [
       "    - moon\n\n- sol\n",
       [
         { kind: :code, line: 1, text: "    - moon\n" },
@@ -47,7 +47,7 @@ RSpec.describe Eli::Local::Reader::Blocks do
         }
       ]
     ],
-    'blockquote' => [
+    'reads a blockquote as one quote node' => [
       "> - moon\n- sol\n",
       [
         {
@@ -65,7 +65,7 @@ RSpec.describe Eli::Local::Reader::Blocks do
         }
       ]
     ],
-    'html comment' => [
+    'reads an html comment as one html node' => [
       "<!--\n- moon\n-->\n- sol\n",
       [
         { kind: :html, line: 1, text: "<!--\n- moon\n-->" },
@@ -75,7 +75,7 @@ RSpec.describe Eli::Local::Reader::Blocks do
         }
       ]
     ],
-    'details after paragraph' => [
+    'reads html after a paragraph as its own node' => [
       "mars\n<details>\n- moon\n\n- sol\n",
       [
         { kind: :para, line: 1, text: 'mars' },
@@ -86,15 +86,15 @@ RSpec.describe Eli::Local::Reader::Blocks do
         }
       ]
     ],
-    'setext heading' => [
+    'reads a setext heading as one heading node' => [
       "mars\n====\n",
       [{ kind: :heading, line: 1, text: 'mars', depth: 1 }]
     ],
-    'closed atx heading' => [
+    'reads a closed atx heading without its closing hashes' => [
       "## mars ##\n",
       [{ kind: :heading, line: 1, text: 'mars', depth: 2 }]
     ],
-    'ordered mark' => [
+    'reads an ordered item with its mark' => [
       "1) mars\n",
       [
         {
@@ -103,7 +103,7 @@ RSpec.describe Eli::Local::Reader::Blocks do
         }
       ]
     ],
-    'tab nested item' => [
+    'reads a tab-indented item as nested under its parent' => [
       "- mars\n\t- moon\n",
       [
         {
@@ -118,7 +118,7 @@ RSpec.describe Eli::Local::Reader::Blocks do
         }
       ]
     ],
-    'backtick fence info' => [
+    'reads a backtick in a fence info as no fence' => [
       "```a`b\n- moon\n",
       [
         { kind: :para, line: 1, text: '```a`b' },
@@ -128,7 +128,7 @@ RSpec.describe Eli::Local::Reader::Blocks do
         }
       ]
     ],
-    'rows after fence in item' => [
+    'reads the rows after a fence in a list item' => [
       "## Rules\n- item\n\n  ```\n- one\n  ```\n- five\n",
       [
         { kind: :heading, line: 1, text: 'Rules', depth: 2 },
@@ -152,7 +152,7 @@ RSpec.describe Eli::Local::Reader::Blocks do
         }
       ]
     ],
-    'one space indent' => [
+    'reads an item indented by one space as a sibling' => [
       "## Rules\n- moon: main lane\n - moon: again\n",
       [
         { kind: :heading, line: 1, text: 'Rules', depth: 2 },
@@ -166,7 +166,7 @@ RSpec.describe Eli::Local::Reader::Blocks do
         }
       ]
     ],
-    'sibling ordered item' => [
+    'reads two ordered items as siblings' => [
       "1. mars\n2. moon\n",
       [
         {
@@ -183,5 +183,21 @@ RSpec.describe Eli::Local::Reader::Blocks do
 
   cases.each do |name, (text, expected)|
     it(name) { expect(nodes(text)).to eq(expected) }
+  end
+
+  context 'with a setext heading' do
+    let(:label) { described_class.new(%w[mars ====]).nodes.first.label }
+
+    it 'labels it with one hash' do
+      expect(label).to eq('# mars')
+    end
+  end
+
+  context 'with a closed atx heading' do
+    let(:label) { described_class.new(['## mars ##']).nodes.first.label }
+
+    it 'labels it with its own hashes' do
+      expect(label).to eq('## mars')
+    end
   end
 end

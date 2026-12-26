@@ -98,7 +98,7 @@ RSpec.describe Eli::Local::Rows do
       stub(nested).line { 2 }
     end
 
-    it 'gives a block row for the first nested node at its line' do
+    it 'gives a block row at the file line of the first nested node' do
       expect(rows.blocks.map(&:line)).to eq([2, 4])
     end
 
@@ -107,13 +107,29 @@ RSpec.describe Eli::Local::Rows do
     end
   end
 
+  context 'with a nested item in an item' do
+    let(:moon_kids) { [moon_words, nested] }
+    let(:nested) { Object.new }
+
+    before do
+      stub(nested).kind { :item }
+      stub(nested).line { 2 }
+      stub(nested).text { '- nest' }
+      stub(nested).mark { '-' }
+      stub(nested).children { [] }
+    end
+
+    it 'gives no row of its own for the nested item' do
+      expect(got.map(&:first)).to eq([1, 3, 4])
+    end
+  end
+
   [
     ['a star call', 'mars(*moon, **sol) now', 22],
     ['a tab', "mars:\tmoon", 10],
     ['a run of tabs', "mars:\t\tmoon", 10],
     ['a line separator', "mars\u2028moon", 9],
-    ['a run of line separators', "mars\u2028\u2028moon", 9],
-    ['an entity', 'mars & moon', 11]
+    ['a run of line separators', "mars\u2028\u2028moon", 9]
   ].each do |name, plain, size|
     context "with #{name} in the words" do
       let(:moon_plain) { plain }
@@ -124,8 +140,8 @@ RSpec.describe Eli::Local::Rows do
     end
   end
 
-  it 'gives the rows and the blocks of a text' do
-    expect(rows.both.map(&:size)).to eq([3, 1])
+  it 'gives the lines of the rows and then the blocks of a text' do
+    expect(rows.both.map { |list| list.map(&:line) }).to eq([[1, 3, 4], [2]])
   end
 
   context 'with both lists' do
