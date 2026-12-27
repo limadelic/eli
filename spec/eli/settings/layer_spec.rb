@@ -12,7 +12,7 @@ RSpec.describe Eli::Settings::Layer do
 
   before do
     stub(path).to_path { file }
-    stub(path).readable? { readable }
+    stub(Eli::Disk).readable? { readable }
     stub(Eli::Disk).real { |item| Pathname(resolve(item.to_s)) }
   end
 
@@ -28,6 +28,8 @@ RSpec.describe Eli::Settings::Layer do
   end
 
   def tag(name) = ".eli.yml has a tag #{name}, eli takes no tags"
+
+  def not_map = '.eli.yml is not a map'
 
   def dated = "step: 2024-01-01\n"
 
@@ -95,6 +97,12 @@ RSpec.describe Eli::Settings::Layer do
 
   it 'says a list is not a map' do
     expect(read_of("- one\n").note).to eq('.eli.yml is not a map')
+  end
+
+  context 'with plain text' do
+    let(:result) { read_of("sol\n") }
+
+    it('says it is not a map') { expect(result.note).to eq(not_map) }
   end
 
   it 'says a config that does not parse does not parse' do
@@ -202,28 +210,42 @@ RSpec.describe Eli::Settings::Layer do
   end
 
   context 'when checking a path' do
-    def present_of(file:, link:, exist:)
-      item = Object.new
-      stub(item).file? { file }
-      stub(item).symlink? { link }
-      stub(item).exist? { exist }
-      described_class.present?(item)
+    let(:item) { Pathname('/proj/.eli.yml') }
+    let(:disk) { { file: false, link: false, exist: false } }
+    let(:present) { described_class.present?(item) }
+
+    before do
+      stub(Eli::Disk).file? { disk[:file] }
+      stub(Eli::Disk).symlink? { disk[:link] }
+      stub(Eli::Disk).exist? { disk[:exist] }
     end
 
-    it 'takes a file' do
-      expect(present_of(file: true, link: false, exist: true)).to be true
+    context 'with a file' do
+      let(:disk) { { file: true, link: false, exist: true } }
+
+      it('takes it') { expect(present).to be true }
     end
 
-    it 'skips a folder and a pipe' do
-      expect(present_of(file: false, link: false, exist: true)).to be false
+    context 'with a folder or a pipe' do
+      let(:disk) { { file: false, link: false, exist: true } }
+
+      it('skips it') { expect(present).to be false }
     end
 
-    it 'takes a link to nothing and a link to itself' do
-      expect(present_of(file: false, link: true, exist: false)).to be true
+    context 'with a link to nothing or to itself' do
+      let(:disk) { { file: false, link: true, exist: false } }
+
+      it('takes it') { expect(present).to be true }
     end
 
-    it 'skips a path that is not there' do
-      expect(present_of(file: false, link: false, exist: false)).to be false
+    context 'with a link to a folder' do
+      let(:disk) { { file: false, link: true, exist: true } }
+
+      it('skips it') { expect(present).to be false }
+    end
+
+    context 'with no path' do
+      it('skips it') { expect(present).to be false }
     end
   end
 end
