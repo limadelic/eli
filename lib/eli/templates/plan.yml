@@ -1,4 +1,4 @@
 sections:
-  Why:
-  Steps:
-  Done:
+  Why: { bullets: { max: 3, chars: 200 } }
+  Steps: { bullets: { max: 10, chars: 200 } }
+  Done: { bullets: { max: 5, chars: 200 } }

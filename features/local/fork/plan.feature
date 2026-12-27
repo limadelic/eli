@@ -122,3 +122,48 @@ Feature: Fork plan
         """
         plans/mars/cut.md:6 plan/shape "## Steps" is empty
         """
+
+  Rule: a plan has at most the bullets of plan.yml, each 200 characters or fewer
+
+    @local:planbullets
+    Scenario: a fourth bullet in why is reported
+      * > cat plans/mars/cut.md
+        """
+        # Cut
+
+        ## Why
+        - moon
+        - sol
+        - mars
+        - venus
+
+        ## Steps
+        - [ ] cut it
+
+        ## Done
+        - flags are gone
+        """
+      * > eli plans/mars/cut.md
+        """
+        plans/mars/cut.md:7 plan/bullets over 3 bullets
+        """
+
+    @local:planchars
+    Scenario: a why row of 201 characters is reported
+      * > cat plans/mars/cut.md
+        """
+        # Cut
+
+        ## Why
+        - moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon x
+
+        ## Steps
+        - [ ] cut it
+
+        ## Done
+        - flags are gone
+        """
+      * > eli plans/mars/cut.md
+        """
+        plans/mars/cut.md:4 plan/bullets over 200 characters, cut 1
+        """

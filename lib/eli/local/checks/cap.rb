@@ -22,8 +22,14 @@ module Eli
           @rules.bulleted.filter_map do |owner, bullets|
             max = bullets['max']
             row = max && rows.select { |r| r.owner == owner && r.ruled? }[max]
-            hit(row, "over #{max} #{WORDS[owner]}") if row
+            hit(row, "over #{max} #{word(owner)}") if row
           end
+        end
+
+        private
+
+        def word(owner)
+          WORDS[owner]
         end
       end
     end

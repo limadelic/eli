@@ -1,6 +1,6 @@
-require_relative '../../../support/headings'
+require_relative '../../../../support/headings'
 
-RSpec.describe Eli::Local::Checks::Plan do
+RSpec.describe Eli::Local::Checks::Plan::Shape do
   include_context 'with headings'
 
   before { stub(Eli::Template).sections('plan') { ['Why', 'Steps', 'Done'] } }

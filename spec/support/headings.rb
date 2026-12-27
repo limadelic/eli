@@ -25,7 +25,8 @@ RSpec.shared_context 'with headings' do
   def fields(text, line, top)
     {
       line:, text:, top:,
-      heading?: text.start_with?('#'), ruled?: text.start_with?('-')
+      heading?: text.start_with?('#'), ruled?: text.start_with?('-'),
+      owner: nil
     }
   end
 end

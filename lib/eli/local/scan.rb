@@ -1,4 +1,6 @@
-require_relative 'checks/plan'
+require_relative 'checks/plan/shape'
+require_relative 'checks/plan/cap'
+require_relative 'checks/plan/linelen'
 
 module Eli
   module Local
@@ -8,6 +10,9 @@ module Eli
         Checks::Nodate, Checks::Nohuman, Checks::Swear, Checks::Cap,
         Checks::Row::Linelen, Checks::Row::Bullet, Checks::Row::Index,
         Checks::Plans, Checks::Role, Checks::Gig, Checks::Shape
+      ].freeze
+      PLAN = [
+        Checks::Plan::Shape, Checks::Plan::Cap, Checks::Plan::Linelen
       ].freeze
       FORK = %r{(\A|/)CLAUDE\.local\.[^/]+\.md\z}
 
@@ -30,7 +35,7 @@ module Eli
       private
 
       def checks
-        @kind == 'plan' ? [Checks::Plan] : CHECKS
+        @kind == 'plan' ? PLAN : CHECKS
       end
 
       def built(check)
