@@ -24,8 +24,6 @@ Feature: Gig
         # mars
         """
       * > eli local gig CLAUDE.local.md
-        """
-        """
 
   Rule: a fork has no gig line
 
