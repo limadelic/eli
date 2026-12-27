@@ -8,6 +8,8 @@ RSpec.describe Eli::Local::Checks::Row::Dupkey do
   let(:rules) { row(4, '- cukes: b') }
   let(:exit_a) { row(3, '- error exit: a') }
   let(:exit_b) { row(4, '- error exit: b') }
+  let(:bare_a) { row(2, '- plain words') }
+  let(:bare_b) { row(3, '- more words') }
   let(:date_a) { row(2, '- Dec 21: a') }
   let(:date_b) { row(3, '- Dec 21: b') }
   let(:time_a) { row(2, '- 2025-12-21 10:30: a') }
@@ -40,6 +42,8 @@ RSpec.describe Eli::Local::Checks::Row::Dupkey do
   it('leaves a key in two sections') { expect(found(todo, rules)).to eq(want) }
 
   it('flags a repeated key') { expect(found(exit_a, exit_b)).to eq([exit_hit]) }
+
+  it('leaves two keyless rows') { expect(found(bare_a, bare_b)).to eq(want) }
 
   it('leaves a dated key twice') { expect(found(date_a, date_b)).to eq(want) }
 
