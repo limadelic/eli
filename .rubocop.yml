@@ -8,7 +8,7 @@ AllCops:
     - "tmp/**/*"
 
 Eli/StepList:
-  File: support/eli_steps.rb
+  File: features/support/eli_steps.rb
 
 Eli/MethodName:
   Allowed:

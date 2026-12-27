@@ -6,7 +6,8 @@ require 'tmpdir'
 
 module Home
   def shell(line)
-    output, = Open3.capture2e(run_env, 'bash', '-c', "#{line}\npwd > '#{pwd_file}'", chdir: workdir)
+    script = "#{line}\npwd > '#{pwd_file}'"
+    output, = Open3.capture2e(run_env, 'bash', '-c', script, chdir: workdir)
     output.force_encoding(Encoding::UTF_8)
   end
 
@@ -27,7 +28,9 @@ module Home
   end
 
   def workdir
-    File.exist?(pwd_file) ? File.read(pwd_file).chomp : File.join(home, '.claude', 'skills')
+    return File.read(pwd_file).chomp if File.exist?(pwd_file)
+
+    File.join(home, '.claude', 'skills')
   end
 
   def fresh_home

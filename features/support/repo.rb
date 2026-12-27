@@ -4,8 +4,13 @@ require 'fileutils'
 require 'open3'
 
 class Repo
-  GIT = %w[git -c user.name=eli -c user.email=eli@example.com -c commit.gpgsign=false].freeze
-  GIT_ENV = { 'GIT_CONFIG_GLOBAL' => File::NULL, 'GIT_CONFIG_NOSYSTEM' => '1' }.freeze
+  GIT = %w[
+    git -c user.name=eli -c user.email=eli@example.com -c commit.gpgsign=false
+  ].freeze
+  GIT_ENV = {
+    'GIT_CONFIG_GLOBAL' => File::NULL,
+    'GIT_CONFIG_NOSYSTEM' => '1'
+  }.freeze
 
   def initialize(dir)
     @dir = dir
@@ -78,7 +83,8 @@ class Repo
   end
 
   def write_file(dir, index, size)
-    File.write(File.join(dir, "#{index}.md"), (1..size).map { |n| "#{n}\n" }.join)
+    text = (1..size).map { |n| "#{n}\n" }.join
+    File.write(File.join(dir, "#{index}.md"), text)
   end
 
   def sizes(files, lines)
