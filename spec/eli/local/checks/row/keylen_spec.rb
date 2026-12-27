@@ -15,10 +15,7 @@ RSpec.describe Eli::Local::Checks::Row::Keylen do
   before { stub(rules).words { limit } }
 
   def row(line, text)
-    found = Object.new
-    { line:, text:, owner: '## Rules', ruled?: true }
-      .each { |name, value| stub(found, name).returns(value) }
-    found
+    Eli::Local::Row.new(line:, text:, owner: '## Rules')
   end
 
   def found(*rows)

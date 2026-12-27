@@ -28,10 +28,7 @@ RSpec.describe Eli::Local::Checks::Row::Dupkey do
   let(:foo_hit) { [3, 'local/dupkey', 'repeats key foo, keep one'] }
 
   def row(line, text, owner = '## Rules')
-    found = Object.new
-    { line:, text:, owner: }
-      .each { |name, value| stub(found, name).returns(value) }
-    found
+    Eli::Local::Row.new(line:, text:, owner:)
   end
 
   def found(*rows)

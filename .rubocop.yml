@@ -21,6 +21,7 @@ Eli/RealObject:
   Values:
     - Eli::Fault
     - Eli::Local::Hit
+    - Eli::Local::Row
     - Eli::Claude::Hit
     - Eli::Md::Link
     - Eli::Md::Region
