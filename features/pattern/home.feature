@@ -9,6 +9,14 @@ Feature: Home
         ~/.claude/agents/kent.md:1 description missing
         """
 
+    @local:idolpath
+    Scenario: a home agent at a config path with no description shows its home path
+      * > mkdir -p ~/agents && printf -- '---\nname: kent\n---\n' > ~/agents/kent.md
+      * > eli idol kent
+        """
+        ~/agents/kent.md:1 description missing
+        """
+
   Rule: an idol agent in a home folder that has no file shows its home path
 
     @local:homegap
