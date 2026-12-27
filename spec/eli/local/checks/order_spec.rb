@@ -60,10 +60,9 @@ RSpec.describe Eli::Local::Checks::Order do
     described_class.new(sections, 'core').pairs(heads)
   end
 
+  let(:wanted) { [[2, '"## To do" must be before "## Ru les"']] }
   it 'shows the shown text of both headings' do
-    expect(shown_pairs).to eq(
-      [[2, '"## To do" must be before "## Ru les"']]
-    )
+    expect(shown_pairs).to eq(wanted)
   end
 
   describe 'fork' do
