@@ -27,8 +27,7 @@ module Eli
             Heads.untitled(heads).filter_map do |head|
               next if names.include?(head.text)
 
-              text = %("#{head.shown}" is not a section, use #{choice(names)})
-              [head.line, text]
+              [head.line, not_section(head, choice(names))]
             end
           end
 
