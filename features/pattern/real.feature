@@ -5,8 +5,6 @@ Feature: Pattern with real files
     @local:idolfull
     Scenario: an idol with its CLAUDE.md and agent gives no lines
       * > eli idol mars
-        """
-        """
 
     @local:idolagent
     Scenario: an idol with only its agent is missing its CLAUDE.md
@@ -27,8 +25,6 @@ Feature: Pattern with real files
     @local:solofull
     Scenario: a solo with clean files gives no lines
       * > eli solo moon
-        """
-        """
 
   Rule: a fork local with a date is cut through the fork word
 
