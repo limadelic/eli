@@ -51,4 +51,13 @@ RSpec.describe Eli::Settings::Patterns do
 
     it('gives the faults in block order') { expect(faults).to eq(want) }
   end
+
+  context 'with the default entry maker' do
+    subject(:faults) { described_class.faults(block) }
+
+    let(:block) { { 'duo' => { 'claude' => 5 } } }
+    let(:want) { ['patterns: duo.claude is not a path'] }
+
+    it('checks each entry with PatternEntry') { expect(faults).to eq(want) }
+  end
 end
