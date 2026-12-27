@@ -21,7 +21,7 @@ Feature: File
         """
 
     @local:brokenyml
-    Scenario: a config that does not parse stops every command
+    Scenario: a config that does not parse stops local and solo
       * > eli CLAUDE.local.md
         """
         .eli.yml does not parse
