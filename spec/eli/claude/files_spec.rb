@@ -55,7 +55,7 @@ RSpec.describe Eli::Claude::Files do
     it('takes the skill') { expect(list).to eq(['mars/SKILL.md']) }
   end
 
-  context 'with a folder given as a link' do
+  context 'with a folder given by its path' do
     let(:argv) { ['sol'] }
     let(:disk) { { 'sol' => :dir } }
     let(:walked) { { ['sol'] => ['sol/SKILL.md'] } }

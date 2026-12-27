@@ -17,6 +17,16 @@ Feature: Target
         pluto/CLAUDE.md:3 bullet * must be -
         """
 
+  Rule: a CLAUDE.md that is a link is read through the link
+
+    @local:moonlink
+    Scenario: a CLAUDE.md that links to a file is linted
+      * > ln -s moon/CLAUDE.md CLAUDE.md
+      * > eli CLAUDE.md
+        """
+        CLAUDE.md:3 bullet * must be -
+        """
+
   Rule: a walk skips .git, .trash and node_modules
 
     @local:moonlink
