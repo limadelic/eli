@@ -4,41 +4,28 @@ RSpec.describe Eli::Git do
   let(:env) { { 'LC_ALL' => 'C' } }
   let(:base) { ['git', '-C', '/moon'] }
   let(:status) { Object.new }
+  let(:text) { '' }
+  let(:err) { '' }
+  let(:ok) { true }
+  let(:reply) { [text, err, status] }
+
+  before do
+    stub(status).success? { ok }
+    stub(Open3).capture3(env, *base, *words) { reply }
+  end
 
   describe '#branch' do
-    context 'with a branch' do
-      before do
-        stub(Open3).capture3(env, *base, 'branch', '--show-current') do
-          ["wip\n", '', status]
-        end
-      end
+    let(:words) { ['branch', '--show-current'] }
 
-      it 'gives the name git prints in the C locale' do
-        expect(git.branch).to eq('wip')
-      end
-    end
+    {
+      'a plain branch name' => ["wip\n", 'wip'],
+      'an accent in the name' => ["caf\u00e9\n".b, 'café'],
+      'a detached HEAD' => ["\n", '']
+    }.each do |name, (out, want)|
+      context name do
+        let(:text) { out }
 
-    context 'with an accent' do
-      before do
-        stub(Open3).capture3(env, *base, 'branch', '--show-current') do
-          ["caf\u00e9\n".b, '', status]
-        end
-      end
-
-      it 'gives the name as UTF-8' do
-        expect(git.branch).to eq('café')
-      end
-    end
-
-    context 'on a detached HEAD' do
-      before do
-        stub(Open3).capture3(env, *base, 'branch', '--show-current') do
-          ["\n", '', status]
-        end
-      end
-
-      it 'gives an empty name' do
-        expect(git.branch).to eq('')
+        it { expect(git.branch).to eq(want) }
       end
     end
   end
@@ -48,9 +35,7 @@ RSpec.describe Eli::Git do
       ['for-each-ref', 'refs/heads', '--format=%(refname:lstrip=2)']
     end
 
-    before do
-      stub(Open3).capture3(env, *base, *words) { ["main\nwip\n", '', status] }
-    end
+    let(:text) { "main\nwip\n" }
 
     it 'gives the local branch names' do
       expect(git.heads).to eq(%w[main wip])
@@ -62,165 +47,87 @@ RSpec.describe Eli::Git do
       ['rev-parse', '--verify', '--quiet', 'refs/remotes/origin/main']
     end
 
-    context 'with a remote ref' do
-      before do
-        stub(status).success? { true }
-        stub(Open3).capture3(env, *base, *words) { ['', '', status] }
-      end
+    subject(:ref) { git.ref?('main') }
 
-      it 'has the remote ref' do
-        expect(git.ref?('main')).to be(true)
-      end
-    end
+    {
+      'a remote ref' => true,
+      'no remote ref' => false
+    }.each do |name, found|
+      context name do
+        let(:ok) { found }
 
-    context 'without a remote ref' do
-      before do
-        stub(status).success? { false }
-        stub(Open3).capture3(env, *base, *words) { ['', '', status] }
-      end
-
-      it 'has no remote ref' do
-        expect(git.ref?('main')).to be(false)
+        it { expect(ref).to be(found) }
       end
     end
 
     context 'with no git' do
-      before do
-        stub(Open3).capture3(env, *base, *words) { raise Errno::ENOENT }
-      end
+      let(:reply) { raise Errno::ENOENT }
 
-      it 'says git is not installed' do
-        expect { git.ref?('main') }
-          .to raise_error(Eli::Error, 'git is not installed')
-      end
+      it { expect { ref }.to raise_error(Eli::Error, 'git is not installed') }
     end
   end
 
   describe '#repo?' do
     let(:words) { ['rev-parse', '--is-inside-work-tree'] }
 
-    context 'in a work tree' do
-      before do
-        stub(status).success? { true }
-        stub(Open3).capture3(env, *base, *words) { ["true\n", '', status] }
-      end
+    subject(:repo) { git.repo? }
 
-      it 'is a repo' do
-        expect(git.repo?).to be(true)
-      end
-    end
+    outside = "fatal: not a git repository (or any of the parent dirs): .git\n"
 
-    context 'in a .git folder or a bare repo' do
-      before do
-        stub(status).success? { true }
-        stub(Open3).capture3(env, *base, *words) { ["false\n", '', status] }
-      end
+    {
+      'a work tree' => ["true\n", '', true, true],
+      'a .git folder or a bare repo' => ["false\n", '', true, false],
+      'outside a repo' => ['', outside, false, false]
+    }.each do |name, (out, msg, found, want)|
+      context name do
+        let(:text) { out }
+        let(:err) { msg }
+        let(:ok) { found }
 
-      it 'is not a repo' do
-        expect(git.repo?).to be(false)
+        it { expect(repo).to be(want) }
       end
     end
 
-    context 'outside a repo' do
-      let(:err) do
-        "fatal: not a git repository (or any of the parent dirs): .git\n"
-      end
+    context 'with a git error' do
+      let(:ok) { false }
 
-      before do
-        stub(status).success? { false }
-        stub(Open3).capture3(env, *base, *words) { ['', err, status] }
-      end
+      dubious = 'git: detected dubious ownership'
 
-      it 'is not a repo' do
-        expect(git.repo?).to be(false)
-      end
-    end
+      {
+        'a git reason' => ["fatal: detected dubious ownership\n", dubious],
+        'a warning before the fatal line' =>
+          ["warning: moon\nfatal: detected dubious ownership\n", dubious],
+        'two fatal lines' => ["fatal: moon\nfatal: sol\n", 'git: moon'],
+        'no fatal line' => ["warning: moon\n", 'git: warning: moon']
+      }.each do |name, (msg, want)|
+        context name do
+          let(:err) { msg }
 
-    context 'with a git reason' do
-      before do
-        stub(status).success? { false }
-        stub(Open3).capture3(env, *base, *words) do
-          ['', "fatal: detected dubious ownership\n", status]
+          it { expect { repo }.to raise_error(Eli::Error, want) }
         end
-      end
-
-      it 'raises the git reason' do
-        expect { git.repo? }
-          .to raise_error(Eli::Error, 'git: detected dubious ownership')
-      end
-    end
-
-    context 'with a warning before the fatal line' do
-      before do
-        stub(status).success? { false }
-        stub(Open3).capture3(env, *base, *words) do
-          ['', "warning: moon\nfatal: detected dubious ownership\n", status]
-        end
-      end
-
-      it 'raises the fatal line' do
-        expect { git.repo? }
-          .to raise_error(Eli::Error, 'git: detected dubious ownership')
-      end
-    end
-
-    context 'with two fatal lines' do
-      before do
-        stub(status).success? { false }
-        stub(Open3).capture3(env, *base, *words) do
-          ['', "fatal: moon\nfatal: sol\n", status]
-        end
-      end
-
-      it 'raises the first fatal line' do
-        expect { git.repo? }.to raise_error(Eli::Error, 'git: moon')
-      end
-    end
-
-    context 'with no fatal line' do
-      before do
-        stub(status).success? { false }
-        stub(Open3).capture3(env, *base, *words) do
-          ['', "warning: moon\n", status]
-        end
-      end
-
-      it 'raises the first line' do
-        expect { git.repo? }.to raise_error(Eli::Error, 'git: warning: moon')
       end
     end
   end
 
   describe '#numstat' do
+    let(:from) { 'origin/main' }
+    let(:words) { ['diff', '--numstat', "#{from}...wip"] }
+
+    subject(:diff) { git.numstat(from, 'wip') }
+
     context 'with a merge base' do
-      let(:words) { ['diff', '--numstat', 'origin/main...wip'] }
+      let(:text) { "3\t0\tmoon.md\n" }
 
-      before do
-        stub(status).success? { true }
-        stub(Open3).capture3(env, *base, *words) do
-          ["3\t0\tmoon.md\n", '', status]
-        end
-      end
-
-      it 'gives the numstat from base to tip' do
-        expect(git.numstat('origin/main', 'wip')).to eq("3\t0\tmoon.md\n")
-      end
+      it { expect(diff).to eq("3\t0\tmoon.md\n") }
     end
 
     context 'with no merge base' do
-      let(:words) { ['diff', '--numstat', 'main...wip'] }
+      let(:from) { 'main' }
+      let(:ok) { false }
+      let(:err) { "fatal: main...wip: no merge base\n" }
+      let(:want) { 'git diff: main...wip: no merge base' }
 
-      before do
-        stub(status).success? { false }
-        stub(Open3).capture3(env, *base, *words) do
-          ['', "fatal: main...wip: no merge base\n", status]
-        end
-      end
-
-      it 'raises the git first line' do
-        expect { git.numstat('main', 'wip') }
-          .to raise_error(Eli::Error, 'git diff: main...wip: no merge base')
-      end
+      it { expect { diff }.to raise_error(Eli::Error, want) }
     end
   end
 end
