@@ -31,8 +31,6 @@ Feature: Global lines
         - b
         """
       * > eli global
-        """
-        """
 
     @global:linesover
     Scenario: a global CLAUDE.md one line over the max of the .eli.yml fails

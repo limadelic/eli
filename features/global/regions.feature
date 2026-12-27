@@ -52,8 +52,6 @@ Feature: Global regions
         # MARS
         """
       * > eli global
-        """
-        """
 
     @global:regiontext
     Scenario: bullets before the first heading are no region fault
@@ -70,8 +68,6 @@ Feature: Global regions
         - b
         """
       * > eli global
-        """
-        """
 
     @global:regionnames
     Scenario: headings named 1 and true are no region fault
@@ -88,5 +84,3 @@ Feature: Global regions
         # true
         """
       * > eli global
-        """
-        """
