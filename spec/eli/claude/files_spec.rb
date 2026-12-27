@@ -135,6 +135,26 @@ RSpec.describe Eli::Claude::Files do
     it('is not unrun') { expect(files.unrun).to eq([]) }
   end
 
+  context 'with a md file that is no kind before a kind' do
+    let(:argv) { ['notes.md', 'CLAUDE.md'] }
+    let(:disk) { { 'notes.md' => :file, 'CLAUDE.md' => :file } }
+    let(:kinds) { ['CLAUDE.md'] }
+
+    it('is not unrun') { expect(files.unrun).to eq([]) }
+    it('is ruled') { expect(files.ruled?).to eq(true) }
+    it('lists only the kind') { expect(list).to eq(['CLAUDE.md']) }
+  end
+
+  context 'with a md file that is no kind beside a folder with no kind' do
+    let(:argv) { ['notes.md', 'mars'] }
+    let(:disk) { { 'notes.md' => :file, 'mars' => :dir } }
+    let(:walked) { { ['mars'] => [] } }
+
+    it('is not unrun') { expect(files.unrun).to eq([]) }
+    it('is ruled') { expect(files.ruled?).to eq(true) }
+    it('lists nothing') { expect(list).to eq([]) }
+  end
+
   context 'with a folder named CLAUDE.md' do
     let(:argv) { ['CLAUDE.md'] }
     let(:disk) { { 'CLAUDE.md' => :dir } }
