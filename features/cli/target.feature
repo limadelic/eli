@@ -35,6 +35,14 @@ Feature: Target
         CLAUDE.md:3 bullet * must be -
         """
 
+    @local:moonlink
+    Scenario: a CLAUDE.md that links to nothing is named
+      * > ln -s moon/nope.md CLAUDE.md
+      * > eli CLAUDE.md
+        """
+        CLAUDE.md cannot be read
+        """
+
   Rule: a walk skips .git, .trash and node_modules
 
     @local:moonlink

@@ -20,7 +20,7 @@ end
 
 After do |scenario|
   Modes.restore(home, scenario.source_tag_names)
-  FileUtils.chmod_R('u+rwx', home)
+  FileUtils.chmod_R('u+rwx', home, force: true)
   FileUtils.remove_entry(home)
   FileUtils.rm_f(pwd_file)
 end
