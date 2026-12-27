@@ -55,3 +55,19 @@ Feature: Unreadable
         """
         nox cannot be read
         """
+
+    @local:marks
+    Scenario: a file that is UTF-16 BE is named
+      * > eli moon/.claude/skills/moon/SKILL.md
+        """
+        moon/.claude/skills/moon/SKILL.md is not UTF-8
+        """
+
+    @local:marks
+    Scenario: a file with a mark in the middle is read
+      * > eli solo moon
+        """
+        moon/.claude/skills/moon/SKILL.md is not UTF-8
+        moon solo/agent has no file .claude/agents/moon.md
+        moon/CLAUDE.md:3 bullet * must be -
+        """
