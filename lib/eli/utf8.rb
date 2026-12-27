@@ -16,8 +16,8 @@ module Eli
       end
     end
 
-    def self.read(path)
-      bytes = Disk.bytes(path)
+    def self.read(path, disk = Disk)
+      bytes = disk.bytes(path)
       raise Wide, "#{path} is not UTF-8" if wide?(bytes)
 
       of(bytes)

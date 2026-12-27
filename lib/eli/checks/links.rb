@@ -14,9 +14,10 @@ module Eli
         'exist'
       end
 
-      def initialize(document, _rule, miss = 'is not there')
+      def initialize(document, _rule, miss = 'is not there', disk = Disk)
         @document = document
         @miss = miss
+        @disk = disk
       end
 
       def faults
@@ -38,7 +39,7 @@ module Eli
 
       def exist?(file)
         path = URI::DEFAULT_PARSER.unescape(file)
-        Disk.exist?(Disk.join(@document.folder, path))
+        @disk.exist?(Disk.join(@document.folder, path))
       end
 
       def fault(link, file)
