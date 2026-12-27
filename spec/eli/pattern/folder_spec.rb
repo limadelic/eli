@@ -5,13 +5,17 @@ RSpec.describe Eli::Pattern::Folder do
     tree('full', have: %i[claude skill agent])
     tree('empty')
     tree('noskill', have: %i[claude agent])
-    tree('locked', open: false)
+    tree('locked', have: %i[claude], open: false, read: false)
     tree('shut/moon', 'moon', dir: false)
     stat('shut', dir: true, open: false)
     tree('unread', have: %i[claude], read: false)
     tree('gone', dir: false)
     tree('a$\\&b')
     tree('.', 'moon')
+    stat('unread/shut', dir: true, open: false)
+    stat('unread/shut/unread.md')
+    stat('/g', dir: true)
+    stat('/g/CLAUDE.md', exist: true, read: false)
     { '/h/CLAUDE.md' => false, '/h' => true, '/' => true }
       .each { |path, dir| stat(path, dir:) }
   end
@@ -22,13 +26,16 @@ RSpec.describe Eli::Pattern::Folder do
   let(:nul_local) { ["empty solo/local has no file empty\0.md"] }
   let(:dot) { missing('.', 'moon') }
   let(:dollar) { missing('a$\\&b') }
-  let(:home) { ['full solo/claude has no file ~/CLAUDE.md'] }
+  let(:home_missing) { ['full solo/claude has no file ~/CLAUDE.md'] }
   let(:gone) { missing('gone') }
   let(:nul_claude) { ["empty solo/claude has no file CLAUDE\0.md"] }
   let(:claude_file) { [[:claude, 'full/CLAUDE.md', 'full/CLAUDE.md']] }
+  let(:home_file) { [[:claude, '/g/CLAUDE.md', '~/CLAUDE.md']] }
+  let(:home_locked) { ['~/CLAUDE.md'] }
   let(:unread) { ['unread/CLAUDE.md'] }
   let(:stuck) { ['locked'] }
   let(:parent) { ['shut'] }
+  let(:stuck_unread) { ['unread/shut', 'unread/CLAUDE.md'] }
 
   def stat(path, dir: false, open: true, exist: false, read: true)
     stub(File).directory?(path) { dir }
@@ -41,8 +48,10 @@ RSpec.describe Eli::Pattern::Folder do
     stub(File).expand_path(name) { "/r/#{real}" }
     stat(name, dir: dir, open: open)
     subs(name, real).each { |path| stat(path, dir: dir) }
-    files(name, real).each { |k, p| stat(p, exist: have.include?(k), read:) }
+    files(name, real).each { |k, p| regular(p, have.include?(k), read) }
   end
+
+  def regular(path, exist, read) = stat(path, exist:, read:, open: false)
 
   def subs(name, real)
     base = "#{name}/.claude"
@@ -65,8 +74,8 @@ RSpec.describe Eli::Pattern::Folder do
     ]
   end
 
-  def solo(folder:, rows: solo_rows)
-    described_class.new('solo', folder, rows, '/h')
+  def solo(folder:, rows: solo_rows, home: '/h')
+    described_class.new('solo', folder, rows, home)
   end
 
   def got(call, **input) = solo(**input).public_send(call)
@@ -98,7 +107,7 @@ RSpec.describe Eli::Pattern::Folder do
       'keeps the dollar signs and backslashes of a folder name' =>
         [{ folder: 'a$\\&b' }, :dollar],
       'gives a line for a home file that is missing' =>
-        [{ folder: 'full', rows: [[:claude, '~/CLAUDE.md']] }, :home],
+        [{ folder: 'full', rows: [[:claude, '~/CLAUDE.md']] }, :home_missing],
       'gives the missing lines of a folder that is not there' =>
         [{ folder: 'gone' }, :gone],
       'gives no line for a folder that cannot be entered' =>
@@ -116,11 +125,31 @@ RSpec.describe Eli::Pattern::Folder do
       'locks a parent folder that cannot be entered' =>
         [{ folder: 'shut/moon', rows: [[:claude, 'CLAUDE.md']] }, :parent],
       'locks nothing in a folder that is not there' =>
-        [{ folder: 'gone' }, :none]
+        [{ folder: 'gone' }, :none],
+      'a file that is not executable is not locked' =>
+        [{ folder: 'full' }, :none],
+      'lists a stuck folder before an unreadable file' =>
+        [
+          {
+            folder: 'unread',
+            rows: [[:claude, 'CLAUDE.md'], [:local, 'shut/{name}.md']]
+          },
+          :stuck_unread
+        ],
+      'lists an unreadable home file by its home path' =>
+        [
+          { folder: 'full', rows: [[:claude, '~/CLAUDE.md']], home: '/g' },
+          :home_locked
+        ]
     },
     files: {
       'gives the files that are there' =>
-        [{ folder: 'full', rows: [[:claude, 'CLAUDE.md']] }, :claude_file]
+        [{ folder: 'full', rows: [[:claude, 'CLAUDE.md']] }, :claude_file],
+      'gives a home file by its disk path' =>
+        [
+          { folder: 'full', rows: [[:claude, '~/CLAUDE.md']], home: '/g' },
+          :home_file
+        ]
     }
   }.each do |call, rows|
     rows.each do |name, (input, want)|
