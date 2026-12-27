@@ -52,7 +52,12 @@ module RuboCop
         end
 
         def value?(const, method)
-          const.children.last.to_s.match?(/\A[A-Z0-9_]+\z/) && method != :new
+          nested?(const) && const.children.last.to_s.match?(/\A[A-Z0-9_]+\z/) &&
+            method != :new
+        end
+
+        def nested?(const)
+          name_of(const).delete_prefix("#{cop_config['Ours']}::").include?('::')
         end
 
         def listed?(const)

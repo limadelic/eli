@@ -92,6 +92,21 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
     expect(found('RSpec.describe Eli::CLI; Eli::Lint::NAMES.first')).to eq([])
   end
 
+  it 'finds a call on a class of ours in another spec' do
+    expect(found('RSpec.describe Eli::Lint; Eli::CLI.run'))
+      .to eq([msg('Eli::CLI', 'Eli::Lint')])
+  end
+
+  it 'finds a class of ours as an argument' do
+    expect(found('RSpec.describe Eli::Lint; described_class.new(Eli::CLI)'))
+      .to eq([msg('Eli::CLI', 'Eli::Lint')])
+  end
+
+  it 'finds a call on capitals directly under ours' do
+    expect(found('RSpec.describe Eli::Lint; Eli::VERSION.split'))
+      .to eq([msg('Eli::VERSION', 'Eli::Lint')])
+  end
+
   it 'finds new on a constant of capitals' do
     expect(found('RSpec.describe Eli::Lint; Eli::CLI.new(x)'))
       .to eq([msg('Eli::CLI', 'Eli::Lint')])
@@ -261,11 +276,18 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
 
   context 'with value classes in the config' do
     let(:cop_config) do
-      { 'Ours' => 'Eli', 'Values' => ['Eli::Fault', 'Eli::Local::Hit'] }
+      {
+        'Ours' => 'Eli',
+        'Values' => ['Eli::Fault', 'Eli::Local::Hit', 'Eli::VERSION']
+      }
     end
 
     it 'accepts a call on a listed value class' do
       expect(found('RSpec.describe Eli::CLI; Eli::Fault.new(x)')).to eq([])
+    end
+
+    it 'accepts a call on a listed constant of capitals' do
+      expect(found('RSpec.describe Eli::CLI; Eli::VERSION.split')).to eq([])
     end
 
     it 'accepts a call on a listed value class behind two colons' do
