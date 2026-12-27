@@ -166,3 +166,54 @@ RSpec.describe Eli::CLI do
     expect(found.map(&:to_s)).to eq(["#{dir}/notes.md:1 description missing"])
   end
 end
+
+RSpec.describe Eli::Claude::Run do
+  subject(:run) { described_class.new(files, '/proj', '/home') }
+
+  let(:files) { %w[mars/SKILL.md moon/SKILL.md] }
+  let(:pairs) { files.map { |file| [:skill, file] } }
+  let(:stack) { Object.new }
+  let(:skills) { Object.new }
+  let(:hits) { {} }
+  let(:halted) { false }
+  let(:unknown) { false }
+  let(:lint_count) { 2 }
+
+  before do
+    stub(Eli::Settings::Stack).new('/proj', '/home') { stack }
+    stub(Eli::Claude::Skills).new(stack, '/home') { skills }
+    stub(Eli::Local::Walk).present? { true }
+    stub(Eli::Local::Walk).open? { true }
+    stub(Eli::Local::Order).memo { {} }
+    stub(stack).notes { [] }
+    stub(stack).halted? { halted }
+    stub(stack).unknown? { unknown }
+    mock(skills).hits(anything, anything) { |_, f| hits.fetch(f, []) }
+      .times(lint_count)
+  end
+
+  def hit(rank) = Object.new.tap { |item| stub(item).key { [rank] } }
+
+  context 'with hits out of order' do
+    let(:late) { hit(2) }
+    let(:early) { hit(1) }
+    let(:hits) { { files[0] => [late], files[1] => [early] } }
+
+    it('sorts the hits by key') { expect(run.hits(pairs)).to eq([early, late]) }
+  end
+
+  context 'when halted' do
+    let(:halted) { true }
+    let(:lint_count) { 0 }
+
+    it('returns 2 and lints nothing') { expect(run.code).to eq(2) }
+  end
+
+  context 'with an unknown key' do
+    let(:unknown) { true }
+
+    it('returns 2') { expect(run.code).to eq(2) }
+  end
+
+  it('returns 0 for a clean file') { expect(run.code).to eq(0) }
+end

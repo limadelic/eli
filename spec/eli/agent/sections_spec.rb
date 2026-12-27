@@ -16,6 +16,10 @@ RSpec.describe Eli::Agent::Sections do
     expect(faults("## a\n## b\n", 2)).to eq([])
   end
 
+  it 'reports a heading past a limit of 0' do
+    expect(faults("## a\n", 0)).to eq([[1, 'sections 1 > 0']])
+  end
+
   it 'counts only the headings of depth 2' do
     expect(faults("## a\n### b\n#### c\n", 1)).to eq([])
   end

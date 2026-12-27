@@ -14,6 +14,10 @@ RSpec.describe Eli::Agent::Steps do
       .to eq([[10, 'steps 3 > 2, cut 1 or split the section']])
   end
 
+  it 'gives no fault at the limit of a section' do
+    expect(faults("## a\nOne.\n\nTwo.\n\nThree.\n", 3)).to eq([])
+  end
+
   it 'counts bullets, paragraphs, tables and code as steps' do
     text = "---\nname: mixed\ndescription: Fixture.\n---\n" \
            "## a\n- one\n- two\n\nThree.\n\n| a | b |\n| - | - |\n\n" \
