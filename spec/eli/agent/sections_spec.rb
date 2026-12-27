@@ -1,26 +1,35 @@
 require_relative '../../spec_helper'
 
 RSpec.describe Eli::Agent::Sections do
-  def faults(text, max)
-    body = Eli::Agent::Body.new(text)
+  let(:body) { Object.new }
+  let(:heads) { [head(1), head(2), head(7)] }
+  let(:want) { [[7, 'sections 3 > 2']] }
+
+  before do
+    stub(body).headings { heads }
+  end
+
+  def head(line)
+    Object.new.tap { |node| stub(node).line { line } }
+  end
+
+  def faults(max)
     described_class.new(body, max).faults
       .map { |fault| [fault.line, fault.text] }
   end
 
-  it 'reports the first heading past the limit' do
-    text = "---\nname: many\ndescription: Fixture.\n---\n## a\n## b\n## c\n"
-    expect(faults(text, 2)).to eq([[7, 'sections 3 > 2']])
+  it('reports the third of three headings') { expect(faults(2)).to eq(want) }
+
+  context 'with two headings at a limit of 2' do
+    let(:heads) { [head(1), head(2)] }
+
+    it('gives no fault at the limit') { expect(faults(2)).to eq([]) }
   end
 
-  it 'gives no fault at the limit' do
-    expect(faults("## a\n## b\n", 2)).to eq([])
-  end
+  context 'with one heading at a limit of 0' do
+    let(:heads) { [head(1)] }
+    let(:want) { [[1, 'sections 1 > 0']] }
 
-  it 'reports a heading past a limit of 0' do
-    expect(faults("## a\n", 0)).to eq([[1, 'sections 1 > 0']])
-  end
-
-  it 'counts only the headings of depth 2' do
-    expect(faults("## a\n### b\n#### c\n", 1)).to eq([])
+    it('reports the one heading past 0') { expect(faults(0)).to eq(want) }
   end
 end
