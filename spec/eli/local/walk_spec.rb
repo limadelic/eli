@@ -92,6 +92,26 @@ RSpec.describe Eli::Local::Walk do
     it('walks it') { expect(got).to eq(want) }
   end
 
+  context 'with a file named node_modules' do
+    let(:tree) { super().merge('/w/node_modules' => :file) }
+
+    it('gives nothing') { expect(got).to eq([]) }
+  end
+
+  context 'with a file named .git' do
+    let(:tree) { super().merge('/w/.git' => :file) }
+
+    it('gives nothing') { expect(got).to eq([]) }
+  end
+
+  context 'with a path with a NUL as the argument' do
+    let(:tree) { super().merge("/w/a\0b" => :file) }
+    let(:args) { ["/w/a\0b"] }
+    let(:want) { ["/w/a\0b"] }
+
+    it('gives the path as it is') { expect(got).to eq(want) }
+  end
+
   context 'with a folder under node_modules as an argument' do
     let(:tree) do
       super().merge(
@@ -160,6 +180,13 @@ RSpec.describe Eli::Local::Walk do
     it('gives the link') { expect(got).to eq(want) }
   end
 
+  context 'with two links to missing files in a folder' do
+    let(:links) { { '/w/SKILL.md' => '/w/a.md', '/w/CLAUDE.md' => '/w/b.md' } }
+    let(:want) { ['/w/CLAUDE.md', '/w/SKILL.md'] }
+
+    it('gives both links') { expect(got).to eq(want) }
+  end
+
   context 'with a SKILL.md link to itself' do
     let(:links) { { '/w/SKILL.md' => '/w/SKILL.md' } }
     let(:want) { ['/w/SKILL.md'] }
@@ -180,6 +207,18 @@ RSpec.describe Eli::Local::Walk do
     let(:want) { ['/w'] }
 
     it('gives the folder as it is') { expect(got).to eq(want) }
+  end
+
+  context 'with a folder inside a folder that is not open' do
+    let(:tree) do
+      super().merge(
+        '/w/a' => :dir, '/w/a/CLAUDE.md' => :file, '/w/CLAUDE.local.md' => :file
+      )
+    end
+    let(:denied) { ['/w/a'] }
+    let(:want) { ['/w/CLAUDE.local.md', '/w/a'] }
+
+    it('gives it as it is beside the files') { expect(got).to eq(want) }
   end
 
   context 'with two lintable files out of order' do

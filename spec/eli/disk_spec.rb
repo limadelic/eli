@@ -44,17 +44,57 @@ RSpec.describe Eli::Disk do
       stub(File).exist?('moon/a.md') { true }
       stub(File).exist?('moon/b.md') { false }
       stub(File).exist?("moon/a\0b") { true }
+      stub(File).exist?('moon') { true }
       stub(File).readable?('moon/a.md') { true }
       stub(File).readable?("moon/a\0b") { true }
       stub(File).directory?("moon/a\0b") { true }
+      stub(File).directory?('moon/a.md') { false }
+      stub(File).directory?('moon') { true }
       stub(File).file?('moon/a.md') { true }
+      stub(File).file?('moon') { false }
       stub(File).executable?('moon/a.md') { true }
       stub(File).symlink?('moon/b.md') { true }
       stub(Dir).children('moon') { %w[a.md b.md] }
     end
 
-    it 'an executable path is executable' do
-      expect(described_class.executable?('moon/a.md')).to eq(true)
+    context 'with a path that is not readable' do
+      before { stub(File).readable?('moon/a.md') { false } }
+
+      it 'an executable path is executable' do
+        expect(described_class.executable?('moon/a.md')).to eq(true)
+      end
+
+      it 'a path that is not readable is not readable' do
+        expect(described_class.readable?('moon/a.md')).to eq(false)
+      end
+    end
+
+    context 'with a path that is not executable' do
+      before { stub(File).executable?('moon/a.md') { false } }
+
+      it 'a readable path is readable' do
+        expect(described_class.readable?('moon/a.md')).to eq(true)
+      end
+
+      it 'a path that is not executable is not executable' do
+        expect(described_class.executable?('moon/a.md')).to eq(false)
+      end
+    end
+
+    it 'a folder is a directory' do
+      expect(described_class.directory?('moon')).to eq(true)
+    end
+
+    it 'a file is not a directory' do
+      expect(described_class.directory?('moon/a.md')).to eq(false)
+    end
+
+    it 'a folder exists' do
+      expect(described_class.exist?('moon')).to eq(true)
+    end
+
+    it 'a folder is not a file' do
+      expect(described_class.file?('moon')).to eq(false)
     end
 
     it 'a dangling link is a symlink' do
@@ -79,10 +119,6 @@ RSpec.describe Eli::Disk do
 
     it 'a path with a NUL does not exist' do
       expect(described_class.exist?("moon/a\0b")).to eq(false)
-    end
-
-    it 'a readable path is readable' do
-      expect(described_class.readable?('moon/a.md')).to eq(true)
     end
 
     it 'a path with a NUL is not readable' do
