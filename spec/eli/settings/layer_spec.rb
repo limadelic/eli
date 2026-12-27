@@ -77,13 +77,20 @@ RSpec.describe Eli::Settings::Layer do
     let(:expected) { '~/proj/.eli.yml' }
   end
 
-  it 'reads a map' do
-    expect([read_of("bullet: '*'\n").ok?, read_of("bullet: '*'\n").map])
-      .to eq([true, { 'bullet' => '*' }])
+  context 'with a map' do
+    let(:result) { read_of("bullet: '*'\n") }
+
+    it 'reads a map' do
+      expect([result.ok?, result.map]).to eq([true, { 'bullet' => '*' }])
+    end
   end
 
-  it 'reads an empty file as an empty map' do
-    expect(read_of('').map).to eq({})
+  context 'with an empty file' do
+    let(:result) { read_of('') }
+
+    it 'reads an empty file as an empty map' do
+      expect([result.ok?, result.note, result.map]).to eq([true, nil, {}])
+    end
   end
 
   it 'says a list is not a map' do
@@ -99,9 +106,13 @@ RSpec.describe Eli::Settings::Layer do
       .to eq('.eli.yml does not parse')
   end
 
-  it 'reads a yaml date as its text' do
-    expect([read_of(dated).ok?, read_of(dated).map])
-      .to eq([true, { 'step' => '2024-01-01' }])
+  context 'with a yaml date' do
+    let(:result) { read_of(dated) }
+
+    it 'reads a yaml date as its text' do
+      expect([result.ok?, result.map])
+        .to eq([true, { 'step' => '2024-01-01' }])
+    end
   end
 
   it 'says a file that is UTF-16' do
@@ -152,9 +163,13 @@ RSpec.describe Eli::Settings::Layer do
     expect(read_of("x: !foo [\n").note).to eq('.eli.yml does not parse')
   end
 
-  it 'reads a bang in quotes or inside a word as text' do
-    expect([read_of(bang).ok?, read_of(bang).map])
-      .to eq([true, { 'a' => '!foo', 'b' => 'x!y', 'c' => '!bar' }])
+  context 'with a bang in quotes or inside a word' do
+    let(:result) { read_of(bang) }
+
+    it 'reads a bang in quotes or inside a word as text' do
+      expect([result.ok?, result.map])
+        .to eq([true, { 'a' => '!foo', 'b' => 'x!y', 'c' => '!bar' }])
+    end
   end
 
   context 'when the global config cannot be read' do
