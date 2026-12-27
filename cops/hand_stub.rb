@@ -15,7 +15,7 @@ module RuboCop
           have_received allow allow_any_instance_of expect_any_instance_of
           stub_const
         ].freeze
-        CALLABLE = %w[lambda proc Proc.new].freeze
+        CALLABLE = %w[proc Proc.new].freeze
         LETS = %i[let let!].freeze
 
         def on_new_investigation
@@ -89,8 +89,7 @@ module RuboCop
 
         def let_body?(node)
           parent = node.parent
-          parent&.block_type? && LETS.include?(parent.method_name) &&
-            parent.body == node
+          parent&.block_type? && LETS.include?(parent.method_name)
         end
 
         def argument?(node)
