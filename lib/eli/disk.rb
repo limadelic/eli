@@ -28,6 +28,18 @@ module Eli
       !nul?(path) && File.readable?(path)
     end
 
+    def self.executable?(path)
+      !nul?(path) && File.executable?(path)
+    end
+
+    def self.symlink?(path)
+      !nul?(path) && File.symlink?(path)
+    end
+
+    def self.children(path)
+      nul?(path) ? [] : Dir.children(path)
+    end
+
     def self.expand(path)
       nul?(path) ? path : File.expand_path(path)
     end

@@ -1,129 +1,258 @@
-require 'fileutils'
-require 'tmpdir'
+require_relative '../../spec_helper'
 
 RSpec.describe Eli::Local::Walk do
-  around do |example|
-    Dir.mktmpdir do |root|
-      Dir.chdir(File.realpath(root)) do
-        FileUtils.mkdir_p('work')
-        Dir.chdir('work') { example.run }
-      end
+  subject(:walk) { described_class.new }
+
+  let(:tree) { { '/w' => :dir } }
+  let(:links) { {} }
+  let(:denied) { [] }
+  let(:locked) { [] }
+  let(:args) { ['/w'] }
+  let(:want) { [] }
+  let(:got) { walk.targets(args) }
+
+  before do
+    stub(Eli::Disk).exist? { |path| %i[file dir pipe].include?(kind(path)) }
+    stub(Eli::Disk).file? { |path| kind(path) == :file }
+    stub(Eli::Disk).directory? { |path| kind(path) == :dir }
+    stub(Eli::Disk).symlink? { |path| links.key?(path) }
+    stub(Eli::Disk).readable? { |path| !denied.include?(path) }
+    stub(Eli::Disk).executable? { |path| !locked.include?(path) }
+    stub(Eli::Disk).real { |path| resolve(path) }
+    stub(Eli::Disk).children { |path| children(path) }
+  end
+
+  def kind(path) = tree[resolve(path)]
+
+  def resolve(path)
+    from, to = links.find { |key, _| (path + '/').start_with?("#{key}/") }
+    from && from != to ? resolve(path.sub(from, to)) : path
+  end
+
+  def children(path)
+    dir = resolve(path)
+    keys = (tree.keys + links.keys).reject { |key| key == dir }
+    keys.filter_map { |key| File.basename(key) if File.dirname(key) == dir }
+  end
+
+  context 'with a lintable file and a notes file' do
+    let(:tree) do
+      super().merge('/w/CLAUDE.local.md' => :file, '/w/notes.md' => :file)
     end
+    let(:want) { ['/w/CLAUDE.local.md'] }
+
+    it('keeps only the lintable files of a folder') { expect(got).to eq(want) }
   end
 
-  def dir = Dir.pwd
+  context 'with a folder that links back to its parent' do
+    let(:links) { { '/w/loop' => '/w' } }
 
-  def at(name) = File.join(dir, name)
-
-  def put(name, text)
-    FileUtils.mkdir_p(File.dirname(name))
-    File.write(name, text)
+    it('stops at the link') { expect(got).to eq(want) }
   end
 
-  def walk(*args) = described_class.new.targets(args)
+  context 'with a file beside a folder that links back' do
+    let(:tree) { super().merge('/w/CLAUDE.local.md' => :file) }
+    let(:links) { { '/w/loop' => '/w' } }
+    let(:want) { ['/w/CLAUDE.local.md'] }
 
-  it 'keeps only the lintable files of a folder' do
-    put('CLAUDE.local.md', '')
-    put('notes.md', '')
-    expect(walk(dir)).to eq([at('CLAUDE.local.md')])
+    it('keeps the file beside the link') { expect(got).to eq(want) }
   end
 
-  it 'stops at a folder that links back to its parent' do
-    File.symlink(dir, 'loop')
-    expect(walk(dir)).to eq([])
+  context 'with a file as an argument' do
+    let(:args) { ['notes.md'] }
+    let(:want) { ['notes.md'] }
+
+    it('gives a file that is named as an argument') { expect(got).to eq(want) }
   end
 
-  it 'keeps the files beside a folder that links back to its parent' do
-    put('CLAUDE.local.md', '')
-    File.symlink(dir, 'loop')
-    expect(walk(dir)).to eq([at('CLAUDE.local.md')])
+  context 'with the current folder as an argument' do
+    let(:tree) { { '.' => :dir, 'CLAUDE.local.md' => :file } }
+    let(:args) { ['.'] }
+    let(:want) { ['CLAUDE.local.md'] }
+
+    it('gives a path with no ./ at the start') { expect(got).to eq(want) }
   end
 
-  it 'gives a file that is named as an argument' do
-    expect(walk('notes.md')).to eq(['notes.md'])
+  context 'with an absolute folder as an argument' do
+    let(:tree) { super().merge('/w/CLAUDE.local.md' => :file) }
+    let(:want) { ['/w/CLAUDE.local.md'] }
+
+    it('keeps an absolute folder absolute') { expect(got).to eq(want) }
   end
 
-  it 'gives a path with no ./ at the start for the current folder' do
-    put('CLAUDE.local.md', '')
-    expect(walk('.')).to eq(['CLAUDE.local.md'])
+  context 'with a node_modules folder as an argument' do
+    let(:tree) do
+      super().merge(
+        '/w/node_modules' => :dir, '/w/node_modules/CLAUDE.md' => :file
+      )
+    end
+    let(:args) { ['/w/node_modules'] }
+    let(:want) { ['/w/node_modules/CLAUDE.md'] }
+
+    it('walks it') { expect(got).to eq(want) }
   end
 
-  it 'keeps an absolute folder absolute' do
-    put('CLAUDE.local.md', '')
-    expect(walk(dir)).to eq([at('CLAUDE.local.md')])
+  context 'with a folder under node_modules as an argument' do
+    let(:tree) do
+      super().merge(
+        '/w/node_modules' => :dir, '/w/node_modules/x' => :dir,
+        '/w/node_modules/x/CLAUDE.md' => :file
+      )
+    end
+    let(:args) { ['/w/node_modules/x'] }
+    let(:want) { ['/w/node_modules/x/CLAUDE.md'] }
+
+    it('walks it') { expect(got).to eq(want) }
   end
 
-  it 'walks a node_modules folder named as an argument' do
-    put('node_modules/CLAUDE.md', '')
-    expect(walk(at('node_modules'))).to eq([at('node_modules/CLAUDE.md')])
+  context 'with a nested node_modules folder' do
+    let(:tree) do
+      super().merge(
+        '/w/a' => :dir, '/w/a/node_modules' => :dir,
+        '/w/a/node_modules/CLAUDE.md' => :file, '/w/CLAUDE.local.md' => :file
+      )
+    end
+    let(:want) { ['/w/CLAUDE.local.md'] }
+
+    it('skips it in a walk') { expect(got).to eq(want) }
   end
 
-  it 'walks a folder under node_modules named as an argument' do
-    put('node_modules/x/CLAUDE.md', '')
-    expect(walk(at('node_modules/x'))).to eq([at('node_modules/x/CLAUDE.md')])
+  context 'with a nested .trash folder' do
+    let(:tree) do
+      super().merge(
+        '/w/.trash' => :dir, '/w/.trash/CLAUDE.md' => :file,
+        '/w/CLAUDE.md' => :file
+      )
+    end
+    let(:want) { ['/w/CLAUDE.md'] }
+
+    it('skips it in a walk') { expect(got).to eq(want) }
   end
 
-  it 'skips a nested node_modules folder in a walk' do
-    put('a/node_modules/CLAUDE.md', '')
-    put('CLAUDE.local.md', '')
-    expect(walk(dir)).to eq([at('CLAUDE.local.md')])
+  context 'with a backup local only' do
+    let(:tree) { super().merge('/w/CLAUDE.local.mars.md.bak' => :file) }
+
+    it('skips it in a walk') { expect(got).to eq(want) }
   end
 
-  it 'skips a nested .trash folder in a walk' do
-    put('.trash/CLAUDE.md', '')
-    put('CLAUDE.md', '')
-    expect(walk(dir)).to eq([at('CLAUDE.md')])
+  context 'with a .claude folder' do
+    let(:tree) do
+      super().merge('/w/.claude' => :dir, '/w/.claude/CLAUDE.md' => :file)
+    end
+    let(:want) { ['/w/.claude/CLAUDE.md'] }
+
+    it('walks it in a walk') { expect(got).to eq(want) }
   end
 
-  it 'skips a folder with only a backup local in a walk' do
-    put('CLAUDE.local.mars.md.bak', '')
-    expect(walk(dir)).to eq([])
+  context 'with a node_modules symlink to a folder' do
+    let(:tree) do
+      super().merge('/other' => :dir, '/other/CLAUDE.md' => :file)
+    end
+    let(:links) { { '/w/node_modules' => '/other' } }
+
+    it('skips it in a walk') { expect(got).to eq(want) }
   end
 
-  it 'walks a .claude folder in a walk' do
-    put('.claude/CLAUDE.md', '')
-    expect(walk(dir)).to eq([at('.claude/CLAUDE.md')])
+  context 'with a SKILL.md link to a missing file' do
+    let(:links) { { '/w/SKILL.md' => '/w/nowhere.md' } }
+    let(:want) { ['/w/SKILL.md'] }
+
+    it('gives the link') { expect(got).to eq(want) }
   end
 
-  it 'skips a symlink named node_modules in a walk' do
-    put('../other/CLAUDE.md', '')
-    File.symlink('../other', 'node_modules')
-    expect(walk(dir)).to eq([])
+  context 'with a SKILL.md link to itself' do
+    let(:links) { { '/w/SKILL.md' => '/w/SKILL.md' } }
+    let(:want) { ['/w/SKILL.md'] }
+
+    it('gives the link') { expect(got).to eq(want) }
   end
 
-  it 'gives a SKILL.md link to a missing file' do
-    File.symlink(at('nowhere.md'), 'SKILL.md')
-    expect(walk(dir)).to eq([at('SKILL.md')])
+  context 'with a SKILL.md in a nested folder' do
+    let(:tree) { super().merge('/w/sub' => :dir, '/w/sub/SKILL.md' => :file) }
+    let(:want) { ['/w/sub/SKILL.md'] }
+
+    it('walks it') { expect(got).to eq(want) }
   end
 
-  it 'gives a SKILL.md link to itself' do
-    link = at('SKILL.md')
-    File.symlink(link, link)
-    expect(walk(dir)).to eq([link])
+  context 'with a folder that is not open' do
+    let(:tree) { super().merge('/w/CLAUDE.local.md' => :file) }
+    let(:denied) { ['/w'] }
+    let(:want) { ['/w'] }
+
+    it('gives the folder as it is') { expect(got).to eq(want) }
+  end
+
+  context 'with two lintable files out of order' do
+    let(:tree) do
+      super().merge('/w/SKILL.md' => :file, '/w/CLAUDE.md' => :file)
+    end
+    let(:want) { ['/w/CLAUDE.md', '/w/SKILL.md'] }
+
+    it('gives them sorted by path') { expect(got).to eq(want) }
+  end
+
+  context 'with a pipe named CLAUDE.md' do
+    let(:tree) { super().merge('/w/CLAUDE.md' => :pipe) }
+
+    it('skips it in a walk') { expect(got).to eq(want) }
+  end
+
+  context 'with a folder linked to a sibling folder' do
+    let(:tree) do
+      super().merge(
+        '/w/moon' => :dir, '/w/moon/CLAUDE.md' => :file,
+        '/w/mars' => :dir, '/w/mars/CLAUDE.md' => :file
+      )
+    end
+    let(:links) { { '/w/moon/sol' => '/w/mars' } }
+    let(:args) { ['/w/moon'] }
+    let(:want) { ['/w/moon/CLAUDE.md', '/w/moon/sol/CLAUDE.md'] }
+
+    it('lists the files inside the linked folder') { expect(got).to eq(want) }
+  end
+
+  context 'with a folder in agents named like an md file' do
+    let(:tree) do
+      super().merge(
+        '/w/agents' => :dir, '/w/agents/pluto.md' => :dir,
+        '/w/agents/pluto.md/notes.txt' => :file
+      )
+    end
+    let(:args) { ['/w/agents'] }
+
+    it('skips it in a walk') { expect(got).to eq(want) }
   end
 
   describe '.open?' do
-    def opens(path, directory:, readable: true, executable: true)
-      stub(File).directory?(path) { directory }
-      stub(File).readable?(path) { readable }
-      stub(File).executable?(path) { executable }
-      described_class.open?(path)
+    let(:got) { described_class.open?(path) }
+    let(:path) { '/w/f' }
+    let(:tree) { { '/w' => :dir, '/w/f' => :file, '/w/d' => :dir } }
+
+    it('opens a readable file') { expect(got).to be true }
+
+    context 'with a file that is not readable' do
+      let(:denied) { ['/w/f'] }
+
+      it('does not open it') { expect(got).to be false }
     end
 
-    it 'opens a readable file' do
-      expect(opens('f', directory: false, readable: true)).to be true
+    context 'with a file that is not executable' do
+      let(:locked) { ['/w/f'] }
+
+      it('opens it') { expect(got).to be true }
     end
 
-    it 'does not open a file that is not readable' do
-      expect(opens('f', directory: false, readable: false)).to be false
+    context 'with a folder' do
+      let(:path) { '/w/d' }
+
+      it('opens a readable and executable folder') { expect(got).to be true }
     end
 
-    it 'opens a readable and executable folder' do
-      expect(opens('d', directory: true, readable: true)).to be true
-    end
+    context 'with a folder that is not executable' do
+      let(:path) { '/w/d' }
+      let(:locked) { ['/w/d'] }
 
-    it 'does not open a folder that is not executable' do
-      expect(opens('d', directory: true, executable: false)).to be false
+      it('does not open it') { expect(got).to be false }
     end
   end
 end

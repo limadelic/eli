@@ -44,6 +44,21 @@ RSpec.describe Eli::Disk do
       stub(File).readable?("moon/a\0b") { true }
       stub(File).directory?("moon/a\0b") { true }
       stub(File).file?('moon/a.md') { true }
+      stub(File).executable?('moon/a.md') { true }
+      stub(File).symlink?('moon/b.md') { true }
+      stub(Dir).children('moon') { %w[a.md b.md] }
+    end
+
+    it 'an executable path is executable' do
+      expect(described_class.executable?('moon/a.md')).to eq(true)
+    end
+
+    it 'a dangling link is a symlink' do
+      expect(described_class.symlink?('moon/b.md')).to eq(true)
+    end
+
+    it 'lists the names in a folder' do
+      expect(described_class.children('moon')).to eq(%w[a.md b.md])
     end
 
     it 'a file that is there is a file' do

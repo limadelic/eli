@@ -8,13 +8,13 @@ module Eli
       SKIPPED = %w[.git .trash node_modules].freeze
 
       def self.open?(path)
-        return File.readable?(path) unless File.directory?(path)
+        return Disk.readable?(path) unless Disk.directory?(path)
 
-        File.readable?(path) && File.executable?(path)
+        Disk.readable?(path) && Disk.executable?(path)
       end
 
       def self.present?(path)
-        File.exist?(path) || File.symlink?(path)
+        Disk.exist?(path) || Disk.symlink?(path)
       end
 
       def targets(args)
@@ -24,34 +24,34 @@ module Eli
       private
 
       def top(arg)
-        return [arg] unless File.directory?(arg)
+        return [arg] unless Disk.directory?(arg)
 
-        dir(arg, [File.realpath(arg)])
+        dir(arg, [Disk.real(arg).to_s])
       end
 
       def dir(path, seen)
         return [path] unless Walk.open?(path)
 
-        names = Dir.children(path).map { |name| join(path, Utf8.of(name)) }
+        names = Disk.children(path).map { |name| join(path, Utf8.of(name)) }
         names.sort.flat_map { |child| entry(child, seen) }
       end
 
       def entry(path, seen)
         return [] unless Walk.present?(path)
         return [] if skipped?(path)
-        return enter(path, seen) if File.directory?(path)
+        return enter(path, seen) if Disk.directory?(path)
 
         return [] unless lintable?(path)
 
-        File.file?(path) || File.symlink?(path) ? [path] : []
+        Disk.file?(path) || Disk.symlink?(path) ? [path] : []
       end
 
       def skipped?(path)
-        SKIPPED.include?(File.basename(path)) && File.directory?(path)
+        SKIPPED.include?(File.basename(path)) && Disk.directory?(path)
       end
 
       def enter(path, seen)
-        real = File.realpath(path)
+        real = Disk.real(path).to_s
         seen.include?(real) ? [] : dir(path, [*seen, real])
       end
 
