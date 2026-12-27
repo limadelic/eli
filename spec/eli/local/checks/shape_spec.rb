@@ -152,28 +152,28 @@ RSpec.describe Eli::Local::Checks::Shape do
 
   context 'with an order pair' do
     let(:order) { [[2, 'late']] }
+    let(:found) { hits('core', rows('## Rules')) }
 
     it 'gives the order pair as a hit' do
-      expect(hits('core', rows('## Rules')))
-        .to eq([[2, 'local/shape', 'late']])
+      expect(found).to eq([[2, 'local/shape', 'late']])
     end
   end
 
   context 'with a once pair' do
     let(:once) { [[2, 'late']] }
+    let(:found) { hits('core', rows('## Rules')) }
 
     it 'gives the once pair as a hit' do
-      expect(hits('core', rows('## Rules')))
-        .to eq([[2, 'local/shape', 'late']])
+      expect(found).to eq([[2, 'local/shape', 'late']])
     end
   end
 
   context 'with a fork pair' do
     let(:forked) { [[2, 'late']] }
+    let(:found) { hits('fork', rows('## Rules')) }
 
     it 'gives the fork pair as a hit' do
-      expect(hits('fork', rows('## Rules')))
-        .to eq([[2, 'local/shape', 'late']])
+      expect(found).to eq([[2, 'local/shape', 'late']])
     end
   end
 
