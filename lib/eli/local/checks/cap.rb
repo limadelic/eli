@@ -3,7 +3,12 @@ module Eli
     module Checks
       class Cap < Check
         ID = 'local/cap'.freeze
-        WORDS = { '## Todo' => 'todos', '## Rules' => 'rules' }.freeze
+        WORDS = {
+          '## Todo' => 'todos',
+          '## Plans' => 'plans',
+          '## Cards' => 'cards',
+          '## Rules' => 'rules'
+        }.freeze
 
         def self.rule(rules)
           sentences = rules.bulleted.map do |owner, bullets|

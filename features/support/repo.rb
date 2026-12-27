@@ -24,6 +24,11 @@ class Repo
     self
   end
 
+  def tag(name)
+    git('tag', name)
+    self
+  end
+
   def at_main(name)
     git('branch', '-q', name, 'main')
     self

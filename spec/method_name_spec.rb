@@ -2,103 +2,77 @@ require 'rubocop'
 require 'rubocop/rspec/support'
 require_relative '../cops/method_name'
 
-RSpec.describe RuboCop::Cop::Eli::MethodName, :config do
+RSpec.describe RuboCop::Cop::Eli::MethodName do
   include RuboCop::RSpec::ExpectOffense
+  include Spots
 
   let(:cop_config) { { 'Allowed' => [] } }
-  let(:cop) { RuboCop::Cop::Eli::MethodName }
+  let(:config) { RuboCop::Config.new('Eli/MethodName' => cop_config) }
+  let(:cop) { described_class.new(config) }
+  let(:none) { [] }
+  let(:long_faults) { [long('pattern_faults')] }
+  let(:many_check) { [many('check_each_file')] }
 
   def found(source)
     inspect_source(source).map { |o| [o.message, o.severity.name] }
   end
 
   def long(name)
-    [format(cop::LONG, name, name.length), :warning]
+    [format(described_class::LONG, name, name.length), :warning]
   end
 
   def many(name)
-    [format(cop::WORDS, name, name.count('_') + 1), :error]
+    [format(described_class::WORDS, name, name.count('_') + 1), :error]
   end
 
-  it 'accepts one word at any length' do
-    expect(found('def verylongsinglewordname; end')).to eq([])
-  end
-
-  it 'accepts two words up to 12 characters' do
-    expect(found('def bad_patterns; end')).to eq([])
-  end
-
-  it 'warns on two words over 12 characters' do
-    expect(found('def pattern_faults; end'))
-      .to eq([long('pattern_faults')])
-  end
-
-  it 'errors on three words' do
-    expect(found('def check_each_file; end'))
-      .to eq([many('check_each_file')])
-  end
-
-  it 'errors on three words in a self method' do
-    expect(found('def self.check_each_file; end'))
-      .to eq([many('check_each_file')])
-  end
-
-  it 'does not count a leading underscore' do
-    expect(found('def _check_one; end')).to eq([])
-    expect(found('def _bad_patterns; end')).to eq([])
-  end
-
-  it 'does not count a ending mark' do
-    expect(found('def bad_patterns?; end')).to eq([])
-    expect(found('def bad_patterns=(value); end')).to eq([])
-  end
-
-  it 'counts the name without its ending mark' do
-    expect(found('def pattern_faults?; end'))
-      .to eq([long('pattern_faults')])
-  end
-
-  it 'checks an attr_reader name' do
-    expect(found('attr_reader :pattern_faults'))
-      .to eq([long('pattern_faults')])
-  end
-
-  it 'checks an attr_accessor name' do
-    expect(found('attr_accessor :check_each_file'))
-      .to eq([many('check_each_file')])
-  end
-
-  it 'checks an attr_writer name' do
-    expect(found('attr_writer :pattern_faults'))
-      .to eq([long('pattern_faults')])
-  end
-
-  it 'checks a let name' do
-    expect(found('let(:pattern_faults) { 1 }'))
-      .to eq([long('pattern_faults')])
-  end
-
-  it 'checks a let! name' do
-    expect(found('let!(:pattern_faults) { 1 }'))
-      .to eq([long('pattern_faults')])
-  end
-
-  it 'checks a subject name' do
-    expect(found('subject(:pattern_faults) { 1 }'))
-      .to eq([long('pattern_faults')])
-  end
-
-  it 'checks a define_method symbol name' do
-    expect(found('define_method(:check_each_file) { }'))
-      .to eq([many('check_each_file')])
-  end
-
-  it 'accepts a define_method string name that is short' do
-    expect(found("define_method('bad_patterns') { }")).to eq([])
-  end
-
-  it 'skips a define_method name that is not a literal' do
-    expect(found('define_method(name) { }')).to eq([])
+  {
+    none: [
+      ['accepts one word at any length', 'def verylongsinglewordname; end'],
+      ['accepts two words up to 12 characters', 'def bad_patterns; end'],
+      ['does not count the underscore of _check_one', 'def _check_one; end'],
+      [
+        'does not count the underscore of _bad_patterns',
+        'def _bad_patterns; end'
+      ],
+      ['does not count the mark of bad_patterns?', 'def bad_patterns?; end'],
+      [
+        'does not count the mark of bad_patterns=',
+        'def bad_patterns=(value); end'
+      ],
+      [
+        'accepts a define_method string name that is short',
+        "define_method('bad_patterns') { }"
+      ],
+      [
+        'skips a define_method name that is not a literal',
+        'define_method(name) { }'
+      ]
+    ],
+    long_faults: [
+      ['warns on two words over 12 characters', 'def pattern_faults; end'],
+      ['counts the name without its ending mark', 'def pattern_faults?; end'],
+      ['checks an attr_reader name', 'attr_reader :pattern_faults'],
+      ['checks an attr_writer name', 'attr_writer :pattern_faults'],
+      ['checks a let name', 'let(:pattern_faults) { 1 }'],
+      ['checks a let! name', 'let!(:pattern_faults) { 1 }'],
+      ['checks a subject name', 'subject(:pattern_faults) { 1 }']
+    ],
+    many_check: [
+      ['errors on three words', 'def check_each_file; end'],
+      [
+        'errors on three words in a self method',
+        'def self.check_each_file; end'
+      ],
+      ['checks an attr_accessor name', 'attr_accessor :check_each_file'],
+      [
+        'checks a define_method symbol name',
+        'define_method(:check_each_file) { }'
+      ]
+    ]
+  }.each do |want, rows|
+    rows.each do |name, source|
+      it(name) { expect(found(source)).to eq(public_send(want)) }
+    end
   end
 
   context 'with a name in Allowed' do
@@ -107,5 +81,14 @@ RSpec.describe RuboCop::Cop::Eli::MethodName, :config do
     it 'accepts the allowed name' do
       expect(found('def check_each_file; end')).to eq([])
     end
+  end
+
+  {
+    'holds the place of a too many def' =>
+      ["x = 1\ndef check_each_file; end", [[2, 0, 24]]],
+    'holds the place of a too long def' =>
+      ["x = 1\ndef pattern_faults; end", [[2, 0, 23]]]
+  }.each do |name, (source, spot)|
+    it(name) { expect(spots(source)).to eq(spot) }
   end
 end

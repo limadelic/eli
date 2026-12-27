@@ -1,0 +1,3 @@
+patterns:
+  duo:
+    local: CLAUDE.local.{name}.md

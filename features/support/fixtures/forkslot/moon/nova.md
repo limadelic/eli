@@ -1,0 +1,2 @@
+## Rules
+- nova: Fixture.

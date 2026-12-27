@@ -1,0 +1,3 @@
+patterns:
+  duo:
+    local: L-{name}.md

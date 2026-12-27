@@ -2,10 +2,20 @@ require 'rubocop'
 require 'rubocop/rspec/support'
 require_relative '../cops/step_list'
 
-RSpec.describe RuboCop::Cop::Eli::StepList, :config do
+RSpec.describe RuboCop::Cop::Eli::StepList do
   include RuboCop::RSpec::ExpectOffense
+  include Spots
 
   let(:home) { 'features/support/eli_steps.rb' }
+  let(:file) { home }
+
+  let(:unlisted) do
+    'Step %s is not in the list; only the list in .rubocop.yml counts.'
+  end
+  let(:unlit) do
+    'Step pattern is not a literal; only the list in .rubocop.yml counts.'
+  end
+  let(:twice) { 'Step %s is defined twice in this file.' }
 
   let(:cop_config) do
     {
@@ -16,67 +26,92 @@ RSpec.describe RuboCop::Cop::Eli::StepList, :config do
       ]
     }
   end
+  let(:config) { RuboCop::Config.new('Eli/StepList' => cop_config) }
+  let(:cop) { described_class.new(config) }
 
-  let(:list) { RuboCop::Cop::Eli::StepList }
+  subject(:messages) { inspect_source(source, file).map(&:message) }
 
-  def messages(source, file = home)
-    inspect_source(source, file).map(&:message)
+  context 'with a listed step in its file' do
+    let(:source) { 'When(/^> (.+)$/) { }' }
+
+    it('accepts it') { expect(messages).to eq([]) }
   end
 
-  it 'accepts a listed step in its file' do
-    expect(messages('When(/^> (.+)$/) { }')).to eq([])
+  context 'with a listed Given step in its file' do
+    let(:source) { 'Given(/^I am (.+)$/) { }' }
+
+    it('accepts it') { expect(messages).to eq([]) }
   end
 
-  it 'accepts a listed step in its file as a string keyword' do
-    expect(messages('Given(/^I am (.+)$/) { }')).to eq([])
+  context 'with a listed step in another file' do
+    let(:file) { 'spec/x_spec.rb' }
+    let(:source) { 'When(/^> (.+)$/) { }' }
+
+    it('flags it') { expect(messages).to eq([format(unlisted, '^> (.+)$')]) }
   end
 
-  it 'flags a listed step in another file' do
-    expect(messages('When(/^> (.+)$/) { }', 'spec/x_spec.rb'))
-      .to eq([format(list::LIST, '^> (.+)$')])
+  context 'with a listed step in lib' do
+    let(:file) { 'lib/x.rb' }
+    let(:source) { 'Given(/^I am (.+)$/) { }' }
+
+    it('flags it') { expect(messages).to eq([format(unlisted, '^I am (.+)$')]) }
   end
 
-  it 'flags a listed step in lib' do
-    expect(messages('Given(/^I am (.+)$/) { }', 'lib/x.rb'))
-      .to eq([format(list::LIST, '^I am (.+)$')])
+  context 'with the slash step' do
+    let(:source) { 'When(%r{^/(.+)$}) { }' }
+
+    it('flags it') { expect(messages).to eq([format(unlisted, '^/(.+)$')]) }
   end
 
-  it 'flags the slash step as an unknown step' do
-    expect(messages('When(%r{^/(.+)$}) { }'))
-      .to eq([format(list::LIST, '^/(.+)$')])
+  context 'with a listed pattern under Then' do
+    let(:source) { 'Then(/^> (.+)$/) { }' }
+
+    it('flags it') { expect(messages).to eq([format(unlisted, '^> (.+)$')]) }
   end
 
-  it 'flags a listed pattern under another keyword' do
-    expect(messages('Then(/^> (.+)$/) { }'))
-      .to eq([format(list::LIST, '^> (.+)$')])
+  context 'with a string pattern that is not listed' do
+    let(:source) { "Given('I am moon') { }" }
+
+    it('flags it') { expect(messages).to eq([format(unlisted, 'I am moon')]) }
   end
 
-  it 'flags a string pattern that is not listed' do
-    expect(messages("Given('I am moon') { }"))
-      .to eq([format(list::LIST, 'I am moon')])
+  context 'with a pattern made in a loop' do
+    let(:source) { '%w[a b].each { |s| Given(s) { } }' }
+
+    it('flags it') { expect(messages).to eq([unlit]) }
   end
 
-  it 'flags a pattern made in a loop' do
-    source = '%w[a b].each { |s| Given(s) { } }'
-    expect(messages(source)).to eq([list::LITERAL])
+  context 'with an interpolated pattern' do
+    let(:source) { 'Given("I am #{x}") { }' }
+
+    it('flags it') { expect(messages).to eq([unlit]) }
   end
 
-  it 'flags an interpolated pattern' do
-    expect(messages('Given("I am #{x}") { }')).to eq([list::LITERAL])
+  context 'with no pattern' do
+    let(:source) { 'Given { }' }
+
+    it('flags it') { expect(messages).to eq([unlit]) }
   end
 
-  it 'flags a pattern that is twice in the file' do
-    source = "When(/^> (.+)$/) { }\nWhen(/^> (.+)$/) { }"
-    expect(messages(source)).to eq([format(list::TWICE, '^> (.+)$')])
+  context 'with an interpolated regex' do
+    let(:source) { 'Given(/^I am #{x}$/) { }' }
+
+    it('flags it') { expect(messages).to eq([unlit]) }
   end
 
-  it 'counts a regex with a slash escape as its plain text' do
-    source = "When(/^\\/(.+)$/) { }\nWhen(%r{^/(.+)$}) { }"
-    expected = [
-      format(list::LIST, '^/(.+)$'),
-      format(list::TWICE, '^/(.+)$')
-    ]
-    expect(messages(source)).to eq(expected)
+  context 'with a pattern twice in the file' do
+    let(:source) { "When(/^> (.+)$/) { }\nWhen(/^> (.+)$/) { }" }
+
+    it('flags it') { expect(messages).to eq([format(twice, '^> (.+)$')]) }
+  end
+
+  context 'with a regex slash escape and a %r slash' do
+    let(:source) { "When(/^\\/(.+)$/) { }\nWhen(%r{^/(.+)$}) { }" }
+    let(:expected) do
+      [format(unlisted, '^/(.+)$'), format(twice, '^/(.+)$')]
+    end
+
+    it('counts it as plain text') { expect(messages).to eq(expected) }
   end
 
   context 'with a slash pattern in the list' do
@@ -87,30 +122,75 @@ RSpec.describe RuboCop::Cop::Eli::StepList, :config do
       }
     end
 
-    it 'takes a slash escape and a %r slash as the same step' do
-      expect(messages('When(/^\/(.+)$/) { }')).to eq([])
-      expect(messages('When(%r{^/(.+)$}) { }')).to eq([])
+    context 'with a regex slash escape' do
+      let(:source) { 'When(/^\/(.+)$/) { }' }
+
+      it('accepts it') { expect(messages).to eq([]) }
+    end
+
+    context 'with a %r slash' do
+      let(:source) { 'When(%r{^/(.+)$}) { }' }
+
+      it('accepts it') { expect(messages).to eq([]) }
+    end
+
+    context 'with a string slash escape' do
+      let(:source) { "When('^\\/(.+)$') { }" }
+
+      it('accepts it') { expect(messages).to eq([]) }
     end
   end
 
-  it 'accepts a listed step through the Cucumber DSL' do
-    source = 'Cucumber::Glue::Dsl.Given(/^I am (.+)$/) { }'
-    expect(messages(source)).to eq([])
+  context 'with an escaped slash in the list' do
+    let(:cop_config) do
+      {
+        'File' => home,
+        'Steps' => [{ 'keyword' => 'When', 'pattern' => '^\/(.+)$' }]
+      }
+    end
+    let(:source) { 'When(%r{^/(.+)$}) { }' }
+
+    it('accepts it') { expect(messages).to eq([]) }
   end
 
-  it 'flags an unknown step through the Cucumber DSL' do
-    source = 'Cucumber::Glue::Dsl.When(%r{^/(.+)$}) { }'
-    expect(messages(source)).to eq([format(list::LIST, '^/(.+)$')])
+  context 'with a listed Given step through the Cucumber DSL' do
+    let(:source) { 'Cucumber::Glue::Dsl.Given(/^I am (.+)$/) { }' }
+
+    it('accepts it') { expect(messages).to eq([]) }
   end
 
-  it 'passes hooks and parameter types' do
-    source = <<~RUBY
-      Before { }
-      After { }
-      Around { |_s, block| block.call }
-      ParameterType(name: 'x', regexp: /x/) { |x| x }
-      World(Module.new)
-    RUBY
-    expect(messages(source)).to eq([])
+  context 'with a Given on another receiver' do
+    let(:source) { "other.Given('I am moon') { }" }
+
+    it('accepts it') { expect(messages).to eq([]) }
+  end
+
+  context 'with an unknown When step through the Cucumber DSL' do
+    let(:source) { 'Cucumber::Glue::Dsl.When(%r{^/(.+)$}) { }' }
+
+    it('flags it') { expect(messages).to eq([format(unlisted, '^/(.+)$')]) }
+  end
+
+  context 'with hooks and parameter types' do
+    let(:source) do
+      <<~RUBY
+        Before { }
+        After { }
+        Around { |_s, block| block.call }
+        ParameterType(name: 'x', regexp: /x/) { |x| x }
+        World(Module.new)
+      RUBY
+    end
+
+    it('passes it') { expect(messages).to eq([]) }
+  end
+
+  {
+    'holds the place of a step with no pattern' =>
+      ["x = 1\nGiven { }", [[2, 0, 5]]],
+    'holds the place of an unlisted step' =>
+      ["x = 1\nWhen('mars') { }", [[2, 0, 12]]]
+  }.each do |name, (source, spot)|
+    it(name) { expect(spots(source, file)).to eq(spot) }
   end
 end

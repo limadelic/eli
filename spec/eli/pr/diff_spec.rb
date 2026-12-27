@@ -1,23 +1,24 @@
 RSpec.describe Eli::Pr::Diff do
-  it 'counts a file for each numstat row' do
-    expect(described_class.new("3\t0\ta.md\n1\t2\tb.md\n").files).to eq(2)
+  subject(:diff) { described_class.new(text) }
+
+  context 'with two files' do
+    let(:text) { "3\t0\ta.md\n1\t2\tb.md\n" }
+
+    it('counts a file for each numstat row') { expect(diff.files).to eq(2) }
+    it('adds the added lines of each row') { expect(diff.added).to eq(4) }
   end
 
-  it 'adds the added lines of each row' do
-    expect(described_class.new("3\t0\ta.md\n1\t2\tb.md\n").added).to eq(4)
+  context 'with a binary row' do
+    let(:text) { "-\t-\tlogo.png\n5\t1\tb.md\n" }
+
+    it('counts the binary row as a file') { expect(diff.files).to eq(2) }
+    it('counts the binary row as 0 lines') { expect(diff.added).to eq(5) }
   end
 
-  it 'counts a binary row as a file with 0 lines' do
-    diff = described_class.new("-\t-\tlogo.png\n5\t1\tb.md\n")
+  context 'with no numstat' do
+    let(:text) { '' }
 
-    expect(diff.files).to eq(2)
-    expect(diff.added).to eq(5)
-  end
-
-  it 'has no files and no lines with no numstat' do
-    diff = described_class.new('')
-
-    expect(diff.files).to eq(0)
-    expect(diff.added).to eq(0)
+    it('has no files') { expect(diff.files).to eq(0) }
+    it('has no added lines') { expect(diff.added).to eq(0) }
   end
 end

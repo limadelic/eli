@@ -14,3 +14,22 @@ Feature: Global links
         """
         ~/.claude/CLAUDE.md:3 Pro link moon.md is not there
         """
+
+    @global:linkfiles
+    Scenario: links to real files, folders, paths and fenced code give no fault
+      * > eli global
+        """
+        """
+
+    @global:linkmissing
+    Scenario: links to missing files and folders give a fault on their line
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:3 Pro link notes.md/ is not there
+        ~/.claude/CLAUDE.md:4 Pro link sol/ is not there
+        ~/.claude/CLAUDE.md:5 Pro link moon.md is not there
+        ~/.claude/CLAUDE.md:6 Pro link a%00b.md is not there
+        ~/.claude/CLAUDE.md:8 Pro link my file.md is not there
+        ~/.claude/CLAUDE.md:12 Pro link moon.md is not there
+        ~/.claude/CLAUDE.md:14 Pro link moon.md is not there
+        """

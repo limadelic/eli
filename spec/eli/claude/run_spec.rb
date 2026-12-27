@@ -1,236 +1,229 @@
-require 'fileutils'
-require 'tmpdir'
 require_relative '../../spec_helper'
 
-RSpec.describe Eli::CLI do
+RSpec.describe Eli::Claude::Run do
   include Capture
 
-  it 'runs a CLAUDE.md in ruby' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.md'), "* one\n")
-      expect(run_in(dir, ['CLAUDE.md']))
-        .to eq([1, "CLAUDE.md:1 bullet * must be -\n", ''])
-    end
+  subject(:run) { described_class.new(files, '/proj', '/home') }
+
+  let(:files) { %w[mars/SKILL.md moon/SKILL.md] }
+  let(:kinds) { files.to_h { |file| [file, :skill] } }
+  let(:pairs) { files.map { |file| [:skill, file] } }
+  let(:got) { run.hits(pairs).map(&:to_s) }
+  let(:result) do
+    streams = Array.new(2) { StringIO.new }
+    code = swap(streams) { run.code }
+    [code, *streams.map(&:string)]
+  end
+  let(:found) { {} }
+  let(:notes) { [] }
+  let(:halted) { false }
+  let(:unknown) { false }
+  let(:absent) { [] }
+  let(:unreadable) { [] }
+  let(:wide) { [] }
+  let(:memo) { Hash.new { |_, text| text } }
+  let(:patterns) { { 'duo' => 5 } }
+  let(:stack) { Object.new }
+  let(:skills) { Object.new }
+  let(:template) { Object.new }
+  let(:one) { hit(files[0], 1, 'bullet') }
+  let(:two) { hit(files[1], 1, 'bullet') }
+  let(:out) { shown(one.to_s) }
+
+  before do
+    stub(Eli::Settings::Stack).new('/proj', '/home') { stack }
+    stub(Eli::Claude::Skills).new(stack, '/home') { skills }
+    stub(Eli::Template).new('claude', anything) { template }
+    stub(Eli::Local::Walk).present? { |file| !absent.include?(file) }
+    stub(Eli::Local::Walk).open? { |file| !unreadable.include?(file) }
+    stub(Eli::Local::Order).memo { memo }
+    stub(Eli::Kind).of { |file| kinds[file] }
+    stub(Eli::Utf8).show(is_a(String)) { |text| "shown #{text}" }
+    stub(stack).notes { notes }
+    stub(stack).halted? { halted }
+    stub(stack).unknown? { unknown }
+    stub(stack).patterns { patterns }
+    stub(skills).hits(:skill, anything) { |_, file| answer(file) }
+    stub(skills).hits(:agent, anything) { |_, file| answer(file) }
+    stub(Eli::Claude::Lint).new(anything, template) { |file, _| checker(file) }
+    stub(Eli::Local::Lint).new(anything, :local) { |file, _| checker(file) }
+    stub(Eli::Local::Lint).new(anything, :fork) { |file, _| checker(file) }
   end
 
-  it 'reads a CLAUDE.md from its own folder' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'moon'))
-      File.write(File.join(dir, 'moon', 'CLAUDE.md'), "* one\n")
-      expect(run_in(File.join(dir, 'moon'), ['CLAUDE.md']))
-        .to eq([1, "CLAUDE.md:1 bullet * must be -\n", ''])
-    end
+  def hit(file, line, text)
+    Eli::Claude::Hit.new(file, Eli::Fault.new(line, nil, text))
   end
 
-  it 'returns 0 for a clean CLAUDE.md' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.md'), "- one\n")
-      expect(run_in(dir, ['CLAUDE.md'])).to eq([0, '', ''])
-    end
+  def answer(file)
+    raise Eli::Wide if wide.include?(file)
+
+    found.fetch(file, [])
   end
 
-  it 'returns 2 and names a missing CLAUDE.md' do
-    Dir.mktmpdir do |dir|
-      expect(run_in(dir, ['CLAUDE.md'])).to eq([2, '', "no file CLAUDE.md\n"])
-    end
+  def checker(file) = Object.new.tap { |lint| stub(lint).hits { answer(file) } }
+
+  def no_skill = dont_allow(skills).hits(:skill, anything)
+
+  def shown(text) = "shown #{text}\n"
+
+  it('gives 0 for a clean file') { expect(result).to eq([0, '', '']) }
+
+  it('gives the patterns of the stack') { expect(run.patterns).to eq(patterns) }
+
+  it('tells if the stack halted') { expect(run.halted?).to eq(halted) }
+
+  it('tells if a key is unknown') { expect(run.unknown?).to eq(unknown) }
+
+  context 'with a hit' do
+    let(:found) { { files[0] => [one] } }
+
+    it('gives 1 and the hit') { expect(result).to eq([1, out, '']) }
   end
 
-  it 'reads the files in path order, ignoring case' do
-    Dir.mktmpdir do |dir|
-      %w[Moon mars].each do |name|
-        Dir.mkdir(File.join(dir, name))
-        File.write(File.join(dir, name, 'CLAUDE.md'), "* one\n")
-      end
-      expect(run_in(dir, ['Moon/CLAUDE.md', 'mars/CLAUDE.md']))
-        .to eq(
-          [
-            1,
-            "mars/CLAUDE.md:1 bullet * must be -\n" \
-            "Moon/CLAUDE.md:1 bullet * must be -\n",
-            ''
-          ]
-        )
-    end
+  context 'with hits out of order' do
+    let(:files) { %w[moon/SKILL.md mars/SKILL.md] }
+    let(:moon) { hit('moon/SKILL.md', 1, 'x') }
+    let(:mars) { hit('mars/SKILL.md', 2, 'x') }
+    let(:found) { { files[0] => [moon], files[1] => [mars] } }
+    let(:want) { [mars, moon].map(&:to_s) }
+
+    it('sorts the hits by file first') { expect(got).to eq(want) }
   end
 
-  it 'reads a file given twice with its hits sorted by line and rule' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.md'), "* a [x](mars.md)\n")
-      expect(run_in(dir, ['CLAUDE.md', 'CLAUDE.md']))
-        .to eq(
-          [
-            1,
-            "CLAUDE.md:1 bullet * must be -\nCLAUDE.md:1 bullet * must be -\n" \
-            "CLAUDE.md:1 link mars.md does not exist\n" \
-            "CLAUDE.md:1 link mars.md does not exist\n",
-            ''
-          ]
-        )
-    end
+  context 'with two rules on one line' do
+    let(:link) { hit(files[0], 1, 'link') }
+    let(:found) { { files[0] => [link, one] } }
+    let(:want) { [one, link].map(&:to_s) }
+
+    it('sorts the hits by rule') { expect(got).to eq(want) }
   end
 
-  it 'checks a skill, a CLAUDE.md and a local in a folder, by path' do
-    Dir.mktmpdir do |dir|
-      write_kinds(dir)
-      expect(run_in(dir, ['mars']))
-        .to eq(
-          [
-            1,
-            "mars/CLAUDE.local.md:3 " \
-            "local/keyed must be \"- <key>: <words>\"\n" \
-            "mars/CLAUDE.md:1 bullet * must be -\n" \
-            "mars/SKILL.md:2 name moon is not its folder mars\n",
-            ''
-          ]
-        )
-    end
+  context 'with a file given twice' do
+    let(:files) { %w[mars/SKILL.md mars/SKILL.md] }
+    let(:found) { { files[0] => [one] } }
+    let(:out) { shown(one.to_s) * 2 }
+
+    it('gives the hit twice') { expect(result).to eq([1, out, '']) }
   end
 
-  it 'checks the skill, CLAUDE.md and local given as two words' do
-    Dir.mktmpdir do |dir|
-      write_kinds(dir)
-      expect(run_in(dir, ['mars/SKILL.md', 'mars/CLAUDE.md']))
-        .to eq(
-          [
-            1,
-            "mars/CLAUDE.md:1 bullet * must be -\n" \
-            "mars/SKILL.md:2 name moon is not its folder mars\n",
-            ''
-          ]
-        )
-    end
+  context 'with a claude file' do
+    let(:files) { %w[CLAUDE.md] }
+    let(:kinds) { { 'CLAUDE.md' => :claude } }
+    let(:found) { { files[0] => [one] } }
+
+    it('lints it with the claude lint') { expect(result).to eq([1, out, '']) }
   end
 
-  it 'halts a folder of three kinds on a bad .eli.yml' do
-    Dir.mktmpdir do |dir|
-      write_kinds(dir)
-      File.write(File.join(dir, '.eli.yml'), "a: [unclosed\n")
-      expect(run_in(dir, ['mars'])).to eq([2, '', ".eli.yml does not parse\n"])
-    end
+  context 'with a local file' do
+    let(:files) { %w[mars/CLAUDE.local.md] }
+    let(:kinds) { { files[0] => :local } }
+    let(:found) { { files[0] => [one] } }
+
+    it('lints it with the local lint') { expect(result).to eq([1, out, '']) }
   end
 
-  it 'checks an agent file given by its path with the agent name rules' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'agents'))
-      File.write(
-        File.join(dir, 'agents', 'mars.md'),
-        "---\nname: mars:sol\ndescription: Fixture.\n---\n"
-      )
-      expect(run_in(dir, ['agents/mars.md']))
-        .to eq([1, "agents/mars.md:2 name mars:sol has a colon\n", ''])
-    end
+  context 'with a fork file' do
+    let(:files) { %w[mars/CLAUDE.local.mars.md] }
+    let(:kinds) { { files[0] => :fork } }
+    let(:found) { { files[0] => [one] } }
+
+    it('lints it with the fork lint') { expect(result).to eq([1, out, '']) }
   end
 
-  it 'checks a SKILL.md in an agents folder with the skill name rules' do
-    Dir.mktmpdir do |dir|
-      Dir.mkdir(File.join(dir, 'agents'))
-      File.write(
-        File.join(dir, 'agents', 'SKILL.md'),
-        "---\nname: pluto\ndescription: Fixture.\n---\n"
-      )
-      expect(run_in(dir, ['agents/SKILL.md']))
-        .to eq(
-          [1, "agents/SKILL.md:2 name pluto is not its folder agents\n", '']
-        )
-    end
+  context 'with an agent file' do
+    let(:files) { %w[agents/mars.md] }
+    let(:kinds) { { files[0] => :agent } }
+    let(:found) { { files[0] => [one] } }
+
+    it('is an agent') { no_skill; expect(result).to eq([1, out, '']) }
   end
 
-  it 'returns 0 for a folder of three clean kinds' do
-    Dir.mktmpdir do |dir|
-      mars = File.join(dir, 'mars')
-      Dir.mkdir(mars)
-      File.write(
-        File.join(mars, 'SKILL.md'), "---\nname: mars\ndescription: x\n---\n"
-      )
-      File.write(File.join(mars, 'CLAUDE.md'), "- one\n")
-      File.write(File.join(mars, 'CLAUDE.local.md'), "## Rules\n\n- moon: a\n")
-      expect(run_in(dir, ['mars'])).to eq([0, '', ''])
-    end
+  context 'with a skill and a claude file' do
+    let(:files) { %w[mars/SKILL.md mars/CLAUDE.md] }
+    let(:kinds) { { files[0] => :skill, files[1] => :claude } }
+    let(:found) { { files[0] => [one], files[1] => [two] } }
+    let(:out) { shown(two.to_s) + shown(one.to_s) }
+
+    it('gives both hits in path order') { expect(result).to eq([1, out, '']) }
   end
 
-  def put(dir, name, body)
-    FileUtils.mkdir_p(dir)
-    File.write(File.join(dir, name), body)
+  context 'with a skill at any path' do
+    let(:files) { %w[notes.md] }
+    let(:found) { { 'notes.md' => [one] } }
+
+    it('checks it as a skill by its slot') { expect(got).to eq([one.to_s]) }
   end
 
-  it 'checks an agent md file beside it and skips other md files' do
-    Dir.mktmpdir do |dir|
-      put(File.join(dir, 'agents'), 'x.md', "---\ndescription: x\n---\n")
-      put(File.join(dir, 'notes'), 'x.md', '')
-      Dir.chdir(dir) do
-        files = Eli::Claude::Files.new(%w[.]).list
-        expect { expect(Eli::Claude::Run.new(files, dir, dir).code).to eq(1) }
-          .to output("agents/x.md:1 name missing\n").to_stdout
-      end
-    end
+  context 'with a missing file' do
+    let(:absent) { [files[0]] }
+    let(:notes) { ['note'] }
+    let(:found) { { files[1] => [two] } }
+    let(:err) { shown("no file #{files[0]}") }
+
+    it('names the file, lints none') { expect(result).to eq([2, '', err]) }
   end
 
-  it 'skips a folder named like an md file in an agents folder' do
-    Dir.mktmpdir do |dir|
-      agents = File.join(dir, 'agents')
-      put(agents, 'mars.md', "---\nname: mars\ndescription: x\n---\n")
-      put(File.join(agents, 'pluto.md'), 'notes.txt', '')
-      Dir.chdir(dir) do
-        files = Eli::Claude::Files.new(%w[agents]).list
-        expect { expect(Eli::Claude::Run.new(files, dir, dir).code).to eq(0) }
-          .to output('').to_stdout
-      end
-    end
+  context 'with an unreadable file' do
+    let(:unreadable) { [files[0]] }
+    let(:found) { { files[0] => [one], files[1] => [two] } }
+    let(:out) { shown(two.to_s) }
+    let(:err) { shown("#{files[0]} cannot be read") }
+
+    it('gives 2, hit and name') { expect(result).to eq([2, out, err]) }
   end
 
-  it 'checks the skills of an agent from its own folder' do
-    Dir.mktmpdir do |root|
-      agents = File.join(root, 'moon', '.claude', 'agents')
-      body = "---\nname: mars\ndescription: x\nskills:\n  - pluto\n---\n"
-      put(agents, 'mars.md', body)
-      Dir.chdir(agents) do
-        run = Eli::Claude::Run.new(%w[mars.md], agents, root)
-        expect { expect(run.code).to eq(1) }
-          .to output("mars.md:5 skills pluto does not exist\n").to_stdout
-      end
-    end
+  context 'with a file that is not UTF-8' do
+    let(:wide) { [files[0]] }
+    let(:found) { { files[0] => [one], files[1] => [two] } }
+    let(:out) { shown(two.to_s) }
+    let(:err) { shown("#{files[0]} is not UTF-8") }
+
+    it('gives 2, hit and name') { expect(result).to eq([2, out, err]) }
   end
 
-  it 'does not check the skills of a skill' do
-    Dir.mktmpdir do |root|
-      body = "---\nname: moon\ndescription: x\nskills:\n  - pluto\n---\n"
-      put(File.join(root, 'moon'), 'SKILL.md', body)
-      Dir.chdir(root) do
-        run = Eli::Claude::Run.new(%w[moon/SKILL.md], root, root)
-        expect { expect(run.code).to eq(0) }.to output('').to_stdout
-      end
-    end
+  context 'with a note' do
+    let(:notes) { ['.eli.yml does not parse'] }
+    let(:err) { shown(notes[0]) }
+
+    it('prints the note on stderr') { expect(result).to eq([0, '', err]) }
   end
 
-  it 'checks a SKILL.md in an agents folder as a skill' do
-    Dir.mktmpdir do |root|
-      agents = File.join(root, 'moon', '.claude', 'agents')
-      body = "---\nname: agents\ndescription: x\nskills:\n  - pluto\n---\n"
-      put(agents, 'SKILL.md', body)
-      Dir.chdir(agents) do
-        run = Eli::Claude::Run.new(%w[SKILL.md], agents, root)
-        expect { expect(run.code).to eq(0) }.to output('').to_stdout
-      end
-    end
+  context 'when halted' do
+    let(:halted) { true }
+    let(:notes) { ['.eli.yml does not parse'] }
+    let(:found) { { files[0] => [one] } }
+    let(:err) { shown(notes[0]) }
+
+    it('gives 2, the note and no hit') { expect(result).to eq([2, '', err]) }
   end
 
-  it 'shows a null byte in a link target as \0' do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, 'CLAUDE.md'), "- [a](a\0b.md)\n")
-      expect(run_in(dir, ['CLAUDE.md']))
-        .to eq([1, "CLAUDE.md:1 link a\\0b.md does not exist\n", ''])
-    end
+  context 'with an unknown key' do
+    let(:unknown) { true }
+
+    it('gives 2 and no output') { expect(result).to eq([2, '', '']) }
   end
 
-  def write_kinds(dir)
-    mars = File.join(dir, 'mars')
-    Dir.mkdir(mars)
-    File.write(
-      File.join(mars, 'SKILL.md'), "---\nname: moon\ndescription: x\n---\n"
-    )
-    File.write(File.join(mars, 'CLAUDE.md'), "* one\n")
-    File.write(
-      File.join(mars, 'CLAUDE.local.md'), "## Rules\n\n- main lane here\n"
-    )
+  context 'with an unknown key and a hit' do
+    let(:unknown) { true }
+    let(:found) { { files[0] => [one] } }
+
+    it('gives 2 and the hit') { expect(result).to eq([2, out, '']) }
+  end
+
+  context 'with an unknown key and an unreadable file' do
+    let(:unknown) { true }
+    let(:unreadable) { [files[0]] }
+    let(:err) { shown("#{files[0]} cannot be read") }
+
+    it('gives 2 and names the file') { expect(result).to eq([2, '', err]) }
+  end
+
+  context 'with a memo that ignores case' do
+    let(:files) { %w[Moon/SKILL.md mars/SKILL.md] }
+    let(:memo) { Hash.new { |_, text| text.downcase } }
+    let(:found) { { files[0] => [one], files[1] => [two] } }
+    let(:want) { [two, one].map(&:to_s) }
+
+    it('sorts the files without case') { expect(got).to eq(want) }
   end
 end

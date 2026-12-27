@@ -1,0 +1,67 @@
+## Todo
+
+- mars1: moon
+- mars2: moon
+- mars3: moon
+- mars4: moon
+- mars5: moon
+- mars6: moon
+- mars7: moon
+- mars8: moon
+- mars9: moon
+- mars10: moon
+-
+
+## Rules
+
+- mars1: moon
+- mars2: moon
+- mars3: moon
+- mars4: moon
+- mars5: moon
+- mars6: moon
+- mars7: moon
+- mars8: moon
+- mars9: moon
+- mars10: moon
+- mars11: moon
+- mars12: moon
+- mars13: moon
+- mars14: moon
+- mars15: moon
+- mars16: moon
+- mars17: moon
+- mars18: moon
+- mars19: moon
+- mars20: moon
+- mars21: moon
+- mars22: moon
+- mars23: moon
+- mars24: moon
+- mars25: moon
+- mars26: moon
+- mars27: moon
+- mars28: moon
+- mars29: moon
+- mars30: moon
+- mars31: moon
+- mars32: moon
+- mars33: moon
+- mars34: moon
+- mars35: moon
+- mars36: moon
+- mars37: moon
+- mars38: moon
+- mars39: moon
+- mars40: moon
+- mars41: moon
+- mars42: moon
+- mars43: moon
+- mars44: moon
+- mars45: moon
+- mars46: moon
+- mars47: moon
+- mars48: moon
+- mars49: moon
+- mars50: moon
+- mars51: moon

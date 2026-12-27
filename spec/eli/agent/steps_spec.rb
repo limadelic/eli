@@ -1,0 +1,50 @@
+require_relative '../../spec_helper'
+
+RSpec.describe Eli::Agent::Steps do
+  let(:body) { Object.new }
+  let(:groups) { [[step(6), step(8), step(10)]] }
+
+  before do
+    stub(body).groups { groups }
+  end
+
+  def step(line)
+    Object.new.tap { |node| stub(node).line { line } }
+  end
+
+  def faults(max)
+    described_class.new(body, max).faults
+      .map { |fault| [fault.line, fault.text] }
+  end
+
+  it 'reports the first step past the limit of a section' do
+    expect(faults(2)).to eq([[10, 'steps 3 > 2, cut 1 or split the section']])
+  end
+
+  it 'gives no fault at the limit of a section' do
+    expect(faults(3)).to eq([])
+  end
+
+  context 'with five steps of a section' do
+    let(:groups) { [[step(6), step(7), step(9), step(11), step(14)]] }
+
+    it 'reports the fourth of five steps past a limit of 3' do
+      expect(faults(3)).to eq([[11, 'steps 5 > 3, cut 2 or split the section']])
+    end
+  end
+
+  context 'with two sections past the limit' do
+    let(:advice) { 'steps 3 > 2, cut 1 or split the section' }
+    let(:groups) do
+      [[step(6), step(8), step(10)], [step(14), step(16), step(18)]]
+    end
+
+    it 'reports the first step past the limit of each section' do
+      expect(faults(2)).to eq([[10, advice], [18, advice]])
+    end
+  end
+
+  it 'gives no region for a step fault' do
+    expect(described_class.new(body, 2).faults.map(&:region)).to eq([nil])
+  end
+end

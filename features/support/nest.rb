@@ -23,8 +23,14 @@ module Nest
     return if @gem
 
     FileUtils.mkdir_p(TMP)
+    turn
     install(build)
     @gem = true
+  end
+
+  def self.turn
+    @lock ||= File.open(File.join(TMP, 'cuke.lock'), 'w')
+    @lock.flock(File::LOCK_EX)
   end
 
   def self.path(base)

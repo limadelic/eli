@@ -1,13 +1,16 @@
+require_relative '../disk'
+
 module Eli
   module Claude
     class Lint
-      def initialize(file, template)
+      def initialize(file, template, disk = Disk)
         @file = file
         @template = template
+        @disk = disk
       end
 
       def hits
-        return [] unless File.readable?(@file)
+        return [] unless @disk.readable?(@file)
 
         sorted(faults).map { |fault| Hit.new(@file, fault) }
       end
@@ -19,7 +22,7 @@ module Eli
       end
 
       def text
-        @text ||= Utf8.read(@file)
+        @text ||= Utf8.read(@file, @disk)
       end
 
       def sorted(faults)
@@ -31,7 +34,7 @@ module Eli
       end
 
       def links
-        Checks::Links.new(scan, nil, 'does not exist').faults
+        Checks::Links.new(scan, nil, 'does not exist', @disk).faults
       end
 
       def bullets

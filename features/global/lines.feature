@@ -14,3 +14,41 @@ Feature: Global lines
         """
         no ~/.claude/CLAUDE.md
         """
+
+  Rule: the global CLAUDE.md has the lines of the .eli.yml
+
+    @global:linesmax
+    Scenario: a global CLAUDE.md at the max of the .eli.yml gives nothing
+      * > cat ../.eli.yml
+        """
+        global:
+          lines: 3
+        """
+      * > cat ../CLAUDE.md
+        """
+        # Core rules
+        - a
+        - b
+        """
+      * > eli global
+        """
+        """
+
+    @global:linesover
+    Scenario: a global CLAUDE.md one line over the max of the .eli.yml fails
+      * > cat ../.eli.yml
+        """
+        global:
+          lines: 3
+        """
+      * > cat ../CLAUDE.md
+        """
+        # Core rules
+        - a
+        - b
+        - c
+        """
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:4 lines 4 > 3
+        """

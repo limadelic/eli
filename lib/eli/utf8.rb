@@ -1,3 +1,4 @@
+require_relative 'disk'
 require_relative 'wide'
 
 module Eli
@@ -15,8 +16,8 @@ module Eli
       end
     end
 
-    def self.read(path)
-      bytes = File.binread(path)
+    def self.read(path, disk = Disk)
+      bytes = disk.bytes(path)
       raise Wide, "#{path} is not UTF-8" if wide?(bytes)
 
       of(bytes)

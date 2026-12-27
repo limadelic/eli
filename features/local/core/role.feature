@@ -2,7 +2,7 @@ Feature: Role
 
   Rule: the role check needs a role line
 
-    @local:norole
+    @local:fields/norole
     Scenario: a local with no role line is reported
       * > cat CLAUDE.local.md
         """
@@ -18,7 +18,7 @@ Feature: Role
 
   Rule: a role line needs the role check
 
-    @local:role
+    @local:fields/role
     Scenario: a role line is reported without the role check
       * > cat CLAUDE.local.md
         """

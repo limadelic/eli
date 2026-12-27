@@ -28,6 +28,18 @@ module Eli
       !nul?(path) && File.readable?(path)
     end
 
+    def self.executable?(path)
+      !nul?(path) && File.executable?(path)
+    end
+
+    def self.symlink?(path)
+      !nul?(path) && File.symlink?(path)
+    end
+
+    def self.children(path)
+      nul?(path) ? [] : Dir.children(path)
+    end
+
     def self.expand(path)
       nul?(path) ? path : File.expand_path(path)
     end
@@ -46,6 +58,17 @@ module Eli
 
     def self.ascend(path)
       nul?(path) ? [] : Pathname.new(path).ascend.map(&:to_s)
+    end
+
+    def self.real(path)
+      return path if nul?(path.to_s)
+
+      path = File.expand_path(path)
+      Pathname.new(File.exist?(path) ? File.realpath(path) : path)
+    end
+
+    def self.bytes(path)
+      File.binread(path)
     end
   end
 end

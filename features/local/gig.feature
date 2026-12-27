@@ -2,7 +2,7 @@ Feature: Gig
 
   Rule: the gig check needs a gig line
 
-    @local:nogig
+    @local:fields/nogig
     Scenario: a local with no gig line is reported
       * > cat CLAUDE.local.md
         """
@@ -17,7 +17,7 @@ Feature: Gig
 
   Rule: a local with only its heading passes the gig check
 
-    @local:headgig
+    @local:fields/headgig
     Scenario: a heading-only local is clean
       * > cat CLAUDE.local.md
         """

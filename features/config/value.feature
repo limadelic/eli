@@ -25,3 +25,30 @@ Feature: Value
         .eli.yml step: invalid value null
         .eli.yml bullet: invalid value 5
         """
+
+  Rule: good values keep a local silent
+
+    @local:quietsteps
+    Scenario: a local is silent under good steps, step and bullet
+      * > cat .eli.yml
+        """
+        steps: 1
+        step: 10
+        bullet: "*"
+        """
+      * > eli CLAUDE.local.md
+        """
+        """
+
+  Rule: a bad value stops solo too
+
+    @local:soloval
+    Scenario: a bad value stops eli solo
+      * > cat .eli.yml
+        """
+        sections: off
+        """
+      * > eli solo moon
+        """
+        .eli.yml sections: invalid value "off"
+        """

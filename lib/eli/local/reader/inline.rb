@@ -17,7 +17,7 @@ module Eli
         DELIM = /\*+|_+/
         PLAIN = /[^\\&`<!\[*_]+/
         NUMBER = '#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}'
-        ENTITY = /&(?:#{NUMBER}|[A-Za-z][A-Za-z0-9]{1,31});/
+        ENTITY = /&(?:#{NUMBER}|[A-Za-z][A-Za-z0-9]*);/
         RULES = %i[
           escaped entity hard ticks autolink html image link emphasis
         ].freeze

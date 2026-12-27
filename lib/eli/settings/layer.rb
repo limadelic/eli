@@ -2,6 +2,7 @@ require 'pathname'
 require 'yaml'
 require_relative 'patterns'
 require_relative 'pattern_entry'
+require_relative '../disk'
 
 module Eli
   module Settings
@@ -10,9 +11,9 @@ module Eli
 
       def self.label(path, cwd, home)
         file = place(path)
-        return file.basename.to_s if file.dirname == real(cwd)
+        return file.basename.to_s if file.dirname == Disk.real(cwd)
 
-        top = real(home)
+        top = Disk.real(home)
         return "~/#{file.relative_path_from(top)}" if file.ascend.include?(top)
 
         Pathname.new(path).expand_path.to_s
@@ -20,16 +21,12 @@ module Eli
 
       def self.place(path)
         path = Pathname.new(path).expand_path
-        real(path.dirname) + path.basename
-      end
-
-      def self.real(path)
-        path = Pathname.new(path).expand_path
-        path.exist? ? path.realpath : path
+        Disk.real(path.dirname) + path.basename
       end
 
       def self.present?(path)
-        path.file? || (path.symlink? && !path.exist?)
+        text = path.to_s
+        Disk.file?(text) || (Disk.symlink?(text) && !Disk.exist?(text))
       end
 
       def initialize(path, cwd, home = Dir.home)
@@ -37,7 +34,7 @@ module Eli
         @cwd = cwd
         @home = home
         @map = {}
-        @notes = path.readable? ? read : ["#{rel} cannot be read"]
+        @notes = Disk.readable?(path.to_s) ? read : ["#{rel} cannot be read"]
       end
 
       def note

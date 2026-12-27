@@ -1,46 +1,87 @@
 RSpec.describe Eli::Checks::Regions do
-  def faults(text, rules)
-    document = Eli::Md::Document.new(text)
-    found = described_class.new(document, rules).faults
-    found.map { |fault| [fault.line, fault.region, fault.text] }
+  subject(:faults) do
+    described_class.new(document, rules).faults.map do |fault|
+      [fault.line, fault.region, fault.text]
+    end
   end
 
+  let(:document) { Object.new.tap { |doc| stub(doc).regions { regions } } }
   let(:rules) { { 'Mars' => nil, 'Moon' => nil, 'Sol' => nil } }
+  let(:regions) { [] }
+  let(:want) { [] }
 
-  it 'gives no faults for headings in the list' do
-    expect(faults("# Mars\n## Sol\n", rules)).to eq([])
+  def region(name, line = nil)
+    Eli::Md::Region.new(name, line)
   end
 
-  it 'gives a fault on the line of a heading that is not a region' do
-    expect(faults("# Mars\n- a\n\n# Pluto\n", rules))
-      .to eq([[4, nil, 'Pluto is not a region']])
+  context 'with headings in the list' do
+    let(:regions) { [region('Mars', 1), region('Sol', 2)] }
+
+    it('gives no faults') { expect(faults).to eq(want) }
   end
 
-  it 'gives a fault for a required region the file does not have' do
-    rules = { 'Mars' => { 'required' => true }, 'Moon' => nil }
-    expect(faults("# Moon\n", rules)).to eq([[1, nil, 'Mars is missing']])
+  context 'with a heading that is not a region' do
+    let(:regions) { [region('Mars', 1), region('Pluto', 4)] }
+    let(:want) { [[4, nil, 'Pluto is not a region']] }
+
+    it('gives a fault on its line') { expect(faults).to eq(want) }
   end
 
-  it 'gives no fault for a required region the file has' do
-    rules = { 'Mars' => { 'required' => true } }
-    expect(faults("# Mars\n", rules)).to eq([])
+  context 'with a required region the file does not have' do
+    let(:rules) { { 'Mars' => { 'required' => true }, 'Moon' => nil } }
+    let(:regions) { [region('Moon', 1)] }
+    let(:want) { [[1, nil, 'Mars is missing']] }
+
+    it('gives a fault on line 1') { expect(faults).to eq(want) }
   end
 
-  it 'matches a heading to a region without case' do
-    rules = { 'Mars' => { 'required' => true } }
-    expect(faults("# MARS\n", rules)).to eq([])
+  context 'with a required region the file has' do
+    let(:rules) { { 'Mars' => { 'required' => true } } }
+    let(:regions) { [region('Mars', 1)] }
+
+    it('gives no fault') { expect(faults).to eq(want) }
   end
 
-  it 'prints a heading as the file writes it' do
-    expect(faults("# PLUTO\n", rules))
-      .to eq([[1, nil, 'PLUTO is not a region']])
+  context 'with a required region in other case' do
+    let(:rules) { { 'Mars' => { 'required' => true } } }
+    let(:regions) { [region('MARS', 1)] }
+
+    it('gives no fault') { expect(faults).to eq(want) }
   end
 
-  it 'gives no fault for bullets before the first heading' do
-    expect(faults("- a\n# Mars\n- b\n", rules)).to eq([])
+  context 'with a heading in capitals that is not a region' do
+    let(:regions) { [region('PLUTO', 1)] }
+    let(:want) { [[1, nil, 'PLUTO is not a region']] }
+
+    it('prints it as the file writes it') { expect(faults).to eq(want) }
   end
 
-  it 'reads a region named by a number or true as text' do
-    expect(faults("# 1\n# true\n", { '1' => nil, 'true' => nil })).to eq([])
+  context 'with bullets before the first heading' do
+    let(:regions) { [region(nil), region('Mars', 2)] }
+
+    it('gives no fault') { expect(faults).to eq(want) }
+  end
+
+  context 'with a number and true as region names' do
+    let(:rules) { { '1' => nil, 'true' => nil } }
+    let(:regions) { [region('1', 1), region('true', 2)] }
+
+    it('reads them as text') { expect(faults).to eq(want) }
+  end
+
+  context 'with an optional region the file does not have' do
+    let(:rules) { { 'Mars' => { 'required' => false }, 'Moon' => nil } }
+
+    it('gives no fault') { expect(faults).to eq(want) }
+  end
+
+  context 'with a stray and a missing region' do
+    let(:rules) { { 'Mars' => { 'required' => true } } }
+    let(:regions) { [region('Pluto', 4)] }
+    let(:want) do
+      [[4, nil, 'Pluto is not a region'], [1, nil, 'Mars is missing']]
+    end
+
+    it('gives the stray first') { expect(faults).to eq(want) }
   end
 end

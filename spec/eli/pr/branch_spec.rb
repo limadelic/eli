@@ -1,23 +1,38 @@
 RSpec.describe Eli::Pr::Branch do
-  def lines_on(name)
-    git = instance_double(Eli::Git, branch: name)
+  subject(:lines) { described_class.new(git).lines }
 
-    described_class.new(git).lines
+  let(:git) { Object.new }
+  let(:branch) { 'wip' }
+
+  before do
+    stub(git).branch { branch }
   end
 
   it 'is clean on wip' do
-    expect(lines_on('wip')).to eq([])
+    expect(lines).to eq([])
   end
 
-  it 'says another branch is not wip' do
-    expect(lines_on('moon')).to eq(['pr/branch is moon, use wip'])
+  context 'when the branch is moon' do
+    let(:branch) { 'moon' }
+
+    it 'says moon is not wip' do
+      expect(lines).to eq(['pr/branch is moon, use wip'])
+    end
   end
 
-  it 'says main is not wip' do
-    expect(lines_on('main')).to eq(['pr/branch is main, use wip'])
+  context 'when the branch is main' do
+    let(:branch) { 'main' }
+
+    it 'says main is not wip' do
+      expect(lines).to eq(['pr/branch is main, use wip'])
+    end
   end
 
-  it 'says a detached HEAD is detached' do
-    expect(lines_on('')).to eq(['pr/branch is detached, use wip'])
+  context 'when HEAD is detached' do
+    let(:branch) { '' }
+
+    it 'says a detached HEAD is detached' do
+      expect(lines).to eq(['pr/branch is detached, use wip'])
+    end
   end
 end

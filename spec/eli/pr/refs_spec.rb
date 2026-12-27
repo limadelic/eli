@@ -1,70 +1,102 @@
 RSpec.describe Eli::Pr::Refs do
-  it 'has main when there is a local main' do
-    git = instance_double(Eli::Git, heads: %w[main wip], ref?: false)
+  subject(:refs) { described_class.new(git) }
 
-    expect(described_class.new(git).main?).to be(true)
+  let(:git) { Object.new }
+  let(:heads) { %w[main sol] }
+  let(:origin_main) { false }
+  let(:origin_done) { false }
+  let(:origin_sol) { false }
+
+  before do
+    stub(git).heads { heads }
+    stub(git).ref?('main') { origin_main }
+    stub(git).ref?('done') { origin_done }
+    stub(git).ref?('sol') { origin_sol }
   end
 
-  it 'has main when there is only an origin main' do
-    git = instance_double(Eli::Git, heads: %w[wip], ref?: true)
+  describe '#main?' do
+    it 'is true with a local main' do
+      expect(refs.main?).to be(true)
+    end
 
-    expect(described_class.new(git).main?).to be(true)
+    context 'with only an origin main' do
+      let(:heads) { %w[sol] }
+      let(:origin_main) { true }
+
+      it 'is true' do
+        expect(refs.main?).to be(true)
+      end
+    end
+
+    context 'with no main' do
+      let(:heads) { %w[sol] }
+
+      it 'is false' do
+        expect(refs.main?).to be(false)
+      end
+    end
   end
 
-  it 'has no main when there is none' do
-    git = instance_double(Eli::Git, heads: %w[wip], ref?: false)
+  describe '#names' do
+    it 'names the local branches' do
+      expect(refs.names).to eq(%w[main sol])
+    end
 
-    expect(described_class.new(git).main?).to be(false)
+    context 'with origin done' do
+      let(:origin_done) { true }
+
+      it 'names done too' do
+        expect(refs.names).to eq(%w[main sol done])
+      end
+    end
+
+    context 'with a local done' do
+      let(:heads) { %w[done main sol] }
+      let(:origin_done) { true }
+
+      it 'names done one time' do
+        expect(refs.names).to eq(%w[done main sol])
+      end
+    end
   end
 
-  it 'names the local branches' do
-    git = instance_double(Eli::Git, heads: %w[main wip], ref?: false)
+  describe '#base' do
+    it 'bases on local main when origin has no main' do
+      expect(refs.base).to eq('heads/main')
+    end
 
-    expect(described_class.new(git).names).to eq(%w[main wip])
+    context 'with origin main' do
+      let(:origin_main) { true }
+
+      it 'bases on origin main' do
+        expect(refs.base).to eq('origin/main')
+      end
+    end
   end
 
-  it 'names done too when origin has it' do
-    git = instance_double(Eli::Git, heads: %w[main wip])
-    allow(git).to receive(:ref?).with('done').and_return(true)
+  describe '#tip' do
+    it 'tips done at local done when origin has no done' do
+      expect(refs.tip('done')).to eq('heads/done')
+    end
 
-    expect(described_class.new(git).names).to eq(%w[main wip done])
-  end
+    context 'with origin done' do
+      let(:origin_done) { true }
 
-  it 'names done one time when there is a local done' do
-    git = instance_double(Eli::Git, heads: %w[done main wip])
-    allow(git).to receive(:ref?).with('done').and_return(true)
+      it 'tips done at origin done' do
+        expect(refs.tip('done')).to eq('origin/done')
+      end
 
-    expect(described_class.new(git).names).to eq(%w[done main wip])
-  end
+      it 'tips sol at local sol' do
+        expect(refs.tip('sol')).to eq('heads/sol')
+      end
+    end
 
-  it 'bases on origin main when origin has it' do
-    git = instance_double(Eli::Git, ref?: true)
+    context 'with origin sol' do
+      let(:origin_sol) { true }
 
-    expect(described_class.new(git).base).to eq('origin/main')
-  end
-
-  it 'bases on local main when origin has no main' do
-    git = instance_double(Eli::Git, ref?: false)
-
-    expect(described_class.new(git).base).to eq('heads/main')
-  end
-
-  it 'tips done at origin done when origin has it' do
-    git = instance_double(Eli::Git)
-    allow(git).to receive(:ref?).with('done').and_return(true)
-
-    expect(described_class.new(git).tip('done')).to eq('origin/done')
-  end
-
-  it 'tips done at local done when origin has no done' do
-    git = instance_double(Eli::Git, ref?: false)
-
-    expect(described_class.new(git).tip('done')).to eq('heads/done')
-  end
-
-  it 'tips wip at local wip even when origin has wip' do
-    git = instance_double(Eli::Git, ref?: true)
-
-    expect(described_class.new(git).tip('wip')).to eq('heads/wip')
+      it 'tips sol at local sol even when origin has sol' do
+        expect(refs.tip('sol')).to eq('heads/sol')
+      end
+    end
   end
 end

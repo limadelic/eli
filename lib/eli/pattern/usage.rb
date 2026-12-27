@@ -1,9 +1,12 @@
+require_relative '../disk'
+
 module Eli
   module Pattern
     class Usage
-      def initialize(word, folders)
+      def initialize(word, folders, disk = Disk)
         @word = word
         @folders = folders
+        @disk = disk
       end
 
       def lines
@@ -16,7 +19,7 @@ module Eli
       private
 
       def notdirs
-        @folders.reject { |folder| File.directory?(folder) }
+        @folders.reject { |folder| @disk.directory?(folder) }
           .map { |folder| "usage: #{folder} is not a folder" }
       end
 

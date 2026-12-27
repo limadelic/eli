@@ -1,15 +1,23 @@
-require 'tmpdir'
 require_relative '../../spec_helper'
 
 RSpec.describe Eli::Claude::Lint do
-  let(:template) { Eli::Template.new('claude', Eli::Claude::Shape) }
+  let(:file) { '/proj/CLAUDE.md' }
+  let(:readable) { true }
+  let(:template) { Object.new }
+  let(:disk) { Object.new }
+  let(:want) { ['1 link nope.md does not exist', '2 bullet * must be -'] }
+
+  before do
+    stub(template).value('bullets', 'mark') { '-' }
+    stub(template).value('size') { 200 }
+    stub(disk).readable?(file) { readable }
+    stub(disk).exist?(anything) { |path| path == '/proj/here.md' }
+  end
 
   def lint(text)
-    Dir.mktmpdir do |dir|
-      file = File.join(dir, 'CLAUDE.md')
-      File.write(file, text)
-      described_class.new(file, template).hits.map(&:to_s)
-        .map { |line| line.delete_prefix("#{file}:") }
+    stub(disk).bytes(file) { text }
+    described_class.new(file, template, disk).hits.map do |hit|
+      hit.to_s.delete_prefix("#{file}:")
     end
   end
 
@@ -29,6 +37,14 @@ RSpec.describe Eli::Claude::Lint do
     expect(lint("[a](nope.md)\n")).to eq(['1 link nope.md does not exist'])
   end
 
+  it 'gives no fault for a link to a file that is there' do
+    expect(lint("[a](here.md)\n")).to eq([])
+  end
+
+  it 'sorts the faults by line' do
+    expect(lint("[a](nope.md)\n* one\n")).to eq(want)
+  end
+
   it 'flags a size over the limit at line 201' do
     expect(lint("x\n" * 201)).to eq(['201 size 201 > 200'])
   end
@@ -43,5 +59,13 @@ RSpec.describe Eli::Claude::Lint do
 
   it 'reads a front pair in full' do
     expect(lint("---\n* one\n---\n")).to eq(['2 bullet * must be -'])
+  end
+
+  context 'with an unreadable file' do
+    let(:readable) { false }
+
+    it 'gives no fault' do
+      expect(lint("* one\n")).to eq([])
+    end
   end
 end

@@ -1,246 +1,198 @@
-require 'fileutils'
-require 'tmpdir'
-require 'timeout'
 require_relative '../../spec_helper'
 
 RSpec.describe Eli::Settings::Stack do
-  def with_tree
-    Dir.mktmpdir do |root|
-      home, cwd = %w[home cwd/sub].map { |name| File.join(root, name) }
-      FileUtils.mkdir_p([cwd, File.join(home, '.claude', 'skills')])
-      yield root, home, cwd
+  subject(:stack) { described_class.new('/proj/sub', '/home') }
+
+  let(:files) { {} }
+  let(:reals) { {} }
+  let(:got) { [stack.notes, stack.halted?] }
+  let(:near) { '/proj/sub/.eli.yml' }
+  let(:far) { '/proj/.eli.yml' }
+  let(:skills) { '/home/.claude/skills/.eli.yml' }
+  let(:fault) { 'patterns: duo is not a map' }
+
+  before do
+    stub(Eli::Settings::Layer).present? { |path| files.key?(path.to_s) }
+    stub(Eli::Settings::Layer).new { |path| layer(path.to_s) }
+    stub(Eli::Disk).real { |path| reals.fetch(path.to_s, path.to_s) }
+  end
+
+  def layer(path)
+    item = Object.new
+    attrs = { ok?: true, notes: [], map: {}, patterns: {}, bad_patterns: [] }
+    attrs.merge(rel: path).merge(files[path])
+      .each { |name, value| stub(item).__send__(name) { value } }
+    item
+  end
+
+  it('has no notes') { expect(got).to eq([[], false]) }
+
+  context 'with an unknown rule in a parent folder' do
+    let(:files) { { far => { map: { 'foo' => 1 } } } }
+    let(:want) { ["#{far} unknown rule foo"] }
+
+    it('names it by its path') { expect(stack.notes).to eq(want) }
+  end
+
+  context 'with an invalid value' do
+    let(:files) { { near => { map: { 'bullet' => 'x' } } } }
+    let(:note) { "#{near} bullet: invalid value \"x\"" }
+
+    it('halts and gives its json') { expect(got).to eq([[note], true]) }
+    it('raises it') { expect { stack.check }.to raise_error(Eli::Error, note) }
+  end
+
+  context 'with a file that does not parse' do
+    let(:note) { "#{near} does not parse" }
+    let(:files) { { near => { ok?: false, notes: [note] } } }
+
+    it('raises it') { expect { stack.check }.to raise_error(Eli::Error, note) }
+  end
+
+  context 'with an unknown rule to check' do
+    let(:files) { { near => { map: { 'moon' => 1 } } } }
+    let(:warned) { "#{near} unknown rule moon\n" }
+
+    it('warns it') { expect { stack.check }.to output(warned).to_stderr }
+    context 'when checked' do
+      let(:code) { stack.check }
+
+      before { expect { code }.to output(warned).to_stderr }
+
+      it('returns 2 for it') { expect(code).to eq(2) }
     end
   end
 
-  def notes_of(text)
-    with_tree do |_root, home, cwd|
-      File.write(File.join(cwd, '.eli.yml'), text)
-      described_class.new(cwd, home).notes
+  context 'with a cwd layer and a home layer with one key' do
+    let(:files) do
+      {
+        near => { map: { 'steps' => 1, 'moon' => 1 } },
+        skills => { map: { 'steps' => 5, 'mars' => 1 } }
+      }
     end
+    let(:notes) { ["#{near} unknown rule moon", "#{skills} unknown rule mars"] }
+    let(:want) { [notes, 1] }
+    let(:got) { [stack.notes, stack.merged['steps']] }
+
+    it('reads home last, cwd wins') { expect(got).to eq(want) }
   end
 
-  it 'has no notes without a config' do
-    with_tree do |_root, home, cwd|
-      stack = described_class.new(cwd, home)
-      expect([stack.notes, stack.halted?, stack.unknown?])
-        .to eq([[], false, false])
+  context 'with a parent and a cwd layer' do
+    let(:files) do
+      {
+        far => { map: { 'steps' => 5, 'sections' => 3 } },
+        near => { map: { 'steps' => 1 } }
+      }
     end
+    let(:want) { { 'steps' => 1, 'sections' => 3 } }
+
+    it('merges, nearest wins') { expect(stack.merged).to eq(want) }
   end
 
-  it 'names an unknown key in the parent layer' do
-    with_tree do |root, home, cwd|
-      File.write(File.join(root, 'cwd', '.eli.yml'), "foo: 1\n")
-      expect(described_class.new(cwd, home).notes)
-        .to eq(["#{File.join(root, 'cwd', '.eli.yml')} unknown rule foo"])
+  context 'with a config layer three levels above cwd' do
+    subject(:stack) { described_class.new('/a/b/c/d', '/home') }
+
+    let(:files) { { '/a/.eli.yml' => { map: { 'steps' => 5 } } } }
+
+    it('reads it') { expect(stack.merged).to eq('steps' => 5) }
+  end
+
+  context 'with a folder in the search path and a file above it' do
+    let(:files) { { far => { map: { 'branches' => ['moon'] } } } }
+
+    it('reads it') { expect(stack.merged['branches']).to eq(['moon']) }
+  end
+
+  context 'with a cwd layer that does not parse' do
+    let(:note) { "#{near} does not parse" }
+    let(:files) do
+      {
+        far => { map: { 'steps' => 5 } },
+        near => { ok?: false, notes: [note], map: { 'moon' => 1 } }
+      }
     end
+
+    it('leaves that layer out') { expect(stack.merged).to eq('steps' => 5) }
+    it('gives only its note') { expect(stack.notes).to eq([note]) }
   end
 
-  it 'names a constructor key as an unknown rule' do
-    with_tree do |_root, home, cwd|
-      File.write(File.join(cwd, '.eli.yml'), "constructor: 1\n")
-      expect(described_class.new(cwd, home).notes)
-        .to eq(['.eli.yml unknown rule constructor'])
+  context 'with two paths to one file' do
+    let(:reals) { { skills => far } }
+    let(:files) do
+      { far => { map: { 'moon' => 1 } }, skills => { map: { 'moon' => 1 } } }
     end
+    let(:want) { ["#{far} unknown rule moon"] }
+
+    it('reads it once, keeps the first') { expect(stack.notes).to eq(want) }
   end
 
-  it 'halts on an invalid value and gives its json' do
-    with_tree do |_root, home, cwd|
-      File.write(File.join(cwd, '.eli.yml'), "bullet: x\n")
-      stack = described_class.new(cwd, home)
-      expect([stack.halted?, stack.notes])
-        .to eq([true, ['.eli.yml bullet: invalid value "x"']])
+  context 'with a home layer and a cwd layer' do
+    let(:files) do
+      { skills => { map: { 'steps' => 5 } }, near => { map: { 'steps' => 1 } } }
     end
+
+    it('folder config wins') { expect(stack.merged).to eq('steps' => 1) }
   end
 
-  it 'reads the home skills layer last' do
-    with_tree do |_root, home, cwd|
-      File.write(File.join(home, '.claude', 'skills', '.eli.yml'), "steps: x\n")
-      expect(described_class.new(cwd, home).halted?).to be true
+  context 'with a pattern name in two layers' do
+    let(:files) do
+      {
+        skills => { patterns: { 'duo' => { 'claude' => 'CLAUDE.md' } } },
+        near => { patterns: { 'duo' => { 'claude' => 'NOTES.md' } } }
+      }
     end
+    let(:want) { { 'duo' => { 'claude' => 'NOTES.md' } } }
+
+    it('nearest layer wins whole') { expect(stack.patterns).to eq(want) }
   end
 
-  it 'merges the layers with the nearest value winning' do
-    with_tree do |root, home, cwd|
-      File.write(File.join(root, '.eli.yml'), "steps: 5\nsections: 3\n")
-      File.write(File.join(root, 'cwd', '.eli.yml'), "steps: 1\n")
-      expect(described_class.new(cwd, home).merged)
-        .to eq('steps' => 1, 'sections' => 3)
+  context 'with a different pattern name in each layer' do
+    let(:files) do
+      {
+        skills => { patterns: { 'duo' => { 'claude' => 'CLAUDE.md' } } },
+        near => { patterns: { 'trio' => { 'claude' => 'NOTES.md' } } }
+      }
     end
+    let(:names) { stack.patterns.keys }
+
+    it('keeps every name') { expect(names).to contain_exactly('duo', 'trio') }
   end
 
-  it 'leaves out a layer that does not parse when it merges' do
-    with_tree do |root, home, cwd|
-      File.write(File.join(root, '.eli.yml'), "steps: 5\n")
-      File.write(File.join(root, 'cwd', '.eli.yml'), "a: [unclosed\n")
-      expect(described_class.new(cwd, home).merged).to eq('steps' => 5)
+  context 'with a pattern fault' do
+    let(:files) { { near => { bad_patterns: [fault] } } }
+    let(:want) { [["#{near} #{fault}"], true] }
+
+    it('names it with its path, halts') { expect(got).to eq(want) }
+  end
+
+  context 'with value faults and unknown rules' do
+    let(:rules) do
+      { 'moon' => 1, 'sections' => 'moon', 'bullet' => 'mars', 'mars' => 1 }
     end
-  end
-
-  it 'reads a config that two paths reach once' do
-    with_tree do |root, home, cwd|
-      target = File.join(root, 'cwd', '.eli.yml')
-      File.write(target, "foo: 1\n")
-      File.symlink(target, File.join(home, '.claude', 'skills', '.eli.yml'))
-      expect(described_class.new(cwd, home).notes)
-        .to eq(["#{target} unknown rule foo"])
+    let(:files) { { near => { map: rules } } }
+    let(:want) do
+      [
+        "#{near} sections: invalid value \"moon\"",
+        "#{near} bullet: invalid value \"mars\"",
+        "#{near} unknown rule moon",
+        "#{near} unknown rule mars"
+      ]
     end
+
+    it('lists faults, then rules, in order') { expect(stack.notes).to eq(want) }
   end
 
-  it 'lets the folder config win over the home config' do
-    with_tree do |_root, home, cwd|
-      home_file = File.join(home, '.claude', 'skills', '.eli.yml')
-      File.write(home_file, "steps: 5\n")
-      File.write(File.join(cwd, '.eli.yml'), "steps: 1\n")
-      expect(described_class.new(cwd, home).merged).to eq('steps' => 1)
-    end
+  context 'with unknown rules' do
+    let(:files) { { near => { map: { 'moon' => 1, 'mars' => 1 } } } }
+    let(:want) { ["#{near} unknown rule moon", "#{near} unknown rule mars"] }
+
+    it('lists them in file order') { expect(stack.notes).to eq(want) }
   end
 
-  it 'reports a number that is null' do
-    expect(notes_of("step:\n")).to eq(['.eli.yml step: invalid value null'])
-  end
+  context 'with unknown rules and a pattern fault' do
+    let(:files) { { near => { map: { 'moon' => 1 }, bad_patterns: [fault] } } }
+    let(:want) { ["#{near} unknown rule moon", "#{near} #{fault}"] }
 
-  it 'reports a number that is a list' do
-    expect(notes_of("steps: [warn, x]\n"))
-      .to eq(['.eli.yml steps: invalid value ["warn","x"]'])
-  end
-
-  it 'reports a number that is a map' do
-    expect(notes_of("step: {a: 1}\n"))
-      .to eq(['.eli.yml step: invalid value {"a":1}'])
-  end
-
-  {
-    'sections: off' => 'sections: invalid value "off"',
-    'sections: no' => 'sections: invalid value "no"',
-    'sections: yes' => 'sections: invalid value "yes"',
-    'sections: on' => 'sections: invalid value "on"',
-    'sections: false' => 'sections: invalid value false',
-    'sections: true' => 'sections: invalid value true',
-    'sections:' => 'sections: invalid value null',
-    'sections: "7"' => 'sections: invalid value "7"',
-    'sections: 7.5' => 'sections: invalid value 7.5',
-    'step: 2024-01-01' => 'step: invalid value "2024-01-01"'
-  }.each do |text, fault|
-    it "reports #{fault} as written" do
-      expect(notes_of("#{text}\n")).to eq([".eli.yml #{fault}"])
-    end
-  end
-
-  it 'reads a branch named no or off as text' do
-    with_tree do |_root, home, cwd|
-      File.write(File.join(cwd, '.eli.yml'), "branches: [no, off]\n")
-      expect(described_class.new(cwd, home).merged)
-        .to eq('branches' => %w[no off])
-    end
-  end
-
-  it 'reports a bullet that is a number' do
-    expect(notes_of("bullet: 5\n")).to eq(['.eli.yml bullet: invalid value 5'])
-  end
-
-  it 'reports a bullet that is a list' do
-    expect(notes_of("bullet: [warn, x]\n"))
-      .to eq(['.eli.yml bullet: invalid value ["warn","x"]'])
-  end
-
-  it 'takes a pattern name whole from the nearest layer that names it' do
-    with_tree do |root, home, cwd|
-      home_file = File.join(home, '.claude', 'skills', '.eli.yml')
-      home_text = "patterns:\n  duo:\n    claude: CLAUDE.md\n    skill: x\n"
-      cwd_text = "patterns:\n  duo:\n    claude: NOTES.md\n"
-      File.write(home_file, home_text)
-      File.write(File.join(root, 'cwd', '.eli.yml'), cwd_text)
-      expect(described_class.new(cwd, home).patterns)
-        .to eq('duo' => { 'claude' => 'NOTES.md' })
-    end
-  end
-
-  it 'keeps the pattern names of every layer' do
-    with_tree do |_root, home, cwd|
-      home_file = File.join(home, '.claude', 'skills', '.eli.yml')
-      File.write(home_file, "patterns:\n  duo:\n    claude: CLAUDE.md\n")
-      trio_text = "patterns:\n  trio:\n    claude: CLAUDE.md\n"
-      File.write(File.join(cwd, '.eli.yml'), trio_text)
-      expect(described_class.new(cwd, home).patterns.keys)
-        .to contain_exactly('duo', 'trio')
-    end
-  end
-
-  it 'skips a pattern name whose entry is not a map' do
-    with_tree do |_root, home, cwd|
-      File.write(File.join(cwd, '.eli.yml'), "patterns:\n  duo: 5\n")
-      expect(described_class.new(cwd, home).patterns).to eq({})
-    end
-  end
-
-  it 'gives no patterns for a patterns block that is not a map' do
-    with_tree do |_root, home, cwd|
-      File.write(File.join(cwd, '.eli.yml'), "patterns: 5\n")
-      expect(described_class.new(cwd, home).patterns).to eq({})
-    end
-  end
-
-  it 'reports a pattern fault with its config path and halts' do
-    with_tree do |_root, home, cwd|
-      text = "patterns:\n  duo:\n    bogus: x\n"
-      File.write(File.join(cwd, '.eli.yml'), text)
-      stack = described_class.new(cwd, home)
-      fault = '.eli.yml patterns: duo unknown kind "bogus", ' \
-              'use agent, claude, local or skill'
-      expect([stack.notes, stack.halted?]).to eq([[fault], true])
-    end
-  end
-
-  it 'lists the notes by group, then by file order' do
-    text = "patterns:\n  sol:\n    bogus: x\nmoon: 1\nmars: 1\n" \
-           "sections: moon\nbullet: mars\n"
-
-    expect(notes_of(text))
-      .to eq(
-        [
-          '.eli.yml sections: invalid value "moon"',
-          '.eli.yml bullet: invalid value "mars"',
-          '.eli.yml unknown rule moon',
-          '.eli.yml unknown rule mars',
-          '.eli.yml patterns: sol unknown kind "bogus", ' \
-          'use agent, claude, local or skill'
-        ]
-      )
-  end
-
-  it 'skips a folder named .eli.yml' do
-    with_tree do |_root, home, cwd|
-      FileUtils.mkdir_p(File.join(cwd, '.eli.yml'))
-      expect(described_class.new(cwd, home).notes).to eq([])
-    end
-  end
-
-  it 'halts on a link to nothing named .eli.yml' do
-    with_tree do |_root, home, cwd|
-      File.symlink(File.join(cwd, 'nowhere'), File.join(cwd, '.eli.yml'))
-      stack = described_class.new(cwd, home)
-      expect([stack.notes, stack.halted?])
-        .to eq([['.eli.yml cannot be read'], true])
-    end
-  end
-
-  it 'halts on a link to itself named .eli.yml' do
-    with_tree do |_root, home, cwd|
-      path = File.join(cwd, '.eli.yml')
-      File.symlink(path, path)
-      stack = described_class.new(cwd, home)
-      expect([stack.notes, stack.halted?])
-        .to eq([['.eli.yml cannot be read'], true])
-    end
-  end
-
-  it 'skips a pipe named .eli.yml' do
-    with_tree do |_root, home, cwd|
-      File.mkfifo(File.join(cwd, '.eli.yml'))
-      Timeout.timeout(2) do
-        stack = described_class.new(cwd, home)
-        expect([stack.notes, stack.merged]).to eq([[], {}])
-      end
-    end
+    it('lists the fault last') { expect(stack.notes).to eq(want) }
   end
 end

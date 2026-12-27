@@ -1,0 +1,7 @@
+sections: 1
+steps: 1
+bullet: "*"
+patterns:
+  duo:
+    claude: CLAUDE.md
+    skill: .claude/skills/{name}/SKILL.md

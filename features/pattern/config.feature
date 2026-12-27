@@ -26,3 +26,27 @@ Feature: Pattern config
         """
         moon duo/claude has no file NOTES.md
         """
+
+  Rule: a bad patterns block names every fault in one real command
+
+    @local:patternbad
+    Scenario: a config with bad patterns names each fault
+      * > cat .eli.yml
+        """
+        patterns:
+          duo:
+            bogus: CLAUDE.md
+            claude: 3
+            local: CLAUDE.local.md
+          skill:
+            claude: CLAUDE.md
+          nope: 3
+        """
+      * > eli duo moon
+        """
+        .eli.yml patterns: duo unknown kind "bogus", use agent, claude, local or skill
+        .eli.yml patterns: duo.claude is not a path
+        .eli.yml patterns: duo.local must have {name} one time
+        .eli.yml patterns: skill is a command word
+        .eli.yml patterns: nope is not a map
+        """
