@@ -11,11 +11,12 @@ RSpec.describe Eli::Local::Scan do
   let(:mode) { nil }
   let(:scan) { described_class.new(text, rules, file:, mode:, kind: given) }
   let(:hit) { Eli::Local::Hit.new(line: 1, id: 'local/role', text: 'x') }
+  let(:found) { [] }
 
   before do
     stub(Eli::Local::Rows).new(text) { rows }
     stub(rows).both { [[:row], [:block]] }
-    stub(check).hits(anything) { [] }
+    stub(check).hits(anything) { found }
     stub(keyed).hits([:row, :block]) { [] }
     described_class::CHECKS.each do |klass|
       stub(klass).new(rules, kind, file) { check }
@@ -98,11 +99,9 @@ RSpec.describe Eli::Local::Scan do
   end
 
   context 'with hits out of line order' do
-    before do
-      early = Eli::Local::Hit.new(line: 3, id: 'local/keyed', text: 'x')
-      late = Eli::Local::Hit.new(line: 1, id: 'local/keyed', text: 'x')
-      stub(check).hits(anything) { [early, late] }
-    end
+    let(:early) { Eli::Local::Hit.new(line: 3, id: 'local/keyed', text: 'x') }
+    let(:late) { Eli::Local::Hit.new(line: 1, id: 'local/keyed', text: 'x') }
+    let(:found) { [early, late] }
 
     it 'gives the hits in line order' do
       expect(scan.hits.map(&:line).uniq).to eq([1, 3])
@@ -110,10 +109,10 @@ RSpec.describe Eli::Local::Scan do
   end
 
   context 'with two hits on one line' do
-    before do
-      same_line = Eli::Local::Hit.new(line: 1, id: 'local/keyed', text: 'x')
-      stub(check).hits(anything) { [hit, same_line] }
+    let(:same_line) do
+      Eli::Local::Hit.new(line: 1, id: 'local/keyed', text: 'x')
     end
+    let(:found) { [hit, same_line] }
 
     it 'gives the hits in id order' do
       expect(scan.hits.map(&:id).uniq).to eq(['local/keyed', 'local/role'])
@@ -123,11 +122,11 @@ RSpec.describe Eli::Local::Scan do
   context 'in role mode' do
     let(:mode) { 'role' }
     let(:other) { Eli::Local::Hit.new(line: 3, id: 'local/keyed', text: 'x') }
+    let(:found) { [other] }
 
     before do
       stub(Eli::Local::Checks::Need).new('role') { need }
       stub(need).hits([:row, :block]) { [hit] }
-      stub(check).hits(anything) { [other] }
     end
 
     it 'swaps the role check for a need and keeps the others' do
@@ -151,11 +150,11 @@ RSpec.describe Eli::Local::Scan do
   context 'in gig mode of a core with the other checks' do
     let(:mode) { 'gig' }
     let(:other) { Eli::Local::Hit.new(line: 3, id: 'local/keyed', text: 'x') }
+    let(:found) { [other] }
 
     before do
       stub(Eli::Local::Checks::Need).new('gig') { need }
       stub(need).hits([:row, :block]) { [hit] }
-      stub(check).hits(anything) { [other] }
       mock(Eli::Local::Checks::Role).new(rules, 'core', file) { check }
     end
 
