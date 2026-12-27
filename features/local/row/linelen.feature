@@ -18,7 +18,8 @@ Feature: Linelen
         $HOME/.claude/skills/CLAUDE.local.md:3 local/linelen over 200 characters, cut 4
         $HOME/.claude/skills/CLAUDE.local.md:4 local/linelen over 200 characters, cut 4
         """
-Rule: a link counts by its label only
+
+  Rule: a link counts by its label only
 
     @local:rows/links
     Scenario: a long target is not counted and a long label is cut
