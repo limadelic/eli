@@ -156,9 +156,9 @@ RSpec.describe Eli::Fork::Folder do
     expect(forks('/mixed', both).lines).to eq(['from its orphans'])
   end
 
+  let(:wanted_files) { [[:fork, '/clean/L-nova.md', '/clean/L-nova.md']] }
   it 'gives only the local as a fork file' do
-    expect(forks('/clean', both).files)
-      .to eq([[:fork, '/clean/L-nova.md', '/clean/L-nova.md']])
+    expect(forks('/clean', both).files).to eq(wanted_files)
   end
 
   it 'a pattern with no local row checks only its files' do
@@ -169,8 +169,8 @@ RSpec.describe Eli::Fork::Folder do
     expect(forks('/clean', [[:claude, 'CLAUDE.md']]).locked).to eq([])
   end
 
+  let(:wanted_lines) { ['/bare fork/claude has no file CLAUDE.md'] }
   it 'a pattern with no local row names a missing file' do
-    expect(forks('/bare', [[:claude, 'CLAUDE.md']]).lines)
-      .to eq(['/bare fork/claude has no file CLAUDE.md'])
+    expect(forks('/bare', [[:claude, 'CLAUDE.md']]).lines).to eq(wanted_lines)
   end
 end
