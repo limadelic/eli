@@ -17,3 +17,25 @@ Feature: Nohuman
         $HOME/.claude/skills/CLAUDE.local.md:3 local/nohuman names the human, cut the name
         $HOME/.claude/skills/CLAUDE.local.md:4 local/nohuman names the human, cut the name
         """
+
+    Scenario: the name after a date or time in a key is reported, the name in the key is not
+      * > printf '%s\n' '## Rules' '' '- Dec 21 2025, the human: keep it' '- Dec 21 2025: the human said keep' '- 2025-12-21 10:30: the human said keep' '- the human now: keep it' > CLAUDE.local.md
+      * > eli local
+        """
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/nodate key has a date, use "- <key>: <words>"
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/nodate key has a date, use "- <key>: <words>"
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/nohuman names the human, cut the name
+        $HOME/.claude/skills/CLAUDE.local.md:5 local/nodate key has a date, use "- <key>: <words>"
+        $HOME/.claude/skills/CLAUDE.local.md:5 local/nohuman names the human, cut the name
+        $HOME/.claude/skills/CLAUDE.local.md:6 local/nohuman names the human, cut the name
+        """
+
+    Scenario: the name in code, a link label, bold or a wrapped line is reported
+      * > printf '%s\n' '## Rules' '' '- saturn: humans first' '- moon: `the human`' '- sol: [the human](x)' '- mars: **the human**' '- venus: the wind is strong' '  the human' > CLAUDE.local.md
+      * > eli local
+        """
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/nohuman names the human, cut the name
+        $HOME/.claude/skills/CLAUDE.local.md:5 local/nohuman names the human, cut the name
+        $HOME/.claude/skills/CLAUDE.local.md:6 local/nohuman names the human, cut the name
+        $HOME/.claude/skills/CLAUDE.local.md:7 local/nohuman names the human, cut the name
+        """
