@@ -37,8 +37,6 @@ Feature: Value
         bullet: "*"
         """
       * > eli CLAUDE.local.md
-        """
-        """
 
   Rule: a bad value stops solo too
 

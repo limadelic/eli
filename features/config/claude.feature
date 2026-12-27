@@ -71,8 +71,6 @@ Feature: Claude config
         """
       * > printf -- '- one\n' > CLAUDE.md
       * > eli CLAUDE.md
-        """
-        """
 
   Rule: the patterns of a config are read by a pattern command
 
