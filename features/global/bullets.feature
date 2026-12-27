@@ -28,3 +28,18 @@ Feature: Global bullets
         """
         ~/.claude/CLAUDE.md:2 Core rules chars 256 > 255
         """
+
+  Rule: the global CLAUDE.md bullets count per region and per chars
+
+    @global:bulletmax
+    Scenario: bullets at the max, per region and nested under one top give no fault
+      * > eli global
+        """
+        """
+
+    @global:bulletnohead
+    Scenario: bullets with no heading give a fault with no region name
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:8 bullets 8 > 7
+        """
