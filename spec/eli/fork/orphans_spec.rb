@@ -5,6 +5,12 @@ RSpec.describe Eli::Fork::Orphans do
   let(:locals) { [no_row('moon', 'sol.md')] }
   let(:locked_dir) { ['moon/locked'] }
   let(:cell) { ['moon/cell/locked'] }
+  let(:pair) do
+    [
+      no_row('moon/pair', 'CLAUDE.local.amy.md'),
+      no_row('moon/pair', 'CLAUDE.local.zed.md')
+    ]
+  end
 
   def orphan(folder: 'moon/sol', rel: 'CLAUDE.local.{name}.md', skip: [])
     described_class.new(folder, rel, skip)
@@ -38,6 +44,7 @@ RSpec.describe Eli::Fork::Orphans do
     folder('moon/index/.', Eli::Fork::Index::FILE)
     folder('moon/dirs/.', 'CLAUDE.local.sol.md', dirs: ['CLAUDE.local.sol.md'])
     folder('moon/tpl/.', 'L-sol.md', 'CLAUDE.local.sol.md')
+    folder('moon/pair/.', 'CLAUDE.local.zed.md', 'CLAUDE.local.amy.md')
     folder('moon/locals', 'sol.md')
     folder('moon/locked/.', 'CLAUDE.local.sol.md', readable: false)
     dir('moon/cell/locked', readable: false)
@@ -48,6 +55,8 @@ RSpec.describe Eli::Fork::Orphans do
   {
     lines: {
       'a file with no row is an orphan' => [{}, :sol],
+      'two orphans of a folder are listed in name order' =>
+        [{ folder: 'moon/pair' }, :pair],
       'a file with a row is not an orphan' =>
         [{ folder: 'moon/nova' }, :none],
       'a file that is not a local is not an orphan' =>
