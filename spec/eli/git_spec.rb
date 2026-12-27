@@ -92,13 +92,16 @@ RSpec.describe Eli::Git do
       let(:ok) { false }
 
       dubious = 'git: detected dubious ownership'
+      cafe = "cannot change to '/moon/caf\u00e9': No such file or directory"
 
       {
         'a git reason' => ["fatal: detected dubious ownership\n", dubious],
         'a warning before the fatal line' =>
           ["warning: moon\nfatal: detected dubious ownership\n", dubious],
         'two fatal lines' => ["fatal: moon\nfatal: sol\n", 'git: moon'],
-        'no fatal line' => ["warning: moon\n", 'git: warning: moon']
+        'no fatal line' => ["warning: moon\n", 'git: warning: moon'],
+        'no output at all' => ['', 'git: '],
+        'a path with an accent' => ["fatal: #{cafe}\n".b, "git: #{cafe}"]
       }.each do |name, (msg, want)|
         context name do
           let(:err) { msg }
@@ -119,6 +122,12 @@ RSpec.describe Eli::Git do
       let(:text) { "3\t0\tmoon.md\n" }
 
       it { expect(diff).to eq("3\t0\tmoon.md\n") }
+    end
+
+    context 'with an accent in a path' do
+      let(:text) { "0\t0\tcaf\u00e9.md\n".b }
+
+      it { expect(diff).to eq("0\t0\tcaf\u00e9.md\n") }
     end
 
     context 'with no merge base' do
