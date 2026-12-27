@@ -1,12 +1,5 @@
 inherit_from: rubocop.yml
 
-AllCops:
-  Exclude:
-    - "vendor/**/*"
-    - "deps/**/*"
-    - "_build/**/*"
-    - "tmp/**/*"
-
 Eli/StepList:
   File: features/support/eli_steps.rb
 
