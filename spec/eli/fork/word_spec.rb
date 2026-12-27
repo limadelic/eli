@@ -99,9 +99,9 @@ RSpec.describe Eli::Pattern::Word do
     it(title) { expect(word("/#{folders.first}", folders)).to eq(expected) }
   end
 
+  let(:wanted) { [1, "solo has no file CLAUDE.md\n", ''] }
   it 'takes Pattern::Folder for a word that is not fork' do
-    expect(word('/solo', %w[solo], 'solo'))
-      .to eq([1, "solo has no file CLAUDE.md\n", ''])
+    expect(word('/solo', %w[solo], 'solo')).to eq(wanted)
   end
 
   def word(dir, folders, name = 'fork')
