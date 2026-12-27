@@ -7,6 +7,15 @@ module RuboCop
         ENV_MUTATORS = %i[store update delete replace].freeze
         INDEXES = %i[[] []=].freeze
         STUBS = %i[stub stub!].freeze
+        ASSERTS = %i[expect verify].freeze
+
+        def on_block(node)
+          return unless EXAMPLES.include?(node.method_name) && node.body
+
+          statements(node.body)[0...-1].each do |statement|
+            check_bare(statement)
+          end
+        end
 
         def on_lvasgn(node)
           check_set(node, node.children.first)
@@ -33,6 +42,17 @@ module RuboCop
         alias on_op_asgn on_or_asgn
 
         private
+
+        def statements(body)
+          body.begin_type? ? body.children : [body]
+        end
+
+        def check_bare(node)
+          return unless node.send_type? && node.receiver.nil?
+          return if ASSERTS.include?(node.method_name) || set_send?(node)
+
+          add_offense(node, message: format(MESSAGE, node.method_name))
+        end
 
         def check_set(node, name)
           return unless in_example?(node)

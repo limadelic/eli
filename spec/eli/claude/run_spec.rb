@@ -141,7 +141,9 @@ RSpec.describe Eli::Claude::Run do
     let(:kinds) { { files[0] => :agent } }
     let(:found) { { files[0] => [one] } }
 
-    it('is an agent') { no_skill; expect(result).to eq([1, out, '']) }
+    before { no_skill }
+
+    it('is an agent') { expect(result).to eq([1, out, '']) }
   end
 
   context 'with a skill and a claude file' do
