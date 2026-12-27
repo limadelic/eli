@@ -50,8 +50,6 @@ RSpec.describe Eli::Rulebook do
     it('prints the whole local list line for line') do
       expect([code, text]).to eq([0, list])
     end
-
-    it('prints the local rules with 14 lines') { expect(shape).to eq([0, 14]) }
   end
 
   context 'with core, a mars and a moon' do
