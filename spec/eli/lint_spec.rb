@@ -83,17 +83,17 @@ RSpec.describe Eli::Lint do
       stub(Eli::Checks::Bullets).whole? { false }
       stub(document).regions { [region] }
       stub(region).name { 'Moon' }
-      stub(template).limit('Moon', 'bullets', 2) { 1 }
+      stub(template).limit('Moon', 'bullets', { 'max' => 2 }) { { 'max' => 1 } }
     end
 
     context 'with two checks at once' do
-      let(:checks) { { 'lines' => 2, 'bullets' => 2 } }
+      let(:checks) { { 'lines' => 2, 'bullets' => { 'max' => 2 } } }
       let(:faults) { [Eli::Fault.new(5, nil, 'lines 5 > 2')] }
       let(:bullet) { Object.new }
       let(:bullet_hits) { [Eli::Fault.new(3, 'Moon', 'bullets 3 > 1')] }
 
       before do
-        stub(Eli::Checks::Bullets).new(region, 1) { bullet }
+        stub(Eli::Checks::Bullets).new(region, { 'max' => 1 }) { bullet }
         stub(bullet).faults { bullet_hits }
       end
 
@@ -106,11 +106,11 @@ RSpec.describe Eli::Lint do
     end
 
     context 'with a check that runs per region' do
-      let(:checks) { { 'bullets' => 2 } }
+      let(:checks) { { 'bullets' => { 'max' => 2 } } }
       let(:faults) { [Eli::Fault.new(3, 'Moon', 'bullets 3 > 1')] }
 
       before do
-        stub(Eli::Checks::Bullets).new(region, 1) { checker }
+        stub(Eli::Checks::Bullets).new(region, { 'max' => 1 }) { checker }
       end
 
       it 'checks each region with its own limit' do
