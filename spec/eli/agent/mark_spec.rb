@@ -23,4 +23,8 @@ RSpec.describe Eli::Agent::Mark do
     expect(faults("## a\n* one\n- two\n", '*'))
       .to eq([[7, 'bullet - must be *']])
   end
+
+  it 'gives no fault for a dash bullet with the default dash mark' do
+    expect(faults("## a\n- one\n", '-')).to eq([])
+  end
 end

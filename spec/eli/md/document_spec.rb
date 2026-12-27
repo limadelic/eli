@@ -35,6 +35,14 @@ RSpec.describe Eli::Md::Document do
       expect(links(text)).to eq([[3, 'Mars', 'b.md']])
     end
 
+    context 'with front matter' do
+      let(:text) { "---\nname: x\ndescription: y\n---\n[a](pluto.md)\n" }
+
+      it 'counts the front matter rows in the line' do
+        expect(links(text)).to eq([[5, nil, 'pluto.md']])
+      end
+    end
+
     it 'gives the links before the first heading no region' do
       expect(links("[a](b.md)\n")).to eq([[1, nil, 'b.md']])
     end

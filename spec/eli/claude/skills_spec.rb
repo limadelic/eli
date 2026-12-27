@@ -32,17 +32,26 @@ RSpec.describe Eli::Claude::Skills do
     mock(Eli::Template).new('skill', Eli::Agent::Shape, limit) { template }
     mock(Eli::Agent::Body).new(text) { body }
     stub(body).faults(template) { ['body'] }
-    stub(Eli::Agent::Refs).new(front_doc, file, '/home') { refs }
-    stub(refs).faults { ['refs'] }
   end
 
-  it('gives the faults in source order') { expect(found).to eq(expected) }
+  context 'with a skill' do
+    before { dont_allow(Eli::Agent::Refs).new }
 
-  it('passes only the limit keys to the template') { found }
+    it('gives the faults in source order') { expect(found).to eq(expected) }
+
+    it('passes only the limit keys to the template') { found }
+
+    it('reads no refs') { found }
+  end
 
   context 'with an agent' do
     let(:kind) { :agent }
     let(:sources) { %w[front link body refs] }
+
+    before do
+      stub(Eli::Agent::Refs).new(front_doc, file, '/home') { refs }
+      stub(refs).faults { ['refs'] }
+    end
 
     it('adds the refs faults') { expect(found).to eq(expected) }
   end

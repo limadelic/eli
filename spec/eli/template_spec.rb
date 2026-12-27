@@ -10,6 +10,8 @@ RSpec.describe Eli::Template do
       'links' => 'exist',
       'branches' => :list,
       'bullets' => { 'mark' => :text, 'max' => :number, 'chars' => :number },
+      'sections' => :number,
+      'steps' => :number,
       'regions' => {
         'Mars' => { 'required' => :bool },
         'Moon' => { 'bullets' => { 'max' => :number } },
@@ -122,6 +124,24 @@ RSpec.describe Eli::Template do
 
   describe 'a user section' do
     subject(:section) { described_class.new('moon', Eli::Checks, user) }
+
+    context 'with a sections config over the template sections' do
+      let(:text) { "file: ~/moon.md\nsections: 7\n" }
+      let(:user) { { 'sections' => 2 } }
+
+      it 'overrides the template sections' do
+        expect(section.value('sections')).to eq(2)
+      end
+    end
+
+    context 'with only steps over the template sections' do
+      let(:text) { "file: ~/moon.md\nsections: 7\n" }
+      let(:user) { { 'steps' => 1 } }
+
+      it 'keeps the template sections' do
+        expect(section.value('sections')).to eq(7)
+      end
+    end
 
     context 'with one number' do
       let(:user) { { 'bullets' => { 'max' => 9 } } }

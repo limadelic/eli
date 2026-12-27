@@ -70,6 +70,10 @@ RSpec.describe Eli::Settings::Keys do
       .to eq([true, true, false, false])
   end
 
+  it 'turns a whole float limit into an integer' do
+    expect(described_class.plain('sections' => 2.0)).to eql('sections' => 2)
+  end
+
   it 'writes json with whole floats as integers' do
     expect(described_class.json({ 'a' => 1.0, 'b' => [2.5] }))
       .to eq('{"a":1,"b":[2.5]}')
