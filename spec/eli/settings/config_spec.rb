@@ -35,8 +35,8 @@ RSpec.describe Eli::Settings::Config do
 
   it('labels the file in its folder') { expect(config.label).to eq(near) }
 
-  context 'with the defaults for home and cwd' do
-    let(:config) { described_class.new(dir) }
+  context 'with the default cwd' do
+    let(:config) { described_class.new(dir, home) }
 
     it('labels the file in its folder') { expect(config.label).to eq(near) }
   end
