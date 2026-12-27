@@ -1,23 +1,60 @@
 RSpec.describe Eli::Local::Rules do
-  it 'accepts the local template' do
-    expect { Eli::Template.new('local', described_class) }.not_to raise_error
+  let(:bullets) { { 'mark' => '-', 'max' => 10, 'chars' => 200 } }
+
+  context 'with the shipped template' do
+    subject(:rules) { described_class.new }
+
+    let(:shipped) do
+      {
+        '## Todo' => bullets,
+        '## Plans' => bullets,
+        '## Cards' => bullets,
+        '## Rules' => bullets.merge('max' => 50)
+      }
+    end
+    let(:swears) do
+      %w[
+        fuck fucking fucked fuckin fucks fuckers motherfucker shit shitty
+        bullshit cojones cojonazos pinga pingas repinga puta putas mierda
+        mofo mofos sht wtf
+      ]
+    end
+
+    it('accepts the local template') { expect { rules }.not_to raise_error }
+    it('reads the bullets') { expect(rules.bulleted).to eq(shipped) }
+    it('reads the words of a key') { expect(rules.words).to eq(3) }
+    it('reads the swears') { expect(rules.swears.size).to eq(22) }
+    it('names the swears') { expect(rules.swears).to eq(swears) }
   end
 
-  it 'reads the bullets of the todo and rules sections' do
-    expect(described_class.new.bulleted)
-      .to eq(
-        '## Todo' => { 'mark' => '-', 'max' => 10, 'chars' => 200 },
-        '## Plans' => { 'mark' => '-', 'max' => 10, 'chars' => 200 },
-        '## Cards' => { 'mark' => '-', 'max' => 10, 'chars' => 200 },
-        '## Rules' => { 'mark' => '-', 'max' => 50, 'chars' => 200 }
-      )
-  end
+  context 'with a template' do
+    let(:template) { Object.new }
 
-  it 'reads the words of a key' do
-    expect(described_class.new.words).to eq(3)
-  end
+    subject(:rules) { described_class.new(template) }
 
-  it 'reads the swears' do
-    expect(described_class.new.swears.size).to eq(22)
+    context 'with sections that have bullets and sections that do not' do
+      let(:sections) do
+        { 'Locals' => {}, 'Todo' => { 'bullets' => bullets }, 'Riley' => {} }
+      end
+      let(:want) { { '## Todo' => bullets } }
+      let(:titles) { ['## Locals', '## Todo', '## Riley'] }
+
+      before { stub(template).value('sections') { sections } }
+
+      it('keeps the bulleted sections') { expect(rules.bulleted).to eq(want) }
+      it('titles the sections') { expect(rules.sections).to eq(titles) }
+    end
+
+    context 'with a words count' do
+      before { stub(template).value('key', 'words') { 2 } }
+
+      it('passes the words of a key') { expect(rules.words).to eq(2) }
+    end
+
+    context 'with a swear list' do
+      before { stub(template).value('swears') { ['shit'] } }
+
+      it('passes the swears') { expect(rules.swears).to eq(%w[shit]) }
+    end
   end
 end
