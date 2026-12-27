@@ -37,7 +37,6 @@ module Eli
       end
 
       def entry(path, seen)
-        return [] unless Walk.present?(path)
         return [] if skipped?(path)
         return enter(path, seen) if Disk.directory?(path)
 
@@ -47,7 +46,7 @@ module Eli
       end
 
       def skipped?(path)
-        SKIPPED.include?(File.basename(path)) && Disk.directory?(path)
+        SKIPPED.include?(File.basename(path))
       end
 
       def enter(path, seen)
