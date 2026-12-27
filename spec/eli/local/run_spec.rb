@@ -28,7 +28,7 @@ RSpec.describe Eli::Local::Run do
     lay('silent/CLAUDE.local.mars.md')
     lay('beside/CLAUDE.local.md', hit(2, 'local/keyed', 'x'))
     lay('sun/CLAUDE.local.md', hit(2, 'bullet', 'x'))
-    lay('locked.md', open: false)
+    lay('locked.md', hit(1, 'local/keyed', 'x'), open: false)
     ask('wide.md', open: true)
     stub(Eli::Utf8).read('wide.md') { raise Eli::Wide }
     gone('nope.md')
