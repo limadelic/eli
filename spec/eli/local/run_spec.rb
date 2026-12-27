@@ -5,11 +5,9 @@ RSpec.describe Eli::Local::Run do
   let(:check) { 0 }
   let(:stack) { anything }
   let(:msg) { '.eli.yml does not parse' }
-  let(:order) { Hash.new(0).merge('sol.md' => 0, 'mars.md' => 1) }
 
   before do
     stub(Eli::Settings::Stack).new(stack) { stub!.check { check } }
-    stub(Eli::Local::Order).memo { order }
     stub(Eli::Local::Walk).new { walk }
     lay('notes.md', hit(2, 'local/keyed', 'x'))
     lay('/sol/a.md', hit(2, 'local/keyed', 'x'))
@@ -17,8 +15,8 @@ RSpec.describe Eli::Local::Run do
     lay('short/SKILL.md', hit(2, 'local/keyed', 'x'))
     lay('/moon/notes.md', hit(2, 'local/keyed', 'x'))
     lay('lines.md', hit(5, 'bullet', 'y'), hit(2, 'local/keyed', 'x'))
-    lay('mars.md', hit(2, 'local/keyed', 'x'))
-    lay('sol.md', hit(2, 'local/keyed', 'x'))
+    lay('B.md', hit(2, 'local/keyed', 'x'))
+    lay('a.md', hit(2, 'local/keyed', 'x'))
     lay('nul.md', hit(4, 'local/nul', "a\0b"))
     lay('/moon/CLAUDE.local.md', modes: [nil, 'role', 'gig'])
     role = hit(1, 'local/role', 'needs role')
@@ -106,8 +104,8 @@ RSpec.describe Eli::Local::Run do
     'hits in line order' =>
       [%w[lines.md], 1, "lines.md:2 local/keyed x\nlines.md:5 bullet y\n", ''],
     'hits sorted by file order' => [
-      %w[mars.md sol.md], 1,
-      "sol.md:2 local/keyed x\nmars.md:2 local/keyed x\n", ''
+      %w[B.md a.md], 1,
+      "a.md:2 local/keyed x\nB.md:2 local/keyed x\n", ''
     ],
     'a SKILL.md beside a local' =>
       [%w[beside], 1, "beside/CLAUDE.local.md:2 local/keyed x\n", ''],
