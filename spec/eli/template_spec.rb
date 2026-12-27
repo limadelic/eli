@@ -79,9 +79,10 @@ RSpec.describe Eli::Template do
         "file: ~/moon.md\nregions:\n  Moon:\n    bullets:\n      max: 2\n"
       end
 
+      let(:bullets) { template.checks['bullets'] }
+
       it 'gives the region its limit' do
-        expect(template.limit('Moon', 'bullets', template.checks['bullets']))
-          .to eq('max' => 2)
+        expect(template.limit('Moon', 'bullets', bullets)).to eq('max' => 2)
       end
     end
   end
