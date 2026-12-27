@@ -11,6 +11,7 @@ RSpec.describe Eli::Local::Reader::Inline do
 
   {
     'gives the plain words of emphasis' => ['*mars* moon', 'mars moon'],
+    'gives the plain words of bold' => ['**mars** moon', 'mars moon'],
     'gives the words of a code span' => ['`mars`', 'mars'],
     'gives the text of a link' => ['[mars](moon)', 'mars'],
     'counts all the characters of a target with two words' =>
