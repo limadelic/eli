@@ -14,6 +14,9 @@ jobs:
   lint:
     if: ${{ github.event_name != 'delete' && github.event.action != 'closed' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -22,11 +25,32 @@ jobs:
           ruby-version: "3.3"
           bundler-cache: true
 
-      - run: bundle exec rubocop --fail-level R
+      - name: Run RuboCop
+        run: |
+          mkdir -p reports
+          bundle exec rubocop --fail-level R --format progress --format json --out reports/lint.json --format html --out reports/lint.html
+
+      - id: lint
+        if: ${{ !cancelled() }}
+        uses: limadelic/badge/lint@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
+        with:
+          json: reports/lint.json
+
+      - if: ${{ !cancelled() }}
+        uses: limadelic/badge/make@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
+        with:
+          label: lint
+          message: ${{ steps.lint.outputs.message }}
+          color: ${{ steps.lint.outputs.color }}
+          files: reports/lint.json reports/lint.html
+          link: lint.html
 
   test:
     if: ${{ github.event_name != 'delete' && github.event.action != 'closed' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -35,7 +59,27 @@ jobs:
           ruby-version: "3.3"
           bundler-cache: true
 
-      - run: bundle exec rake spec features
+      - name: Run RSpec
+        run: |
+          mkdir -p reports
+          bundle exec rspec --format progress --format json --out reports/specs.json --format html --out reports/specs.html
+
+      - id: specs
+        if: ${{ !cancelled() }}
+        uses: limadelic/badge/specs@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
+        with:
+          json: reports/specs.json
+
+      - if: ${{ !cancelled() }}
+        uses: limadelic/badge/make@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
+        with:
+          label: specs
+          message: ${{ steps.specs.outputs.message }}
+          color: ${{ steps.specs.outputs.color }}
+          files: reports/specs.json reports/specs.html
+          link: specs.html
+
+      - run: bundle exec rake features
 
   pr:
     if: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
@@ -54,18 +98,21 @@ jobs:
       - run: ruby bin/eli pr
 
   cukes:
-    needs: [lint, test]
+    if: ${{ github.event_name != 'delete' && github.event.action != 'closed' }}
     uses: ./.github/workflows/cukes.yml
 
   badges:
-    needs: [cukes]
-    if: ${{ !cancelled() && (needs.cukes.result != 'skipped' || github.event_name == 'delete' || github.event.action == 'closed') }}
+    needs: [lint, test, cukes]
+    if: ${{ !cancelled() }}
     permissions:
       contents: write
       actions: read
       pages: write
       id-token: write
       pull-requests: write
-    uses: limadelic/badge/.github/workflows/badge.yml@18350de64fcfa5d4af419e3e4fccb673468692e9
+    uses: limadelic/badge/.github/workflows/badge.yml@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
     with:
-      labels: cukes=report.html
+      labels: |
+        cukes=report.html
+        specs=specs.html
+        lint=lint.html

@@ -1,14 +1,7 @@
 inherit_from: rubocop.yml
 
-AllCops:
-  Exclude:
-    - "vendor/**/*"
-    - "deps/**/*"
-    - "_build/**/*"
-    - "tmp/**/*"
-
 Eli/StepList:
-  File: support/eli_steps.rb
+  File: features/support/eli_steps.rb
 
 Eli/MethodName:
   Allowed:
@@ -31,8 +24,3 @@ Eli/FewFiles:
   Skip:
     - "lib"
     - "features/support/fixtures*"
-
-Style/DisableCopsWithinSourceCodeDirective:
-  Include:
-    - spec/**/*.rb
-    - cops/**/*.rb

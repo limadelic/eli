@@ -5,7 +5,7 @@ RSpec::Core::RakeTask.new(:spec)
 
 desc 'Run rubocop'
 task :cop do
-  sh 'rubocop'
+  sh 'bundle exec rubocop --fail-level R'
 end
 
 desc 'Run cucumber features'
