@@ -12,6 +12,7 @@ RSpec.describe Eli::Local::Scan do
   let(:scan) { described_class.new(text, rules, file:, mode:, kind: given) }
   let(:hit) { Eli::Local::Hit.new(line: 1, id: 'local/role', text: 'x') }
   let(:found) { [] }
+  let(:doubles) { { Eli::Local::Checks::Row::Keyed => keyed } }
 
   before do
     stub(Eli::Local::Rows).new(text) { rows }
@@ -19,9 +20,8 @@ RSpec.describe Eli::Local::Scan do
     stub(check).hits(anything) { found }
     stub(keyed).hits([:row, :block]) { [] }
     described_class::CHECKS.each do |klass|
-      stub(klass).new(rules, kind, file) { check }
+      stub(klass).new(rules, kind, file) { doubles.fetch(klass, check) }
     end
-    stub(Eli::Local::Checks::Row::Keyed).new(rules, kind, file) { keyed }
   end
 
   context 'with a file that is no fork path' do
@@ -58,9 +58,9 @@ RSpec.describe Eli::Local::Scan do
   context 'with a shape hit' do
     let(:file) { 'CLAUDE.local.md' }
     let(:shape) { Object.new }
+    let(:doubles) { super().merge(Eli::Local::Checks::Shape => shape) }
 
     before do
-      stub(Eli::Local::Checks::Shape).new(rules, 'core', file) { shape }
       stub(shape).hits(anything) { [hit] }
     end
 
@@ -83,10 +83,14 @@ RSpec.describe Eli::Local::Scan do
   context 'with a text block under rules' do
     let(:swear) { Object.new }
     let(:nodate) { Object.new }
+    let(:doubles) do
+      super().merge(
+        Eli::Local::Checks::Swear => swear,
+        Eli::Local::Checks::Nodate => nodate
+      )
+    end
 
     before do
-      stub(Eli::Local::Checks::Swear).new(rules, kind, file) { swear }
-      stub(Eli::Local::Checks::Nodate).new(rules, kind, file) { nodate }
       stub(swear).hits(anything) { [] }
       stub(nodate).hits(anything) { [] }
       mock(swear).hits([:row]) { [] }
