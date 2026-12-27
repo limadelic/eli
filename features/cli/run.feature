@@ -25,3 +25,33 @@ Feature: Run
         """
         CLAUDE.md:1 link a\0b.md does not exist
         """
+
+  Rule: a clean CLAUDE.md alone is silent
+
+    Scenario: a clean CLAUDE.md alone is silent
+      * > printf -- '- one\n' > CLAUDE.md
+      * > eli CLAUDE.md
+        """
+        """
+
+  Rule: the paths are read in order, ignoring case
+
+    @local:caseorder
+    Scenario: the paths are read in order, ignoring case
+      * > eli Moon/CLAUDE.md mars/CLAUDE.md
+        """
+        mars/CLAUDE.md:1 bullet * must be -
+        Moon/CLAUDE.md:1 bullet * must be -
+        """
+
+  Rule: a file given two times is checked two times
+
+    Scenario: a file given two times is checked two times
+      * > printf -- '* a [x](mars.md)\n' > CLAUDE.md
+      * > eli CLAUDE.md CLAUDE.md
+        """
+        CLAUDE.md:1 bullet * must be -
+        CLAUDE.md:1 bullet * must be -
+        CLAUDE.md:1 link mars.md does not exist
+        CLAUDE.md:1 link mars.md does not exist
+        """
