@@ -167,3 +167,25 @@ Feature: Fork plan
         """
         plans/mars/cut.md:4 plan/bullets over 200 characters, cut 1
         """
+
+  Rule: a step is a checkbox, `- [ ] ` or `- [x] ` and then text
+
+    @local:planbox
+    Scenario: a step with no checkbox is reported
+      * > cat plans/mars/cut.md
+        """
+        # Cut
+
+        ## Why
+        - flags are noise
+
+        ## Steps
+        - cut it
+
+        ## Done
+        - flags are gone
+        """
+      * > eli plans/mars/cut.md
+        """
+        plans/mars/cut.md:7 plan/steps a step is a checkbox, use "- [ ] "
+        """

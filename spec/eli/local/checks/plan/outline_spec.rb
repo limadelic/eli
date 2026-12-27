@@ -17,4 +17,14 @@ RSpec.describe Eli::Local::Checks::Plan::Outline do
 
     it('gives no bullets') { expect(bulleted).to eq({}) }
   end
+
+  context 'with a section that has checkboxes' do
+    subject(:boxed) { described_class.new('moon').boxed }
+
+    let(:data) do
+      { 'sections' => { 'Mars' => { 'checkbox' => true }, 'Sol' => nil } }
+    end
+
+    it('gives the checkbox sections') { expect(boxed).to eq(['## Mars']) }
+  end
 end

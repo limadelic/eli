@@ -88,6 +88,7 @@ RSpec.describe Eli::Local::Scan do
     let(:shape) { Object.new }
     let(:cap) { Object.new }
     let(:linelen) { Object.new }
+    let(:steps) { Object.new }
     let(:doubles) { super().merge(Eli::Local::Checks::Shape => shape) }
 
     before do
@@ -95,9 +96,11 @@ RSpec.describe Eli::Local::Scan do
       stub(Eli::Local::Checks::Plan::Cap).new(rules, 'plan', nil) { cap }
       stub(Eli::Local::Checks::Plan::Linelen)
         .new(rules, 'plan', nil) { linelen }
+      stub(Eli::Local::Checks::Plan::Steps).new(rules, 'plan', nil) { steps }
       stub(plan).hits(anything) { [plan_hit] }
       stub(cap).hits(anything) { [] }
       stub(linelen).hits(anything) { [] }
+      stub(steps).hits(anything) { [] }
       stub(shape).hits(anything) { [hit] }
     end
 
