@@ -124,6 +124,14 @@ RSpec.describe Eli::Settings::Layer do
     end
   end
 
+  context 'with a whole float' do
+    let(:text) { "step: 2.0\n" }
+
+    it 'reads 2.0 as the integer 2' do
+      expect(layer.map['step']).to eql(2)
+    end
+  end
+
   %w[off no yes on].each do |word|
     context "with #{word}" do
       let(:text) { "sections: #{word}\n" }
