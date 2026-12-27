@@ -1,4 +1,6 @@
 RSpec.describe Eli::Local::Reader::Text do
+  let(:line) { "say\u2028it on 12 dec" }
+
   it 'splits crlf and cr into lines' do
     expect(described_class.lines("a\r\nb\rc")).to eq(%w[a b c])
   end
@@ -13,6 +15,10 @@ RSpec.describe Eli::Local::Reader::Text do
 
   it 'squeezes spaces and a line break to one space' do
     expect(described_class.squeeze("x  \ny")).to eq('x y')
+  end
+
+  it 'squeezes a line separator to a space' do
+    expect(described_class.squeeze(line)).to eq('say it on 12 dec')
   end
 
   it 'turns a line separator into a space' do
