@@ -39,7 +39,8 @@ RSpec.describe RuboCop::Cop::Eli::UnitSpec do
       ['accepts File.expand_path', 'File.expand_path(mars)'],
       ['accepts a tmpdir string that is not a require', "puts 'tmpdir'"],
       ['accepts a require of a name that is not a string', 'require(mars)'],
-      ['accepts a bare require', 'require']
+      ['accepts a bare require', 'require'],
+      ['accepts a require of a lib not in LIBS', "require 'json'"]
     ],
     finds: [
       ['finds a temp folder', 'Dir.mktmpdir', 'Dir.mktmpdir'],
