@@ -11,7 +11,7 @@ RSpec.describe Eli::Local::Checks::Cap do
   let(:todos) { rows('## Todo', 10) }
   let(:eleven) { rows('## Todo', 11) }
   let(:riley) { rows('## Riley', 11) }
-  let(:nested) { fifty + [row(52, owner: '## Rules', ruled: false)] }
+  let(:starred) { fifty + [row(52, owner: '## Rules', ruled: false)] }
   let(:star) { todos + [row(12, owner: '## Todo', ruled: false)] }
   let(:bare) { todos + [row(12, owner: '## Todo')] }
 
@@ -49,10 +49,10 @@ RSpec.describe Eli::Local::Checks::Cap do
     it('leaves fifty rules') { expect(got).to eq(want) }
   end
 
-  context 'with a nested row after fifty rules' do
-    let(:got) { found(nested) }
+  context 'with a star row after fifty rules' do
+    let(:got) { found(starred) }
 
-    it('leaves a nested row out of the rules') { expect(got).to eq(want) }
+    it('leaves a star row out of the rules') { expect(got).to eq(want) }
   end
 
   context 'with ten todos and a row in a fence' do
