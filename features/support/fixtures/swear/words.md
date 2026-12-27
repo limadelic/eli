@@ -1,0 +1,11 @@
+## Rules
+- moon: shitake
+- saturn: computation
+- comet: Scunthorpe
+- frank: disputa
+- mars: sht
+- sol: wtf
+- kld: pinga
+- pluto: pingas
+- venus: cojones
+- neptune: pingable cojon damn
