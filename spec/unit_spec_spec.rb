@@ -4,6 +4,7 @@ require_relative '../cops/unit_spec'
 
 RSpec.describe RuboCop::Cop::Eli::UnitSpec do
   include RuboCop::RSpec::ExpectOffense
+  include Spots
 
   let(:config) { RuboCop::Config.new('Eli/UnitSpec' => {}) }
   let(:cop) { described_class.new(config) }
@@ -14,10 +15,6 @@ RSpec.describe RuboCop::Cop::Eli::UnitSpec do
 
   def msg(thing)
     format('A spec is a unit test; %s needs a cuke.', thing)
-  end
-
-  def spots(source)
-    inspect_source(source).map { |o| [o.line, o.column, o.column_length] }
   end
 
   {
@@ -135,7 +132,10 @@ RSpec.describe RuboCop::Cop::Eli::UnitSpec do
     end
   end
 
-  it 'holds the place of a disk call' do
-    expect(spots("x = 1\nFile.write(mars)")).to eq([[2, 0, 16]])
+  {
+    'holds the place of a disk call' =>
+      ["x = 1\nFile.write(mars)", [[2, 0, 16]]]
+  }.each do |name, (source, spot)|
+    it(name) { expect(spots(source)).to eq(spot) }
   end
 end

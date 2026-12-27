@@ -4,6 +4,7 @@ require_relative '../cops/step_list'
 
 RSpec.describe RuboCop::Cop::Eli::StepList do
   include RuboCop::RSpec::ExpectOffense
+  include Spots
 
   let(:home) { 'features/support/eli_steps.rb' }
   let(:file) { home }
@@ -184,15 +185,12 @@ RSpec.describe RuboCop::Cop::Eli::StepList do
     it('passes it') { expect(messages).to eq([]) }
   end
 
-  def spots(source)
-    inspect_source(source, file).map { |o| [o.line, o.column, o.column_length] }
-  end
-
-  it 'holds the place of a step with no pattern' do
-    expect(spots("x = 1\nGiven { }")).to eq([[2, 0, 5]])
-  end
-
-  it 'holds the place of an unlisted step' do
-    expect(spots("x = 1\nWhen('mars') { }")).to eq([[2, 0, 12]])
+  {
+    'holds the place of a step with no pattern' =>
+      ["x = 1\nGiven { }", [[2, 0, 5]]],
+    'holds the place of an unlisted step' =>
+      ["x = 1\nWhen('mars') { }", [[2, 0, 12]]]
+  }.each do |name, (source, spot)|
+    it(name) { expect(spots(source, file)).to eq(spot) }
   end
 end

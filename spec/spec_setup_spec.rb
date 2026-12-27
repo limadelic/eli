@@ -4,6 +4,7 @@ require_relative '../cops/spec_setup'
 
 RSpec.describe RuboCop::Cop::Eli::SpecSetup do
   include RuboCop::RSpec::ExpectOffense
+  include Spots
 
   let(:config) { RuboCop::Config.new('Eli/SpecSetup' => {}) }
   let(:cop) { described_class.new(config) }
@@ -131,15 +132,12 @@ RSpec.describe RuboCop::Cop::Eli::SpecSetup do
     end
   end
 
-  def spots(source)
-    inspect_source(source).map { |o| [o.line, o.column, o.column_length] }
-  end
-
-  it 'holds the place of a set' do
-    expect(spots("x = 1\nit('x') { mars = 1 }")).to eq([[2, 10, 8]])
-  end
-
-  it 'holds the place of an attribute set' do
-    expect(spots("x = 1\nit('x') { mars.name = 1 }")).to eq([[2, 10, 13]])
+  {
+    'holds the place of a set' =>
+      ["x = 1\nit('x') { mars = 1 }", [[2, 10, 8]]],
+    'holds the place of an attribute set' =>
+      ["x = 1\nit('x') { mars.name = 1 }", [[2, 10, 13]]]
+  }.each do |name, (source, spot)|
+    it(name) { expect(spots(source)).to eq(spot) }
   end
 end

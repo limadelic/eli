@@ -4,6 +4,7 @@ require_relative '../cops/file_prefix'
 
 RSpec.describe RuboCop::Cop::Eli::FilePrefix do
   include RuboCop::RSpec::ExpectOffense
+  include Spots
 
   let(:cop_config) { { 'Roots' => %w[lib spec], 'Max' => 2 } }
   let(:config) do
@@ -38,10 +39,6 @@ RSpec.describe RuboCop::Cop::Eli::FilePrefix do
     [line('lib/a', 'fork', 3), line('lib/a', 'cut', 3)].join("\n")
   end
 
-  def spots(source)
-    inspect_source(source).map { |o| [o.line, o.column, o.column_length] }
-  end
-
   context 'with 3 files of one prefix' do
     let(:lib) { %w[a/fork_a.rb a/fork_b.rb a/fork_c.rb] }
 
@@ -49,8 +46,10 @@ RSpec.describe RuboCop::Cop::Eli::FilePrefix do
       expect(offenses).to eq([line('lib/a', 'fork', 3)])
     end
 
-    it 'holds the place of the file' do
-      expect(spots("x = 1\ny = 2")).to eq([[1, 0, 5]])
+    {
+      'holds the place of the file' => ["x = 1\ny = 2", [[1, 0, 5]]]
+    }.each do |name, (source, spot)|
+      it(name) { expect(spots(source)).to eq(spot) }
     end
   end
 

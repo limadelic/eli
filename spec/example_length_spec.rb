@@ -4,6 +4,7 @@ require_relative '../cops/example_length'
 
 RSpec.describe RuboCop::Cop::Eli::ExampleLength do
   include RuboCop::RSpec::ExpectOffense
+  include Spots
 
   let(:cop_config) { { 'Max' => 5, 'Warn' => 1 } }
   let(:config) { RuboCop::Config.new('Eli/ExampleLength' => cop_config) }
@@ -27,10 +28,6 @@ RSpec.describe RuboCop::Cop::Eli::ExampleLength do
 
   def info(count)
     ["Example has #{count} lines; more than 1 is rare.", :info]
-  end
-
-  def spots(source)
-    inspect_source(source).map { |o| [o.line, o.column, o.column_length] }
   end
 
   it 'accepts an example of 1 line' do
@@ -69,11 +66,10 @@ RSpec.describe RuboCop::Cop::Eli::ExampleLength do
     expect(found(block(6, 'example'))).to eq([error(6)])
   end
 
-  it 'holds the place of an error' do
-    expect(spots("x = 1\n#{block(6)}")).to eq([[2, 0, 12]])
-  end
-
-  it 'holds the place of an info' do
-    expect(spots("x = 1\n#{block(2)}")).to eq([[2, 0, 12]])
+  {
+    'holds the place of an error' => [6, [[2, 0, 12]]],
+    'holds the place of an info' => [2, [[2, 0, 12]]]
+  }.each do |name, (count, spot)|
+    it(name) { expect(spots("x = 1\n#{block(count)}")).to eq(spot) }
   end
 end

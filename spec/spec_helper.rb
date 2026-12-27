@@ -19,3 +19,9 @@ module Capture
     $stdout, $stderr = kept
   end
 end
+
+module Spots
+  def spots(source, file = nil)
+    inspect_source(source, file).map { |o| [o.line, o.column, o.column_length] }
+  end
+end

@@ -4,6 +4,7 @@ require_relative '../cops/few_files'
 
 RSpec.describe RuboCop::Cop::Eli::FewFiles do
   include RuboCop::RSpec::ExpectOffense
+  include Spots
 
   let(:cop_config) do
     {
@@ -30,10 +31,6 @@ RSpec.describe RuboCop::Cop::Eli::FewFiles do
 
   def offenses
     inspect_source('x = 1').map(&:message)
-  end
-
-  def spots(source)
-    inspect_source(source).map { |o| [o.line, o.column, o.column_length] }
   end
 
   def least(folder, count)
@@ -76,8 +73,10 @@ RSpec.describe RuboCop::Cop::Eli::FewFiles do
       expect(offenses).to eq(['lib/a has 2 files, 3 is the least'])
     end
 
-    it 'holds the place of the file' do
-      expect(spots("x = 1\ny = 2")).to eq([[1, 0, 5]])
+    {
+      'holds the place of the file' => ["x = 1\ny = 2", [[1, 0, 5]]]
+    }.each do |name, (source, spot)|
+      it(name) { expect(spots(source)).to eq(spot) }
     end
   end
 

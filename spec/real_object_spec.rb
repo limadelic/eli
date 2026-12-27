@@ -4,6 +4,7 @@ require_relative '../cops/real_object'
 
 RSpec.describe RuboCop::Cop::Eli::RealObject do
   include RuboCop::RSpec::ExpectOffense
+  include Spots
 
   let(:cop_config) { { 'Ours' => 'Eli' } }
   let(:config) { RuboCop::Config.new('Eli/RealObject' => cop_config) }
@@ -19,10 +20,6 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
 
   def msg(name, subject)
     format('Real %s in the spec of %s; mock it with rr.', name, subject)
-  end
-
-  def spots(source)
-    inspect_source(source).map { |o| [o.line, o.column, o.column_length] }
   end
 
   def real_msgs(classes, subject)

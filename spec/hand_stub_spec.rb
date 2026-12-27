@@ -4,6 +4,7 @@ require_relative '../cops/hand_stub'
 
 RSpec.describe RuboCop::Cop::Eli::HandStub do
   include RuboCop::RSpec::ExpectOffense
+  include Spots
 
   let(:config) { RuboCop::Config.new('Eli/HandStub' => {}) }
   let(:cop) { described_class.new(config) }
@@ -14,10 +15,6 @@ RSpec.describe RuboCop::Cop::Eli::HandStub do
 
   def msg(name)
     format('Hand-made stub: %s; use stub, mock or dont_allow of rr.', name)
-  end
-
-  def spots(source)
-    inspect_source(source).map { |o| [o.line, o.column, o.column_length] }
   end
 
   {
@@ -109,7 +106,9 @@ RSpec.describe RuboCop::Cop::Eli::HandStub do
     end
   end
 
-  it 'holds the place of a factory call' do
-    expect(spots("x = 1\nClass.new")).to eq([[2, 0, 9]])
+  {
+    'holds the place of a factory call' => ["x = 1\nClass.new", [[2, 0, 9]]]
+  }.each do |name, (source, spot)|
+    it(name) { expect(spots(source)).to eq(spot) }
   end
 end

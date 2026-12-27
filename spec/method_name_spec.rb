@@ -4,6 +4,7 @@ require_relative '../cops/method_name'
 
 RSpec.describe RuboCop::Cop::Eli::MethodName do
   include RuboCop::RSpec::ExpectOffense
+  include Spots
 
   let(:cop_config) { { 'Allowed' => [] } }
   let(:config) { RuboCop::Config.new('Eli/MethodName' => cop_config) }
@@ -14,10 +15,6 @@ RSpec.describe RuboCop::Cop::Eli::MethodName do
 
   def found(source)
     inspect_source(source).map { |o| [o.message, o.severity.name] }
-  end
-
-  def spots(source)
-    inspect_source(source).map { |o| [o.line, o.column, o.column_length] }
   end
 
   def long(name)
@@ -86,11 +83,12 @@ RSpec.describe RuboCop::Cop::Eli::MethodName do
     end
   end
 
-  it('holds the place of a too many def') do
-    expect(spots("x = 1\ndef check_each_file; end")).to eq([[2, 0, 24]])
-  end
-
-  it('holds the place of a too long def') do
-    expect(spots("x = 1\ndef pattern_faults; end")).to eq([[2, 0, 23]])
+  {
+    'holds the place of a too many def' =>
+      ["x = 1\ndef check_each_file; end", [[2, 0, 24]]],
+    'holds the place of a too long def' =>
+      ["x = 1\ndef pattern_faults; end", [[2, 0, 23]]]
+  }.each do |name, (source, spot)|
+    it(name) { expect(spots(source)).to eq(spot) }
   end
 end
