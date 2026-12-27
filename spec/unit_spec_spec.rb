@@ -30,7 +30,16 @@ RSpec.describe RuboCop::Cop::Eli::UnitSpec do
       ['accepts File.basename', 'File.basename(mars)'],
       ['accepts File as an argument', 'allow(File).to receive(:read)'],
       ['accepts system on another object', 'dude.system(mars)'],
-      ['accepts a helper named fork', 'fork(mars)']
+      ['accepts a helper named fork', 'fork(mars)'],
+      ['accepts File.dirname', 'File.dirname(mars)'],
+      ['accepts File.extname', 'File.extname(mars)'],
+      ['accepts File.split', 'File.split(mars)'],
+      ['accepts File.fnmatch', 'File.fnmatch(mars, sol)'],
+      ['accepts File.fnmatch?', 'File.fnmatch?(mars, sol)'],
+      ['accepts File.expand_path', 'File.expand_path(mars)'],
+      ['accepts a tmpdir string that is not a require', "puts 'tmpdir'"],
+      ['accepts a require of a name that is not a string', 'require(mars)'],
+      ['accepts a bare require', 'require']
     ],
     finds: [
       ['finds a temp folder', 'Dir.mktmpdir', 'Dir.mktmpdir'],
@@ -79,6 +88,40 @@ RSpec.describe RuboCop::Cop::Eli::UnitSpec do
         'finds load_file in a spec',
         'YAML.load_file(mars)',
         'YAML.load_file(mars)'
+      ],
+      ['finds a bare Open3', 'Open3', 'Open3'],
+      [
+        'finds a stub of Open3 on another object',
+        'dude.stub(Open3).capture3(mars)',
+        'Open3'
+      ],
+      [
+        'finds Open3 after the first argument of a stub',
+        'stub(mars, Open3)',
+        'Open3'
+      ],
+      ['finds IO.read', 'IO.read(mars)', 'IO.read(mars)'],
+      [
+        'finds a require of tempfile',
+        "require 'tempfile'",
+        "require 'tempfile'"
+      ],
+      [
+        'finds a require of fileutils',
+        "require 'fileutils'",
+        "require 'fileutils'"
+      ],
+      ['finds a require of open3', "require 'open3'", "require 'open3'"],
+      ['finds exec with no receiver', 'exec(mars)', 'exec(mars)'],
+      [
+        'finds safe_load_file in a spec',
+        'YAML.safe_load_file(mars)',
+        'YAML.safe_load_file(mars)'
+      ],
+      [
+        'finds unsafe_load_file in a spec',
+        'YAML.unsafe_load_file(mars)',
+        'YAML.unsafe_load_file(mars)'
       ]
     ]
   }.each_value do |rows|
