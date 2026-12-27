@@ -159,9 +159,7 @@ RSpec.describe Eli::Settings::Stack do
       ]
     end
 
-    it('lists faults, then rules, in file order') do
-      expect(stack.notes).to eq(want)
-    end
+    it('lists faults, then rules, in order') { expect(stack.notes).to eq(want) }
   end
 
   context 'with unknown rules' do
