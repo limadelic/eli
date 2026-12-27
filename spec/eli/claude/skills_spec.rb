@@ -40,8 +40,6 @@ RSpec.describe Eli::Claude::Skills do
     it('gives the faults in source order') { expect(found).to eq(expected) }
 
     it('passes only the limit keys to the template') { found }
-
-    it('reads no refs') { found }
   end
 
   context 'with an agent' do

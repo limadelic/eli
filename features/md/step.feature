@@ -56,3 +56,12 @@ Feature: Step
         """
         mars/SKILL.md:6 step 21 > 20, cut 1
         """
+
+  Rule: a step has 255 characters by default
+
+    @local:stepdefault
+    Scenario: a skill step of 256 characters is reported
+      * > eli long
+        """
+        long/SKILL.md:6 step 256 > 255, cut 1
+        """
