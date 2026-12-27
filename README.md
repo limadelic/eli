@@ -4,7 +4,9 @@
 
 <!-- badges-start -->
 
-[![cukes](https://img.shields.io/endpoint?url=https%3A%2F%2Flimadelic.github.io%2Feli%2Fmain%2Fcukes%2Fbadge.json&cacheSeconds=60&v=52127377082)](https://limadelic.github.io/eli/main/cukes/report.html)
+[![cukes](https://limadelic.github.io/eli/main/cukes/badge.svg?v=52186792084)](https://limadelic.github.io/eli/main/cukes/report.html)
+[![specs](https://limadelic.github.io/eli/main/specs/badge.svg?v=52186792084)](https://limadelic.github.io/eli/main/specs/specs.html)
+[![lint](https://limadelic.github.io/eli/main/lint/badge.svg?v=52186792084)](https://limadelic.github.io/eli/main/lint/lint.html)
 
 <!-- badges-end -->
 
