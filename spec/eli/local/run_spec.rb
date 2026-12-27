@@ -17,6 +17,7 @@ RSpec.describe Eli::Local::Run do
     lay('lines.md', hit(5, 'bullet', 'y'), hit(2, 'local/keyed', 'x'))
     lay('B.md', hit(2, 'local/keyed', 'x'))
     lay('a.md', hit(2, 'local/keyed', 'x'))
+    lay('pair.md', hit(3, 'local/shape', 'x'), hit(3, 'local/keyed', 'x'))
     lay('nul.md', hit(4, 'local/nul', "a\0b"))
     lay('/moon/CLAUDE.local.md', modes: [nil, 'role', 'gig'])
     role = hit(1, 'local/role', 'needs role')
@@ -106,6 +107,10 @@ RSpec.describe Eli::Local::Run do
     'hits sorted by file order' => [
       %w[B.md a.md], 1,
       "a.md:2 local/keyed x\nB.md:2 local/keyed x\n", ''
+    ],
+    'ids on one line' => [
+      %w[pair.md], 1,
+      "pair.md:3 local/keyed x\npair.md:3 local/shape x\n", ''
     ],
     'a SKILL.md beside a local' =>
       [%w[beside], 1, "beside/CLAUDE.local.md:2 local/keyed x\n", ''],
