@@ -1,7 +1,10 @@
 RSpec.describe Eli::Local::Checks::Plans do
-  subject(:texts) do
-    described_class.new(nil, kind, file).hits(rows).map(&:text)
+  subject(:found) do
+    described_class.new(nil, kind, file).hits(rows)
+      .map { |hit| [hit.line, hit.text] }
   end
+
+  let(:texts) { found.map(&:last) }
 
   let(:kind) { 'fork' }
   let(:file) { '/mars/CLAUDE.local.moon.md' }
@@ -111,13 +114,36 @@ RSpec.describe Eli::Local::Checks::Plans do
     let(:plan) { '- mars: moon/sol.md' }
     let(:raw) { 'moon/sol.md' }
     let(:full) { '/mars/moon/sol.md' }
-    let(:found) do
-      described_class.new(nil, kind, file).hits(rows)
-        .map { |hit| [hit.line, hit.text] }
-    end
-
     it 'gives the line and the text' do
       expect(found).to eq([[4, 'mars is not in plans/moon/']])
+    end
+  end
+
+  context 'with a fork plan whose file is missing' do
+    let(:riley_text) { '- note: [mars] x' }
+    let(:plan) { '- mars: plans/moon/mars.md' }
+    let(:raw) { 'plans/moon/mars.md' }
+    let(:full) { '/mars/plans/moon/mars.md' }
+    let(:there) { false }
+
+    it 'gives the line and the text' do
+      expect(found).to eq([[4, 'mars has no file plans/moon/mars.md']])
+    end
+  end
+
+  context 'with a used key that has no plan' do
+    let(:riley_text) { '- note: [sol] x' }
+    let(:plan) { '- mars: plans/moon/mars.md' }
+    let(:raw) { 'plans/moon/mars.md' }
+    let(:full) { '/mars/plans/moon/mars.md' }
+    let(:there) { false }
+
+    let(:pairs) do
+      [[2, '[sol] has no plan'], [4, 'mars has no file plans/moon/mars.md']]
+    end
+
+    it 'gives the line and the text of each fault' do
+      expect(found).to eq(pairs)
     end
   end
 
@@ -191,17 +217,6 @@ RSpec.describe Eli::Local::Checks::Plans do
     'gives a fault for a null byte' => {
       raw: "plans/moon/a\0b.md", full: "/mars/plans/moon/a\0b.md",
       there: false, want: ["cut has no file plans/moon/a\0b.md"]
-    },
-    'flags a fork plan whose file is missing' => {
-      riley_text: '- note: [mars] x', plan: '- mars: plans/moon/mars.md',
-      raw: 'plans/moon/mars.md', full: '/mars/plans/moon/mars.md',
-      there: false, want: ['mars has no file plans/moon/mars.md']
-    },
-    'flags a used key with no plan' => {
-      riley_text: '- note: [sol] x', plan: '- mars: plans/moon/mars.md',
-      raw: 'plans/moon/mars.md', full: '/mars/plans/moon/mars.md',
-      there: false,
-      want: ['[sol] has no plan', 'mars has no file plans/moon/mars.md']
     }
   }
 
