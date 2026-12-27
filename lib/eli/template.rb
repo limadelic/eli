@@ -15,7 +15,7 @@ module Eli
     def self.data(name) = YAML.safe_load(Utf8.read(path(name)))
     private_class_method :data
 
-    def self.sections(name) = data(name).fetch('sections', {}).keys
+    def self.sections(name) = Hash.try_convert(data(name)['sections']).to_h.keys
 
     def initialize(name, schema = Checks, user = {}, label = '.eli.yml')
       @name = name
