@@ -14,6 +14,12 @@ RSpec.describe Eli::Checks::Lines do
     it('gives no faults') { expect(faults).to eq(want) }
   end
 
+  context 'with one line' do
+    let(:lines) { 1 }
+
+    it('gives no faults') { expect(faults).to eq(want) }
+  end
+
   context 'with a line over the max' do
     let(:lines) { 201 }
     let(:want) { [[201, nil, 'lines 201 > 200']] }
