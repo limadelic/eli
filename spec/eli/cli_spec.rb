@@ -137,9 +137,9 @@ RSpec.describe Eli::CLI do
         expect(code).to eq(1)
       end
 
+      let(:printed) { "~/.claude/CLAUDE.md:201 lines 201 > 200\n" }
       it 'prints the lines' do
-        expect { code }
-          .to output("~/.claude/CLAUDE.md:201 lines 201 > 200\n").to_stdout
+        expect { code }.to output(printed).to_stdout
       end
     end
 
