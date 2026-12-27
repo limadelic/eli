@@ -51,12 +51,14 @@ Feature: Swear
         - comet: `shit`
         - sol: [shit](x)
         - mars: **shit**
+        - venus: sh**i**t
         """
       * > eli CLAUDE.local.md
         """
         CLAUDE.local.md:2 local/swear has a swear word, cut it
         CLAUDE.local.md:3 local/swear has a swear word, cut it
         CLAUDE.local.md:4 local/swear has a swear word, cut it
+        CLAUDE.local.md:5 local/swear has a swear word, cut it
         """
 
     @local:swear/wrap
