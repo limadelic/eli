@@ -53,4 +53,20 @@ RSpec.describe Eli::Pattern::Usage do
 
     it('names the root folder as not named') { expect(lines).to eq(want) }
   end
+
+  context 'with a wrong folder and the root folder' do
+    let(:folders) { %w[nope /] }
+    let(:dirs) { %w[/] }
+    let(:want) { ['usage: nope is not a folder'] }
+
+    it('names only the wrong folder') { expect(lines).to eq(want) }
+  end
+
+  context 'with a folder name with a NUL byte' do
+    let(:folders) { ["mo\0on"] }
+    let(:dirs) { [] }
+    let(:want) { ["usage: mo\0on is not a folder"] }
+
+    it('names a folder with a NUL byte') { expect(lines).to eq(want) }
+  end
 end
