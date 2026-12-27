@@ -125,6 +125,32 @@ RSpec.describe Eli::Pattern::Word do
     it('gives the hit after the lines') { expect(result).to eq(want) }
   end
 
+  context 'with the hits of two folders' do
+    let(:found) do
+      {
+        'moon' => {
+          lines: ['moon has no file a'],
+          files: [[:claude, 'disk/a', 'moon/CLAUDE.md']]
+        },
+        'sun' => {
+          lines: ['sun has no file b'],
+          files: [[:claude, 'disk/b', 'sun/CLAUDE.md']]
+        }
+      }
+    end
+    let(:hits) { [hit('disk/a'), hit('disk/b')] }
+    let(:want) do
+      [
+        1,
+        "moon has no file a\nsun has no file b\n" \
+        "moon/CLAUDE.md:1 is wrong\nsun/CLAUDE.md:1 is wrong\n",
+        ''
+      ]
+    end
+
+    it('gives the hits after the lines of both') { expect(result).to eq(want) }
+  end
+
   context 'with a hit in a folder as typed' do
     let(:folders) { %w[./moon] }
     let(:found) do
