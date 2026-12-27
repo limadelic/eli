@@ -57,6 +57,16 @@ RSpec.describe Eli::CLI do
     expect(run(%w[CLAUDE.md])).to eq([0, '', ''])
   end
 
+  context 'with a listed file that is not open' do
+    before { stub(Eli::Local::Walk).open?('CLAUDE.md') { false } }
+
+    it 'names it and returns 2' do
+      put('CLAUDE.md', "- one\n")
+      expect(run(%w[CLAUDE.md]))
+        .to eq([2, '', "CLAUDE.md cannot be read\n"])
+    end
+  end
+
   it 'returns 2 and names a missing CLAUDE.md' do
     expect(run(%w[CLAUDE.md])).to eq([2, '', "no file CLAUDE.md\n"])
   end

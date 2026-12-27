@@ -105,4 +105,35 @@ RSpec.describe Eli::Claude::Files do
     put('agents/pluto.md/notes.txt', "x\n")
     expect(list(['agents'])).to eq([])
   end
+
+  context 'with a folder named CLAUDE.md' do
+    let(:folder) { at('CLAUDE.md') }
+    let(:inside) { [] }
+
+    before do
+      stub(File).directory?(folder) { true }
+      stub(Eli::Local::Walk).new { stub!.targets([folder]) { inside } }
+    end
+
+    it 'takes nothing from an empty one' do
+      expect(list([folder])).to eq([])
+    end
+
+    context 'with a CLAUDE.md inside it' do
+      let(:inside) { [File.join(folder, 'CLAUDE.md')] }
+
+      it 'takes the CLAUDE.md inside it' do
+        expect(list([folder])).to eq(inside)
+      end
+    end
+  end
+
+  context 'with a CLAUDE.md that is not readable' do
+    before { stub(File).readable?('CLAUDE.md') { false } }
+
+    it 'takes the CLAUDE.md' do
+      put('CLAUDE.md', "x\n")
+      expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
+    end
+  end
 end
