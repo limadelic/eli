@@ -101,12 +101,12 @@ RSpec.describe Eli::Local::Reader::Blocks do
       "mars\n====\n",
       [{ kind: :heading, line: 1, text: 'mars', depth: 1 }]
     ],
-    'reads a wrapped paragraph as one joined text' => [
-      "mars\nmoon\n",
+    'joins and trims the lines of a paragraph' => [
+      "mars  \n  moon\n",
       [{ kind: :para, line: 1, text: "mars\nmoon" }]
     ],
-    'reads a wrapped setext heading as one joined text' => [
-      "mars\nmoon\n====\n",
+    'joins and trims the lines of a setext heading' => [
+      "mars  \n  moon\n====\n",
       [{ kind: :heading, line: 1, text: "mars\nmoon", depth: 1 }]
     ],
     'reads a closed atx heading without its closing hashes' => [

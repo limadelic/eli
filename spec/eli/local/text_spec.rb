@@ -44,4 +44,12 @@ RSpec.describe Eli::Local::Reader::Text do
   it 'keeps a tab between the words of a row' do
     expect(described_class.row("- mars:\tmoon")).to eq("- mars:\tmoon")
   end
+
+  it 'joins lines and trims the spaces at each edge' do
+    expect(described_class.join(['  mars  ', ' moon '])).to eq("mars\nmoon")
+  end
+
+  it 'trims a tab at both ends' do
+    expect(described_class.trim("\tmars\t")).to eq('mars')
+  end
 end
