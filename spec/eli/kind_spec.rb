@@ -1,0 +1,23 @@
+require_relative '../spec_helper'
+
+RSpec.describe Eli::Kind do
+  subject(:kind) { described_class.of(path) }
+
+  context 'with a plan file of a fork' do
+    let(:path) { 'plans/mars/cut.md' }
+
+    it('is plan') { expect(kind).to eq(:plan) }
+  end
+
+  context 'with a plan file one folder too deep' do
+    let(:path) { 'plans/mars/sub/cut.md' }
+
+    it('is no kind') { expect(kind).to be_nil }
+  end
+
+  context 'with a plan file with no fork folder' do
+    let(:path) { 'plans/cut.md' }
+
+    it('is no kind') { expect(kind).to be_nil }
+  end
+end

@@ -52,7 +52,8 @@ module Eli
       private
 
       def lint
-        hits(@files.map { |file| [Kind.of(file), file] }).map(&:to_s)
+        pairs = @files.map { |file| [Kind.of(file), file] }
+        hits(pairs.reject { |kind, _| kind == :plan }).map(&:to_s)
       end
 
       def hits_of(kind, file)

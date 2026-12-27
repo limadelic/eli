@@ -128,6 +128,13 @@ RSpec.describe Eli::Claude::Run do
     it('lints it with the local lint') { expect(result).to eq([1, out, '']) }
   end
 
+  context 'with a plan file' do
+    let(:files) { %w[plans/mars/cut.md] }
+    let(:kinds) { { files[0] => :plan } }
+
+    it('gives 0 and no output') { expect(result).to eq([0, '', '']) }
+  end
+
   context 'with a fork file' do
     let(:files) { %w[mars/CLAUDE.local.mars.md] }
     let(:kinds) { { files[0] => :fork } }
