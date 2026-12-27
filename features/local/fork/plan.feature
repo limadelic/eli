@@ -189,3 +189,12 @@ Feature: Fork plan
         """
         plans/mars/cut.md:7 plan/steps a step is a checkbox, use "- [ ] "
         """
+
+  Rule: a plan has 100 lines or fewer
+
+    @local:planlong
+    Scenario: a plan of 101 lines is reported
+      * > eli plans/mars/cut.md
+        """
+        plans/mars/cut.md:101 plan/size lines 101 > 100
+        """

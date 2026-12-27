@@ -2,6 +2,7 @@ require_relative 'checks/plan/shape'
 require_relative 'checks/plan/cap'
 require_relative 'checks/plan/linelen'
 require_relative 'checks/plan/steps'
+require_relative 'checks/plan/size'
 
 module Eli
   module Local
@@ -14,13 +15,13 @@ module Eli
       ].freeze
       PLAN = [
         Checks::Plan::Shape, Checks::Plan::Cap, Checks::Plan::Linelen,
-        Checks::Plan::Steps
+        Checks::Plan::Steps, Checks::Plan::Size
       ].freeze
       FORK = %r{(\A|/)CLAUDE\.local\.[^/]+\.md\z}
 
       def initialize(text, rules = Rules.new, file: nil, mode: nil, kind: nil)
         @rows, @loose = Rows.new(text).both
-        @rules = rules
+        @rules, @text = rules, text
         @file = file
         @mode = mode
         @kind = kind || (FORK.match?(file.to_s) ? 'fork' : 'core')
@@ -42,6 +43,7 @@ module Eli
 
       def built(check)
         return Checks::Need.new(@mode) if swapped?(check)
+        return Checks::Plan::Size.new(@text) if check == Checks::Plan::Size
 
         check.new(@rules, @kind, @file)
       end

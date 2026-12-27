@@ -19,6 +19,10 @@ module Eli
             end
           end
 
+          def lines
+            Template.data(@name)['lines']
+          end
+
           private
 
           def sections

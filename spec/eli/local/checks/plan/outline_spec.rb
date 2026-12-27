@@ -27,4 +27,12 @@ RSpec.describe Eli::Local::Checks::Plan::Outline do
 
     it('gives the checkbox sections') { expect(boxed).to eq(['## Mars']) }
   end
+
+  context 'with a line limit' do
+    subject(:lines) { described_class.new('moon').lines }
+
+    let(:data) { { 'lines' => 100 } }
+
+    it('gives the lines') { expect(lines).to eq(100) }
+  end
 end
