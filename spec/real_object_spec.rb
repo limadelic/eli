@@ -21,6 +21,10 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
     format('Real %s in the spec of %s; mock it with rr.', name, subject)
   end
 
+  def spots(source)
+    inspect_source(source).map { |o| [o.line, o.column, o.column_length] }
+  end
+
   def real_msgs(classes, subject)
     classes.map { |name| msg(name, subject) }
   end
@@ -157,6 +161,17 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
     {
       'no Ours config' => src('Eli::Mars.new(x)')
     }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
+  {
+    'holds the place of a real call' =>
+      [src('Eli::Lint.new(x)'), [[1, 25, 16]]],
+    'holds the place of a real arg' =>
+      [src('described_class.new(Eli::Git)'), [[1, 45, 8]]],
+    'holds the place of a stub' =>
+      [src('stub(described_class).lines'), [[1, 25, 21]]]
+  }.each do |name, (source, spot)|
+    it(name) { expect(spots(source)).to eq(spot) }
   end
 
   context 'with value classes in the config' do

@@ -16,6 +16,10 @@ RSpec.describe RuboCop::Cop::Eli::HandStub do
     format('Hand-made stub: %s; use stub, mock or dont_allow of rr.', name)
   end
 
+  def spots(source)
+    inspect_source(source).map { |o| [o.line, o.column, o.column_length] }
+  end
+
   {
     'accepts a class in a file with no describe' => 'class Mars; end',
     'accepts a module of helper methods in a file with no describe' =>
@@ -103,5 +107,9 @@ RSpec.describe RuboCop::Cop::Eli::HandStub do
     it "finds #{name} with no receiver" do
       expect(found("#{name}(x)")).to eq([msg(name)])
     end
+  end
+
+  it 'holds the place of a factory call' do
+    expect(spots("x = 1\nClass.new")).to eq([[2, 0, 9]])
   end
 end

@@ -130,4 +130,16 @@ RSpec.describe RuboCop::Cop::Eli::SpecSetup do
       it(name) { expect(found(source)).to eq(names.map(&method(:msg))) }
     end
   end
+
+  def spots(source)
+    inspect_source(source).map { |o| [o.line, o.column, o.column_length] }
+  end
+
+  it 'holds the place of a set' do
+    expect(spots("x = 1\nit('x') { mars = 1 }")).to eq([[2, 10, 8]])
+  end
+
+  it 'holds the place of an attribute set' do
+    expect(spots("x = 1\nit('x') { mars.name = 1 }")).to eq([[2, 10, 13]])
+  end
 end

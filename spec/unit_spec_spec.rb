@@ -16,6 +16,10 @@ RSpec.describe RuboCop::Cop::Eli::UnitSpec do
     format('A spec is a unit test; %s needs a cuke.', thing)
   end
 
+  def spots(source)
+    inspect_source(source).map { |o| [o.line, o.column, o.column_length] }
+  end
+
   {
     accepts: [
       [
@@ -129,5 +133,9 @@ RSpec.describe RuboCop::Cop::Eli::UnitSpec do
     rows.each do |name, source, *things|
       it(name) { expect(found(source)).to eq(things.map(&method(:msg))) }
     end
+  end
+
+  it 'holds the place of a disk call' do
+    expect(spots("x = 1\nFile.write(mars)")).to eq([[2, 0, 16]])
   end
 end

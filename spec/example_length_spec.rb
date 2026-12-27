@@ -29,6 +29,10 @@ RSpec.describe RuboCop::Cop::Eli::ExampleLength do
     ["Example has #{count} lines; more than 1 is rare.", :info]
   end
 
+  def spots(source)
+    inspect_source(source).map { |o| [o.line, o.column, o.column_length] }
+  end
+
   it 'accepts an example of 1 line' do
     expect(found(block(1))).to eq([])
   end
@@ -63,5 +67,13 @@ RSpec.describe RuboCop::Cop::Eli::ExampleLength do
 
   it 'checks an example of 6 lines' do
     expect(found(block(6, 'example'))).to eq([error(6)])
+  end
+
+  it 'holds the place of an error' do
+    expect(spots("x = 1\n#{block(6)}")).to eq([[2, 0, 12]])
+  end
+
+  it 'holds the place of an info' do
+    expect(spots("x = 1\n#{block(2)}")).to eq([[2, 0, 12]])
   end
 end

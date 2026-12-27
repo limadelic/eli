@@ -16,6 +16,10 @@ RSpec.describe RuboCop::Cop::Eli::MethodName do
     inspect_source(source).map { |o| [o.message, o.severity.name] }
   end
 
+  def spots(source)
+    inspect_source(source).map { |o| [o.line, o.column, o.column_length] }
+  end
+
   def long(name)
     [format(described_class::LONG, name, name.length), :warning]
   end
@@ -80,5 +84,13 @@ RSpec.describe RuboCop::Cop::Eli::MethodName do
     it 'accepts the allowed name' do
       expect(found('def check_each_file; end')).to eq([])
     end
+  end
+
+  it('holds the place of a too many def') do
+    expect(spots("x = 1\ndef check_each_file; end")).to eq([[2, 0, 24]])
+  end
+
+  it('holds the place of a too long def') do
+    expect(spots("x = 1\ndef pattern_faults; end")).to eq([[2, 0, 23]])
   end
 end

@@ -35,6 +35,13 @@ RSpec.describe RuboCop::Cop::Eli::ExpectTo do
     it('reports at the expect') { expect(offenses.map(&:column)).to eq([0]) }
   end
 
+  context 'with a long one line statement on line 2' do
+    let(:source) { "x = 1\n#{long}" }
+    let(:spot) { offenses.map { |o| [o.line, o.column, o.column_length] } }
+
+    it('holds the place') { expect(spot).to eq([[2, 0, long.length]]) }
+  end
+
   context 'with a long statement with .to first on its line' do
     let(:source) do
       "expect(lines_of(folder_one_more_time))\n" \

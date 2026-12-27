@@ -183,4 +183,16 @@ RSpec.describe RuboCop::Cop::Eli::StepList do
 
     it('passes it') { expect(messages).to eq([]) }
   end
+
+  def spots(source)
+    inspect_source(source, file).map { |o| [o.line, o.column, o.column_length] }
+  end
+
+  it 'holds the place of a step with no pattern' do
+    expect(spots("x = 1\nGiven { }")).to eq([[2, 0, 5]])
+  end
+
+  it 'holds the place of an unlisted step' do
+    expect(spots("x = 1\nWhen('mars') { }")).to eq([[2, 0, 12]])
+  end
 end

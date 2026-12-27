@@ -38,11 +38,19 @@ RSpec.describe RuboCop::Cop::Eli::FilePrefix do
     [line('lib/a', 'fork', 3), line('lib/a', 'cut', 3)].join("\n")
   end
 
+  def spots(source)
+    inspect_source(source).map { |o| [o.line, o.column, o.column_length] }
+  end
+
   context 'with 3 files of one prefix' do
     let(:lib) { %w[a/fork_a.rb a/fork_b.rb a/fork_c.rb] }
 
     it 'flags the prefix' do
       expect(offenses).to eq([line('lib/a', 'fork', 3)])
+    end
+
+    it 'holds the place of the file' do
+      expect(spots("x = 1\ny = 2")).to eq([[1, 0, 5]])
     end
   end
 
