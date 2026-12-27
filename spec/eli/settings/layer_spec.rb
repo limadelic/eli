@@ -9,31 +9,28 @@ RSpec.describe Eli::Settings::Layer do
   let(:home) { '/home' }
   let(:links) { {} }
   let(:readable) { true }
+  let(:text) { '' }
+  let(:disk) { { file: false, link: false, exist: false } }
+  let(:item) { Pathname('/proj/.eli.yml') }
+  let(:present) { described_class.present?(item) }
 
   before do
     stub(path).to_path { file }
+    stub(File).binread { text }
     stub(Eli::Disk).readable? { readable }
-    stub(Eli::Disk).real { |item| Pathname(resolve(item.to_s)) }
+    stub(Eli::Disk).real { |part| Pathname(resolve(part.to_s)) }
+    stub(Eli::Disk).file? { disk[:file] }
+    stub(Eli::Disk).symlink? { disk[:link] }
+    stub(Eli::Disk).exist? { disk[:exist] }
   end
 
-  def resolve(text)
-    links.inject(text) do |out, (from, to)|
+  def resolve(name)
+    links.inject(name) do |out, (from, to)|
       out.start_with?(from) ? to + out.delete_prefix(from) : out
     end
   end
 
-  def read_of(text)
-    stub(File).binread { text }
-    described_class.new(path, cwd, home)
-  end
-
   def tag(name) = ".eli.yml has a tag #{name}, eli takes no tags"
-
-  def not_map = '.eli.yml is not a map'
-
-  def dated = "step: 2024-01-01\n"
-
-  def bang = "a: '!foo'\nb: x!y\nc: \"!bar\"\n"
 
   shared_examples 'a label' do
     it 'names it' do
@@ -80,63 +77,69 @@ RSpec.describe Eli::Settings::Layer do
   end
 
   context 'with a map' do
-    let(:result) { read_of("bullet: '*'\n") }
+    let(:text) { "bullet: '*'\n" }
 
-    it 'reads a map' do
-      expect([result.ok?, result.map]).to eq([true, { 'bullet' => '*' }])
-    end
+    it('is ok') { expect(layer).to be_ok }
+    it('reads a map') { expect(layer.map).to eq('bullet' => '*') }
   end
 
   context 'with an empty file' do
-    let(:result) { read_of('') }
+    it('is ok') { expect(layer).to be_ok }
+    it('has no note') { expect(layer.note).to be_nil }
+    it('reads an empty file as an empty map') { expect(layer.map).to eq({}) }
+  end
 
-    it 'reads an empty file as an empty map' do
-      expect([result.ok?, result.note, result.map]).to eq([true, nil, {}])
+  {
+    '.eli.yml is not a map' => {
+      'a list' => "- one\n",
+      'plain text' => "sol\n"
+    },
+    '.eli.yml does not parse' => {
+      'a config that does not parse' => "a: [\n",
+      'a key written two times' => "sections: 2\nsections: 3\n",
+      'a file that does not parse, tag or not' => "x: !foo [\n"
+    },
+    '.eli.yml is not UTF-8' => {
+      'a file that is UTF-16' => "\uFEFFa: 1\n".encode('UTF-16LE').b
+    }
+  }.each do |note, rows|
+    rows.each do |name, input|
+      context "with #{name}" do
+        let(:text) { input }
+
+        it "says #{note}" do
+          expect(layer.note).to eq(note)
+        end
+      end
     end
-  end
-
-  it 'says a list is not a map' do
-    expect(read_of("- one\n").note).to eq('.eli.yml is not a map')
-  end
-
-  context 'with plain text' do
-    let(:result) { read_of("sol\n") }
-
-    it('says it is not a map') { expect(result.note).to eq(not_map) }
-  end
-
-  it 'says a config that does not parse does not parse' do
-    expect(read_of("a: [\n").note).to eq('.eli.yml does not parse')
-  end
-
-  it 'says a key written two times does not parse' do
-    expect(read_of("sections: 2\nsections: 3\n").note)
-      .to eq('.eli.yml does not parse')
-  end
-
-  %w[off no yes on].each do |word|
-    it "reads #{word} without quotes as text" do
-      expect(read_of("sections: #{word}\n").map).to eq('sections' => word)
-    end
-  end
-
-  it 'reads branches no and off as text' do
-    expect(read_of("branches: [no, off]\n").map)
-      .to eq('branches' => %w[no off])
   end
 
   context 'with a yaml date' do
-    let(:result) { read_of(dated) }
+    let(:text) { "step: 2024-01-01\n" }
+
+    it('is ok') { expect(layer).to be_ok }
 
     it 'reads a yaml date as its text' do
-      expect([result.ok?, result.map])
-        .to eq([true, { 'step' => '2024-01-01' }])
+      expect(layer.map).to eq('step' => '2024-01-01')
     end
   end
 
-  it 'says a file that is UTF-16' do
-    expect(read_of("\uFEFFa: 1\n".encode('UTF-16LE').b).note)
-      .to eq('.eli.yml is not UTF-8')
+  %w[off no yes on].each do |word|
+    context "with #{word}" do
+      let(:text) { "sections: #{word}\n" }
+
+      it "reads #{word} without quotes as text" do
+        expect(layer.map).to eq('sections' => word)
+      end
+    end
+  end
+
+  context 'with branches no and off' do
+    let(:text) { "branches: [no, off]\n" }
+
+    it 'reads branches no and off as text' do
+      expect(layer.map).to eq('branches' => %w[no off])
+    end
   end
 
   context 'when the file cannot be read' do
@@ -147,47 +150,34 @@ RSpec.describe Eli::Settings::Layer do
     end
   end
 
-  it 'names a yaml tag as written, with no ruby object made' do
-    expect(read_of("sections: !!binary /w==\n").notes)
-      .to eq([tag('!!binary')])
-  end
+  {
+    'a yaml tag as written' => ["sections: !!binary /w==\n", %w[!!binary]],
+    'each tag in the order of the file' => [
+      "x: !foo 1\ny: !ruby/object:Object {}\n", %w[!foo !ruby/object:Object]
+    ],
+    'a tag on a top map' => ["!!map\na: 1\n", %w[!!map]],
+    'a tag on a key' => ["!foo a: 1\n", %w[!foo]],
+    'a tag on a value' => ["b: !!seq [c]\n", %w[!!seq]],
+    'a tag on a list item' => ["- !!str c\n", %w[!!str]],
+    'a tag and a key written two times' =>
+      ["sections: !!binary /w==\nsections: 3\n", %w[!!binary]]
+  }.each do |name, (input, names)|
+    context "with #{name}" do
+      let(:text) { input }
 
-  it 'names each tag in the order of the file' do
-    expect(read_of("x: !foo 1\ny: !ruby/object:Object {}\n").notes)
-      .to eq([tag('!foo'), tag('!ruby/object:Object')])
-  end
-
-  it 'names a tag on a top map' do
-    expect(read_of("!!map\na: 1\n").note).to eq(tag('!!map'))
-  end
-
-  it 'names a tag on a key' do
-    expect(read_of("!foo a: 1\n").note).to eq(tag('!foo'))
-  end
-
-  it 'names a tag on a value' do
-    expect(read_of("b: !!seq [c]\n").note).to eq(tag('!!seq'))
-  end
-
-  it 'names a tag on a list item' do
-    expect(read_of("- !!str c\n").note).to eq(tag('!!str'))
-  end
-
-  it 'names only the tags of a file with a tag and a key written two times' do
-    expect(read_of("sections: !!binary /w==\nsections: 3\n").notes)
-      .to eq([tag('!!binary')])
-  end
-
-  it 'says a file that does not parse does not parse, tag or not' do
-    expect(read_of("x: !foo [\n").note).to eq('.eli.yml does not parse')
+      it 'names each tag as written, with no ruby object made' do
+        expect(layer.notes).to eq(names.map { |tagged| tag(tagged) })
+      end
+    end
   end
 
   context 'with a bang in quotes or inside a word' do
-    let(:result) { read_of(bang) }
+    let(:text) { "a: '!foo'\nb: x!y\nc: \"!bar\"\n" }
+
+    it('is ok') { expect(layer).to be_ok }
 
     it 'reads a bang in quotes or inside a word as text' do
-      expect([result.ok?, result.map])
-        .to eq([true, { 'a' => '!foo', 'b' => 'x!y', 'c' => '!bar' }])
+      expect(layer.map).to eq('a' => '!foo', 'b' => 'x!y', 'c' => '!bar')
     end
   end
 
@@ -200,52 +190,44 @@ RSpec.describe Eli::Settings::Layer do
     end
   end
 
-  it 'skips a pattern name whose entry is not a map' do
-    expect(read_of("patterns:\n  duo: 5\n  trio:\n    claude: X\n").patterns)
-      .to eq('trio' => { 'claude' => 'X' })
+  context 'with a pattern entry that is not a map' do
+    let(:text) { "patterns:\n  duo: 5\n  trio:\n    claude: X\n" }
+
+    it 'skips a pattern name whose entry is not a map' do
+      expect(layer.patterns).to eq('trio' => { 'claude' => 'X' })
+    end
   end
 
-  it 'gives no patterns for a patterns block that is not a map' do
-    expect(read_of("patterns: 5\n").patterns).to eq({})
+  context 'with a patterns block that is not a map' do
+    let(:text) { "patterns: 5\n" }
+
+    it 'gives no patterns for a patterns block that is not a map' do
+      expect(layer.patterns).to eq({})
+    end
   end
 
   context 'when checking a path' do
-    let(:item) { Pathname('/proj/.eli.yml') }
-    let(:disk) { { file: false, link: false, exist: false } }
-    let(:present) { described_class.present?(item) }
+    {
+      true => {
+        'a file' => { file: true, link: false, exist: true },
+        'a link to nothing or to itself' =>
+          { file: false, link: true, exist: false }
+      },
+      false => {
+        'a folder or a pipe' => { file: false, link: false, exist: true },
+        'a link to a folder' => { file: false, link: true, exist: true },
+        'nothing at the path' => { file: false, link: false, exist: false }
+      }
+    }.each do |want, rows|
+      rows.each do |name, input|
+        context "with #{name}" do
+          let(:disk) { input }
 
-    before do
-      stub(Eli::Disk).file? { disk[:file] }
-      stub(Eli::Disk).symlink? { disk[:link] }
-      stub(Eli::Disk).exist? { disk[:exist] }
-    end
-
-    context 'with a file' do
-      let(:disk) { { file: true, link: false, exist: true } }
-
-      it('takes it') { expect(present).to be true }
-    end
-
-    context 'with a folder or a pipe' do
-      let(:disk) { { file: false, link: false, exist: true } }
-
-      it('skips it') { expect(present).to be false }
-    end
-
-    context 'with a link to nothing or to itself' do
-      let(:disk) { { file: false, link: true, exist: false } }
-
-      it('takes it') { expect(present).to be true }
-    end
-
-    context 'with a link to a folder' do
-      let(:disk) { { file: false, link: true, exist: true } }
-
-      it('skips it') { expect(present).to be false }
-    end
-
-    context 'with no path' do
-      it('skips it') { expect(present).to be false }
+          it(want ? 'takes it' : 'skips it') do
+            expect(present).to be(want)
+          end
+        end
+      end
     end
   end
 end
