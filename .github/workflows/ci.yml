@@ -15,11 +15,8 @@ jobs:
     if: ${{ github.event_name != 'delete' && github.event.action != 'closed' }}
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      actions: read
-      pages: write
-      id-token: write
-      pull-requests: write
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -52,11 +49,8 @@ jobs:
     if: ${{ github.event_name != 'delete' && github.event.action != 'closed' }}
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      actions: read
-      pages: write
-      id-token: write
-      pull-requests: write
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -105,12 +99,6 @@ jobs:
 
   cukes:
     if: ${{ github.event_name != 'delete' && github.event.action != 'closed' }}
-    permissions:
-      contents: write
-      actions: read
-      pages: write
-      id-token: write
-      pull-requests: write
     uses: ./.github/workflows/cukes.yml
 
   badges:

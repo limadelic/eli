@@ -8,12 +8,6 @@ permissions:
 jobs:
   cukes:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      actions: read
-      pages: write
-      id-token: write
-      pull-requests: write
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
