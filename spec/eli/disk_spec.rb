@@ -46,11 +46,8 @@ RSpec.describe Eli::Disk do
     before do
       stub(File).exist?('moon/a.md') { true }
       stub(File).exist?('moon/b.md') { false }
-      stub(File).exist?("moon/a\0b") { true }
       stub(File).exist?('moon') { true }
       stub(File).readable?('moon/a.md') { readable }
-      stub(File).readable?("moon/a\0b") { true }
-      stub(File).directory?("moon/a\0b") { true }
       stub(File).directory?('moon/a.md') { false }
       stub(File).directory?('moon') { true }
       stub(File).file?('moon/a.md') { true }
