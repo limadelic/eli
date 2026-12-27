@@ -9,6 +9,9 @@ RSpec.describe Eli::Pattern::Folder do
     tree('shut/moon', 'moon', dir: false)
     stat('shut', dir: true, open: false)
     tree('unread', have: %i[claude], read: false)
+    regular('full/~moon.md', true, true)
+    stat('empty/empty', open: false, read: false)
+    regular('empty/empty/empty.md', false, false)
     tree('gone', dir: false)
     tree('a$\\&b')
     tree('.', 'moon')
@@ -24,6 +27,8 @@ RSpec.describe Eli::Pattern::Folder do
   let(:empty) { missing('empty') }
   let(:noskill) { [skill_gone('noskill')] }
   let(:nul_local) { ["empty solo/local has no file empty\0.md"] }
+  let(:twice) { ['empty solo/local has no file empty/empty.md'] }
+  let(:tilde_file) { [[:local, 'full/~moon.md', 'full/~moon.md']] }
   let(:dot) { missing('.', 'moon') }
   let(:dollar) { missing('a$\\&b') }
   let(:home_missing) { ['full solo/claude has no file ~/CLAUDE.md'] }
@@ -115,7 +120,9 @@ RSpec.describe Eli::Pattern::Folder do
       'gives no line under a locked parent folder' =>
         [{ folder: 'shut/moon', rows: [[:claude, 'CLAUDE.md']] }, :none],
       'gives a line for a row with a null byte in its name' =>
-        [{ folder: 'empty', rows: [[:claude, "CLAUDE\0.md"]] }, :nul_claude]
+        [{ folder: 'empty', rows: [[:claude, "CLAUDE\0.md"]] }, :nul_claude],
+      'gives a line with every {name} of a row replaced' =>
+        [{ folder: 'empty', rows: [[:local, '{name}/{name}.md']] }, :twice]
     },
     locked: {
       'locks a file that is there but cannot be read' =>
@@ -149,7 +156,11 @@ RSpec.describe Eli::Pattern::Folder do
         [
           { folder: 'full', rows: [[:claude, '~/CLAUDE.md']], home: '/g' },
           :home_file
-        ]
+        ],
+      'gives a row that starts with a tilde by its folder path' =>
+        [{ folder: 'full', rows: [[:local, '~moon.md']] }, :tilde_file],
+      'gives no file under a folder that cannot be entered' =>
+        [{ folder: 'locked', rows: [[:claude, 'CLAUDE.md']] }, :none]
     }
   }.each do |call, rows|
     rows.each do |name, (input, want)|
