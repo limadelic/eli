@@ -109,6 +109,14 @@ RSpec.describe Eli::Settings::Config do
     it('raises it') { expect { config.branches }.to raised }
   end
 
+  context 'with branches that is a string' do
+    let(:present) { [near] }
+    let(:layers) { { near => { map: { 'branches' => 'moon' } } } }
+    let(:note) { "#{near} branches: invalid value \"moon\"" }
+
+    it('raises it') { expect { config.branches }.to raised }
+  end
+
   context 'with a list that has a value that is not a string' do
     let(:present) { [near] }
     let(:layers) { { near => { map: { 'branches' => [5] } } } }

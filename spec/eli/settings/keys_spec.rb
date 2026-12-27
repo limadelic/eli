@@ -12,6 +12,7 @@ RSpec.describe Eli::Settings::Keys do
     [0, 1, 2.5, -1].map { |n| described_class.valid?(:number, n) }
   end
   let(:floats) { { 'a' => 1.0, 'b' => [2.5] } }
+  let(:moon) { { 'branches' => 'moon' } }
 
   it 'lists unknown keys and skips patterns' do
     expect(described_class.unknown(mixed)).to eq(['foo'])
@@ -31,6 +32,10 @@ RSpec.describe Eli::Settings::Keys do
 
   it 'knows branches as a key' do
     expect(described_class.unknown({ 'branches' => ['mars'] })).to eq([])
+  end
+
+  it 'flags branches that is a string' do
+    expect(described_class.invalid(moon)).to eq(moon)
   end
 
   it 'knows global as a key' do
