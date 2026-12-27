@@ -8,6 +8,8 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
   let(:cop_config) { { 'Ours' => 'Eli' } }
   let(:config) { RuboCop::Config.new('Eli/RealObject' => cop_config) }
   let(:cop) { described_class.new(config) }
+  let(:lint) { [msg('Eli::Lint', 'Eli::CLI')] }
+  let(:git) { [msg('Eli::Git', 'Eli::CLI')] }
 
   def found(source)
     inspect_source(source).map(&:message)
@@ -25,253 +27,341 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
     format('Stub of the object under test: %s; mock its deps with rr.', name)
   end
 
-  it 'finds a call on a dependency' do
-    expect(found('RSpec.describe Eli::CLI; Eli::Lint.new(x)'))
-      .to eq([msg('Eli::Lint', 'Eli::CLI')])
+  context 'a call on a dependency' do
+    let(:source) { src('Eli::Lint.new(x)') }
+
+    it('finds it') { expect(found(source)).to eq(lint) }
   end
 
-  it 'finds a call on a dependency with no described class' do
-    expect(found('Eli::Lint.new(x)')).to eq([msg('Eli::Lint', 'this file')])
+  context 'a call with no described class' do
+    let(:source) { 'Eli::Lint.new(x)' }
+    let(:want) { [msg('Eli::Lint', 'this file')] }
+
+    it('finds it') { expect(found(source)).to eq(want) }
   end
 
-  it 'finds a dependency behind two colons' do
-    expect(found('RSpec.describe Eli::CLI; ::Eli::Lint.new(x)'))
-      .to eq([msg('Eli::Lint', 'Eli::CLI')])
+  context 'a dependency behind two colons' do
+    let(:source) { src('::Eli::Lint.new(x)') }
+
+    it('finds it') { expect(found(source)).to eq(lint) }
   end
 
-  it 'finds a dependency with safe navigation' do
-    expect(found('RSpec.describe Eli::CLI; Eli::Git&.lines'))
-      .to eq([msg('Eli::Git', 'Eli::CLI')])
+  context 'a dependency with safe navigation' do
+    let(:source) { src('Eli::Git&.lines') }
+
+    it('finds it') { expect(found(source)).to eq(git) }
   end
 
-  it 'finds a dependency in a let' do
-    expect(found('RSpec.describe Eli::CLI; let(:x) { Eli::Git.lines }'))
-      .to eq([msg('Eli::Git', 'Eli::CLI')])
+  context 'a dependency in a let' do
+    let(:source) { src('let(:x) { Eli::Git.lines }') }
+
+    it('finds it') { expect(found(source)).to eq(git) }
   end
 
-  it 'finds each call once' do
-    expect(found('RSpec.describe Eli::CLI; Eli::Lint.new(Eli::Git.lines)'))
-      .to eq([msg('Eli::Lint', 'Eli::CLI'), msg('Eli::Git', 'Eli::CLI')])
+  context 'two dependencies in one call' do
+    let(:source) { src('Eli::Lint.new(Eli::Git.lines)') }
+
+    it('finds each call once') { expect(found(source)).to eq(lint + git) }
   end
 
-  it 'accepts a call on the described class' do
-    expect(found('RSpec.describe Eli::CLI; Eli::CLI.new(x)')).to eq([])
+  context 'the described class' do
+    let(:source) { src('Eli::CLI.new(x)') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'accepts a call on the described class behind two colons' do
-    expect(found('RSpec.describe ::Eli::CLI; ::Eli::CLI.new(x)')).to eq([])
+  context 'the described class behind two colons' do
+    let(:source) { 'RSpec.describe ::Eli::CLI; ::Eli::CLI.new(x)' }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'accepts a constant that is only an argument' do
-    expect(found('RSpec.describe Eli::CLI; stub(Eli::Lint).new')).to eq([])
+  context 'a constant that is only an argument' do
+    let(:source) { src('stub(Eli::Lint).new') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'accepts a constant given to allow' do
-    expect(found('RSpec.describe Eli::CLI; allow(Eli::Git)')).to eq([])
+  context 'a constant given to allow' do
+    let(:source) { src('allow(Eli::Git)') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'accepts a constant that is read' do
-    expect(found('RSpec.describe Eli::CLI; Eli::Lint::LIMIT')).to eq([])
+  context 'a constant that is read' do
+    let(:source) { src('Eli::Lint::LIMIT') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'accepts a constant that is not ours' do
-    expect(found('RSpec.describe Eli::CLI; RuboCop::Cop::Eli::StepList.new'))
-      .to eq([])
+  context 'a constant that is not ours' do
+    let(:source) { src('RuboCop::Cop::Eli::StepList.new') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'accepts a value constant with a method' do
-    expect(found('RSpec.describe Eli::CLI; Eli::Lint::LIMITS.map')).to eq([])
+  context 'a value constant with a method' do
+    let(:source) { src('Eli::Lint::LIMITS.map') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'accepts a value constant with a list' do
-    expect(found('RSpec.describe Eli::CLI; Eli::Local::Scan::CHECKS - listed'))
-      .to eq([])
+  context 'a value constant with a list' do
+    let(:source) { src('Eli::Local::Scan::CHECKS - listed') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'accepts a value constant with first' do
-    expect(found('RSpec.describe Eli::CLI; Eli::Lint::NAMES.first')).to eq([])
+  context 'a value constant with first' do
+    let(:source) { src('Eli::Lint::NAMES.first') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'finds a call on a class of ours in another spec' do
-    expect(found('RSpec.describe Eli::Lint; Eli::CLI.run'))
-      .to eq([msg('Eli::CLI', 'Eli::Lint')])
+  context 'a constant of two levels' do
+    let(:source) { src('IO.seek(x, IO::SEEK_SET)') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'finds a class of ours as an argument' do
-    expect(found('RSpec.describe Eli::Lint; described_class.new(Eli::CLI)'))
-      .to eq([msg('Eli::CLI', 'Eli::Lint')])
+  context 'File::NULL' do
+    let(:source) { src('File::NULL.size') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'finds a call on capitals directly under ours' do
-    expect(found('RSpec.describe Eli::Lint; Eli::VERSION.split'))
-      .to eq([msg('Eli::VERSION', 'Eli::Lint')])
+  context 'a call on a class of ours in another spec' do
+    let(:source) { 'RSpec.describe Eli::Lint; Eli::CLI.run' }
+    let(:want) { [msg('Eli::CLI', 'Eli::Lint')] }
+
+    it('finds it') { expect(found(source)).to eq(want) }
   end
 
-  it 'finds new on a constant of capitals' do
-    expect(found('RSpec.describe Eli::Lint; Eli::CLI.new(x)'))
-      .to eq([msg('Eli::CLI', 'Eli::Lint')])
+  context 'a class of ours as an argument' do
+    let(:source) { 'RSpec.describe Eli::Lint; described_class.new(Eli::CLI)' }
+    let(:want) { [msg('Eli::CLI', 'Eli::Lint')] }
+
+    it('finds it') { expect(found(source)).to eq(want) }
   end
 
-  it 'names this file when the describe has a text' do
-    expect(found("RSpec.describe 'a text'; Eli::Lint.new(x)"))
-      .to eq([msg('Eli::Lint', 'this file')])
+  context 'capitals directly under ours' do
+    let(:source) { 'RSpec.describe Eli::Lint; Eli::VERSION.split' }
+    let(:want) { [msg('Eli::VERSION', 'Eli::Lint')] }
+
+    it('finds it') { expect(found(source)).to eq(want) }
   end
 
-  it 'names this file when a nested describe has a constant' do
-    expect(found("RSpec.describe 'a'; describe Eli::CLI; Eli::Lint.new(x)"))
-      .to eq([msg('Eli::Lint', 'this file')])
+  context 'new on a constant of capitals' do
+    let(:source) { 'RSpec.describe Eli::Lint; Eli::CLI.new(x)' }
+    let(:want) { [msg('Eli::CLI', 'Eli::Lint')] }
+
+    it('finds it') { expect(found(source)).to eq(want) }
   end
 
-  it 'accepts File' do
-    expect(found('RSpec.describe Eli::CLI; File.read(x)')).to eq([])
+  context 'a describe with a text' do
+    let(:source) { "RSpec.describe 'a text'; Eli::Lint.new(x)" }
+    let(:want) { [msg('Eli::Lint', 'this file')] }
+
+    it('names this file') { expect(found(source)).to eq(want) }
   end
 
-  it 'finds our class as an argument of described_class' do
-    expect(found('RSpec.describe Eli::CLI; described_class.new(Eli::Git)'))
-      .to eq([msg('Eli::Git', 'Eli::CLI')])
+  context 'a nested describe with a constant' do
+    let(:source) { "RSpec.describe 'a'; describe Eli::CLI; Eli::Lint.new(x)" }
+    let(:want) { [msg('Eli::Lint', 'this file')] }
+
+    it('names this file') { expect(found(source)).to eq(want) }
   end
 
-  it 'finds our class as an argument of the described class' do
-    expect(found('RSpec.describe Eli::CLI; Eli::CLI.new(Eli::Git)'))
-      .to eq([msg('Eli::Git', 'Eli::CLI')])
+  context 'File' do
+    let(:source) { src('File.read(x)') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'accepts a value constant as an argument of described_class' do
-    expect(found('RSpec.describe Eli::CLI; described_class.new(Eli::X::LIMIT)'))
-      .to eq([])
+  context 'our class as an argument of described_class' do
+    let(:source) { src('described_class.new(Eli::Git)') }
+
+    it('finds it') { expect(found(source)).to eq(git) }
   end
 
-  context 'with our class stubbed in the file' do
-    let(:src) { 'RSpec.describe Eli::CLI; stub(Eli::Git)' }
+  context 'our class as an argument of the described class' do
+    let(:source) { src('Eli::CLI.new(Eli::Git)') }
 
-    it 'accepts our class as an argument of described_class' do
-      expect(found("#{src}; described_class.new(Eli::Git)")).to eq([])
-    end
+    it('finds it') { expect(found(source)).to eq(git) }
   end
 
-  it 'accepts a plain class as an argument of described_class' do
-    expect(found('RSpec.describe Eli::CLI; described_class.new(File)'))
-      .to eq([])
+  context 'a value constant as an argument of described_class' do
+    let(:source) { src('described_class.new(Eli::X::LIMIT)') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'finds a stub of described_class' do
-    expect(found('RSpec.describe Eli::CLI; stub(described_class).lines'))
-      .to eq([stub_msg('described_class')])
+  context 'our class stubbed in the file' do
+    let(:source) { src('stub(Eli::Git); described_class.new(Eli::Git)') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'finds a stub of the constant the file describes' do
-    expect(found('RSpec.describe Eli::Lint; stub(Eli::Lint).lines { [] }'))
-      .to eq([stub_msg('Eli::Lint')])
+  context 'a plain class as an argument of described_class' do
+    let(:source) { src('described_class.new(File)') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'finds a stub of subject' do
-    expect(found('RSpec.describe Eli::Lint; stub(subject).lines { [] }'))
-      .to eq([stub_msg('subject')])
+  context 'a stub of described_class' do
+    let(:source) { src('stub(described_class).lines') }
+    let(:want) { [stub_msg('described_class')] }
+
+    it('finds it') { expect(found(source)).to eq(want) }
   end
 
-  it 'finds a stub of the name of subject' do
-    expect(found('RSpec.describe Eli::Lint; subject(:x) { 1 }; stub(x)'))
-      .to eq([stub_msg('x')])
+  context 'a stub of the constant the file describes' do
+    let(:source) { 'RSpec.describe Eli::Lint; stub(Eli::Lint).lines { [] }' }
+
+    it('finds it') { expect(found(source)).to eq([stub_msg('Eli::Lint')]) }
   end
 
-  it 'finds a mock of described_class' do
-    expect(found('RSpec.describe Eli::CLI; mock(described_class).lines'))
-      .to eq([stub_msg('described_class')])
+  context 'a stub of subject' do
+    let(:source) { 'RSpec.describe Eli::Lint; stub(subject).lines { [] }' }
+
+    it('finds it') { expect(found(source)).to eq([stub_msg('subject')]) }
   end
 
-  it 'finds a proxy of described_class' do
-    expect(found('RSpec.describe Eli::CLI; proxy(described_class)'))
-      .to eq([stub_msg('described_class')])
+  context 'a stub of the name of subject' do
+    let(:source) { 'RSpec.describe Eli::Lint; subject(:x) { 1 }; stub(x)' }
+
+    it('finds it') { expect(found(source)).to eq([stub_msg('x')]) }
   end
 
-  it 'finds any_instance_of described_class' do
-    expect(found('RSpec.describe Eli::CLI; any_instance_of(described_class)'))
-      .to eq([stub_msg('described_class')])
+  context 'a mock of described_class' do
+    let(:source) { src('mock(described_class).lines') }
+    let(:want) { [stub_msg('described_class')] }
+
+    it('finds it') { expect(found(source)).to eq(want) }
   end
 
-  it 'finds a proxy of a stub of described_class' do
-    expect(found('RSpec.describe Eli::CLI; stub.proxy(described_class).new'))
-      .to eq([stub_msg('described_class')])
+  context 'a proxy of described_class' do
+    let(:source) { src('proxy(described_class)') }
+    let(:want) { [stub_msg('described_class')] }
+
+    it('finds it') { expect(found(source)).to eq(want) }
   end
 
-  it 'finds a proxy of a mock of described_class' do
-    expect(found('RSpec.describe Eli::CLI; mock.proxy(described_class).new'))
-      .to eq([stub_msg('described_class')])
+  context 'any_instance_of described_class' do
+    let(:source) { src('any_instance_of(described_class)') }
+    let(:want) { [stub_msg('described_class')] }
+
+    it('finds it') { expect(found(source)).to eq(want) }
   end
 
-  it 'finds a proxy of the constant the file describes' do
-    expect(found('RSpec.describe Eli::Lint; stub.proxy(Eli::Lint).new'))
-      .to eq([stub_msg('Eli::Lint')])
+  context 'a proxy of a stub of described_class' do
+    let(:source) { src('stub.proxy(described_class).new') }
+    let(:want) { [stub_msg('described_class')] }
+
+    it('finds it') { expect(found(source)).to eq(want) }
   end
 
-  it 'accepts a proxy of a dependency' do
-    expect(found('RSpec.describe Eli::CLI; stub.proxy(Eli::Git).new')).to eq([])
+  context 'a proxy of a mock of described_class' do
+    let(:source) { src('mock.proxy(described_class).new') }
+    let(:want) { [stub_msg('described_class')] }
+
+    it('finds it') { expect(found(source)).to eq(want) }
   end
 
-  it 'finds new of subject with a dependency' do
-    expect(found(src('subject { 1 }; subject.new(Eli::Git)')))
-      .to eq([msg('Eli::Git', 'Eli::CLI')])
+  context 'a proxy of the constant the file describes' do
+    let(:source) { 'RSpec.describe Eli::Lint; stub.proxy(Eli::Lint).new' }
+
+    it('finds it') { expect(found(source)).to eq([stub_msg('Eli::Lint')]) }
   end
 
-  it 'finds new of a named subject with a dependency' do
-    expect(found(src('subject(:sut) { 1 }; sut.new(Eli::Git)')))
-      .to eq([msg('Eli::Git', 'Eli::CLI')])
+  context 'a proxy of a dependency' do
+    let(:source) { src('stub.proxy(Eli::Git).new') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'finds a stub of a let of described_class' do
-    expect(found(src('let(:sut) { described_class.new(x) }; stub(sut).run')))
-      .to eq([stub_msg('sut')])
+  context 'new of subject with a dependency' do
+    let(:source) { src('subject { 1 }; subject.new(Eli::Git)') }
+
+    it('finds it') { expect(found(source)).to eq(git) }
   end
 
-  it 'finds a stub of a let of the described constant' do
-    expect(found(src('let!(:sut) { Eli::CLI.new(x) }; stub(sut).run')))
-      .to eq([stub_msg('sut')])
+  context 'new of a named subject with a dependency' do
+    let(:source) { src('subject(:sut) { 1 }; sut.new(Eli::Git)') }
+
+    it('finds it') { expect(found(source)).to eq(git) }
   end
 
-  it 'accepts a stub of a let of another thing' do
-    expect(found(src('let(:sut) { x.new }; stub(sut).run'))).to eq([])
+  context 'a stub of a let of described_class' do
+    let(:source) { src('let(:sut) { described_class.new(x) }; stub(sut).run') }
+
+    it('finds it') { expect(found(source)).to eq([stub_msg('sut')]) }
   end
 
-  it 'accepts a stub of a dependency' do
-    expect(found('RSpec.describe Eli::CLI; stub(Eli::Disk).read(x)')).to eq([])
+  context 'a stub of a let of the described constant' do
+    let(:source) { src('let!(:sut) { Eli::CLI.new(x) }; stub(sut).run') }
+
+    it('finds it') { expect(found(source)).to eq([stub_msg('sut')]) }
   end
 
-  it 'accepts a mock of a dependency' do
-    expect(found('RSpec.describe Eli::CLI; mock(Eli::Agent::Front).new(x)'))
-      .to eq([])
+  context 'a stub of a let of another thing' do
+    let(:source) { src('let(:sut) { x.new }; stub(sut).run') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'accepts dont_allow of a dependency' do
-    expect(found('RSpec.describe Eli::CLI; dont_allow(Eli::X)')).to eq([])
+  context 'a stub of a dependency' do
+    let(:source) { src('stub(Eli::Disk).read(x)') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'accepts Object.new' do
-    expect(found('RSpec.describe Eli::CLI; o = Object.new')).to eq([])
+  context 'a mock of a dependency' do
+    let(:source) { src('mock(Eli::Agent::Front).new(x)') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
-  it 'accepts Pathname' do
-    expect(found("RSpec.describe Eli::CLI; Pathname('/a')")).to eq([])
+  context 'dont_allow of a dependency' do
+    let(:source) { src('dont_allow(Eli::X)') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
+  end
+
+  context 'Object.new' do
+    let(:source) { src('o = Object.new') }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
+  end
+
+  context 'Pathname' do
+    let(:source) { src("Pathname('/a')") }
+
+    it('accepts it') { expect(found(source)).to eq([]) }
   end
 
   context 'with another namespace in the config' do
     let(:cop_config) { { 'Ours' => 'Dude' } }
 
-    it 'finds a call on our class' do
-      expect(found('RSpec.describe Dude::CLI; Dude::Mars.new(x)'))
-        .to eq([msg('Dude::Mars', 'Dude::CLI')])
+    context 'a call on our class' do
+      let(:source) { 'RSpec.describe Dude::CLI; Dude::Mars.new(x)' }
+      let(:want) { [msg('Dude::Mars', 'Dude::CLI')] }
+
+      it('finds it') { expect(found(source)).to eq(want) }
     end
 
-    it 'accepts a call on a class of another namespace' do
-      expect(found('RSpec.describe Dude::CLI; Eli::Mars.new(x)')).to eq([])
+    context 'a call on a class of another namespace' do
+      let(:source) { 'RSpec.describe Dude::CLI; Eli::Mars.new(x)' }
+
+      it('accepts it') { expect(found(source)).to eq([]) }
     end
   end
 
   context 'with no namespace in the config' do
     let(:cop_config) { {} }
+    let(:source) { src('Eli::Mars.new(x)') }
 
-    it 'finds nothing' do
-      expect(found('RSpec.describe Eli::CLI; Eli::Mars.new(x)')).to eq([])
-    end
+    it('finds nothing') { expect(found(source)).to eq([]) }
   end
 
   context 'with value classes in the config' do
@@ -282,22 +372,29 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
       }
     end
 
-    it 'accepts a call on a listed value class' do
-      expect(found('RSpec.describe Eli::CLI; Eli::Fault.new(x)')).to eq([])
+    context 'a call on a listed value class' do
+      let(:source) { src('Eli::Fault.new(x)') }
+
+      it('accepts it') { expect(found(source)).to eq([]) }
     end
 
-    it 'accepts a call on a listed constant of capitals' do
-      expect(found('RSpec.describe Eli::CLI; Eli::VERSION.split')).to eq([])
+    context 'a call on a listed constant of capitals' do
+      let(:source) { src('Eli::VERSION.split') }
+
+      it('accepts it') { expect(found(source)).to eq([]) }
     end
 
-    it 'accepts a call on a listed value class behind two colons' do
-      expect(found('RSpec.describe Eli::CLI; ::Eli::Local::Hit.new(x)'))
-        .to eq([])
+    context 'a call on a listed value class behind two colons' do
+      let(:source) { src('::Eli::Local::Hit.new(x)') }
+
+      it('accepts it') { expect(found(source)).to eq([]) }
     end
 
-    it 'finds a call on a class that is not listed' do
-      expect(found('RSpec.describe Eli::CLI; Eli::Local::Hits.new(x)'))
-        .to eq([msg('Eli::Local::Hits', 'Eli::CLI')])
+    context 'a call on a class that is not listed' do
+      let(:source) { src('Eli::Local::Hits.new(x)') }
+      let(:want) { [msg('Eli::Local::Hits', 'Eli::CLI')] }
+
+      it('finds it') { expect(found(source)).to eq(want) }
     end
   end
 end
