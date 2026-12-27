@@ -5,8 +5,6 @@ Feature: Run
     @local:agentdir
     Scenario: a folder named like an md file in an agents folder is skipped
       * > eli agents
-        """
-        """
 
   Rule: a SKILL.md in an agents folder does not check skills
 
@@ -14,8 +12,6 @@ Feature: Run
     Scenario: a SKILL.md in an agents folder with a missing skill is silent
       * > cd .claude/agents
       * > eli SKILL.md
-        """
-        """
 
   Rule: a null byte in a link target is shown as \0
 
@@ -31,8 +27,6 @@ Feature: Run
     Scenario: a clean CLAUDE.md alone is silent
       * > printf -- '- one\n' > CLAUDE.md
       * > eli CLAUDE.md
-        """
-        """
 
   Rule: the paths are read in order, ignoring case
 
@@ -80,8 +74,6 @@ Feature: Run
     @local:cleankinds
     Scenario: a folder of three clean kinds is silent
       * > eli mars
-        """
-        """
 
   Rule: eli . checks an agent md file and skips the other md files
 
@@ -107,8 +99,6 @@ Feature: Run
       * > mkdir -p moon
       * > printf -- '---\nname: moon\ndescription: x\nskills:\n  - pluto\n---\n' > moon/SKILL.md
       * > eli moon/SKILL.md
-        """
-        """
 
   Rule: a folder of three faulty kinds halts on a bad .eli.yml
 

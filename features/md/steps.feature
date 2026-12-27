@@ -46,8 +46,6 @@ Feature: Steps
         Three.
         """
       * > eli three
-        """
-        """
 
     @local:threesteps
     Scenario: bullets, a paragraph, a table and a code block count as steps

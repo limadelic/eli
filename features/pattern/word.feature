@@ -26,5 +26,3 @@ Feature: Pattern word
     @local:duocore
     Scenario: a core named local in another word's slot gets the core rules
       * > eli duo moon
-        """
-        """

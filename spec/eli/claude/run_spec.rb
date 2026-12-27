@@ -68,6 +68,12 @@ RSpec.describe Eli::Claude::Run do
 
   it('gives 0 for a clean file') { expect(result).to eq([0, '', '']) }
 
+  context 'with no files' do
+    let(:files) { [] }
+
+    it('gives 0 and no output') { expect(result).to eq([0, '', '']) }
+  end
+
   it('gives the patterns of the stack') { expect(run.patterns).to eq(patterns) }
 
   it('tells if the stack halted') { expect(run.halted?).to eq(halted) }

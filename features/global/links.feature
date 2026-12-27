@@ -18,8 +18,6 @@ Feature: Global links
     @global:linkfiles
     Scenario: links to real files, folders, paths and fenced code give no fault
       * > eli global
-        """
-        """
 
     @global:linkmissing
     Scenario: links to missing files and folders give a fault on their line

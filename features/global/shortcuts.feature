@@ -12,13 +12,9 @@ Feature: Global shortcuts
     @global:full
     Scenario: Shortcuts with 20 bullets is silent
       * > eli global
-        """
-        """
 
   Rule: a heading that the shipped template does not list is silent
 
     @global:open
     Scenario: an unlisted heading with few bullets is silent
       * > eli global
-        """
-        """

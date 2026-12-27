@@ -32,8 +32,6 @@ Feature: Front matter faults at their lines
     @local:agentmerge
     Scenario: a merge key gives its fields and no fault
       * > eli agents
-        """
-        """
 
   Rule: a line end, a byte order mark and a tag keep the line and hide no field
 

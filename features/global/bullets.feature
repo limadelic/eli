@@ -34,8 +34,6 @@ Feature: Global bullets
     @global:bulletmax
     Scenario: bullets at the max, per region and nested under one top give no fault
       * > eli global
-        """
-        """
 
     @global:bulletnohead
     Scenario: bullets with no heading give a fault with no region name

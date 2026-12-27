@@ -19,8 +19,6 @@ Feature: Claude
     Scenario: a CLAUDE.md of 200 lines gives no size fault
       * > yes x | head -n 200 > CLAUDE.md
       * > eli CLAUDE.md
-        """
-        """
 
     Scenario: a front pair counts in the size of a CLAUDE.md of 201 lines
       * > (printf -- '---\n---\n'; yes x | head -n 199) > CLAUDE.md
@@ -48,5 +46,3 @@ Feature: Claude
     @global:cleanhome
     Scenario: a clean global is silent
       * > eli global
-        """
-        """
