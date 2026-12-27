@@ -59,3 +59,17 @@ Feature: Claude config
         """
         CLAUDE.md:3 bullet * must be -
         """
+
+  Rule: the config sample of the README loads clean
+
+    @local:readme
+    Scenario: the README config sample is read from the repo and lints clean
+      * > awk '/^branches:/{f=1} f&&/^```/{exit} f' README.md > .eli.yml
+      * > cat .eli.yml
+        """
+        branches: [mars, moon]
+        """
+      * > printf -- '- one\n' > CLAUDE.md
+      * > eli CLAUDE.md
+        """
+        """
