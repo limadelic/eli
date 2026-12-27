@@ -19,6 +19,12 @@ RSpec.describe Eli::Disk do
     expect(described_class.nul?("plans/a\0b.md")).to eq(true)
   end
 
+  describe 'bytes' do
+    before { stub(File).binread('moon.md') { 'moon' } }
+
+    it('reads bytes') { expect(described_class.bytes('moon.md')).to eq('moon') }
+  end
+
   describe 'real' do
     before do
       stub(File).exist?('/moon/a.md') { true }

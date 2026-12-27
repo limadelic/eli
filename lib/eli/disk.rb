@@ -66,5 +66,9 @@ module Eli
       path = File.expand_path(path)
       Pathname.new(File.exist?(path) ? File.realpath(path) : path)
     end
+
+    def self.bytes(path)
+      File.binread(path)
+    end
   end
 end

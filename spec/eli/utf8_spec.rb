@@ -9,20 +9,22 @@ RSpec.describe Eli::Utf8 do
   let(:low) { "a\x01" }
   let(:why) { 'moon.md is not UTF-8' }
 
-  before { stub(File).binread(path) { bytes } }
+  describe 'read' do
+    before { stub(Eli::Disk).bytes(path) { bytes } }
 
-  it('reads a mark in the middle') { expect(utf8.read(path)).to eq(fixed) }
+    it('reads a mark in the middle') { expect(utf8.read(path)).to eq(fixed) }
 
-  context 'with a UTF-16 LE mark at the start' do
-    let(:bytes) { "\uFEFFmoon".encode('UTF-16LE').b }
+    context 'with a UTF-16 LE mark at the start' do
+      let(:bytes) { "\uFEFFmoon".encode('UTF-16LE').b }
 
-    it('raises') { expect { utf8.read(path) }.to raise_error(Eli::Wide, why) }
-  end
+      it('raises') { expect { utf8.read(path) }.to raise_error(Eli::Wide, why) }
+    end
 
-  context 'with a UTF-16 BE mark at the start' do
-    let(:bytes) { "\uFEFFmoon".encode('UTF-16BE').b }
+    context 'with a UTF-16 BE mark at the start' do
+      let(:bytes) { "\uFEFFmoon".encode('UTF-16BE').b }
 
-    it('raises') { expect { utf8.read(path) }.to raise_error(Eli::Wide, why) }
+      it('raises') { expect { utf8.read(path) }.to raise_error(Eli::Wide, why) }
+    end
   end
 
   it('reads bytes as UTF-8') { expect(utf8.of(raw)).to eq('café') }
