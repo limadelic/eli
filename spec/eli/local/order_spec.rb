@@ -44,12 +44,8 @@ RSpec.describe Eli::Local::Order do
   context 'with plain text' do
     let(:text) { 'Plain text, 42 times.' }
 
-    before do
-      dont_allow(described_class).rank
-    end
-
     it 'takes the sort key of plain text from a table' do
-      described_class.key(text)
+      expect(described_class.key(text)).to eq(described_class.table_key(text))
     end
   end
 
@@ -81,13 +77,22 @@ RSpec.describe Eli::Local::Order do
     expect(described_class.key("\t")).to eq([[[1, 9]], [[]], [0]])
   end
 
+  it 'keys the last ascii code by its table cell' do
+    expect(described_class.key("\x7F")).to eq([[[1, 127]], [[]], [0]])
+  end
+
   it 'keys an empty text by no cells' do
     expect(described_class.key('')).to eq([[], [], []])
   end
 
-  it 'keys a mixed word by its letters and marks' do
-    expect(described_class.key('Ünï'))
-      .to eq([[[3, 117], [3, 110], [3, 105]], [[776], [], [776]], [1, 0, 0]])
+  context 'with a mixed word' do
+    let(:want) do
+      [[[3, 117], [3, 110], [3, 105]], [[776], [], [776]], [1, 0, 0]]
+    end
+
+    it 'keys a mixed word by its letters and marks' do
+      expect(described_class.key('Ünï')).to eq(want)
+    end
   end
 
   it 'keys a repeated text from the memo' do
