@@ -176,6 +176,22 @@ RSpec.describe Eli::Local::Checks::Plans do
     'gives a fault for a null byte' => {
       raw: "plans/moon/a\0b.md", full: "/mars/plans/moon/a\0b.md",
       there: false, want: ["cut has no file plans/moon/a\0b.md"]
+    },
+    'flags a fork plan that is not in its folder' => {
+      riley_text: '- note: [mars] x', plan: '- mars: moon/sol.md',
+      raw: 'moon/sol.md', full: '/mars/moon/sol.md',
+      want: ['mars is not in plans/moon/']
+    },
+    'flags a fork plan whose file is missing' => {
+      riley_text: '- note: [mars] x', plan: '- mars: plans/moon/mars.md',
+      raw: 'plans/moon/mars.md', full: '/mars/plans/moon/mars.md',
+      there: false, want: ['mars has no file plans/moon/mars.md']
+    },
+    'flags a used key with no plan' => {
+      riley_text: '- note: [sol] x', plan: '- mars: plans/moon/mars.md',
+      raw: 'plans/moon/mars.md', full: '/mars/plans/moon/mars.md',
+      there: false,
+      want: ['[sol] has no plan', 'mars has no file plans/moon/mars.md']
     }
   }
 

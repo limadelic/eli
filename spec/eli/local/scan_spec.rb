@@ -148,10 +148,28 @@ RSpec.describe Eli::Local::Scan do
     end
   end
 
+  context 'in gig mode of a core with the other checks' do
+    let(:mode) { 'gig' }
+    let(:other) { Eli::Local::Hit.new(line: 3, id: 'local/keyed', text: 'x') }
+
+    before do
+      stub(Eli::Local::Checks::Need).new('gig') { need }
+      stub(need).hits([:row, :block]) { [hit] }
+      stub(check).hits(anything) { [other] }
+      mock(Eli::Local::Checks::Role).new(rules, 'core', file) { check }
+    end
+
+    it 'keeps the role check and the others' do
+      expect(scan.hits.map(&:id).uniq).to eq(['local/role', 'local/keyed'])
+    end
+  end
+
   context 'in gig mode of a fork' do
     let(:mode) { 'gig' }
     let(:file) { 'CLAUDE.local.mars.md' }
     let(:kind) { 'fork' }
+
+    before { mock(Eli::Local::Checks::Gig).new(rules, 'fork', file) { check } }
 
     it 'keeps the gig check for a fork' do
       expect(scan.hits).to eq([])

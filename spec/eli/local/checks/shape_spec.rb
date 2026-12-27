@@ -48,6 +48,10 @@ RSpec.describe Eli::Local::Checks::Shape do
       ['# Locals'],
       [[1, 'local/shape', '"# Locals" is not a section, use "## Locals"']]
     ],
+    'flags a single hash locals heading over a row' => [
+      ['# Locals', '', '- main lane here'],
+      [[1, 'local/shape', '"# Locals" is not a section, use "## Locals"']]
+    ],
     'leaves a title above rules' => [['# Mars', '## Rules'], []],
     'flags a title lower down' => [
       ['some text', '# Moon', '## Rules', '- kld: say it'],

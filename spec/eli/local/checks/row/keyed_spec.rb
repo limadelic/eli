@@ -33,6 +33,13 @@ RSpec.describe Eli::Local::Checks::Row::Keyed do
     it('leaves it') { expect(hits).to eq([]) }
   end
 
+  context 'with a row under a single hash locals heading' do
+    let(:owner) { '# Locals' }
+    let(:text) { '- main lane here' }
+
+    it('flags it at its line') { expect(hits).to eq([flag]) }
+  end
+
   {
     'no key' => '- moon main lane',
     'a dash' => '-',
