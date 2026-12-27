@@ -36,6 +36,13 @@ Feature: Claude
         CLAUDE.md:2 bullet * must be -
         """
 
+    Scenario: a numbered item is flagged and nested or fenced lines are not
+      * > printf -- '- one\n  * two\n\n```\n* x\n```\n\n1. one\n' > CLAUDE.md
+      * > eli CLAUDE.md
+        """
+        CLAUDE.md:8 bullet 1. must be -
+        """
+
   Rule: a clean global is silent
 
     @global:cleanhome
