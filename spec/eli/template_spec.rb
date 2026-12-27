@@ -188,6 +188,33 @@ RSpec.describe Eli::Template do
       end
     end
 
+    context 'with a chars limit for two sections' do
+      let(:shape) do
+        super().merge(
+          'sections' => {
+            'Todo' => { 'bullets' => { 'chars' => :number } },
+            'Rules' => { 'bullets' => { 'chars' => :number } }
+          }
+        )
+      end
+      let(:text) do
+        "file: ~/moon.md\nsections:\n  Todo:\n    bullets:\n" \
+          "      chars: 200\n  Rules:\n    bullets:\n      chars: 200\n"
+      end
+      let(:user) do
+        { 'sections' => { 'Todo' => { 'bullets' => { 'chars' => 150 } } } }
+      end
+      let(:expected) do
+        {
+          'Todo' => { 'bullets' => { 'chars' => 150 } },
+          'Rules' => { 'bullets' => { 'chars' => 200 } }
+        }
+      end
+      subject(:sections) { section.value('sections') }
+
+      it('gives each section its chars') { expect(sections).to eq(expected) }
+    end
+
     context 'with regions' do
       subject(:regions) { section.checks['regions'] }
 
