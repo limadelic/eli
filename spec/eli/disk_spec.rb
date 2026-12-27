@@ -33,6 +33,10 @@ RSpec.describe Eli::Disk do
     it 'gives a path that does not exist as it is' do
       expect(described_class.real('/moon/b.md')).to eq(Pathname('/moon/b.md'))
     end
+
+    it 'gives a path with a NUL as it is' do
+      expect(described_class.real("/moon/a\0b")).to eq("/moon/a\0b")
+    end
   end
 
   describe 'on a stubbed disk' do

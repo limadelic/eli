@@ -61,6 +61,8 @@ module Eli
     end
 
     def self.real(path)
+      return path if nul?(path.to_s)
+
       path = File.expand_path(path)
       Pathname.new(File.exist?(path) ? File.realpath(path) : path)
     end

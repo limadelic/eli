@@ -7,15 +7,15 @@ module Eli
     DIR = File.expand_path('templates', __dir__)
     NESTED = %w[regions sections].freeze
     WORDS = {
-      number: 'a number', text: 'a text',
-      bool: 'true or false', list: 'a list'
+      number: 'a number', text: 'a text', bool: 'true or false', list: 'a list'
     }
 
     def self.path(name) = File.join(DIR, "#{name}.yml")
 
     def self.data(name) = YAML.safe_load(Utf8.read(path(name)))
+    private_class_method :data
 
-    def self.sections(name) = data(name)['sections'].keys
+    def self.sections(name) = data(name).fetch('sections', {}).keys
 
     def initialize(name, schema = Checks, user = {}, label = '.eli.yml')
       @name = name

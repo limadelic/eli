@@ -42,10 +42,18 @@ RSpec.describe Eli::Template do
   end
 
   describe '.sections' do
-    let(:text) { "sections:\n  Mars:\n  Moon:\n  Sol:\n" }
+    subject(:sections) { described_class.sections('moon') }
 
-    it 'gives the section names in order' do
-      expect(described_class.sections('moon')).to eq(%w[Mars Moon Sol])
+    context 'with a sections key' do
+      let(:text) { "sections:\n  Mars:\n  Moon:\n  Sol:\n" }
+
+      it('gives the names') { expect(sections).to eq(%w[Mars Moon Sol]) }
+    end
+
+    context 'with no sections key' do
+      let(:text) { "file: ~/moon.md\n" }
+
+      it('gives no names') { expect(sections).to eq([]) }
     end
   end
 
