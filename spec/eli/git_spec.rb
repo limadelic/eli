@@ -93,6 +93,8 @@ RSpec.describe Eli::Git do
 
       dubious = 'git: detected dubious ownership'
       cafe = "cannot change to '/moon/caf\u00e9': No such file or directory"
+      path = '/moon/not a git repository/x'
+      gone = "cannot change to '#{path}': No such file or directory"
 
       {
         'a git reason' => ["fatal: detected dubious ownership\n", dubious],
@@ -101,7 +103,8 @@ RSpec.describe Eli::Git do
         'two fatal lines' => ["fatal: moon\nfatal: sol\n", 'git: moon'],
         'no fatal line' => ["warning: moon\n", 'git: warning: moon'],
         'no output at all' => ['', 'git: '],
-        'a path with an accent' => ["fatal: #{cafe}\n".b, "git: #{cafe}"]
+        'a path with an accent' => ["fatal: #{cafe}\n".b, "git: #{cafe}"],
+        'a folder that is not there' => ["fatal: #{gone}\n", "git: #{gone}"]
       }.each do |name, (msg, want)|
         context name do
           let(:err) { msg }
