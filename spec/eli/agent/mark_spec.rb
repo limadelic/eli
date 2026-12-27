@@ -1,30 +1,78 @@
 require_relative '../../spec_helper'
 
 RSpec.describe Eli::Agent::Mark do
-  def faults(body, want)
-    text = "---\nname: mars\ndescription: Fixture.\n---\n" + body
-    described_class.new(Eli::Agent::Body.new(text), want).faults
+  let(:body) { Object.new }
+  let(:steps) { [step(6, '1.')] }
+  let(:wanted) { '+' }
+  let(:want) { [[6, 'bullet 1. must be +']] }
+
+  before do
+    stub(body).steps { steps }
+  end
+
+  def step(line, mark, kind = :item)
+    Object.new.tap do |node|
+      stub(node).line { line }
+      stub(node).mark { mark }
+      stub(node).kind { kind }
+    end
+  end
+
+  def faults
+    described_class.new(body, wanted).faults
       .map { |fault| [fault.line, fault.text] }
   end
 
-  it 'reports a step with the wrong marker' do
-    expect(faults("## a\n1. one\n", '+')).to eq([[6, 'bullet 1. must be +']])
+  def regions
+    described_class.new(body, wanted).faults.map(&:region)
   end
 
-  it 'reports a step with a star marker' do
-    expect(faults("## a\n* one\n", '+')).to eq([[6, 'bullet * must be +']])
+  it('reports a step with the wrong marker') { expect(faults).to eq(want) }
+
+  it('gives no region to a bullet fault') { expect(regions).to eq([nil]) }
+
+  context 'with a star step under a plus mark' do
+    let(:steps) { [step(6, '*')] }
+    let(:want) { [[6, 'bullet * must be +']] }
+
+    it('reports a star step') { expect(faults).to eq(want) }
   end
 
-  it 'reports a step with a plus marker' do
-    expect(faults("## a\n+ one\n", '*')).to eq([[6, 'bullet + must be *']])
+  context 'with a plus step under a star mark' do
+    let(:steps) { [step(6, '+')] }
+    let(:wanted) { '*' }
+    let(:want) { [[6, 'bullet + must be *']] }
+
+    it('reports a plus step') { expect(faults).to eq(want) }
   end
 
-  it 'does not report the bullet that has the wanted mark' do
-    expect(faults("## a\n* one\n- two\n", '*'))
-      .to eq([[7, 'bullet - must be *']])
+  context 'with a star step and a dash step under a star mark' do
+    let(:steps) { [step(6, '*'), step(7, '-')] }
+    let(:wanted) { '*' }
+    let(:want) { [[7, 'bullet - must be *']] }
+
+    it('reports only the dash step') { expect(faults).to eq(want) }
   end
 
-  it 'gives no fault for a dash bullet with the default dash mark' do
-    expect(faults("## a\n- one\n", '-')).to eq([])
+  context 'with a numbered step and a star step under a plus mark' do
+    let(:steps) { [step(6, '1.'), step(7, '*')] }
+    let(:want) { [[6, 'bullet 1. must be +'], [7, 'bullet * must be +']] }
+
+    it('reports each step with a wrong mark') { expect(faults).to eq(want) }
+  end
+
+  context 'with a paragraph step' do
+    let(:steps) { [step(6, nil, :para)] }
+    let(:want) { [] }
+
+    it('ignores a paragraph step') { expect(faults).to eq(want) }
+  end
+
+  context 'with a dash step under a dash mark' do
+    let(:steps) { [step(6, '-')] }
+    let(:wanted) { '-' }
+    let(:want) { [] }
+
+    it('gives no fault for a dash step') { expect(faults).to eq(want) }
   end
 end
