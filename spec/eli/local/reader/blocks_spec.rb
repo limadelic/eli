@@ -86,6 +86,17 @@ RSpec.describe Eli::Local::Reader::Blocks do
         }
       ]
     ],
+    'reads html after a list item as its own node' => [
+      "## Rules\n- moon: main lane\n<!-- sol here -->\n",
+      [
+        { kind: :heading, line: 1, text: 'Rules', depth: 2 },
+        {
+          kind: :item, line: 2, text: '- moon: main lane', mark: '-',
+          children: [{ kind: :para, line: 1, text: 'moon: main lane' }]
+        },
+        { kind: :html, line: 3, text: '<!-- sol here -->' }
+      ]
+    ],
     'reads a setext heading as one heading node' => [
       "mars\n====\n",
       [{ kind: :heading, line: 1, text: 'mars', depth: 1 }]

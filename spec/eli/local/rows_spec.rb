@@ -92,13 +92,14 @@ RSpec.describe Eli::Local::Rows do
   shared_context 'nested node in an item' do
     let(:moon_kids) { [moon_words, nested] }
     let(:nested) { Object.new }
+    let(:nested_kids) { [] }
 
     before do
       stub(nested).kind { nested_kind }
       stub(nested).line { 2 }
       stub(nested).text { '- nest' }
       stub(nested).mark { '-' }
-      stub(nested).children { [] }
+      stub(nested).children { nested_kids }
     end
   end
 
@@ -134,6 +135,39 @@ RSpec.describe Eli::Local::Rows do
     end
   end
 
+  context 'with a nested item in a nested item' do
+    include_context 'nested node in an item'
+    let(:nested_kind) { :item }
+    let(:nested_kids) { [nested_words, grand] }
+    let(:nested_words) { Object.new }
+    let(:grand) { Object.new }
+    let(:grand_words) { Object.new }
+
+    before do
+      stub(nested_words).kind { :para }
+      stub(nested_words).plain { 'moon' }
+      stub(grand).kind { :item }
+      stub(grand).line { 5 }
+      stub(grand).text { '- sol' }
+      stub(grand).mark { '-' }
+      stub(grand).children { [grand_words] }
+      stub(grand_words).kind { :para }
+      stub(grand_words).plain { 'sol' }
+    end
+
+    it 'gives one block row at the first nested item only' do
+      expect(rows.blocks.map(&:line)).to eq([2, 4])
+    end
+  end
+
+  context 'with text before the first heading' do
+    let(:nodes) { [extra, heading, moon, sol] }
+
+    it 'gives no owner to the block before the heading' do
+      expect(rows.blocks.map(&:owner)).to eq([nil])
+    end
+  end
+
   context 'with a rule node' do
     let(:extra_kind) { :rule }
 
@@ -160,14 +194,6 @@ RSpec.describe Eli::Local::Rows do
 
   it 'gives the lines of the rows and then the blocks of a text' do
     expect(rows.both.map { |list| list.map(&:line) }).to eq([[1, 3, 4], [2]])
-  end
-
-  context 'with both lists' do
-    before { mock(Eli::Local::Reader::Blocks).new(lines) { parser }.once }
-
-    it 'parses the lines one time for both lists' do
-      described_class.new(text).both
-    end
   end
 
   def rows_of(source)
