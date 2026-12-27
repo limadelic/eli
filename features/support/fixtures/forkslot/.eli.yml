@@ -1,0 +1,3 @@
+patterns:
+  fork:
+    local: "{name}.md"
