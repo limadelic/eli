@@ -1,89 +1,91 @@
 RSpec.describe Eli::Local::Checks::Row::Linelen do
-  def hits(text)
-    rows = Eli::Local::Rows.new(text).to_a
-    described_class.new(Eli::Local::Rules.new).hits(rows).map do |hit|
-      [hit.line, hit.id, hit.text]
-    end
+  subject(:check) { described_class.new(rules) }
+
+  let(:rules) { Object.new }
+  let(:bulleted) do
+    {
+      '## Todo' => { 'chars' => 200 }, '## Plans' => { 'chars' => 200 },
+      '## Cards' => { 'chars' => 200 }, '## Rules' => { 'chars' => 200 }
+    }
+  end
+  let(:rule) do
+    '- A row in Todo or Plans or Cards or Rules has 200 characters or fewer.'
+  end
+  let(:item) { row('## Rules', 200) }
+
+  before { stub(rules).bulleted { bulleted } }
+
+  def row(owner, size, line: 2)
+    found = Object.new
+    { line:, text: '- moon: sol', owner:, size:, ruled?: true }
+      .each { |name, value| stub(found, name).returns(value) }
+    found
   end
 
-  it 'leaves a row of 200 characters' do
-    expect(hits("## Rules\n- kld: #{'x' * 195}\n")).to eq([])
+  def found(*rows)
+    check.hits(rows).map { |hit| [hit.line, hit.id, hit.text] }
   end
 
-  it 'flags a row of 201 characters at its line' do
-    expect(hits("## Rules\n\n- kld: #{'x' * 196}\n"))
-      .to eq(
-        [[3, 'local/linelen', 'over 200 characters, cut 1']]
-      )
+  def flag(line, cut)
+    [line, 'local/linelen', "over 200 characters, cut #{cut}"]
   end
 
-  it 'flags a todo row of 201 characters at its line' do
-    expect(hits("## Todo\n- mars: #{'moon ' * 38}moons\n"))
-      .to eq([[2, 'local/linelen', 'over 200 characters, cut 1']])
+  it('gives its rule') { expect(described_class.rule(rules)).to eq(rule) }
+
+  context 'with a rules row of 200 characters' do
+    it('leaves it') { expect(found(item)).to eq([]) }
   end
 
-  it 'leaves a todo row of 200 characters' do
-    expect(hits("## Todo\n- mars: #{'moon ' * 38}moon\n")).to eq([])
+  context 'with a rules row of 201 characters' do
+    let(:item) { row('## Rules', 201, line: 3) }
+
+    it('flags it at its line') { expect(found(item)).to eq([flag(3, 1)]) }
   end
 
-  it 'leaves a long riley line' do
-    expect(hits("## Riley\n- \"#{'x' * 300}\"\n")).to eq([])
+  context 'with a todo row of 201 characters' do
+    let(:item) { row('## Todo', 201) }
+
+    it('flags it at its line') { expect(found(item)).to eq([flag(2, 1)]) }
   end
 
-  it 'counts a link by its label only' do
-    link = "[moon notes](https://example.com/#{'a' * 80})"
-    expect(hits("## Rules\n- kld: #{'x' * 184} #{link}\n")).to eq([])
+  context 'with a todo row of 200 characters' do
+    let(:item) { row('## Todo', 200) }
+
+    it('leaves it') { expect(found(item)).to eq([]) }
   end
 
-  it 'states the shipped limit of todo and rules' do
-    expect(described_class.rule(Eli::Local::Rules.new))
-      .to eq(
-        '- A row in Todo or Plans or Cards or Rules ' \
-        'has 200 characters or fewer.'
-      )
+  context 'with a riley row of 300 characters' do
+    let(:item) { row('## Riley', 300) }
+
+    it('leaves it') { expect(found(item)).to eq([]) }
+  end
+
+  context 'with a plans row of 317 characters' do
+    let(:item) { row('## Plans', 317, line: 3) }
+
+    it('flags it at its line') { expect(found(item)).to eq([flag(3, 117)]) }
+  end
+
+  context 'with a cards row of 201 characters' do
+    let(:item) { row('## Cards', 201) }
+
+    it('flags it at its line') { expect(found(item)).to eq([flag(2, 1)]) }
   end
 
   context 'with a section that has no chars' do
-    let(:rules) { Object.new }
-    let(:row) { Object.new }
+    let(:bulleted) { { '## Rules' => { 'mark' => '-' } } }
+    let(:item) { row('## Rules', 300) }
 
-    before do
-      stub(rules).bulleted { { '## Rules' => { 'mark' => '-' } } }
-      stub(row).ruled? { true }
-      stub(row).owner { '## Rules' }
+    it('leaves it') { expect(found(item)).to eq([]) }
+  end
+
+  context 'with a todo limit of 150 characters' do
+    let(:bulleted) { super().merge('## Todo' => { 'chars' => 150 }) }
+    let(:rule) do
+      '- A row in Todo has 150 characters or fewer. ' \
+        'A row in Plans or Cards or Rules has 200 characters or fewer.'
     end
 
-    it 'leaves a row of any length' do
-      expect(described_class.new(rules).hits([row])).to eq([])
-    end
-  end
-
-  it 'states each limit when todo and rules differ' do
-    user = { 'sections' => { 'Todo' => { 'bullets' => { 'chars' => 150 } } } }
-    template = Eli::Template.new('local', Eli::Local::Rules, user)
-    rules = Eli::Local::Rules.new(template)
-
-    expect(described_class.rule(rules))
-      .to eq(
-        '- A row in Todo has 150 characters or fewer. ' \
-          'A row in Plans or Cards or Rules has 200 characters or fewer.'
-      )
-  end
-
-  let(:nested) { "## Rules\n- kld: main lane\n  - sol: #{'x' * 300}\n" }
-  let(:plan) { "## Riley\n## Plans\n- d: plans/moon/#{'a' * 300}.md\n" }
-
-  it 'flags a plans row over 200 characters at its line' do
-    expect(hits(plan))
-      .to eq([[3, 'local/linelen', 'over 200 characters, cut 117']])
-  end
-
-  it 'leaves a nested row out of the rules' do
-    expect(hits(nested)).to eq([])
-  end
-
-  it 'flags a cards row of 201 characters at its line' do
-    expect(hits("## Cards\n- 7: #{'x' * 198}\n"))
-      .to eq([[2, 'local/linelen', 'over 200 characters, cut 1']])
+    it('states each limit') { expect(described_class.rule(rules)).to eq(rule) }
   end
 end
