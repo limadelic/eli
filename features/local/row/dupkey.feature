@@ -42,3 +42,39 @@ Feature: Dupkey
         CLAUDE.local.md:1 local/shape row is under no section, use "## Locals", "## Riley", "## Todo", "## Plans", "## Cards" or "## Rules"
         CLAUDE.local.md:2 local/dupkey repeats key kld, keep one
         """
+
+    @local:rows/dupkeys
+    Scenario: only the real repeats of a key are reported in one file
+      * > cat CLAUDE.local.md
+        """
+        ## Todo
+
+        - cukes: a
+
+        ## Rules
+
+        - error exit: a
+        - error code: b
+        - cukes: b
+        - Dec 21: a
+        - Dec 21: b
+        - 2025-12-21 10:30: a
+        - 2025-12-21 10:30: b
+        - moon: a
+        - Dec 8: b
+        - moon: c
+        - mars: a
+          on 2026-12-08
+        - mars: b
+        """
+      * > eli local
+        """
+        $HOME/.claude/skills/CLAUDE.local.md:10 local/nodate key has a date, use "- <key>: <words>"
+        $HOME/.claude/skills/CLAUDE.local.md:11 local/nodate key has a date, use "- <key>: <words>"
+        $HOME/.claude/skills/CLAUDE.local.md:12 local/nodate key has a date, use "- <key>: <words>"
+        $HOME/.claude/skills/CLAUDE.local.md:13 local/nodate key has a date, use "- <key>: <words>"
+        $HOME/.claude/skills/CLAUDE.local.md:15 local/nodate key has a date, use "- <key>: <words>"
+        $HOME/.claude/skills/CLAUDE.local.md:16 local/dupkey repeats key moon, keep one
+        $HOME/.claude/skills/CLAUDE.local.md:17 local/nodate has a date, cut it
+        $HOME/.claude/skills/CLAUDE.local.md:19 local/dupkey repeats key mars, keep one
+        """
