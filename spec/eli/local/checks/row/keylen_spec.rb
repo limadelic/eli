@@ -1,30 +1,35 @@
 RSpec.describe Eli::Local::Checks::Row::Keylen do
-  def hits(text)
-    rows = Eli::Local::Rows.new(text).to_a
-    described_class.new(Eli::Local::Rules.new).hits(rows).map do |hit|
-      [hit.line, hit.id, hit.text]
-    end
+  subject(:check) { described_class.new(rules) }
+
+  let(:rules) { Object.new }
+  let(:want) { [] }
+  let(:flag) { [3, 'local/keylen', 'key has more than 3 words, use 3 or less'] }
+  let(:three) { row(2, '- error exit code: no exit-code steps') }
+  let(:four) { row(3, '- error exit code now: a') }
+  let(:dated) { row(3, '- dec 21 2025 kld now x: keep it') }
+  let(:long) { row(3, '- error exit code now and then: a') }
+  let(:split) { row(2, '- error exit') }
+
+  before { stub(rules).words { 3 } }
+
+  def row(line, text)
+    found = Object.new
+    { line:, text:, owner: '## Rules', ruled?: true }
+      .each { |name, value| stub(found, name).returns(value) }
+    found
   end
 
-  it 'leaves a key of three words' do
-    expect(hits("## Rules\n- error exit code: no exit-code steps\n")).to eq([])
+  def found(*rows)
+    check.hits(rows).map { |hit| [hit.line, hit.id, hit.text] }
   end
 
-  it 'flags a key of four words at its line' do
-    expect(hits("## Rules\n\n- error exit code now: a\n"))
-      .to eq([[3, 'local/keylen', 'key has more than 3 words, use 3 or less']])
-  end
+  it('leaves a key of three words') { expect(found(three)).to eq(want) }
 
-  it 'leaves a long key that has a date' do
-    expect(hits("## Rules\n\n- dec 21 2025 kld now x: keep it\n")).to eq([])
-  end
+  it('flags a key of four words') { expect(found(four)).to eq([flag]) }
 
-  it 'flags a long key with no date at its line' do
-    expect(hits("## Rules\n\n- error exit code now and then: a\n"))
-      .to eq([[3, 'local/keylen', 'key has more than 3 words, use 3 or less']])
-  end
+  it('leaves a long key that has a date') { expect(found(dated)).to eq(want) }
 
-  it 'leaves a key split over the line end' do
-    expect(hits("## Rules\n- error exit\n  code now: a\n")).to eq([])
-  end
+  it('flags a long key with no date') { expect(found(long)).to eq([flag]) }
+
+  it('leaves a key split by the line end') { expect(found(split)).to eq(want) }
 end
