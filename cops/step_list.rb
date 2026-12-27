@@ -11,7 +11,7 @@ module RuboCop
         TWICE = 'Step %s is defined twice in this file.'
 
         def on_new_investigation
-          @seen = {}
+          @seen = Set.new
         end
 
         def on_send(node)
@@ -44,9 +44,7 @@ module RuboCop
         end
 
         def repeated?(pattern)
-          seen = @seen.key?(pattern)
-          @seen[pattern] = true
-          seen
+          !@seen.add?(pattern)
         end
 
         def allowed?(node, pattern)
