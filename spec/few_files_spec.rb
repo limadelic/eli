@@ -74,7 +74,7 @@ RSpec.describe RuboCop::Cop::Eli::FewFiles do
     end
 
     {
-      'holds the place of the file' => ["x = 1\ny = 2", [[1, 0, 5]]]
+      'holds the place of the file' => ["# a\nx = 1", [[1, 0, 3]]]
     }.each do |name, (source, spot)|
       it(name) { expect(spots(source)).to eq(spot) }
     end
