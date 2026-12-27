@@ -40,25 +40,28 @@ RSpec.describe Eli::Disk do
   end
 
   describe 'on a stubbed disk' do
+    let(:readable) { true }
+    let(:executable) { true }
+
     before do
       stub(File).exist?('moon/a.md') { true }
       stub(File).exist?('moon/b.md') { false }
       stub(File).exist?("moon/a\0b") { true }
       stub(File).exist?('moon') { true }
-      stub(File).readable?('moon/a.md') { true }
+      stub(File).readable?('moon/a.md') { readable }
       stub(File).readable?("moon/a\0b") { true }
       stub(File).directory?("moon/a\0b") { true }
       stub(File).directory?('moon/a.md') { false }
       stub(File).directory?('moon') { true }
       stub(File).file?('moon/a.md') { true }
       stub(File).file?('moon') { false }
-      stub(File).executable?('moon/a.md') { true }
+      stub(File).executable?('moon/a.md') { executable }
       stub(File).symlink?('moon/b.md') { true }
       stub(Dir).children('moon') { %w[a.md b.md] }
     end
 
     context 'with a path that is not readable' do
-      before { stub(File).readable?('moon/a.md') { false } }
+      let(:readable) { false }
 
       it 'an executable path is executable' do
         expect(described_class.executable?('moon/a.md')).to eq(true)
@@ -70,7 +73,7 @@ RSpec.describe Eli::Disk do
     end
 
     context 'with a path that is not executable' do
-      before { stub(File).executable?('moon/a.md') { false } }
+      let(:executable) { false }
 
       it 'a readable path is readable' do
         expect(described_class.readable?('moon/a.md')).to eq(true)
@@ -105,6 +108,10 @@ RSpec.describe Eli::Disk do
       expect(described_class.children('moon')).to eq(%w[a.md b.md])
     end
 
+    it 'lists no names in a path with a NUL' do
+      expect(described_class.children("moon/a\0b")).to eq([])
+    end
+
     it 'a file that is there is a file' do
       expect(described_class.file?('moon/a.md')).to eq(true)
     end
@@ -125,6 +132,14 @@ RSpec.describe Eli::Disk do
       expect(described_class.readable?("moon/a\0b")).to eq(false)
     end
 
+    it 'a path with a NUL is not executable' do
+      expect(described_class.executable?("moon/a\0b")).to eq(false)
+    end
+
+    it 'a path with a NUL is not a symlink' do
+      expect(described_class.symlink?("moon/a\0b")).to eq(false)
+    end
+
     it 'a path with a NUL is not a directory' do
       expect(described_class.directory?("moon/a\0b")).to eq(false)
     end
@@ -135,6 +150,14 @@ RSpec.describe Eli::Disk do
 
     it 'expands a path with a NUL as it is' do
       expect(described_class.expand("moon/a\0b")).to eq("moon/a\0b")
+    end
+
+    it 'cleans a path with a NUL as it is' do
+      expect(described_class.clean("moon/a\0/../b")).to eq("moon/a\0/../b")
+    end
+
+    it 'gives the basename of a path with a NUL as it is' do
+      expect(described_class.basename("moon/a\0b")).to eq("moon/a\0b")
     end
 
     it 'gives the dirname of a path with a NUL as it is' do
