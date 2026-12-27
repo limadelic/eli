@@ -3,7 +3,7 @@ RSpec.describe Eli::Pr do
 
   let(:git) { Object.new }
   let(:config) { Object.new }
-  let(:rules) { nil }
+  let(:rules) { :rules }
   let(:refs) { Object.new }
   let(:branch) { Object.new }
   let(:strays) { Object.new }
@@ -72,7 +72,7 @@ RSpec.describe Eli::Pr do
     let(:branches) { raise Eli::Error, 'bad' }
     let(:repo) { raise 'git checked' }
 
-    it('raises') { expect { lines }.to raise_error(Eli::Error, /bad/) }
+    it('raises') { expect { lines }.to raise_error(Eli::Error, 'bad') }
     it('checks no git repo') { expect { lines }.to raise_error(Eli::Error) }
   end
 
