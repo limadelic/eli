@@ -97,6 +97,12 @@ RSpec.describe Eli::Settings::Stack do
     it('reads it') { expect(stack.merged).to eq('steps' => 5) }
   end
 
+  context 'with a folder in the search path and a file above it' do
+    let(:files) { { far => { map: { 'branches' => ['moon'] } } } }
+
+    it('reads it') { expect(stack.merged['branches']).to eq(['moon']) }
+  end
+
   context 'with a cwd layer that does not parse' do
     let(:note) { "#{near} does not parse" }
     let(:files) do

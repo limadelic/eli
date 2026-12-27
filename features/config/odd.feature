@@ -29,6 +29,14 @@ Feature: Odd
 
   Rule: a folder named like the .eli.yml is skipped
 
+    @local:starred
+    Scenario: a folder named .eli.yml is skipped
+      * > mkdir .eli.yml
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:3 bullet * must be -
+        """
+
     Scenario: a folder named .eli.yml is skipped and the search goes on past it
       * > printf 'bullet: "+"\n' > ../../.eli.yml
       * > mkdir .eli.yml
