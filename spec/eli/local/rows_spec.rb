@@ -168,6 +168,16 @@ RSpec.describe Eli::Local::Rows do
     end
   end
 
+  context 'with text before the first heading after to_a' do
+    let(:nodes) { [extra, heading, moon, sol] }
+
+    before { rows.to_a }
+
+    it 'keeps no owner for the block before the heading' do
+      expect(rows.blocks.first.owner).to be_nil
+    end
+  end
+
   context 'with a rule node' do
     let(:extra_kind) { :rule }
 
