@@ -1,59 +1,47 @@
-require 'tmpdir'
-
 RSpec.describe Eli::Utf8 do
-  it 'raises on a file that starts with a UTF-16 mark' do
-    Dir.mktmpdir do |dir|
-      %w[UTF-16LE UTF-16BE].each do |enc|
-        path = File.join(dir, "moon-#{enc}.md")
-        File.binwrite(path, "\uFEFFmoon".encode(enc))
+  subject(:utf8) { described_class }
 
-        expect { described_class.read(path) }
-          .to raise_error(Eli::Wide, "#{path} is not UTF-8")
-      end
-    end
+  let(:path) { 'moon.md' }
+  let(:bytes) { "a\xFF\xFEb".b }
+  let(:fixed) { "a\uFFFD\uFFFDb" }
+  let(:raw) { "caf\u00e9".b }
+  let(:mixed) { 'café 🎉' }
+  let(:low) { "a\x01" }
+  let(:why) { 'moon.md is not UTF-8' }
+
+  before { stub(File).binread(path) { bytes } }
+
+  it('reads a mark in the middle') { expect(utf8.read(path)).to eq(fixed) }
+
+  context 'with a UTF-16 LE mark at the start' do
+    let(:bytes) { "\uFEFFmoon".encode('UTF-16LE').b }
+
+    it('raises') { expect { utf8.read(path) }.to raise_error(Eli::Wide, why) }
   end
 
-  it 'reads a UTF-16 mark in the middle of a file as before' do
-    Dir.mktmpdir do |dir|
-      path = File.join(dir, 'moon.md')
-      File.binwrite(path, "a\xFF\xFEb".b)
+  context 'with a UTF-16 BE mark at the start' do
+    let(:bytes) { "\uFEFFmoon".encode('UTF-16BE').b }
 
-      expect(described_class.read(path)).to eq("a\uFFFD\uFFFDb")
-    end
+    it('raises') { expect { utf8.read(path) }.to raise_error(Eli::Wide, why) }
   end
 
-  it 'reads bytes as UTF-8 whatever the locale' do
-    expect(described_class.of("caf\u00e9".b)).to eq('café')
-  end
+  it('reads bytes as UTF-8') { expect(utf8.of(raw)).to eq('café') }
 
-  it 'scrubs a bad byte' do
-    expect(described_class.of("a\xFFb".b)).to eq("a\uFFFDb")
-  end
+  it('scrubs a bad byte') { expect(utf8.of("a\xFFb".b)).to eq("a\uFFFDb") }
 
-  it 'leaves the text it is given as it was' do
-    text = "caf\u00e9".b
-    described_class.of(text)
+  it('keeps the text') { expect { utf8.of(raw) }.not_to change(raw, :encoding) }
 
-    expect(text.encoding).to eq(Encoding::BINARY)
-  end
+  it('shows a null byte as \0') { expect(utf8.show("a\0b")).to eq('a\0b') }
 
-  it 'shows a null byte as \0' do
-    expect(described_class.show("a\0b")).to eq('a\0b')
-  end
+  it('shows a control byte as \xNN') { expect(utf8.show("a\e")).to eq('a\x1b') }
 
-  it 'shows a control byte as \xNN' do
-    expect(described_class.show("a\e")).to eq('a\x1b')
-  end
+  it('shows a vertical tab as \x0b') { expect(utf8.show("a\v")).to eq('a\x0b') }
 
-  it 'shows a delete byte as \x7f' do
-    expect(described_class.show("a\x7f")).to eq('a\x7f')
-  end
+  it('shows a low byte as \x01') { expect(utf8.show(low)).to eq('a\x01') }
 
-  it 'leaves a tab and a newline as they are' do
-    expect(described_class.show("a\tb\n")).to eq("a\tb\n")
-  end
+  it('shows a delete as \x7f') { expect(utf8.show("a\x7f")).to eq('a\x7f') }
 
-  it 'leaves an accent and an emoji as they are' do
-    expect(described_class.show('café 🎉')).to eq('café 🎉')
-  end
+  it('leaves tab and newline') { expect(utf8.show("a\tb\n")).to eq("a\tb\n") }
+
+  it('leaves an accent and an emoji') { expect(utf8.show(mixed)).to eq(mixed) }
 end
