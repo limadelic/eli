@@ -74,6 +74,16 @@ Feature: Files
         agents/mars.md:1 name missing
         """
 
+  Rule: a SKILL.md in an agents folder is checked as a skill
+
+    @local:agentskill
+    Scenario: a SKILL.md in an agents folder takes the skill name rule
+      * > cd agents
+      * > eli SKILL.md
+        """
+        SKILL.md:2 name pluto is not its folder agents
+        """
+
   Rule: a skill with no name or description is named
 
     @local:moon

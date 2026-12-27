@@ -54,3 +54,13 @@ Feature: Target
         """
         moon/CLAUDE.md:3 bullet * must be -
         """
+
+  Rule: a CLAUDE.md in the current folder is checked with no path
+
+    @local:moonlink
+    Scenario: a CLAUDE.md in the current folder is linted by its bare name
+      * > cd moon
+      * > eli CLAUDE.md
+        """
+        CLAUDE.md:3 bullet * must be -
+        """
