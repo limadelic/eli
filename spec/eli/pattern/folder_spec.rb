@@ -16,6 +16,20 @@ RSpec.describe Eli::Pattern::Folder do
       .each { |path, dir| stat(path, dir:) }
   end
 
+  let(:none) { [] }
+  let(:empty) { missing('empty') }
+  let(:noskill) { [skill_gone('noskill')] }
+  let(:nul_local) { ["empty solo/local has no file empty\0.md"] }
+  let(:dot) { missing('.', 'moon') }
+  let(:dollar) { missing('a$\\&b') }
+  let(:home) { ['full solo/claude has no file ~/CLAUDE.md'] }
+  let(:gone) { missing('gone') }
+  let(:nul_claude) { ["empty solo/claude has no file CLAUDE\0.md"] }
+  let(:claude_file) { [[:claude, 'full/CLAUDE.md', 'full/CLAUDE.md']] }
+  let(:unread) { ['unread/CLAUDE.md'] }
+  let(:stuck) { ['locked'] }
+  let(:parent) { ['shut'] }
+
   def stat(path, dir: false, open: true, exist: false, read: true)
     stub(File).directory?(path) { dir }
     stub(File).executable?(path) { open }
@@ -51,84 +65,66 @@ RSpec.describe Eli::Pattern::Folder do
     ]
   end
 
-  def solo(folder, rows = solo_rows)
+  def solo(folder:, rows: solo_rows)
     described_class.new('solo', folder, rows, '/h')
   end
+
+  def got(call, **input) = solo(**input).public_send(call)
 
   def missing(name, real = name)
     [
       "#{name} solo/claude has no file CLAUDE.md",
-      "#{name} solo/skill has no file .claude/skills/#{real}/SKILL.md",
+      skill_gone(name, real),
       "#{name} solo/agent has no file .claude/agents/#{real}.md"
     ]
   end
 
-  it 'gives no line for a folder with all its files' do
-    expect(solo('full').lines).to eq([])
+  def skill_gone(name, real = name)
+    "#{name} solo/skill has no file .claude/skills/#{real}/SKILL.md"
   end
 
-  it 'gives a line for each missing file in table order' do
-    expect(solo('empty').lines).to eq(missing('empty'))
-  end
-
-  it 'gives a line for a missing skill only' do
-    expect(solo('noskill').lines)
-      .to eq(['noskill solo/skill has no file .claude/skills/noskill/SKILL.md'])
-  end
-
-  it 'gives a line for a path with a null byte' do
-    expect(solo('empty', [[:local, "{name}\0.md"]]).lines)
-      .to eq(["empty solo/local has no file empty\0.md"])
-  end
-
-  it 'takes the name of the real folder for a dot' do
-    expect(solo('.').lines).to eq(missing('.', 'moon'))
-  end
-
-  it 'keeps the dollar signs and backslashes of a folder name' do
-    expect(solo('a$\\&b').lines).to eq(missing('a$\\&b'))
-  end
-
-  it 'gives a line for a home file that is missing' do
-    expect(solo('full', [[:claude, '~/CLAUDE.md']]).lines)
-      .to eq(['full solo/claude has no file ~/CLAUDE.md'])
-  end
-
-  it 'locks a file that is there but cannot be read' do
-    expect(solo('unread').locked).to eq(['unread/CLAUDE.md'])
-  end
-
-  it 'locks a folder that cannot be entered' do
-    expect(solo('locked').locked).to eq(['locked'])
-  end
-
-  it 'gives no line for a folder that cannot be entered' do
-    expect(solo('locked').lines).to eq([])
-  end
-
-  it 'locks a parent folder that cannot be entered' do
-    expect(solo('shut/moon', [[:claude, 'CLAUDE.md']]).locked).to eq(['shut'])
-  end
-
-  it 'gives no line under a locked parent folder' do
-    expect(solo('shut/moon', [[:claude, 'CLAUDE.md']]).lines).to eq([])
-  end
-
-  it 'gives the missing lines of a folder that is not there' do
-    expect(solo('gone').lines).to eq(missing('gone'))
-  end
-
-  it 'locks nothing in a folder that is not there' do
-    expect(solo('gone').locked).to eq([])
-  end
-
-  it 'gives the files that are there' do
-    expect(solo('full', [[:claude, 'CLAUDE.md']]).files)
-      .to eq([[:claude, 'full/CLAUDE.md', 'full/CLAUDE.md']])
-  end
-
-  it 'gives a line for a row with a null byte in its name' do
-    expect(solo('empty', [[:claude, "CLAUDE\0.md"]]).lines)
-      .to eq(["empty solo/claude has no file CLAUDE\0.md"])
+  {
+    lines: {
+      'gives no line for a folder with all its files' =>
+        [{ folder: 'full' }, :none],
+      'gives a line for each missing file in table order' =>
+        [{ folder: 'empty' }, :empty],
+      'gives a line for a missing skill only' =>
+        [{ folder: 'noskill' }, :noskill],
+      'gives a line for a path with a null byte' =>
+        [{ folder: 'empty', rows: [[:local, "{name}\0.md"]] }, :nul_local],
+      'takes the name of the real folder for a dot' =>
+        [{ folder: '.' }, :dot],
+      'keeps the dollar signs and backslashes of a folder name' =>
+        [{ folder: 'a$\\&b' }, :dollar],
+      'gives a line for a home file that is missing' =>
+        [{ folder: 'full', rows: [[:claude, '~/CLAUDE.md']] }, :home],
+      'gives the missing lines of a folder that is not there' =>
+        [{ folder: 'gone' }, :gone],
+      'gives no line for a folder that cannot be entered' =>
+        [{ folder: 'locked' }, :none],
+      'gives no line under a locked parent folder' =>
+        [{ folder: 'shut/moon', rows: [[:claude, 'CLAUDE.md']] }, :none],
+      'gives a line for a row with a null byte in its name' =>
+        [{ folder: 'empty', rows: [[:claude, "CLAUDE\0.md"]] }, :nul_claude]
+    },
+    locked: {
+      'locks a file that is there but cannot be read' =>
+        [{ folder: 'unread' }, :unread],
+      'locks a folder that cannot be entered' =>
+        [{ folder: 'locked' }, :stuck],
+      'locks a parent folder that cannot be entered' =>
+        [{ folder: 'shut/moon', rows: [[:claude, 'CLAUDE.md']] }, :parent],
+      'locks nothing in a folder that is not there' =>
+        [{ folder: 'gone' }, :none]
+    },
+    files: {
+      'gives the files that are there' =>
+        [{ folder: 'full', rows: [[:claude, 'CLAUDE.md']] }, :claude_file]
+    }
+  }.each do |call, rows|
+    rows.each do |name, (input, want)|
+      it(name) { expect(got(call, **input)).to eq(public_send(want)) }
+    end
   end
 end
