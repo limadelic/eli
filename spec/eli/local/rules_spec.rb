@@ -19,12 +19,16 @@ RSpec.describe Eli::Local::Rules do
         mofo mofos sht wtf
       ]
     end
+    let(:titles) do
+      ['## Locals', '## Riley', '## Todo', '## Plans', '## Cards', '## Rules']
+    end
 
     it('accepts the local template') { expect { rules }.not_to raise_error }
     it('reads the bullets') { expect(rules.bulleted).to eq(shipped) }
     it('reads the words of a key') { expect(rules.words).to eq(3) }
     it('reads the swears') { expect(rules.swears.size).to eq(22) }
     it('names the swears') { expect(rules.swears).to eq(swears) }
+    it('titles the sections') { expect(rules.sections).to eq(titles) }
   end
 
   context 'with a template' do
