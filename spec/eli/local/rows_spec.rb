@@ -241,7 +241,11 @@ RSpec.describe Eli::Local::Rows do
     'a heading with trailing spaces is trimmed' => [
       "## Rules   \n", [[1, '## Rules', '## Rules', true]]
     ],
-    'a heading in a fence is no row' => ["```\n## Lanes\n```\n", []]
+    'a heading in a fence is no row' => ["```\n## Lanes\n```\n", []],
+    'a wrapped row is at its first line' => [
+      "- moon: /b.md\n  more\n",
+      [[1, '- moon: /b.md', nil, nil]]
+    ]
   }.each do |title, (source, expected)|
     it "gives the rows of #{title}" do
       expect(rows_of(source)).to eq(expected)
