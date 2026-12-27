@@ -26,6 +26,7 @@ RSpec.describe RuboCop::Cop::Eli::HandStub do
       'expect(-> { 1 }).to be_a(Proc)',
     'accepts a lambda in a variable' => 'x = -> { 1 }',
     'accepts a lambda called on the spot' => '-> { 1 }.call',
+    'accepts a lambda alone in a file' => '-> { 1 }',
     'accepts a block given to a call' => 'mars.each { 1 }',
     'accepts a symbol to proc' => 'mars.map(&:name)',
     'accepts a plain def' => 'def x; 1; end',
@@ -58,6 +59,8 @@ RSpec.describe RuboCop::Cop::Eli::HandStub do
       ['mars.define_singleton_method(:name) { 1 }', 'define_singleton_method'],
     'finds a stabby lambda in a let' => ['let(:x) { -> { 1 } }', 'lambda'],
     'finds a lambda call in a let' => ['let(:x) { lambda { 1 } }', 'lambda'],
+    'finds a lambda with a receiver in a let' =>
+      ['let(:x) { Kernel.lambda { 1 } }', 'lambda'],
     'finds a proc in a let' => ['let(:x) { proc { 1 } }', 'proc'],
     'finds Proc.new in a let' => ['let(:x) { Proc.new { 1 } }', 'Proc.new'],
     'finds a lambda in a let!' => ['let!(:x) { -> { 1 } }', 'lambda'],
