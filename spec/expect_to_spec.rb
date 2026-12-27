@@ -135,6 +135,12 @@ RSpec.describe RuboCop::Cop::Eli::ExpectTo do
     it('ignores it') { expect(messages).to eq([]) }
   end
 
+  context 'with a long call on expect that is not a matcher' do
+    let(:source) { long.sub('.to eq', '.eq') }
+
+    it('ignores it') { expect(messages).to eq([]) }
+  end
+
   context 'with a line break in the arguments' do
     let(:cop_config) { { 'Max' => 21 } }
     let(:source) { "expect(x).to eq(1,\n  2)" }
