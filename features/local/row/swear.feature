@@ -74,3 +74,16 @@ Feature: Swear
         CLAUDE.local.md:2 local/swear has a swear word, cut it
         CLAUDE.local.md:4 local/swear has a swear word, cut it
         """
+
+    @local:swear/nested
+    Scenario: a swear word in a nested row is not reported, only the keyed line is
+      * > cat CLAUDE.local.md
+        """
+        ## Rules
+        - mars: main lane
+          - sol: shit
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
+        """
