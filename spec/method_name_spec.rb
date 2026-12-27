@@ -28,10 +28,16 @@ RSpec.describe RuboCop::Cop::Eli::MethodName do
     none: [
       ['accepts one word at any length', 'def verylongsinglewordname; end'],
       ['accepts two words up to 12 characters', 'def bad_patterns; end'],
-      ['does not count a leading underscore', 'def _check_one; end'],
-      ['does not count a leading underscore', 'def _bad_patterns; end'],
-      ['does not count a ending mark', 'def bad_patterns?; end'],
-      ['does not count a ending mark', 'def bad_patterns=(value); end'],
+      ['does not count the underscore of _check_one', 'def _check_one; end'],
+      [
+        'does not count the underscore of _bad_patterns',
+        'def _bad_patterns; end'
+      ],
+      ['does not count the mark of bad_patterns?', 'def bad_patterns?; end'],
+      [
+        'does not count the mark of bad_patterns=',
+        'def bad_patterns=(value); end'
+      ],
       [
         'accepts a define_method string name that is short',
         "define_method('bad_patterns') { }"
