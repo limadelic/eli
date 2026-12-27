@@ -102,3 +102,10 @@ Feature: PR
         """
         pr/branches moon is not main, wip, done or mars
         """
+
+    @local:badbranches
+    Scenario: a branches that is not a list is an error
+      * > eli pr
+        """
+        .eli.yml branches: invalid value "moon"
+        """
