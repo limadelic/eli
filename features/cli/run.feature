@@ -55,3 +55,39 @@ Feature: Run
         CLAUDE.md:1 link mars.md does not exist
         CLAUDE.md:1 link mars.md does not exist
         """
+
+  Rule: a SKILL.md and a CLAUDE.md given as two words are both checked
+
+    @local:pairkinds
+    Scenario: a SKILL.md and a CLAUDE.md given as two words are both checked
+      * > eli mars/SKILL.md mars/CLAUDE.md
+        """
+        mars/CLAUDE.md:1 bullet * must be -
+        mars/SKILL.md:2 name moon is not its folder mars
+        """
+
+  Rule: an agent file given by its path is checked by the agent name rule
+
+    @local:agentcolon
+    Scenario: an agent file given by its path with a colon in its name is reported
+      * > eli agents/pluto.md
+        """
+        agents/pluto.md:2 name mars:sol has a colon
+        """
+
+  Rule: a folder of three clean kinds is silent
+
+    @local:cleankinds
+    Scenario: a folder of three clean kinds is silent
+      * > eli mars
+        """
+        """
+
+  Rule: eli . checks an agent md file and skips the other md files
+
+    @local:skipnotes
+    Scenario: eli . checks an agent md file beside a notes md file that is skipped
+      * > eli .
+        """
+        agents/x.md:1 name missing
+        """
