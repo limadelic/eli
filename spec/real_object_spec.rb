@@ -31,40 +31,41 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
 
   context 'accepts' do
     {
-      'described' => src('Eli::CLI.new(x)'),
-      'two colons' => 'RSpec.describe ::Eli::CLI; ::Eli::CLI.new(x)',
-      'argument' => src('stub(Eli::Lint).new'),
-      'allow' => src('allow(Eli::Git)'),
-      'read const' => src('Eli::Lint::LIMIT'),
-      'not ours' => src('RuboCop::Cop::Eli::StepList.new'),
-      'value method' => src('Eli::Lint::LIMITS.map'),
-      'value list' => src('Eli::Local::Scan::CHECKS - listed'),
-      'value first' => src('Eli::Lint::NAMES.first'),
-      'two levels' => src('IO.seek(x, IO::SEEK_SET)'),
-      'File::NULL' => src('File::NULL.size'),
-      'File' => src('File.read(x)'),
-      'value arg' => src('described_class.new(Eli::X::LIMIT)'),
-      'stubbed' => src('stub(Eli::Git); described_class.new(Eli::Git)'),
-      'plain arg' => src('described_class.new(File)'),
-      'proxy dep' => src('stub.proxy(Eli::Git).new'),
-      'let other' => src('let(:sut) { x.new }; stub(sut).run'),
-      'stub dep' => src('stub(Eli::Disk).read(x)'),
-      'mock dep' => src('mock(Eli::Agent::Front).new(x)'),
-      'dont_allow' => src('dont_allow(Eli::X)'),
-      'Object.new' => src('o = Object.new'),
-      'Pathname' => src("Pathname('/a')")
+      'new of described class' => src('Eli::CLI.new(x)'),
+      'colons of described' => 'RSpec.describe ::Eli::CLI; ::Eli::CLI.new(x)',
+      'const in stub() is not a real dep' => src('stub(Eli::Lint).new'),
+      'const in allow() is not a real dep' => src('allow(Eli::Git)'),
+      'nested caps const read is a value' => src('Eli::Lint::LIMIT'),
+      'const outside Ours' => src('RuboCop::Cop::Eli::StepList.new'),
+      'nested caps .map is a value' => src('Eli::Lint::LIMITS.map'),
+      'nested caps - is a value' => src('Eli::Local::Scan::CHECKS - listed'),
+      'nested caps .first is a value' => src('Eli::Lint::NAMES.first'),
+      'const not ours, two levels deep' => src('IO.seek(x, IO::SEEK_SET)'),
+      'File::NULL, not ours' => src('File::NULL.size'),
+      'File.read is not ours' => src('File.read(x)'),
+      'nested arg is a value' => src('described_class.new(Eli::X::LIMIT)'),
+      'stubbed arg' => src('stub(Eli::Git); described_class.new(Eli::Git)'),
+      'non-ours const as arg' => src('described_class.new(File)'),
+      'const in stub.proxy()' => src('stub.proxy(Eli::Git).new'),
+      'let value is stubbed' => src('let(:sut) { x.new }; stub(sut).run'),
+      'stubbed const call is not real' => src('stub(Eli::Disk).read(x)'),
+      'mocked const .new is not real' => src('mock(Eli::Agent::Front).new(x)'),
+      'const in dont_allow()' => src('dont_allow(Eli::X)'),
+      'Object.new is not ours' => src('o = Object.new'),
+      'Pathname() call is not a dep' => src("Pathname('/a')")
     }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
   end
 
   context 'finds' do
     {
-      'dependency' => [src('Eli::Lint.new(x)'), 'Eli::Lint'],
-      'dep colons' => [src('::Eli::Lint.new(x)'), 'Eli::Lint'],
-      'safe nav' => [src('Eli::Git&.lines'), 'Eli::Git'],
+      'ours const .new' => [src('Eli::Lint.new(x)'), 'Eli::Lint'],
+      'colons, ours .new' => [src('::Eli::Lint.new(x)'), 'Eli::Lint'],
+      'ours safe nav' => [src('Eli::Git&.lines'), 'Eli::Git'],
       'in a let' => [src('let(:x) { Eli::Git.lines }'), 'Eli::Git'],
+      'nested caps .new' => [src('Eli::Lint::LIMIT.new'), 'Eli::Lint::LIMIT'],
       'two' => [src('Eli::Lint.new(Eli::Git.lines)'), 'Eli::Lint', 'Eli::Git'],
-      'as arg' => [src('described_class.new(Eli::Git)'), 'Eli::Git'],
-      'arg of CLI' => [src('Eli::CLI.new(Eli::Git)'), 'Eli::Git'],
+      'described arg' => [src('described_class.new(Eli::Git)'), 'Eli::Git'],
+      'arg of Eli::CLI.new' => [src('Eli::CLI.new(Eli::Git)'), 'Eli::Git'],
       'new sub' => [src('subject { 1 }; subject.new(Eli::Git)'), 'Eli::Git'],
       'named' => [src('subject(:sut) { 1 }; sut.new(Eli::Git)'), 'Eli::Git']
     }.each do |name, (source, *classes)|
@@ -74,10 +75,10 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
 
   context 'finds in another spec' do
     {
-      'other spec' => [src('Eli::CLI.run', 'Eli::Lint'), 'Eli::CLI'],
+      'ours .run, other' => [src('Eli::CLI.run', 'Eli::Lint'), 'Eli::CLI'],
       'arg' => [src('described_class.new(Eli::CLI)', 'Eli::Lint'), 'Eli::CLI'],
-      'capitals' => [src('Eli::VERSION.split', 'Eli::Lint'), 'Eli::VERSION'],
-      'new cap' => [src('Eli::CLI.new(x)', 'Eli::Lint'), 'Eli::CLI']
+      'top caps' => [src('Eli::VERSION.split', 'Eli::Lint'), 'Eli::VERSION'],
+      'ours .new, other' => [src('Eli::CLI.new(x)', 'Eli::Lint'), 'Eli::CLI']
     }.each do |name, (source, *classes)|
       it(name) { expect(found(source)).to eq(real_msgs(classes, 'Eli::Lint')) }
     end
@@ -95,12 +96,12 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
 
   context 'finds stubs of described_class' do
     {
-      'stub' => src('stub(described_class).lines'),
-      'mock' => src('mock(described_class).lines'),
-      'proxy desc' => src('proxy(described_class)'),
+      'stub of described_class' => src('stub(described_class).lines'),
+      'mock of described_class' => src('mock(described_class).lines'),
+      'proxy of described_class' => src('proxy(described_class)'),
       'any_instance' => src('any_instance_of(described_class)'),
-      'proxy stub' => src('stub.proxy(described_class).new'),
-      'proxy mock' => src('mock.proxy(described_class).new')
+      'stub.proxy of described_class' => src('stub.proxy(described_class).new'),
+      'mock.proxy of described_class' => src('mock.proxy(described_class).new')
     }.each do |name, source|
       it(name) { expect(found(source)).to eq([stub_msg('described_class')]) }
     end
@@ -120,7 +121,7 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
   context 'finds stubs of a let' do
     {
       'let' => src('let(:sut) { described_class.new(x) }; stub(sut).run'),
-      'let const' => src('let!(:sut) { Eli::CLI.new(x) }; stub(sut).run')
+      'let ours const' => src('let!(:sut) { Eli::CLI.new(x) }; stub(sut).run')
     }.each do |name, source|
       it(name) { expect(found(source)).to eq([stub_msg('sut')]) }
     end
@@ -130,11 +131,11 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
     let(:cop_config) { { 'Ours' => 'Dude' } }
 
     {
-      'other' => src('Eli::Mars.new(x)', 'Dude::CLI')
+      'Eli const, Dude config' => src('Eli::Mars.new(x)', 'Dude::CLI')
     }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
 
     {
-      'ours' => [src('Dude::Mars.new(x)', 'Dude::CLI'), 'Dude::Mars']
+      'Dude .new' => [src('Dude::Mars.new(x)', 'Dude::CLI'), 'Dude::Mars']
     }.each do |name, (source, *classes)|
       it(name) { expect(found(source)).to eq(real_msgs(classes, 'Dude::CLI')) }
     end
@@ -144,7 +145,7 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
     let(:cop_config) { {} }
 
     {
-      'nothing' => src('Eli::Mars.new(x)')
+      'no Ours config' => src('Eli::Mars.new(x)')
     }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
   end
 
@@ -157,9 +158,9 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
     end
 
     {
-      'listed' => src('Eli::Fault.new(x)'),
-      'listed const' => src('Eli::VERSION.split'),
-      'listed two' => src('::Eli::Local::Hit.new(x)')
+      'listed const .new' => src('Eli::Fault.new(x)'),
+      'listed const .split' => src('Eli::VERSION.split'),
+      'listed, leading colons' => src('::Eli::Local::Hit.new(x)')
     }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
 
     {
