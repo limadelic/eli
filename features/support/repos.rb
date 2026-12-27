@@ -25,6 +25,11 @@ module Repos
     'smalldone' => ->(r) { r.init('main').branch('done', 3).branch('wip', 3).on('wip') },
     'staledone' => ->(r) { r.init('main').at_main('done').remote('done', 3).branch('wip', 3).on('wip') },
     'ci' => ->(r) { r.init('wip').remote('main', 1, 1, 'wip').remote('done', 18, 225, 'origin/main') },
+    'clean' => ->(r) { r.init('main').branch('wip', 3).on('wip') },
+    'stalemain' => lambda { |r|
+      r.init('main').remote('main', 1).branch('wip', 101, 5000, 'origin/main')
+        .on('wip')
+    },
     'nomain' => ->(r) { r.init('wip') }
   }.freeze
 

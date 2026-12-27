@@ -68,6 +68,21 @@ Feature: PR
         pr/size done has 18 files and 225 lines, min is over 50 files or over 2000 lines
         """
 
+  Rule: eli pr sizes wip against origin main when it exists
+
+    @repo:stalemain
+    Scenario: a wip is sized against origin main, not the stale local main
+      * > eli pr
+        """
+        pr/size wip has 101 files and no done
+        """
+
+  Rule: a clean repo with main and a small wip is silent
+
+    @repo:clean
+    Scenario: a repo with main and a small wip prints nothing
+      * > eli pr
+
   Rule: eli pr needs a git repo, a main and a named branch
 
     @repo:nomain
