@@ -65,9 +65,8 @@ Feature: Unreadable
 
     @local:marks
     Scenario: a file with a mark in the middle is read
-      * > eli solo moon
+      * > eli moon/.claude/skills/sun/SKILL.md
         """
-        moon/.claude/skills/moon/SKILL.md is not UTF-8
-        moon solo/agent has no file .claude/agents/moon.md
-        moon/CLAUDE.md:3 bullet * must be -
+        moon/.claude/skills/sun/SKILL.md:1 description missing
+        moon/.claude/skills/sun/SKILL.md:1 name missing
         """
