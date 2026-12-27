@@ -20,3 +20,55 @@ Feature: Global regions
         """
         ~/.claude/CLAUDE.md:2 Mars is not a region
         """
+
+    @global:regionmiss
+    Scenario: a required region the file does not have is reported
+      * > cat ../.eli.yml
+        """
+        global:
+          regions:
+            Mars: { required: true }
+            Moon:
+        """
+      * > cat ../CLAUDE.md
+        """
+        # Moon
+        """
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:1 Mars is missing
+        """
+
+    @global:regioncase
+    Scenario: a heading in other case matches a required region
+      * > cat ../.eli.yml
+        """
+        global:
+          regions:
+            Mars: { required: true }
+        """
+      * > cat ../CLAUDE.md
+        """
+        # MARS
+        """
+      * > eli global
+        """
+        """
+
+    @global:regiontext
+    Scenario: bullets before the first heading are no region fault
+      * > cat ../.eli.yml
+        """
+        global:
+          regions:
+            Mars:
+        """
+      * > cat ../CLAUDE.md
+        """
+        - a
+        # Mars
+        - b
+        """
+      * > eli global
+        """
+        """

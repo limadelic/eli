@@ -1,0 +1,4 @@
+global:
+  regions:
+    Mars: { required: true }
+    Moon:
