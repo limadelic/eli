@@ -16,12 +16,15 @@ RSpec.describe Eli::Local::Checks::Swear do
       .map { |word| "- moon: #{word}" }
   end
   let(:marked) { ['- comet: shit', '- sol: shit', '- mars: shit'] }
+  let(:main) { row('- mars: main lane', 2) }
+  let(:star) { row('* sol: shit', 3, ruled: false) }
+  let(:pair) { [main, star] }
 
   before { stub(rules).swears { swears } }
 
-  def row(whole, line)
+  def row(whole, line, ruled: true)
     found = Object.new
-    { line:, whole:, owner: '## Rules', ruled?: true }
+    { line:, whole:, owner: '## Rules', ruled?: ruled }
       .each { |name, value| stub(found, name).returns(value) }
     found
   end
@@ -61,13 +64,11 @@ RSpec.describe Eli::Local::Checks::Swear do
     expect(found('- moon: the wind pingas today')).to eq([flag])
   end
 
-  it('flags a swear in code, a link label and bold') do
+  it('flags a swear on each of three rows') do
     expect(found(*marked).map(&:first)).to eq([2, 3, 4])
   end
 
-  it('leaves a nested row out of the rules') do
-    expect(found('- mars: main lane')).to eq([])
-  end
+  it('leaves a star item with a swear') { expect(check.hits(pair)).to eq([]) }
 
   context 'with no swears in the rules' do
     let(:swears) { [] }
@@ -95,10 +96,13 @@ RSpec.describe Eli::Local::Checks::Swear do
 
   context 'with an accent in capitals in the rules' do
     let(:swears) { %w[ÉPINGA] }
+    let(:lower) { '- mars: éPINGA' }
 
     it('flags the same word in a row') do
       expect(found('- mars: ÉPINGA')).to eq([flag])
     end
+
+    it('leaves the lower case accent') { expect(found(lower)).to eq([]) }
   end
 
   context 'with a dot in a swear of the rules' do
