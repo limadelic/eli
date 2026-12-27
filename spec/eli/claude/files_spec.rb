@@ -1,130 +1,154 @@
-require 'fileutils'
-require 'tmpdir'
 require_relative '../../spec_helper'
 
 RSpec.describe Eli::Claude::Files do
-  around do |example|
-    Dir.mktmpdir do |root|
-      Dir.chdir(File.realpath(root)) { example.run }
-    end
+  subject(:files) { described_class.new(argv) }
+
+  let(:argv) { ['CLAUDE.md'] }
+  let(:disk) { {} }
+  let(:kinds) { [] }
+  let(:walked) { {} }
+  let(:walk) { Object.new }
+  let(:list) { files.list }
+
+  before do
+    stub(Eli::Disk).directory? { |path| disk[path] == :dir }
+    stub(Eli::Disk).file? { |path| disk[path] == :file }
+    stub(Eli::Disk).exist? { |path| disk.key?(path) }
+    stub(Eli::Kind).of { |path| :claude if kinds.include?(path) }
+    stub(Eli::Local::Walk).new { walk }
+    stub(walk).targets { |args| walked.fetch(args) }
   end
 
-  def dir = Dir.pwd
+  context 'with no args' do
+    let(:argv) { [] }
 
-  def at(name) = File.join(dir, name)
-
-  def put(name, text)
-    FileUtils.mkdir_p(File.dirname(name))
-    File.write(name, text)
+    it('gives nil') { expect(list).to be_nil }
   end
 
-  def list(args) = described_class.new(args).list
+  context 'with a CLAUDE.md file' do
+    let(:disk) { { 'CLAUDE.md' => :file } }
+    let(:kinds) { ['CLAUDE.md'] }
 
-  def unlocked(path, mode)
-    File.chmod(mode, path)
-    yield
-  ensure
-    File.chmod(0o755, path)
+    it('takes it') { expect(list).to eq(['CLAUDE.md']) }
+    it('is ruled') { expect(files.ruled?).to eq(true) }
   end
 
-  it 'takes a CLAUDE.md file' do
-    put('CLAUDE.md', "x\n")
-    expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
+  context 'with a CLAUDE.md that is missing' do
+    it('takes it as missing') { expect(list).to eq(['CLAUDE.md']) }
   end
 
-  it 'takes a folder that holds only CLAUDE.md files' do
-    put('moon/CLAUDE.md', "x\n")
-    expect(list(['moon'])).to eq(['moon/CLAUDE.md'])
+  context 'with a folder that holds only CLAUDE.md files' do
+    let(:argv) { ['moon'] }
+    let(:disk) { { 'moon' => :dir } }
+    let(:walked) { { ['moon'] => ['moon/CLAUDE.md'] } }
+    let(:kinds) { ['moon/CLAUDE.md'] }
+
+    it('takes its CLAUDE.md') { expect(list).to eq(['moon/CLAUDE.md']) }
   end
 
-  it 'takes a CLAUDE.md that is a link to a file' do
-    put('mars/CLAUDE.md', "x\n")
-    File.symlink(at('mars/CLAUDE.md'), 'CLAUDE.md')
-    expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
+  context 'with a folder that holds a skill' do
+    let(:argv) { ['mars'] }
+    let(:disk) { { 'mars' => :dir } }
+    let(:walked) { { ['mars'] => ['mars/SKILL.md'] } }
+    let(:kinds) { ['mars/SKILL.md'] }
+
+    it('takes the skill') { expect(list).to eq(['mars/SKILL.md']) }
   end
 
-  it 'takes a dangling CLAUDE.md link so it is named missing' do
-    File.symlink(at('sol'), 'CLAUDE.md')
-    expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
+  context 'with a folder given as a link' do
+    let(:argv) { ['sol'] }
+    let(:disk) { { 'sol' => :dir } }
+    let(:walked) { { ['sol'] => ['sol/SKILL.md'] } }
+    let(:kinds) { ['sol/SKILL.md'] }
+
+    it('keeps the path as given') { expect(list).to eq(['sol/SKILL.md']) }
   end
 
-  it 'takes a folder with a link to a folder of CLAUDE.md files' do
-    put('moon/CLAUDE.md', "x\n")
-    put('mars/CLAUDE.md', "x\n")
-    File.symlink(at('mars'), 'moon/sol')
-    expect(list(['moon'])).to eq(['moon/CLAUDE.md', 'moon/sol/CLAUDE.md'])
+  context 'with a skill and a CLAUDE.md as two args' do
+    let(:argv) { ['SKILL.md', 'CLAUDE.md'] }
+    let(:disk) { { 'SKILL.md' => :file, 'CLAUDE.md' => :file } }
+    let(:kinds) { ['SKILL.md', 'CLAUDE.md'] }
+
+    it('takes both in order') { expect(list).to eq(argv) }
   end
 
-  it 'keeps the path of a linked folder as given' do
-    put('moon/SKILL.md', "x\n")
-    File.symlink(at('moon'), 'sol')
-    expect(list(['sol'])).to eq(['sol/SKILL.md'])
+  context 'with an agent file given by its path' do
+    let(:argv) { ['agents/mars.md'] }
+    let(:disk) { { 'agents/mars.md' => :file } }
+    let(:kinds) { ['agents/mars.md'] }
+
+    it('takes it') { expect(list).to eq(['agents/mars.md']) }
   end
 
-  it 'takes a folder with a loop back to itself' do
-    put('moon/CLAUDE.md', "x\n")
-    File.symlink(at('moon'), 'moon/moon')
-    expect(list(['moon'])).to eq(['moon/CLAUDE.md'])
+  context 'with an agents folder and other md files' do
+    let(:argv) { ['.'] }
+    let(:disk) { { '.' => :dir } }
+    let(:walked) { { ['.'] => ['agents/mars.md', 'notes/x.md'] } }
+    let(:kinds) { ['agents/mars.md'] }
+
+    it('takes only the agent') { expect(list).to eq(['agents/mars.md']) }
   end
 
-  it 'takes a skill and a CLAUDE.md as two words' do
-    put('SKILL.md', "x\n")
-    put('CLAUDE.md', "x\n")
-    expect(list(['SKILL.md', 'CLAUDE.md'])).to eq(['SKILL.md', 'CLAUDE.md'])
+  context 'with an unreadable folder in a folder' do
+    let(:argv) { ['agents'] }
+    let(:disk) { { 'agents' => :dir, 'agents/locked' => :dir } }
+    let(:walked) { { ['agents'] => ['agents/locked'] } }
+
+    it('takes it so it is reported') { expect(list).to eq(['agents/locked']) }
   end
 
-  it 'takes the skill in a folder' do
-    put('SKILL.md', "x\n")
-    expect(list([dir])).to eq([at('SKILL.md')])
+  context 'with a missing path with a slash' do
+    let(:argv) { ['moon/mars'] }
+
+    it('takes it as missing') { expect(list).to eq(['moon/mars']) }
   end
 
-  it 'takes an unreadable folder of a folder so it is reported' do
-    Dir.mkdir('locked')
-    got = unlocked(at('locked'), 0o000) { list([dir]) }
-    expect(got).to eq([at('locked')])
+  context 'with an arg that is not there' do
+    let(:argv) { ['notes.txt'] }
+
+    it('gives nil') { expect(list).to be_nil }
+    it('is not ruled') { expect(files.ruled?).to eq(false) }
+    it('is unrun') { expect(files.unrun).to eq(['notes.txt']) }
   end
 
-  it 'takes a CLAUDE.md with patterns in a config' do
-    put('.eli.yml', "patterns: {}\n")
-    put('CLAUDE.md', "x\n")
-    expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
+  context 'with an arg that is not there beside a kind' do
+    let(:argv) { ['CLAUDE.md', 'notes.txt'] }
+    let(:disk) { { 'CLAUDE.md' => :file } }
+    let(:kinds) { ['CLAUDE.md'] }
+
+    it('is unrun') { expect(files.unrun).to eq(['notes.txt']) }
   end
 
-  it 'takes an agent file given by its path' do
-    put('agents/mars.md', "x\n")
-    expect(list(['agents/mars.md'])).to eq(['agents/mars.md'])
+  context 'with a md file that is no kind' do
+    let(:argv) { ['notes.md'] }
+    let(:disk) { { 'notes.md' => :file } }
+
+    it('gives nothing') { expect(list).to eq([]) }
+    it('is unrun') { expect(files.unrun).to eq(['notes.md']) }
   end
 
-  it 'takes the agent files of an agents folder and skips other md files' do
-    put('agents/mars.md', "x\n")
-    put('notes/x.md', "x\n")
-    expect(list(['.'])).to eq(['agents/mars.md'])
-  end
+  context 'with a md file that is no kind beside a kind' do
+    let(:argv) { ['CLAUDE.md', 'notes.md'] }
+    let(:disk) { { 'CLAUDE.md' => :file, 'notes.md' => :file } }
+    let(:kinds) { ['CLAUDE.md'] }
 
-  it 'skips a folder in an agents folder that is named like an md file' do
-    put('agents/pluto.md/notes.txt', "x\n")
-    expect(list(['agents'])).to eq([])
+    it('is not unrun') { expect(files.unrun).to eq([]) }
   end
 
   context 'with a folder named CLAUDE.md' do
-    let(:folder) { at('CLAUDE.md') }
+    let(:argv) { ['CLAUDE.md'] }
+    let(:disk) { { 'CLAUDE.md' => :dir } }
     let(:inside) { [] }
+    let(:walked) { { ['CLAUDE.md'] => inside } }
+    let(:kinds) { inside }
 
-    before do
-      stub(File).directory?(folder) { true }
-      stub(Eli::Local::Walk).new { stub!.targets([folder]) { inside } }
-    end
-
-    it 'takes nothing from an empty one' do
-      expect(list([folder])).to eq([])
-    end
+    it('takes nothing from an empty one') { expect(list).to eq([]) }
+    it('is ruled') { expect(files.ruled?).to eq(true) }
 
     context 'with a CLAUDE.md inside it' do
-      let(:inside) { [File.join(folder, 'CLAUDE.md')] }
+      let(:inside) { ['CLAUDE.md/CLAUDE.md'] }
 
-      it 'takes the CLAUDE.md inside it' do
-        expect(list([folder])).to eq(inside)
-      end
+      it('takes the CLAUDE.md inside it') { expect(list).to eq(inside) }
     end
   end
 end

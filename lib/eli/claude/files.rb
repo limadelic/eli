@@ -16,7 +16,7 @@ module Eli
 
       def ruled?
         @argv.zip(@parts).any? do |arg, files|
-          File.directory?(arg) || files&.any?
+          Disk.directory?(arg) || files&.any?
         end
       end
 
@@ -30,20 +30,20 @@ module Eli
       private
 
       def arg_files(arg)
-        return folder(arg) if File.directory?(arg)
+        return folder(arg) if Disk.directory?(arg)
 
         return [arg] if missing?(arg)
 
-        [arg].select { |file| Kind.of(file) } if File.file?(arg)
+        [arg].select { |file| Kind.of(file) } if Disk.file?(arg)
       end
 
       def missing?(arg)
-        !File.exist?(arg) && (arg.end_with?('.md') || arg.include?('/'))
+        !Disk.exist?(arg) && (arg.end_with?('.md') || arg.include?('/'))
       end
 
       def folder(dir)
         Local::Walk.new.targets([dir]).select do |path|
-          Kind.of(path) || File.directory?(path)
+          Kind.of(path) || Disk.directory?(path)
         end
       end
     end
