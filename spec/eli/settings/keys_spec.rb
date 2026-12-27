@@ -20,6 +20,43 @@ RSpec.describe Eli::Settings::Keys do
     expect(described_class.valid?(:map, nil)).to be true
   end
 
+  it 'names constructor as an unknown rule' do
+    expect(described_class.unknown({ 'constructor' => 1 }))
+      .to eq(['constructor'])
+  end
+
+  {
+    'null' => nil,
+    'false' => false,
+    'true' => true,
+    'the text "7"' => '7',
+    'a list' => ['warn', 'x'],
+    'a map' => { 'a' => 1 }
+  }.each do |name, value|
+    it "takes no number that is #{name}" do
+      expect(described_class.valid?(:number, value)).to be false
+    end
+  end
+
+  { 'the number 5' => 5, 'a list' => ['*'] }.each do |name, value|
+    it "takes no mark that is #{name}" do
+      expect(described_class.valid?(:mark, value)).to be false
+    end
+  end
+
+  {
+    nil => 'null',
+    false => 'false',
+    true => 'true',
+    '7' => '"7"',
+    ['warn', 'x'] => '["warn","x"]',
+    { 'a' => 1 } => '{"a":1}'
+  }.each do |value, text|
+    it "writes #{text} as json" do
+      expect(described_class.json(value)).to eq(text)
+    end
+  end
+
   it 'takes a name list of strings' do
     expect(described_class.valid?(:names, ['sol'])).to be true
   end
@@ -29,8 +66,7 @@ RSpec.describe Eli::Settings::Keys do
   end
 
   it 'takes a limit only as a whole number from 0 up' do
-    values = [0, 1, 2.5, -1]
-    expect(values.map { |value| described_class.valid?(:number, value) })
+    expect([0, 1, 2.5, -1].map { |n| described_class.valid?(:number, n) })
       .to eq([true, true, false, false])
   end
 
