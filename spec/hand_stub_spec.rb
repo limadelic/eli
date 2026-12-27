@@ -45,11 +45,21 @@ RSpec.describe RuboCop::Cop::Eli::HandStub do
   end
 
   it 'finds a class defined in the file' do
-    expect(found('class Mars; end')).to eq([msg('class Mars')])
+    expect(found('RSpec.describe Mars do; class Mars; end; end'))
+      .to eq([msg('class Mars')])
   end
 
   it 'finds a module defined in the file' do
-    expect(found('module Mars; end')).to eq([msg('module Mars')])
+    expect(found('RSpec.describe Mars do; module Mars; end; end'))
+      .to eq([msg('module Mars')])
+  end
+
+  it 'accepts a module of helper methods in a file with no describe' do
+    expect(found('module Capture; def run; end; end')).to eq([])
+  end
+
+  it 'accepts a class in a file with no describe' do
+    expect(found('class Mars; end')).to eq([])
   end
 
   it 'finds a singleton class of an object' do
@@ -146,5 +156,20 @@ RSpec.describe RuboCop::Cop::Eli::HandStub do
 
   it 'finds Minitest::Mock.new' do
     expect(found('Minitest::Mock.new')).to eq([msg('Minitest::Mock.new')])
+  end
+
+  it 'finds RSpec::Mocks::Double.new' do
+    expect(found('RSpec::Mocks::Double.new'))
+      .to eq([msg('RSpec::Mocks::Double.new')])
+  end
+
+  it 'finds RSpec::Mocks::InstanceVerifyingDouble.new' do
+    expect(found('RSpec::Mocks::InstanceVerifyingDouble.new(x)'))
+      .to eq([msg('RSpec::Mocks::InstanceVerifyingDouble.new')])
+  end
+
+  it 'finds RSpec::Mocks::ClassVerifyingDouble.new' do
+    expect(found('RSpec::Mocks::ClassVerifyingDouble.new(x)'))
+      .to eq([msg('RSpec::Mocks::ClassVerifyingDouble.new')])
   end
 end

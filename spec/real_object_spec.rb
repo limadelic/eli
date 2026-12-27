@@ -13,6 +13,10 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
     inspect_source(source).map(&:message)
   end
 
+  def src(body)
+    "RSpec.describe Eli::CLI; #{body}"
+  end
+
   def msg(name, subject)
     format('Real %s in the spec of %s; mock it with rr.', name, subject)
   end
@@ -168,6 +172,49 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
   it 'finds any_instance_of described_class' do
     expect(found('RSpec.describe Eli::CLI; any_instance_of(described_class)'))
       .to eq([stub_msg('described_class')])
+  end
+
+  it 'finds a proxy of a stub of described_class' do
+    expect(found('RSpec.describe Eli::CLI; stub.proxy(described_class).new'))
+      .to eq([stub_msg('described_class')])
+  end
+
+  it 'finds a proxy of a mock of described_class' do
+    expect(found('RSpec.describe Eli::CLI; mock.proxy(described_class).new'))
+      .to eq([stub_msg('described_class')])
+  end
+
+  it 'finds a proxy of the constant the file describes' do
+    expect(found('RSpec.describe Eli::Lint; stub.proxy(Eli::Lint).new'))
+      .to eq([stub_msg('Eli::Lint')])
+  end
+
+  it 'accepts a proxy of a dependency' do
+    expect(found('RSpec.describe Eli::CLI; stub.proxy(Eli::Git).new')).to eq([])
+  end
+
+  it 'finds new of subject with a dependency' do
+    expect(found(src('subject { 1 }; subject.new(Eli::Git)')))
+      .to eq([msg('Eli::Git', 'Eli::CLI')])
+  end
+
+  it 'finds new of a named subject with a dependency' do
+    expect(found(src('subject(:sut) { 1 }; sut.new(Eli::Git)')))
+      .to eq([msg('Eli::Git', 'Eli::CLI')])
+  end
+
+  it 'finds a stub of a let of described_class' do
+    expect(found(src('let(:sut) { described_class.new(x) }; stub(sut).run')))
+      .to eq([stub_msg('sut')])
+  end
+
+  it 'finds a stub of a let of the described constant' do
+    expect(found(src('let!(:sut) { Eli::CLI.new(x) }; stub(sut).run')))
+      .to eq([stub_msg('sut')])
+  end
+
+  it 'accepts a stub of a let of another thing' do
+    expect(found(src('let(:sut) { x.new }; stub(sut).run'))).to eq([])
   end
 
   it 'accepts a stub of a dependency' do

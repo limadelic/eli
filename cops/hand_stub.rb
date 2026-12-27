@@ -5,7 +5,9 @@ module RuboCop
         MESSAGE = 'Hand-made stub: %s; use stub, mock or dont_allow of rr.'
         FACTORIES = %w[
           Class.new Module.new Struct.new OpenStruct.new Data.define
-          Minitest::Mock.new
+          Minitest::Mock.new RSpec::Mocks::Double.new
+          RSpec::Mocks::InstanceVerifyingDouble.new
+          RSpec::Mocks::ClassVerifyingDouble.new
         ].freeze
         DOUBLES = %w[
           double instance_double class_double object_double spy instance_spy
@@ -33,11 +35,11 @@ module RuboCop
         end
 
         def on_class(node)
-          report(node, "class #{node.identifier.source}")
+          report(node, "class #{node.identifier.source}") if described?
         end
 
         def on_module(node)
-          report(node, "module #{node.identifier.source}")
+          report(node, "module #{node.identifier.source}") if described?
         end
 
         def on_sclass(node)
@@ -54,6 +56,12 @@ module RuboCop
         end
 
         private
+
+        def described?
+          processed_source.ast.each_node(:send).any? do |node|
+            node.method?(:describe)
+          end
+        end
 
         def report(node, name)
           return unless @lines.add?(node.first_line)

@@ -1,11 +1,12 @@
+require_relative 'stub_target'
+
 module RuboCop
   module Cop
     module Eli
       class RealObject < RuboCop::Cop::Base
+        include StubTarget
+
         MESSAGE = 'Real %s in the spec of %s; mock it with rr.'
-        STUB_MESSAGE = 'Stub of the object under test: %s; ' \
-                       'mock its deps with rr.'
-        STUBS = %i[stub mock dont_allow proxy any_instance_of].freeze
 
         def on_new_investigation
           @sends = nil
@@ -28,19 +29,12 @@ module RuboCop
         end
 
         def check_args(node)
-          return unless target?(node.receiver)
+          rec = node.receiver
+          return unless rec && target_ref?(rec)
 
           node.arguments.select { |arg| real_arg?(arg) }.each do |arg|
             add_offense(arg, message: format(MESSAGE, name_of(arg), subject))
           end
-        end
-
-        def check_stub(node)
-          arg = node.first_argument
-          return unless node.receiver.nil? && STUBS.include?(node.method_name)
-          return unless arg && target_ref?(arg)
-
-          add_offense(node, message: format(STUB_MESSAGE, arg.source))
         end
 
         def real_arg?(arg)
@@ -65,31 +59,10 @@ module RuboCop
           cop_config.fetch('Values', []).include?(name_of(const))
         end
 
-        def target?(rec)
-          rec&.send_type? && rec.method_name == :described_class ||
-            rec&.const_type? && name_of(rec) == subject
-        end
-
-        def target_ref?(arg)
-          target?(arg) || ref?(arg)
-        end
-
-        def ref?(arg)
-          arg.send_type? && arg.receiver.nil? && arg.arguments.empty? &&
-            (names + [:subject]).include?(arg.method_name)
-        end
-
         def stubbed
           calls(:stub, :mock).filter_map do |node|
             arg = node.first_argument
             name_of(arg) if arg&.const_type?
-          end
-        end
-
-        def names
-          calls(:subject).filter_map do |node|
-            arg = node.first_argument
-            arg.value if arg&.sym_type?
           end
         end
 
