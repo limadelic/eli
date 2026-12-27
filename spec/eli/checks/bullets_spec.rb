@@ -61,6 +61,14 @@ RSpec.describe Eli::Checks::Bullets do
     it('gives one fault') { expect(faults).to eq(want) }
   end
 
+  context 'with a wrong mark and a bullet too many' do
+    let(:rules) { { 'mark' => '-', 'max' => 1 } }
+    let(:regions) { [region('Io', [bullet(2), bullet(3, '*')])] }
+    let(:want) { [[3, 'Io', 'mark * is not -'], [3, 'Io', 'bullets 2 > 1']] }
+
+    it('gives the mark before the max') { expect(faults).to eq(want) }
+  end
+
   context 'with two regions at the max' do
     let(:rules) { { 'max' => 7 } }
     let(:regions) { [region('Mars', dashes(7)), region('Moon', dashes(7, 10))] }
