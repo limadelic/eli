@@ -1,13 +1,30 @@
 RSpec.describe Eli::Fork::Orphans do
-  def orphans(folder, rel = 'CLAUDE.local.{name}.md', skip: [])
+  let(:none) { [] }
+  let(:sol) { [no_row('moon/sol', 'CLAUDE.local.sol.md')] }
+  let(:tpl) { [no_row('moon/tpl', 'L-sol.md')] }
+  let(:locals) { [no_row('moon', 'sol.md')] }
+  let(:locked_dir) { ['moon/locked'] }
+  let(:cell) { ['moon/cell/locked'] }
+
+  def orphan(folder: 'moon/sol', rel: 'CLAUDE.local.{name}.md', skip: [])
     described_class.new(folder, rel, skip)
   end
 
+  def lines(names: ['nova'], **input) = orphan(**input).lines(names)
+
+  def locked(**input) = orphan(**input).locked
+
+  def no_row(folder, file) = "#{folder} fork/local #{file} has no row"
+
   def folder(path, *names, dirs: [], readable: true)
-    stub(File).directory?(path) { true }
-    stub(File).readable?(path) { readable }
+    dir(path, readable:)
     stub(Dir).children(path) { names }
     names.each { |name| stub_file(File.join(path, name), !dirs.include?(name)) }
+  end
+
+  def dir(path, readable: true)
+    stub(File).directory?(path) { true }
+    stub(File).readable?(path) { readable }
   end
 
   def stub_file(path, file) = stub(File).file?(path) { file }
@@ -23,97 +40,61 @@ RSpec.describe Eli::Fork::Orphans do
     folder('moon/tpl/.', 'L-sol.md', 'CLAUDE.local.sol.md')
     folder('moon/locals', 'sol.md')
     folder('moon/locked/.', 'CLAUDE.local.sol.md', readable: false)
-    folder('moon/cell/locked', readable: false)
-    folder('moon/listed/.')
+    dir('moon/cell/locked', readable: false)
+    dir('moon/listed/.')
     gone('moon/gone/.')
   end
 
-  it 'a file with no row is an orphan' do
-    expect(orphans('moon/sol').lines(['nova']))
-      .to eq(['moon/sol fork/local CLAUDE.local.sol.md has no row'])
-  end
-
-  it 'a file with a row is not an orphan' do
-    expect(orphans('moon/nova').lines(['nova'])).to eq([])
-  end
-
-  it 'a file that is not a local is not an orphan' do
-    expect(orphans('moon/claude').lines(['nova'])).to eq([])
-  end
-
-  it 'the index is not an orphan of a template that matches it' do
-    expect(orphans('moon/index', '{name}.md').lines(['nova'])).to eq([])
-  end
-
-  it 'a directory named like a local is not an orphan' do
-    expect(orphans('moon/dirs').lines(['nova'])).to eq([])
-  end
-
-  it 'a skipped file is not an orphan' do
-    expect(orphans('moon/sol', skip: [/sol/]).lines(['nova'])).to eq([])
-  end
-
-  it 'a skip row with a null byte skips nothing else' do
-    expect(orphans('moon/sol', skip: [/CLAUDE\0\.md/]).lines(['nova']))
-      .to eq(['moon/sol fork/local CLAUDE.local.sol.md has no row'])
-  end
-
-  it 'the template of the config decides the wanted names' do
-    expect(orphans('moon/tpl', 'L-{name}.md').lines(['nova']))
-      .to eq(['moon/tpl fork/local L-sol.md has no row'])
-  end
-
-  it 'the scope is the folder of the row' do
-    expect(orphans('moon', 'locals/{name}.md').lines(['nova']))
-      .to eq(['moon fork/local sol.md has no row'])
-  end
-
-  context 'a home row' do
-    subject(:home) { orphans('moon/sol', '~/L-{name}.md') }
-
-    it 'gives no line' do
-      expect(home.lines(['nova'])).to eq([])
+  {
+    lines: {
+      'a file with no row is an orphan' => [{}, :sol],
+      'a file with a row is not an orphan' =>
+        [{ folder: 'moon/nova' }, :none],
+      'a file that is not a local is not an orphan' =>
+        [{ folder: 'moon/claude' }, :none],
+      'the index is not an orphan of a template that matches it' =>
+        [{ folder: 'moon/index', rel: '{name}.md' }, :none],
+      'a directory named like a local is not an orphan' =>
+        [{ folder: 'moon/dirs' }, :none],
+      'a skipped file is not an orphan' =>
+        [{ skip: [/sol/] }, :none],
+      'a skip row with a null byte skips nothing else' =>
+        [{ skip: [/CLAUDE\0\.md/] }, :sol],
+      'the template of the config decides the wanted names' =>
+        [{ folder: 'moon/tpl', rel: 'L-{name}.md' }, :tpl],
+      'the scope is the folder of the row' =>
+        [{ folder: 'moon', rel: 'locals/{name}.md' }, :locals],
+      'a home row gives no line' =>
+        [{ rel: '~/L-{name}.md' }, :none],
+      'a folder that cannot be listed has no lines' =>
+        [{ folder: 'moon/locked' }, :none],
+      'a row whose folder has a null byte gives no line' =>
+        [{ folder: 'moon/nova', rel: "sub\0/CLAUDE.local.{name}.md" }, :none],
+      'a template with a null byte gives no line' =>
+        [
+          {
+            folder: 'moon/nova', rel: "CLAUDE.local.{name}\0.md", names: ['sol']
+          },
+          :none
+        ]
+    },
+    locked: {
+      'a folder that cannot be listed is locked' =>
+        [{ folder: 'moon/locked' }, :locked_dir],
+      'a row in a subfolder that cannot be listed is locked by it' =>
+        [{ folder: 'moon', rel: 'cell/locked/{name}.md' }, :cell],
+      'a folder that is not there is not locked' =>
+        [{ folder: 'moon/gone' }, :none],
+      'a listed folder is not locked' =>
+        [{ folder: 'moon/listed' }, :none],
+      'gives no lock for a row whose folder has a null byte' =>
+        [{ folder: 'moon/nova', rel: "sub\0/CLAUDE.local.{name}.md" }, :none],
+      'a home row gives no lock' =>
+        [{ rel: '~/L-{name}.md' }, :none]
+    }
+  }.each do |call, rows|
+    rows.each do |name, (input, want)|
+      it(name) { expect(public_send(call, **input)).to eq(public_send(want)) }
     end
-
-    it 'gives no lock' do
-      expect(home.locked).to eq([])
-    end
-  end
-
-  it 'a folder that cannot be listed is locked' do
-    expect(orphans('moon/locked').locked).to eq(['moon/locked'])
-  end
-
-  it 'a row in a subfolder that cannot be listed is locked by it' do
-    expect(orphans('moon', 'cell/locked/{name}.md').locked)
-      .to eq(['moon/cell/locked'])
-  end
-
-  it 'a folder that cannot be listed has no lines' do
-    expect(orphans('moon/locked').lines(['nova'])).to eq([])
-  end
-
-  it 'a folder that is not there is not locked' do
-    expect(orphans('moon/gone').locked).to eq([])
-  end
-
-  it 'a listed folder is not locked' do
-    expect(orphans('moon/listed').locked).to eq([])
-  end
-
-  it 'gives no line for a row whose folder has a null byte' do
-    expect(
-      orphans('moon/nova', "sub\0/CLAUDE.local.{name}.md").lines(['nova'])
-    ).to eq([])
-  end
-
-  it 'gives no line for a template with a null byte' do
-    expect(orphans('moon/nova', "CLAUDE.local.{name}\0.md").lines(['sol']))
-      .to eq([])
-  end
-
-  it 'gives no lock for a row whose folder has a null byte' do
-    expect(orphans('moon/nova', "sub\0/CLAUDE.local.{name}.md").locked)
-      .to eq([])
   end
 end
