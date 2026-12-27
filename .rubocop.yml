@@ -31,8 +31,3 @@ Eli/FewFiles:
   Skip:
     - "lib"
     - "features/support/fixtures*"
-
-Style/DisableCopsWithinSourceCodeDirective:
-  Include:
-    - spec/**/*.rb
-    - cops/**/*.rb
