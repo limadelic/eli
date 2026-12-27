@@ -9,7 +9,7 @@ RSpec.describe RuboCop::Cop::Eli::ExampleLength do
   let(:config) { RuboCop::Config.new('Eli/ExampleLength' => cop_config) }
   let(:cop) { described_class.new(config) }
   let(:comments) do
-    "it 'mars' do\n  mars = 1\n\n  # moon\n  # sol\n\n  # mars\nend"
+    "it 'mars' do\n  mars = 1\n\n  # moon\n  mars = 2\nend"
   end
 
   def found(source)
@@ -46,7 +46,7 @@ RSpec.describe RuboCop::Cop::Eli::ExampleLength do
   end
 
   it 'does not count blank and comment lines' do
-    expect(found(comments)).to eq([])
+    expect(found(comments)).to eq([info(2)])
   end
 
   it 'accepts a one-line example' do
