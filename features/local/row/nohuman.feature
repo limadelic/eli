@@ -18,7 +18,7 @@ Feature: Nohuman
         $HOME/.claude/skills/CLAUDE.local.md:4 local/nohuman names the human, cut the name
         """
 
-    Scenario: the name after a date or time in a key is reported, the name in the key is not
+    Scenario: only a name in a dated key is not reported
       * > printf '%s\n' '## Rules' '' '- Dec 21 2025, the human: keep it' '- Dec 21 2025: the human said keep' '- 2025-12-21 10:30: the human said keep' '- the human now: keep it' > CLAUDE.local.md
       * > eli local
         """
