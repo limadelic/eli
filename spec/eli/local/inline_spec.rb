@@ -53,7 +53,14 @@ RSpec.describe Eli::Local::Reader::Inline do
     'keeps an html tag as it is' =>
       ['<a href="&amp;">', '<a href="&amp;">'],
     'keeps a star with a space before it as its mark' =>
-      ['mars * moon*', 'mars * moon*']
+      ['mars * moon*', 'mars * moon*'],
+    'reads the longest scheme of an autolink' =>
+      ['<' + 'a' + 'b' * 31 + ':x>', 'a' + 'b' * 31 + ':x'],
+    'keeps the brackets of a scheme one character too long' =>
+      ['<' + 'a' + 'b' * 32 + ':x>', '<' + 'a' + 'b' * 32 + ':x>'],
+    'closes a star emphasis inside a word' => ['foo*bar*', 'foobar'],
+    'keeps an underscore inside a word as its mark' =>
+      ['foo_bar_', 'foo_bar_']
   }.each do |title, (text, want)|
     it(title) { expect(plain(text)).to eq(want) }
   end
