@@ -3,11 +3,12 @@ RSpec.describe Eli::Local::Run do
   let(:err) { StringIO.new }
   let(:walk) { Object.new }
   let(:check) { 0 }
+  let(:stack) { anything }
   let(:msg) { '.eli.yml does not parse' }
   let(:order) { Hash.new(0).merge('sol.md' => 0, 'mars.md' => 1) }
 
   before do
-    stub(Eli::Settings::Stack).new { stub!.check { check } }
+    stub(Eli::Settings::Stack).new(stack) { stub!.check { check } }
     stub(Eli::Local::Order).memo { order }
     stub(Eli::Local::Walk).new { walk }
     lay('notes.md', hit(2, 'local/keyed', 'x'))
@@ -45,6 +46,10 @@ RSpec.describe Eli::Local::Run do
     folder('beside', 'beside/CLAUDE.local.md', 'beside/SKILL.md')
     stub(File).directory?('beside/SKILL.md') { false }
     folder('sun', 'sun/CLAUDE.local.md')
+    folder('vault', 'vault/CLAUDE.local.md', 'vault/cell')
+    stub(File).directory?('vault/cell') { true }
+    stub(Eli::Local::Walk).open?('vault/cell') { false }
+    lay('vault/CLAUDE.local.md', hit(2, 'local/keyed', 'x'))
   end
 
   def run(*argv, dir: '/moon')
@@ -121,6 +126,10 @@ RSpec.describe Eli::Local::Run do
       %w[dry sun], 2,
       "sun/CLAUDE.local.md:2 bullet x\n", "no file dry/CLAUDE.local.md\n"
     ],
+    'a folder in a folder' => [
+      %w[vault], 2, "vault/CLAUDE.local.md:2 local/keyed x\n",
+      "vault/cell cannot be read\n"
+    ],
     'a bare local' => [[], 0, "/moon/CLAUDE.local.md is clean\n", ''],
     'a bare role' => [%w[role], 0, "/moon/CLAUDE.local.md is clean\n", ''],
     'a bare gig' => [%w[gig], 0, "/moon/CLAUDE.local.md is clean\n", ''],
@@ -153,6 +162,7 @@ RSpec.describe Eli::Local::Run do
 
   context 'with a config fault' do
     let(:check) { raise Eli::Error, msg }
+    let(:stack) { '/fault' }
 
     before { dont_allow(Eli::Local::Scan).new }
 
