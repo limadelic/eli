@@ -118,10 +118,10 @@ RSpec.describe Eli::Local::Checks::Nodate do
     it('flags it at its line') { expect(found(iso)).to eq(want) }
   end
 
-  context 'with a nested row' do
-    let(:nested) { row(3, '- sol: on 12 dec', ruled: false) }
+  context 'with a star item' do
+    let(:star) { row(3, '* sol: on 12 dec', ruled: false) }
 
-    it('leaves it') { expect(found(mars, nested)).to eq(want) }
+    it('leaves it') { expect(found(mars, star)).to eq(want) }
   end
 
   context 'with a day of three digits' do
