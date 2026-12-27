@@ -83,8 +83,8 @@ RSpec.describe Eli::Local::Checks::Fork do
     expect(sans_plans(['## Riley', '## Plans'])).to eq([])
   end
 
+  let(:wanted) { [[2, %("## Ma rs" is not a section, use #{names})]] }
   it 'shows the shown text of a heading' do
-    expect(shown_pairs)
-      .to eq([[2, %("## Ma rs" is not a section, use #{names})]])
+    expect(shown_pairs).to eq(wanted)
   end
 end
