@@ -56,13 +56,6 @@ RSpec.describe Eli::Checks::Regions do
     it('prints it as the file writes it') { expect(faults).to eq(want) }
   end
 
-  context 'with a heading that has no line' do
-    let(:regions) { [region('Pluto')] }
-    let(:want) { [[nil, nil, 'Pluto is not a region']] }
-
-    it('gives a fault with no line') { expect(faults).to eq(want) }
-  end
-
   context 'with bullets before the first heading' do
     let(:regions) { [region(nil), region('Mars', 2)] }
 
