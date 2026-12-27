@@ -3,12 +3,13 @@ RSpec.describe Eli::Local::Checks::Gig do
 
   let(:kind) { 'core' }
   let(:text) { '- gig: sol' }
+  let(:ruled) { true }
   let(:row) { Object.new }
   let(:msg) { 'a fork has no gig' }
   let(:found) { gig.hits([row]).map { |hit| [hit.line, hit.id, hit.text] } }
 
   before do
-    stub(row).ruled? { true }
+    stub(row).ruled? { ruled }
     stub(row).line { 2 }
     stub(row).text { text }
   end
@@ -20,6 +21,12 @@ RSpec.describe Eli::Local::Checks::Gig do
 
     context 'with no gig line' do
       let(:text) { '- moon: main lane' }
+
+      it('leaves it') { expect(found).to eq([]) }
+    end
+
+    context 'with a row that is not ruled' do
+      let(:ruled) { false }
 
       it('leaves it') { expect(found).to eq([]) }
     end
