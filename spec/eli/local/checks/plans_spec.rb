@@ -106,6 +106,21 @@ RSpec.describe Eli::Local::Checks::Plans do
     end
   end
 
+  context 'with a fork plan that is not in its folder' do
+    let(:riley_text) { '- note: [mars] x' }
+    let(:plan) { '- mars: moon/sol.md' }
+    let(:raw) { 'moon/sol.md' }
+    let(:full) { '/mars/moon/sol.md' }
+    let(:found) do
+      described_class.new(nil, kind, file).hits(rows)
+        .map { |hit| [hit.line, hit.text] }
+    end
+
+    it 'gives the line and the text' do
+      expect(found).to eq([[4, 'mars is not in plans/moon/']])
+    end
+  end
+
   table = {
     'keeps the slash of a folder' => {
       raw: 'plans/moon/', clean_to: 'plans/moon', full: '/mars/plans/moon/',
@@ -176,11 +191,6 @@ RSpec.describe Eli::Local::Checks::Plans do
     'gives a fault for a null byte' => {
       raw: "plans/moon/a\0b.md", full: "/mars/plans/moon/a\0b.md",
       there: false, want: ["cut has no file plans/moon/a\0b.md"]
-    },
-    'flags a fork plan that is not in its folder' => {
-      riley_text: '- note: [mars] x', plan: '- mars: moon/sol.md',
-      raw: 'moon/sol.md', full: '/mars/moon/sol.md',
-      want: ['mars is not in plans/moon/']
     },
     'flags a fork plan whose file is missing' => {
       riley_text: '- note: [mars] x', plan: '- mars: plans/moon/mars.md',

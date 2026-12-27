@@ -26,6 +26,24 @@ RSpec.describe Eli::Local::Checks::Row::Index do
     it('flags the form') { expect(found).to eq([[2, 'local/index', form]]) }
   end
 
+  context 'with a row that is not a rule' do
+    let(:text) { 'mars: moon' }
+
+    it('leaves it') { expect(found).to eq([]) }
+  end
+
+  context 'with an absolute path that is not md' do
+    let(:text) { '- mars: /moon/sol.txt' }
+
+    it('flags the path') { expect(found).to eq([[2, 'local/index', path]]) }
+  end
+
+  context 'with a colon and no space' do
+    let(:text) { '- mars:/moon/sol.md' }
+
+    it('flags the form') { expect(found).to eq([[2, 'local/index', form]]) }
+  end
+
   context 'with an absolute md path' do
     let(:text) { '- mars: /moon/sol.md' }
 
