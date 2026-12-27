@@ -231,4 +231,12 @@ RSpec.describe Eli::Settings::Config do
 
     it('keeps it as is') { expect(config.section('global')).to eq(want) }
   end
+
+  context 'with only the dir' do
+    before { stub(Dir).home { home } }
+    let(:config) { described_class.new(dir) }
+    let(:present) { [skills] }
+    let(:layers) { { skills => { map: { 'branches' => ['moon'] } } } }
+    it('takes the home file') { expect(config.branches).to eq(['moon']) }
+  end
 end
