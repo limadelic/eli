@@ -7,7 +7,7 @@ module RuboCop
         ENV_MUTATORS = %i[store update delete replace].freeze
         INDEXES = %i[[] []=].freeze
         STUBS = %i[stub stub!].freeze
-        ASSERTS = %i[expect verify].freeze
+        ALLOWED = %i[expect verify pending skip].freeze
 
         def on_block(node)
           return unless EXAMPLES.include?(node.method_name) && node.body
@@ -48,10 +48,11 @@ module RuboCop
         end
 
         def check_bare(node)
-          return unless node.send_type? && node.receiver.nil?
-          return if ASSERTS.include?(node.method_name) || set_send?(node)
+          call = node.block_type? ? node.send_node : node
+          return unless call.send_type? && call.receiver.nil?
+          return if ALLOWED.include?(call.method_name) || set_send?(call)
 
-          add_offense(node, message: format(MESSAGE, node.method_name))
+          add_offense(call, message: format(MESSAGE, call.method_name))
         end
 
         def check_set(node, name)

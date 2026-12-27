@@ -68,6 +68,22 @@ RSpec.describe RuboCop::Cop::Eli::SpecSetup do
       [
         'accepts a bare verify before an expect',
         "it('x') { verify(mars); expect(1).to eq(1) }"
+      ],
+      [
+        'accepts a pending before the last statement',
+        "it('x') { pending; expect(1).to eq(1) }"
+      ],
+      [
+        'accepts a skip before the last statement',
+        "it('x') { skip('x'); expect(1).to eq(1) }"
+      ],
+      [
+        'accepts a bare verify block before an expect',
+        "it('x') { verify { mars }; expect(1).to eq(1) }"
+      ],
+      [
+        'accepts an expect block before an expect',
+        "it('x') { expect { mars.go }; expect(1).to eq(1) }"
       ]
     ],
     finds: [
@@ -149,6 +165,14 @@ RSpec.describe RuboCop::Cop::Eli::SpecSetup do
       [
         'finds a bare call with args before an expect',
         "it('x') { setup(1, 2); expect(x).to eq(1) }", 'setup'
+      ],
+      [
+        'finds a bare call with a block before an expect',
+        "it('i') { travel(1) { x }; expect(1).to eq(1) }", 'travel'
+      ],
+      [
+        'finds a stub with a block once before an expect',
+        "it('x') { stub(Mars).go { 1 }; expect(1).to eq(1) }", 'stub(Mars)'
       ]
     ]
   }.each_value do |rows|
