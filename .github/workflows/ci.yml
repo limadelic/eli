@@ -66,6 +66,6 @@ jobs:
       pages: write
       id-token: write
       pull-requests: write
-    uses: limadelic/badge/.github/workflows/badge.yml@18350de64fcfa5d4af419e3e4fccb673468692e9
+    uses: limadelic/badge/.github/workflows/badge.yml@4e27d0b0f2d36def4059aa9809ddf66918468c4f
     with:
       labels: cukes=report.html
