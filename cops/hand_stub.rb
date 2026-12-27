@@ -33,6 +33,7 @@ module RuboCop
 
           report(node, node.lambda? ? 'lambda' : call_name(node.send_node))
         end
+        alias on_numblock on_block
 
         def on_class(node)
           report(node, "class #{node.identifier.source}") if described?

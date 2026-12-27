@@ -64,6 +64,13 @@ RSpec.describe RuboCop::Cop::Eli::HandStub do
     'finds a proc in a let' => ['let(:x) { proc { 1 } }', 'proc'],
     'finds Proc.new in a let' => ['let(:x) { Proc.new { 1 } }', 'Proc.new'],
     'finds a lambda in a let!' => ['let!(:x) { -> { 1 } }', 'lambda'],
+    'finds a numbered lambda in a let' =>
+      ['let(:x) { lambda { _1 } }', 'lambda'],
+    'finds a numbered stabby lambda in a let' =>
+      ['let(:x) { -> { _1 } }', 'lambda'],
+    'finds a numbered proc in a let' => ['let(:x) { proc { _1 } }', 'proc'],
+    'finds a numbered lambda given to a call' =>
+      ['mars.each(-> { _1 })', 'lambda'],
     'finds a lambda given to any call' => ['mars.each(-> { 1 })', 'lambda'],
     'finds an allow once when a lambda is its argument' =>
       ['allow(-> { 1 })', 'allow'],
