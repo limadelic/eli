@@ -5,6 +5,7 @@ RSpec.describe Eli::Settings::Stack do
 
   let(:files) { {} }
   let(:reals) { {} }
+  let(:got) { [stack.notes, stack.halted?] }
   let(:near) { '/proj/sub/.eli.yml' }
   let(:far) { '/proj/.eli.yml' }
   let(:skills) { '/home/.claude/skills/.eli.yml' }
@@ -24,9 +25,7 @@ RSpec.describe Eli::Settings::Stack do
     item
   end
 
-  it('has no notes without a config') do
-    expect([stack.notes, stack.halted?]).to eq([[], false])
-  end
+  it('has no notes') { expect(got).to eq([[], false]) }
 
   context 'with an unknown rule in a parent folder' do
     let(:files) { { far => { map: { 'foo' => 1 } } } }
@@ -38,38 +37,24 @@ RSpec.describe Eli::Settings::Stack do
   context 'with an invalid value' do
     let(:files) { { near => { map: { 'bullet' => 'x' } } } }
     let(:note) { "#{near} bullet: invalid value \"x\"" }
-    let(:got) { [stack.halted?, stack.notes] }
 
-    it('halts and gives its json') { expect(got).to eq([true, [note]]) }
-  end
-
-  context 'with an invalid value to check' do
-    let(:files) { { near => { map: { 'bullet' => 'x' } } } }
-    let(:note) { "#{near} bullet: invalid value \"x\"" }
-
-    it('raises the note on check') do
-      expect { stack.check }.to raise_error(Eli::Error, note)
-    end
+    it('halts and gives its json') { expect(got).to eq([[note], true]) }
+    it('raises it') { expect { stack.check }.to raise_error(Eli::Error, note) }
   end
 
   context 'with a file that does not parse' do
     let(:note) { "#{near} does not parse" }
     let(:files) { { near => { ok?: false, notes: [note] } } }
 
-    it('raises the note on check') do
-      expect { stack.check }.to raise_error(Eli::Error, note)
-    end
+    it('raises it') { expect { stack.check }.to raise_error(Eli::Error, note) }
   end
 
   context 'with an unknown rule to check' do
     let(:files) { { near => { map: { 'moon' => 1 } } } }
     let(:warned) { "#{near} unknown rule moon\n" }
 
-    it('warns the note of an unknown rule') do
-      expect { stack.check }.to output(warned).to_stderr
-    end
-
-    it('returns 2 for an unknown rule') { expect(stack.check).to eq(2) }
+    it('warns it') { expect { stack.check }.to output(warned).to_stderr }
+    it('returns 2 for it') { expect(stack.check).to eq(2) }
   end
 
   context 'with a cwd layer and a home layer with one key' do
@@ -79,13 +64,11 @@ RSpec.describe Eli::Settings::Stack do
         skills => { map: { 'steps' => 5, 'mars' => 1 } }
       }
     end
-    let(:got) { [stack.notes, stack.merged['steps']] }
     let(:notes) { ["#{near} unknown rule moon", "#{skills} unknown rule mars"] }
     let(:want) { [notes, 1] }
+    let(:got) { [stack.notes, stack.merged['steps']] }
 
-    it('reads home last and the cwd value wins') do
-      expect(got).to eq(want)
-    end
+    it('reads home last, cwd wins') { expect(got).to eq(want) }
   end
 
   context 'with a parent and a cwd layer' do
@@ -95,10 +78,9 @@ RSpec.describe Eli::Settings::Stack do
         near => { map: { 'steps' => 1 } }
       }
     end
+    let(:want) { { 'steps' => 1, 'sections' => 3 } }
 
-    it('merges with the nearest value winning') do
-      expect(stack.merged).to eq('steps' => 1, 'sections' => 3)
-    end
+    it('merges, nearest wins') { expect(stack.merged).to eq(want) }
   end
 
   context 'with a cwd layer that does not parse' do
@@ -110,11 +92,8 @@ RSpec.describe Eli::Settings::Stack do
       }
     end
 
-    it('leaves that layer out of the merge') do
-      expect(stack.merged).to eq('steps' => 5)
-    end
-
-    it('gives no note from that layer') { expect(stack.notes).to eq([note]) }
+    it('leaves that layer out') { expect(stack.merged).to eq('steps' => 5) }
+    it('gives only its note') { expect(stack.notes).to eq([note]) }
   end
 
   context 'with two paths to one file' do
@@ -122,10 +101,9 @@ RSpec.describe Eli::Settings::Stack do
     let(:files) do
       { far => { map: { 'moon' => 1 } }, skills => { map: { 'moon' => 1 } } }
     end
+    let(:want) { ["#{far} unknown rule moon"] }
 
-    it('reads the file once and keeps the first path') do
-      expect(stack.notes).to eq(["#{far} unknown rule moon"])
-    end
+    it('reads it once, keeps the first') { expect(stack.notes).to eq(want) }
   end
 
   context 'with a home layer and a cwd layer' do
@@ -133,9 +111,7 @@ RSpec.describe Eli::Settings::Stack do
       { skills => { map: { 'steps' => 5 } }, near => { map: { 'steps' => 1 } } }
     end
 
-    it('lets the folder config win over home') do
-      expect(stack.merged).to eq('steps' => 1)
-    end
+    it('folder config wins') { expect(stack.merged).to eq('steps' => 1) }
   end
 
   context 'with a pattern name in two layers' do
@@ -145,10 +121,9 @@ RSpec.describe Eli::Settings::Stack do
         near => { patterns: { 'duo' => { 'claude' => 'NOTES.md' } } }
       }
     end
+    let(:want) { { 'duo' => { 'claude' => 'NOTES.md' } } }
 
-    it('takes the name whole from the nearest layer') do
-      expect(stack.patterns).to eq('duo' => { 'claude' => 'NOTES.md' })
-    end
+    it('nearest layer wins whole') { expect(stack.patterns).to eq(want) }
   end
 
   context 'with a different pattern name in each layer' do
@@ -158,19 +133,16 @@ RSpec.describe Eli::Settings::Stack do
         near => { patterns: { 'trio' => { 'claude' => 'NOTES.md' } } }
       }
     end
+    let(:names) { stack.patterns.keys }
 
-    it('keeps the pattern names of every layer') do
-      expect(stack.patterns.keys).to contain_exactly('duo', 'trio')
-    end
+    it('keeps every name') { expect(names).to contain_exactly('duo', 'trio') }
   end
 
   context 'with a pattern fault' do
     let(:files) { { near => { bad_patterns: [fault] } } }
-    let(:got) { [stack.notes, stack.halted?] }
+    let(:want) { [["#{near} #{fault}"], true] }
 
-    it('names the fault with its path and halts') do
-      expect(got).to eq([["#{near} #{fault}"], true])
-    end
+    it('names it with its path, halts') { expect(got).to eq(want) }
   end
 
   context 'with value faults and unknown rules' do
@@ -187,7 +159,7 @@ RSpec.describe Eli::Settings::Stack do
       ]
     end
 
-    it('lists value faults, then unknown rules, in file order') do
+    it('lists faults, then rules, in file order') do
       expect(stack.notes).to eq(want)
     end
   end
@@ -203,8 +175,6 @@ RSpec.describe Eli::Settings::Stack do
     let(:files) { { near => { map: { 'moon' => 1 }, bad_patterns: [fault] } } }
     let(:want) { ["#{near} unknown rule moon", "#{near} #{fault}"] }
 
-    it('lists the pattern fault after the unknown rules') do
-      expect(stack.notes).to eq(want)
-    end
+    it('lists the fault last') { expect(stack.notes).to eq(want) }
   end
 end
