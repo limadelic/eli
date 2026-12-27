@@ -1,0 +1,2 @@
+branches: [mars]
+global: { bullets: { max: 9 } }
