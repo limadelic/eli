@@ -211,6 +211,24 @@ RSpec.describe Eli::Md::Document do
         expect(links).to eq(answer)
       end
     end
+
+    context 'with an image alone' do
+      let(:text) { "![a](moon.md)\n" }
+      let(:answer) { [] }
+
+      it 'gives no link for an image' do
+        expect(links).to eq(answer)
+      end
+    end
+
+    context 'with a link in a footnote' do
+      let(:text) { "Note[^1].\n\n[^1]: [b](moon.md)\n" }
+      let(:answer) { [[3, nil, 'moon.md']] }
+
+      it 'keeps a link in a footnote on its line' do
+        expect(links).to eq(answer)
+      end
+    end
   end
 
   describe '#regions' do
