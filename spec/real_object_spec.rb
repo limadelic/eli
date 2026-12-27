@@ -40,7 +40,7 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
       'nested caps .map is a value' => src('Eli::Lint::LIMITS.map'),
       'nested caps - is a value' => src('Eli::Local::Scan::CHECKS - listed'),
       'nested caps .first is a value' => src('Eli::Lint::NAMES.first'),
-      'const not ours, two levels deep' => src('IO.seek(x, IO::SEEK_SET)'),
+      'nested const not ours' => src('IO.seek(x, IO::SEEK_SET)'),
       'File::NULL, not ours' => src('File::NULL.size'),
       'File.read is not ours' => src('File.read(x)'),
       'nested arg is a value' => src('described_class.new(Eli::X::LIMIT)'),
@@ -81,7 +81,8 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
       'ours .run, other spec' => [src('Eli::CLI.run', 'Eli::Lint'), 'Eli::CLI'],
       'described class as arg, other spec' =>
         [src('described_class.new(Eli::CLI)', 'Eli::Lint'), 'Eli::CLI'],
-      'top const' => [src('Eli::VERSION.split', 'Eli::Lint'), 'Eli::VERSION'],
+      'unlisted const .split' =>
+        [src('Eli::VERSION.split', 'Eli::Lint'), 'Eli::VERSION'],
       'ours .new, other spec' =>
         [src('Eli::CLI.new(x)', 'Eli::Lint'), 'Eli::CLI']
     }.each do |name, (source, *classes)|
@@ -116,7 +117,8 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
     {
       'stub of a class with the described name' =>
         [src('stub(Eli::Lint).lines { [] }', 'Eli::Lint'), 'Eli::Lint'],
-      'subject' => [src('stub(subject).lines { [] }', 'Eli::Lint'), 'subject'],
+      'stub(subject)' =>
+        [src('stub(subject).lines { [] }', 'Eli::Lint'), 'subject'],
       'subject name' => [src('subject(:x) { 1 }; stub(x)', 'Eli::Lint'), 'x'],
       'proxy of a class with the described name' =>
         [src('stub.proxy(Eli::Lint).new', 'Eli::Lint'), 'Eli::Lint']
