@@ -1,3 +1,5 @@
+require_relative 'checks/plan'
+
 module Eli
   module Local
     class Scan
@@ -18,7 +20,7 @@ module Eli
       end
 
       def hits
-        found = CHECKS.flat_map { |check| built(check).hits(feed(check)) }
+        found = checks.flat_map { |check| built(check).hits(feed(check)) }
         ordered = found.each_with_index.sort_by do |hit, at|
           [hit.line, hit.id, at]
         end
@@ -26,6 +28,10 @@ module Eli
       end
 
       private
+
+      def checks
+        @kind == 'plan' ? [Checks::Plan] : CHECKS
+      end
 
       def built(check)
         return Checks::Need.new(@mode) if swapped?(check)

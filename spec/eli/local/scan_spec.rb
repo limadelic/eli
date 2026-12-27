@@ -80,6 +80,25 @@ RSpec.describe Eli::Local::Scan do
     end
   end
 
+  context 'with a plan kind' do
+    let(:given) { 'plan' }
+    let(:kind) { 'plan' }
+    let(:plan) { Object.new }
+    let(:plan_hit) { Eli::Local::Hit.new(line: 3, id: 'plan/shape', text: 'x') }
+    let(:shape) { Object.new }
+    let(:doubles) { super().merge(Eli::Local::Checks::Shape => shape) }
+
+    before do
+      stub(Eli::Local::Checks::Plan).new(rules, 'plan', nil) { plan }
+      stub(plan).hits(anything) { [plan_hit] }
+      stub(shape).hits(anything) { [hit] }
+    end
+
+    it 'gives the plan hit and no shape hit' do
+      expect(scan.hits).to eq([plan_hit])
+    end
+  end
+
   context 'with a text block under rules' do
     let(:swear) { Object.new }
     let(:nodate) { Object.new }

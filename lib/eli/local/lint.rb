@@ -1,9 +1,11 @@
 module Eli
   module Local
     class Lint
+      KINDS = { fork: 'fork', plan: 'plan' }.freeze
+
       def initialize(file, kind = nil)
         @file = file
-        @kind = kind == :fork ? 'fork' : nil
+        @kind = KINDS[kind]
       end
 
       def hits
