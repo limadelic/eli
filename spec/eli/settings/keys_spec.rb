@@ -1,28 +1,32 @@
 require_relative '../../spec_helper'
 
 RSpec.describe Eli::Settings::Keys do
+  let(:mixed) { { 'sections' => 1, 'foo' => 2, 'patterns' => {} } }
+  let(:bad) { { 'bullet' => 'x', 'sections' => 1 } }
+  let(:kinds) do
+    [[:number, 1], [:mark, '*'], [:names, [1]], [:map, nil]]
+      .map { |kind, value| described_class.valid?(kind, value) }
+  end
+  let(:ctor) { { 'constructor' => 1 } }
+  let(:limits) do
+    [0, 1, 2.5, -1].map { |n| described_class.valid?(:number, n) }
+  end
+  let(:floats) { { 'a' => 1.0, 'b' => [2.5] } }
+
   it 'lists unknown keys and skips patterns' do
-    expect(
-      described_class.unknown({ 'sections' => 1, 'foo' => 2, 'patterns' => {} })
-    )
-      .to eq(['foo'])
+    expect(described_class.unknown(mixed)).to eq(['foo'])
   end
 
   it 'lists known keys with a bad value' do
-    expect(described_class.invalid({ 'bullet' => 'x', 'sections' => 1 }))
-      .to eq({ 'bullet' => 'x' })
+    expect(described_class.invalid(bad)).to eq({ 'bullet' => 'x' })
   end
 
   it 'checks each value kind' do
-    expect(described_class.valid?(:number, 1)).to be true
-    expect(described_class.valid?(:mark, '*')).to be true
-    expect(described_class.valid?(:names, [1])).to be false
-    expect(described_class.valid?(:map, nil)).to be true
+    expect(kinds).to eq([true, true, false, true])
   end
 
   it 'names constructor as an unknown rule' do
-    expect(described_class.unknown({ 'constructor' => 1 }))
-      .to eq(['constructor'])
+    expect(described_class.unknown(ctor)).to eq(['constructor'])
   end
 
   it 'knows branches as a key' do
@@ -74,8 +78,7 @@ RSpec.describe Eli::Settings::Keys do
   end
 
   it 'takes a limit only as a whole number from 0 up' do
-    expect([0, 1, 2.5, -1].map { |n| described_class.valid?(:number, n) })
-      .to eq([true, true, false, false])
+    expect(limits).to eq([true, true, false, false])
   end
 
   it 'turns a whole float limit into an integer' do
@@ -83,8 +86,7 @@ RSpec.describe Eli::Settings::Keys do
   end
 
   it 'writes json with whole floats as integers' do
-    expect(described_class.json({ 'a' => 1.0, 'b' => [2.5] }))
-      .to eq('{"a":1,"b":[2.5]}')
+    expect(described_class.json(floats)).to eq('{"a":1,"b":[2.5]}')
   end
 
   it 'writes a non-finite float as null' do
