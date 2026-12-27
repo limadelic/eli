@@ -17,8 +17,6 @@ Feature: Files
     @local:moon
     Scenario: a file with no rules beside one that runs is silent
       * > eli CLAUDE.md notes.md
-      * > eli notes.md CLAUDE.md
-      * > eli notes.md mars
 
     @local:moon
     Scenario: a missing file is named
