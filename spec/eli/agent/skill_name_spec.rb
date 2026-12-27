@@ -64,6 +64,15 @@ RSpec.describe Eli::Agent::SkillName do
     end
   end
 
+  context 'with a dash' do
+    let(:value) { 'mars-sun' }
+    let(:file) { 'mars-sun/SKILL.md' }
+
+    it 'accepts it' do
+      expect(lines).to eq([])
+    end
+  end
+
   context 'with a path that has a dot segment' do
     let(:file) { './mars/SKILL.md' }
 
