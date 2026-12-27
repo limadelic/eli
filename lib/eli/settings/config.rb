@@ -32,7 +32,7 @@ module Eli
 
       def tidy(section)
         return {} if section.nil?
-        return section unless section.is_a?(Hash) && section.key?('regions')
+        return section unless section.is_a?(Hash)
 
         regions(section)
       end
