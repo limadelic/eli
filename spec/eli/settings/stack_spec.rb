@@ -54,7 +54,13 @@ RSpec.describe Eli::Settings::Stack do
     let(:warned) { "#{near} unknown rule moon\n" }
 
     it('warns it') { expect { stack.check }.to output(warned).to_stderr }
-    it('returns 2 for it') { expect(stack.check).to eq(2) }
+    context 'when checked' do
+      let(:code) { stack.check }
+
+      before { expect { code }.to output(warned).to_stderr }
+
+      it('returns 2 for it') { expect(code).to eq(2) }
+    end
   end
 
   context 'with a cwd layer and a home layer with one key' do
@@ -81,6 +87,14 @@ RSpec.describe Eli::Settings::Stack do
     let(:want) { { 'steps' => 1, 'sections' => 3 } }
 
     it('merges, nearest wins') { expect(stack.merged).to eq(want) }
+  end
+
+  context 'with a config layer three levels above cwd' do
+    subject(:stack) { described_class.new('/a/b/c/d', '/home') }
+
+    let(:files) { { '/a/.eli.yml' => { map: { 'steps' => 5 } } } }
+
+    it('reads it') { expect(stack.merged).to eq('steps' => 5) }
   end
 
   context 'with a cwd layer that does not parse' do

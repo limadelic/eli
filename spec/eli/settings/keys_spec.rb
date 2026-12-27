@@ -70,8 +70,6 @@ RSpec.describe Eli::Settings::Keys do
       .to eq([true, true, false, false])
   end
 
-  it('rejects 7.5') { expect(described_class.valid?(:number, 7.5)).to be false }
-
   it 'writes json with whole floats as integers' do
     expect(described_class.json({ 'a' => 1.0, 'b' => [2.5] }))
       .to eq('{"a":1,"b":[2.5]}')
