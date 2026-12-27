@@ -89,8 +89,8 @@ RSpec.describe RuboCop::Cop::Eli::HandStub do
     expect(found('let(:x) { Proc.new { 1 } }')).to eq([msg('Proc.new')])
   end
 
-  it 'finds a lambda as an argument of allow' do
-    expect(found('allow(-> { 1 })')).to eq([msg('lambda')])
+  it 'finds an allow once when a lambda is its argument' do
+    expect(found('allow(-> { 1 })')).to eq([msg('allow')])
   end
 
   it 'accepts a lambda as an argument of expect' do
@@ -117,7 +117,34 @@ RSpec.describe RuboCop::Cop::Eli::HandStub do
     expect(found('def x; 1; end')).to eq([])
   end
 
-  it 'accepts instance_double' do
-    expect(found('instance_double(Mars, name: 1)')).to eq([])
+  %w[
+    double instance_double class_double object_double spy instance_spy
+    class_spy receive receive_messages receive_message_chain have_received
+    allow allow_any_instance_of expect_any_instance_of stub_const
+  ].each do |name|
+    it "finds #{name} with no receiver" do
+      expect(found("#{name}(x)")).to eq([msg(name)])
+    end
+  end
+
+  it 'accepts double on a receiver' do
+    expect(found('mars.double(x)')).to eq([])
+  end
+
+  it 'finds an allow once for its receive' do
+    expect(found('allow(mars).to receive(:lines)')).to eq([msg('allow')])
+  end
+
+  it 'finds a receive once for its expect' do
+    expect(found('expect(mars).to receive(:lines)')).to eq([msg('receive')])
+  end
+
+  it 'finds instance_variable_set on any receiver' do
+    expect(found('mars.instance_variable_set(:@a, 1)'))
+      .to eq([msg('instance_variable_set')])
+  end
+
+  it 'finds Minitest::Mock.new' do
+    expect(found('Minitest::Mock.new')).to eq([msg('Minitest::Mock.new')])
   end
 end

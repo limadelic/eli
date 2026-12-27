@@ -17,6 +17,10 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
     format('Real %s in the spec of %s; mock it with rr.', name, subject)
   end
 
+  def stub_msg(name)
+    format('Stub of the object under test: %s; mock its deps with rr.', name)
+  end
+
   it 'finds a call on a dependency' do
     expect(found('RSpec.describe Eli::CLI; Eli::Lint.new(x)'))
       .to eq([msg('Eli::Lint', 'Eli::CLI')])
@@ -101,6 +105,90 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
 
   it 'accepts File' do
     expect(found('RSpec.describe Eli::CLI; File.read(x)')).to eq([])
+  end
+
+  it 'finds our class as an argument of described_class' do
+    expect(found('RSpec.describe Eli::CLI; described_class.new(Eli::Git)'))
+      .to eq([msg('Eli::Git', 'Eli::CLI')])
+  end
+
+  it 'finds our class as an argument of the described class' do
+    expect(found('RSpec.describe Eli::CLI; Eli::CLI.new(Eli::Git)'))
+      .to eq([msg('Eli::Git', 'Eli::CLI')])
+  end
+
+  it 'accepts a value constant as an argument of described_class' do
+    expect(found('RSpec.describe Eli::CLI; described_class.new(Eli::X::LIMIT)'))
+      .to eq([])
+  end
+
+  context 'with our class stubbed in the file' do
+    let(:src) { 'RSpec.describe Eli::CLI; stub(Eli::Git)' }
+
+    it 'accepts our class as an argument of described_class' do
+      expect(found("#{src}; described_class.new(Eli::Git)")).to eq([])
+    end
+  end
+
+  it 'accepts a plain class as an argument of described_class' do
+    expect(found('RSpec.describe Eli::CLI; described_class.new(File)'))
+      .to eq([])
+  end
+
+  it 'finds a stub of described_class' do
+    expect(found('RSpec.describe Eli::CLI; stub(described_class).lines'))
+      .to eq([stub_msg('described_class')])
+  end
+
+  it 'finds a stub of the constant the file describes' do
+    expect(found('RSpec.describe Eli::Lint; stub(Eli::Lint).lines { [] }'))
+      .to eq([stub_msg('Eli::Lint')])
+  end
+
+  it 'finds a stub of subject' do
+    expect(found('RSpec.describe Eli::Lint; stub(subject).lines { [] }'))
+      .to eq([stub_msg('subject')])
+  end
+
+  it 'finds a stub of the name of subject' do
+    expect(found('RSpec.describe Eli::Lint; subject(:x) { 1 }; stub(x)'))
+      .to eq([stub_msg('x')])
+  end
+
+  it 'finds a mock of described_class' do
+    expect(found('RSpec.describe Eli::CLI; mock(described_class).lines'))
+      .to eq([stub_msg('described_class')])
+  end
+
+  it 'finds a proxy of described_class' do
+    expect(found('RSpec.describe Eli::CLI; proxy(described_class)'))
+      .to eq([stub_msg('described_class')])
+  end
+
+  it 'finds any_instance_of described_class' do
+    expect(found('RSpec.describe Eli::CLI; any_instance_of(described_class)'))
+      .to eq([stub_msg('described_class')])
+  end
+
+  it 'accepts a stub of a dependency' do
+    expect(found('RSpec.describe Eli::CLI; stub(Eli::Disk).read(x)')).to eq([])
+  end
+
+  it 'accepts a mock of a dependency' do
+    expect(found('RSpec.describe Eli::CLI; mock(Eli::Agent::Front).new(x)'))
+      .to eq([])
+  end
+
+  it 'accepts dont_allow of a dependency' do
+    expect(found('RSpec.describe Eli::CLI; dont_allow(Eli::X)')).to eq([])
+  end
+
+  it 'accepts Object.new' do
+    expect(found('RSpec.describe Eli::CLI; o = Object.new')).to eq([])
+  end
+
+  it 'accepts Pathname' do
+    expect(found("RSpec.describe Eli::CLI; Pathname('/a')")).to eq([])
   end
 
   context 'with another namespace in the config' do

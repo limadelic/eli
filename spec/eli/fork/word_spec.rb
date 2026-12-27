@@ -110,14 +110,14 @@ RSpec.describe Eli::Pattern::Word do
     [code, *streams.map(&:string)]
   end
 
-  def double(answers)
+  def fake(answers)
     obj = Object.new
     answers.each { |name, value| stub(obj).__send__(name) { value } }
     obj
   end
 
   def usage(folders, lines = [], word = 'fork')
-    obj = double(lines:)
+    obj = fake(lines:)
     stub(Eli::Pattern::Usage).new(word, folders) { obj }
   end
 
@@ -134,7 +134,7 @@ RSpec.describe Eli::Pattern::Word do
   end
 
   def run(dir, pairs: [], hits: [], note: nil, **answers)
-    obj = double(
+    obj = fake(
       patterns: [:pat], wide: [], halted?: false, unknown?: false, **answers
     )
     stub(obj).hits(pairs) { hits }
@@ -143,14 +143,14 @@ RSpec.describe Eli::Pattern::Word do
   end
 
   def folder(name, word: 'fork', rows: local, **answers)
-    obj = double({ lines: [], locked: [], files: [] }.merge(answers))
+    obj = fake({ lines: [], locked: [], files: [] }.merge(answers))
     klass = word == 'fork' ? Eli::Fork::Folder : Eli::Pattern::Folder
     stub(klass).new(word, name, rows, '/h') { obj }
   end
 
   def hit(disk, label)
-    text = double(to_s: "#{label}:1 is wrong")
-    obj = double(file: disk)
+    text = fake(to_s: "#{label}:1 is wrong")
+    obj = fake(file: disk)
     stub(obj).labeled(label) { text }
     obj
   end

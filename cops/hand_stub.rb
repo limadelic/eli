@@ -5,9 +5,20 @@ module RuboCop
         MESSAGE = 'Hand-made stub: %s; use stub, mock or dont_allow of rr.'
         FACTORIES = %w[
           Class.new Module.new Struct.new OpenStruct.new Data.define
+          Minitest::Mock.new
+        ].freeze
+        DOUBLES = %w[
+          double instance_double class_double object_double spy instance_spy
+          class_spy receive receive_messages receive_message_chain
+          have_received allow allow_any_instance_of expect_any_instance_of
+          stub_const
         ].freeze
         CALLABLE = %w[lambda proc Proc.new].freeze
         LETS = %i[let let!].freeze
+
+        def on_new_investigation
+          @lines = Set.new
+        end
 
         def on_send(node)
           return unless stub_call?(node)
@@ -45,6 +56,8 @@ module RuboCop
         private
 
         def report(node, name)
+          return unless @lines.add?(node.first_line)
+
           add_offense(node, message: format(MESSAGE, name))
         end
 
@@ -57,7 +70,9 @@ module RuboCop
 
         def stub_call?(node)
           FACTORIES.include?(call_name(node)) ||
-            node.method?(:define_singleton_method)
+            node.method?(:define_singleton_method) ||
+            node.method?(:instance_variable_set) ||
+            (node.receiver.nil? && DOUBLES.include?(node.method_name.to_s))
         end
 
         def callable?(node)
