@@ -1,0 +1,8 @@
+patterns:
+  duo:
+    bogus: CLAUDE.md
+    claude: 3
+    local: CLAUDE.local.md
+  skill:
+    claude: CLAUDE.md
+  nope: 3
