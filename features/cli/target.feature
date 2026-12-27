@@ -17,6 +17,14 @@ Feature: Target
         pluto/CLAUDE.md:3 bullet * must be -
         """
 
+    @local:moonlink
+    Scenario: a folder that links back up is walked once
+      * > ln -s .. moon/up
+      * > eli .
+        """
+        moon/CLAUDE.md:3 bullet * must be -
+        """
+
   Rule: a CLAUDE.md that is a link is read through the link
 
     @local:moonlink
