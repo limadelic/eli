@@ -1,59 +1,107 @@
 RSpec.describe Eli::Checks::Bullets do
-  def faults(text, rules)
-    regions = Eli::Md::Document.new(text).regions
-    found = regions.flat_map do |region|
-      described_class.new(region, rules).faults
+  subject(:faults) do
+    regions.flat_map { |region| described_class.new(region, rules).faults }
+      .map { |fault| [fault.line, fault.region, fault.text] }
+  end
+
+  let(:regions) { [region('Mars', bullets)] }
+  let(:bullets) { [bullet(2)] }
+  let(:rules) { {} }
+  let(:want) { [] }
+
+  def region(name, bullets)
+    Eli::Md::Region.new(name).tap { |item| item.bullets.concat(bullets) }
+  end
+
+  def bullet(line, mark = '-', depth = 0, text = 'a')
+    Eli::Md::Bullet.new(line, mark, depth, text)
+  end
+
+  def dashes(count, first = 2, depth = 0)
+    (first...first + count).map { |line| bullet(line, '-', depth) }
+  end
+
+  context 'with no keys' do
+    let(:bullets) { [bullet(2, '*')] }
+
+    it('gives no faults') { expect(faults).to eq(want) }
+  end
+
+  context 'with bullets of other marks' do
+    let(:rules) { { 'mark' => '-' } }
+    let(:bullets) do
+      [bullet(2), bullet(3, '*', 0, 'b'), bullet(4, '+', 0, 'c')]
     end
-    found.map { |fault| [fault.line, fault.region, fault.text] }
+    let(:want) do
+      [[3, 'Mars', 'mark * is not -'], [4, 'Mars', 'mark + is not -']]
+    end
+
+    it('gives a fault for each mark') { expect(faults).to eq(want) }
   end
 
-  it 'gives no faults with no keys' do
-    expect(faults("# Mars\n* a\n", {})).to eq([])
+  context 'without a mark key' do
+    let(:rules) { { 'max' => 7 } }
+    let(:bullets) { [bullet(2, '*')] }
+
+    it('gives no fault') { expect(faults).to eq(want) }
   end
 
-  it 'gives a fault for each bullet with another mark' do
-    expect(faults("# Mars\n- a\n* b\n+ c\n", { 'mark' => '-' }))
-      .to eq([[3, 'Mars', 'mark * is not -'], [4, 'Mars', 'mark + is not -']])
+  context 'with bullets at the max' do
+    let(:rules) { { 'max' => 7 } }
+    let(:bullets) { dashes(7) }
+
+    it('gives no fault') { expect(faults).to eq(want) }
   end
 
-  it 'does not check the mark when the key is absent' do
-    expect(faults("# Mars\n* a\n", { 'max' => 7 })).to eq([])
+  context 'with a bullet over the max' do
+    let(:rules) { { 'max' => 7 } }
+    let(:bullets) { dashes(8) }
+    let(:want) { [[9, 'Mars', 'bullets 8 > 7']] }
+
+    it('gives one fault') { expect(faults).to eq(want) }
   end
 
-  it 'gives no fault at the max' do
-    expect(faults("# Mars\n" + "- a\n" * 7, { 'max' => 7 })).to eq([])
+  context 'with two regions at the max' do
+    let(:rules) { { 'max' => 7 } }
+    let(:regions) { [region('Mars', dashes(7)), region('Moon', dashes(7, 10))] }
+
+    it('counts each region on its own') { expect(faults).to eq(want) }
   end
 
-  it 'gives one fault on the first bullet over the max of a region' do
-    expect(faults("# Mars\n" + "- a\n" * 8, { 'max' => 7 }))
-      .to eq([[9, 'Mars', 'bullets 8 > 7']])
+  context 'with bullets nested under the top ones' do
+    let(:rules) { { 'max' => 7 } }
+    let(:bullets) { [bullet(2), *dashes(10, 3, 2)] }
+
+    it('counts only the top depth') { expect(faults).to eq(want) }
   end
 
-  it 'counts the bullets of each region on its own' do
-    text = "# Mars\n" + "- a\n" * 7 + "# Moon\n" + "- a\n" * 7
-    expect(faults(text, { 'max' => 7 })).to eq([])
+  context 'with no region name' do
+    let(:rules) { { 'max' => 7 } }
+    let(:regions) { [region(nil, dashes(8, 1))] }
+    let(:want) { [[8, nil, 'bullets 8 > 7']] }
+
+    it('leaves the name out') { expect(faults).to eq(want) }
   end
 
-  it 'counts only the bullets of the top depth' do
-    expect(faults("# Mars\n- a\n" + "  - b\n" * 10, { 'max' => 7 })).to eq([])
+  context 'with a bullet over the chars' do
+    let(:rules) { { 'chars' => 255 } }
+    let(:bullets) { [bullet(2, '-', 0, 'a' * 256)] }
+    let(:want) { [[2, 'Mars', 'chars 256 > 255']] }
+
+    it('gives a fault') { expect(faults).to eq(want) }
   end
 
-  it 'leaves the name out of a region with no name' do
-    expect(faults("- a\n" * 8, { 'max' => 7 }))
-      .to eq([[8, nil, 'bullets 8 > 7']])
+  context 'with a bullet at the chars' do
+    let(:rules) { { 'chars' => 255 } }
+    let(:bullets) { [bullet(2, '-', 0, 'a' * 255)] }
+
+    it('counts the chars without the mark') { expect(faults).to eq(want) }
   end
 
-  it 'gives a fault for a bullet over the chars' do
-    expect(faults("# Mars\n- #{'a' * 256}\n", { 'chars' => 255 }))
-      .to eq([[2, 'Mars', 'chars 256 > 255']])
-  end
+  context 'with a bullet at the chars and the mark' do
+    let(:rules) { { 'mark' => '-', 'chars' => 255 } }
+    let(:bullets) { [bullet(2), bullet(3, '-', 0, 'a' * 255)] }
 
-  it 'counts the chars of the text without the mark' do
-    expect(faults("# Mars\n- #{'a' * 255}\n", { 'chars' => 255 })).to eq([])
-  end
-
-  it 'gives no fault for bullets with the mark within the chars' do
-    text = "# Mars\n- a\n- #{'a' * 255}\n"
-    expect(faults(text, { 'mark' => '-', 'chars' => 255 })).to eq([])
+    it('gives no fault') { expect(faults).to eq(want) }
   end
 end
