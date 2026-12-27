@@ -25,6 +25,14 @@ RSpec.describe Eli::Settings::Keys do
       .to eq(['constructor'])
   end
 
+  it 'knows branches as a key' do
+    expect(described_class.unknown({ 'branches' => ['mars'] })).to eq([])
+  end
+
+  it 'knows global as a key' do
+    expect(described_class.unknown({ 'global' => {} })).to eq([])
+  end
+
   {
     'null' => nil,
     'false' => false,
