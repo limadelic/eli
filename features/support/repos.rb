@@ -10,21 +10,37 @@ module Repos
 
   STATES = {
     'moonmars' => lambda { |r|
-      r.init('main').branch('done', 51).branch('moon', 3).branch('wip', 3).on('wip')
+      r.init('main').branch('done', 51).branch('moon', 3)
+        .branch('wip', 3).on('wip')
         .commit('.eli.yml', "branches: [mars]\n")
     },
-    'onmoon' => ->(r) { r.init('main').branch('wip', 3).branch('moon', 3).on('moon') },
-    'moon' => ->(r) { r.init('main').branch('done', 51).branch('moon', 3).branch('wip', 3).on('wip') },
+    'onmoon' => lambda { |r|
+      r.init('main').branch('wip', 3).branch('moon', 3).on('moon')
+    },
+    'moon' => lambda { |r|
+      r.init('main').branch('done', 51).branch('moon', 3)
+        .branch('wip', 3).on('wip')
+    },
     'detached' => ->(r) { r.init('main').branch('wip', 3).on('wip').detach },
     'bigwip' => ->(r) { r.init('main').branch('wip', 101, 5050).on('wip') },
     'sol' => lambda { |r|
       r.init('main').tag('main').commit('b.md', "b\n")
         .branch('wip', 101, 5050, 'heads/main').on('wip')
     },
-    'bigdone' => ->(r) { r.init('main').branch('done', 101, 5050).branch('wip', 3).on('wip') },
-    'smalldone' => ->(r) { r.init('main').branch('done', 3).branch('wip', 3).on('wip') },
-    'staledone' => ->(r) { r.init('main').at_main('done').remote('done', 3).branch('wip', 3).on('wip') },
-    'ci' => ->(r) { r.init('wip').remote('main', 1, 1, 'wip').remote('done', 18, 225, 'origin/main') },
+    'bigdone' => lambda { |r|
+      r.init('main').branch('done', 101, 5050).branch('wip', 3).on('wip')
+    },
+    'smalldone' => lambda { |r|
+      r.init('main').branch('done', 3).branch('wip', 3).on('wip')
+    },
+    'staledone' => lambda { |r|
+      r.init('main').at_main('done').remote('done', 3)
+        .branch('wip', 3).on('wip')
+    },
+    'ci' => lambda { |r|
+      r.init('wip').remote('main', 1, 1, 'wip')
+        .remote('done', 18, 225, 'origin/main')
+    },
     'clean' => ->(r) { r.init('main').branch('wip', 3).on('wip') },
     'stalemain' => lambda { |r|
       r.init('main').remote('main', 1).branch('wip', 101, 5000, 'origin/main')
@@ -55,7 +71,11 @@ module Repos
   end
 
   def self.root
-    @root ||= Dir.mktmpdir('repos').tap { |dir| at_exit { FileUtils.remove_entry(dir) } }
+    @root ||= begin
+      dir = Dir.mktmpdir('repos')
+      at_exit { FileUtils.remove_entry(dir) }
+      dir
+    end
   end
 
   def self.copy(home, dir)

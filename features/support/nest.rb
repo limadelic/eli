@@ -38,7 +38,8 @@ module Nest
   end
 
   def self.without_eli(base)
-    base.split(':').reject { |dir| File.exist?(File.join(dir, 'eli')) }.join(':')
+    dirs = base.split(':')
+    dirs.reject { |dir| File.exist?(File.join(dir, 'eli')) }.join(':')
   end
 
   def self.env
@@ -52,7 +53,8 @@ module Nest
 
   def self.build
     gem = File.join(TMP, 'elint.gem')
-    ok = system(env, 'gem', 'build', 'elint.gemspec', '--output', gem, chdir: ROOT)
+    args = ['gem', 'build', 'elint.gemspec', '--output', gem]
+    ok = system(env, *args, chdir: ROOT)
     stop('gem build failed') unless ok
 
     gem
