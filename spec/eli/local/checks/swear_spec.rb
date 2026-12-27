@@ -16,9 +16,10 @@ RSpec.describe Eli::Local::Checks::Swear do
       .map { |word| "- moon: #{word}" }
   end
   let(:marked) { ['- comet: shit', '- sol: shit', '- mars: shit'] }
-  let(:main) { row('- mars: main lane', 2) }
+  let(:main) { row(clean, 2) }
   let(:star) { row('* sol: shit', 3, ruled: false) }
   let(:pair) { [main, star] }
+  let(:clean) { '- mars: main lane' }
 
   before { stub(rules).swears { swears } }
 
@@ -67,6 +68,8 @@ RSpec.describe Eli::Local::Checks::Swear do
   it('flags a swear on each of three rows') do
     expect(found(*marked).map(&:first)).to eq([2, 3, 4])
   end
+
+  it('leaves a row with no swear') { expect(found(clean)).to eq([]) }
 
   it('leaves a star item with a swear') { expect(check.hits(pair)).to eq([]) }
 
