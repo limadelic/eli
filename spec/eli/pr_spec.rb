@@ -92,12 +92,21 @@ RSpec.describe Eli::Pr do
     it('gives the stray line') { expect(lines).to eq(answer) }
   end
 
-  context 'with the branch, stray, wip and done lines' do
+  context 'with the branch, stray and wip lines' do
     let(:branch_lines) { ['b'] }
     let(:stray_lines) { ['s'] }
     let(:wip_lines) { ['w'] }
+    let(:answer) { %w[b s w] }
+
+    it('gives them in that order') { expect(lines).to eq(answer) }
+  end
+
+  context 'with the branch, stray and done lines' do
+    let(:names) { %w[main wip done] }
+    let(:branch_lines) { ['b'] }
+    let(:stray_lines) { ['s'] }
     let(:done_lines) { ['d'] }
-    let(:answer) { %w[b s w d] }
+    let(:answer) { %w[b s d] }
 
     it('gives them in that order') { expect(lines).to eq(answer) }
   end
