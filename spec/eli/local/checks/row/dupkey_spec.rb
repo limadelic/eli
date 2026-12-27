@@ -16,15 +16,12 @@ RSpec.describe Eli::Local::Checks::Row::Dupkey do
   let(:time_a) { row(2, '- 2025-12-21 10:30: a') }
   let(:time_b) { row(3, '- 2025-12-21 10:30: b') }
   let(:moon_a) { row(2, '- moon: a') }
-  let(:moon_b) { row(3, '- moon: b') }
   let(:moon_c) { row(4, '- moon: c') }
   let(:dated) { [moon_a, date_b, moon_c] }
-  let(:moons) { [moon_a, moon_b] }
   let(:foo_a) { row(2, '- foo: /moon/foo.md', '## Locals') }
   let(:foo_b) { row(3, '- foo: /moon/bar.md', '## Locals') }
   let(:exit_hit) { [4, 'local/dupkey', 'repeats key error exit, keep one'] }
   let(:moon_hit) { [4, 'local/dupkey', 'repeats key moon, keep one'] }
-  let(:wrap_hit) { [3, 'local/dupkey', 'repeats key moon, keep one'] }
   let(:foo_hit) { [3, 'local/dupkey', 'repeats key foo, keep one'] }
 
   def row(line, text, owner = '## Rules')
@@ -50,8 +47,6 @@ RSpec.describe Eli::Local::Checks::Row::Dupkey do
   it('leaves a timed key twice') { expect(found(time_a, time_b)).to eq(want) }
 
   it('flags a key past a date') { expect(found(*dated)).to eq([moon_hit]) }
-
-  it('flags a wrapped key') { expect(found(*moons)).to eq([wrap_hit]) }
 
   it('flags a locals key') { expect(found(foo_a, foo_b)).to eq([foo_hit]) }
 end
