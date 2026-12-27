@@ -16,115 +16,74 @@ RSpec.describe RuboCop::Cop::Eli::UnitSpec do
     format('A spec is a unit test; %s needs a cuke.', thing)
   end
 
-  it 'finds a temp folder' do
-    expect(found('Dir.mktmpdir')).to eq([msg('Dir.mktmpdir')])
-  end
-
-  it 'finds a write to disk' do
-    expect(found('File.write(mars)')).to eq([msg('File.write(mars)')])
-  end
-
-  it 'finds a write to disk behind two colons' do
-    expect(found('::File.write(mars)')).to eq([msg('::File.write(mars)')])
-  end
-
-  it 'finds a read from disk' do
-    expect(found('File.read(mars)')).to eq([msg('File.read(mars)')])
-  end
-
-  it 'finds FileUtils' do
-    expect(found('FileUtils.mkdir(mars)')).to eq([msg('FileUtils')])
-  end
-
-  it 'finds Tempfile' do
-    expect(found('Tempfile.new(mars)')).to eq([msg('Tempfile')])
-  end
-
-  it 'finds Open3' do
-    expect(found('Open3.capture2(mars)')).to eq([msg('Open3')])
-  end
-
-  it 'accepts a stubbed system class' do
-    expect(found("stub(Open3).capture3('git', 'status') { mars }")).to eq([])
-    expect(found('stub!(Open3).capture3(mars)')).to eq([])
-  end
-
-  it 'accepts a mocked or forbidden system class' do
-    expect(found('mock(Open3).capture3(mars)')).to eq([])
-    expect(found('mock!(Open3).capture3(mars)')).to eq([])
-    expect(found('dont_allow(Open3)')).to eq([])
-  end
-
-  it 'finds a system class that is allowed or proxied' do
-    expect(found('allow(Open3)')).to eq([msg('Open3')])
-    expect(found('stub.proxy(Open3)')).to eq([msg('Open3')])
-  end
-
-  it 'finds a real use inside the block of a stub' do
-    expect(found('stub(mars).y { File.read(sol) }'))
-      .to eq([msg('File.read(sol)')])
-    expect(found('stub(mars).y { Open3.capture2(sol) }')).to eq([msg('Open3')])
-  end
-
-  it 'finds a real call inside the block of a stub of the same class' do
-    expect(found('stub(Open3) { Open3.capture3(mars) }')).to eq([msg('Open3')])
-  end
-
-  it 'finds Pathname' do
-    expect(found('Pathname.new(mars)')).to eq([msg('Pathname')])
-  end
-
-  it 'finds PTY with colons in front' do
-    expect(found('::PTY.spawn(mars)')).to eq([msg('::PTY')])
-  end
-
-  it 'finds a require of tmpdir' do
-    expect(found("require 'tmpdir'")).to eq([msg("require 'tmpdir'")])
-  end
-
-  it 'finds a require of pty and pathname' do
-    expect(found("require 'pty'\nrequire 'pathname'"))
-      .to eq([msg("require 'pty'"), msg("require 'pathname'")])
-  end
-
-  it 'finds system with no receiver' do
-    expect(found('system(mars)')).to eq([msg('system(mars)')])
-  end
-
-  it 'finds Kernel.system' do
-    expect(found('Kernel.system(mars)')).to eq([msg('Kernel.system(mars)')])
-  end
-
-  it 'finds Process.spawn' do
-    expect(found('Process.spawn(mars)')).to eq([msg('Process.spawn(mars)')])
-  end
-
-  it 'finds backticks' do
-    expect(found('`ls`')).to eq([msg('`ls`')])
-  end
-
-  it 'finds %x' do
-    expect(found('%x(ls)')).to eq([msg('%x(ls)')])
-  end
-
-  it 'accepts File.join and File.basename' do
-    expect(found('File.join(mars, sol)')).to eq([])
-    expect(found('File.basename(mars)')).to eq([])
-  end
-
-  it 'finds load_file in a spec' do
-    expect(found('YAML.load_file(mars)')).to eq([msg('YAML.load_file(mars)')])
-  end
-
-  it 'accepts File as an argument' do
-    expect(found('allow(File).to receive(:read)')).to eq([])
-  end
-
-  it 'accepts system on another object' do
-    expect(found('dude.system(mars)')).to eq([])
-  end
-
-  it 'accepts a helper named fork' do
-    expect(found('fork(mars)')).to eq([])
+  {
+    accepts: [
+      [
+        'accepts a stub of Open3 with a block',
+        "stub(Open3).capture3('git', 'status') { mars }"
+      ],
+      ['accepts a stub! of Open3', 'stub!(Open3).capture3(mars)'],
+      ['accepts a mock of Open3', 'mock(Open3).capture3(mars)'],
+      ['accepts a mock! of Open3', 'mock!(Open3).capture3(mars)'],
+      ['accepts dont_allow of Open3', 'dont_allow(Open3)'],
+      ['accepts File.join', 'File.join(mars, sol)'],
+      ['accepts File.basename', 'File.basename(mars)'],
+      ['accepts File as an argument', 'allow(File).to receive(:read)'],
+      ['accepts system on another object', 'dude.system(mars)'],
+      ['accepts a helper named fork', 'fork(mars)']
+    ],
+    finds: [
+      ['finds a temp folder', 'Dir.mktmpdir', 'Dir.mktmpdir'],
+      ['finds a write to disk', 'File.write(mars)', 'File.write(mars)'],
+      [
+        'finds a write to disk behind two colons',
+        '::File.write(mars)',
+        '::File.write(mars)'
+      ],
+      ['finds a read from disk', 'File.read(mars)', 'File.read(mars)'],
+      ['finds FileUtils', 'FileUtils.mkdir(mars)', 'FileUtils'],
+      ['finds Tempfile', 'Tempfile.new(mars)', 'Tempfile'],
+      ['finds Open3', 'Open3.capture2(mars)', 'Open3'],
+      ['finds allow of Open3', 'allow(Open3)', 'Open3'],
+      ['finds stub.proxy of Open3', 'stub.proxy(Open3)', 'Open3'],
+      [
+        'finds a read inside the block of a stub',
+        'stub(mars).y { File.read(sol) }',
+        'File.read(sol)'
+      ],
+      [
+        'finds Open3 inside the block of a stub',
+        'stub(mars).y { Open3.capture2(sol) }',
+        'Open3'
+      ],
+      [
+        'finds a real call inside the block of a stub of the same class',
+        'stub(Open3) { Open3.capture3(mars) }',
+        'Open3'
+      ],
+      ['finds Pathname', 'Pathname.new(mars)', 'Pathname'],
+      ['finds PTY with colons in front', '::PTY.spawn(mars)', '::PTY'],
+      ['finds a require of tmpdir', "require 'tmpdir'", "require 'tmpdir'"],
+      [
+        'finds a require of pty and pathname',
+        "require 'pty'\nrequire 'pathname'",
+        "require 'pty'",
+        "require 'pathname'"
+      ],
+      ['finds system with no receiver', 'system(mars)', 'system(mars)'],
+      ['finds Kernel.system', 'Kernel.system(mars)', 'Kernel.system(mars)'],
+      ['finds Process.spawn', 'Process.spawn(mars)', 'Process.spawn(mars)'],
+      ['finds backticks', '`ls`', '`ls`'],
+      ['finds %x', '%x(ls)', '%x(ls)'],
+      [
+        'finds load_file in a spec',
+        'YAML.load_file(mars)',
+        'YAML.load_file(mars)'
+      ]
+    ]
+  }.each_value do |rows|
+    rows.each do |name, source, *things|
+      it(name) { expect(found(source)).to eq(things.map(&method(:msg))) }
+    end
   end
 end
