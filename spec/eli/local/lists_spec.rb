@@ -1,24 +1,68 @@
 RSpec.describe Eli::Local::Lists do
-  def listed
-    described_class::LISTS.values.flatten.uniq
+  let(:lists) { described_class::LISTS }
+  let(:checks) { Eli::Local::Checks }
+  let(:listed) { lists.values.flatten.uniq }
+  let(:known) do
+    %w[core fork local moon].map { |name| described_class.known?(name) }
+  end
+
+  def named(check)
+    lists.select { |_, all| all.include?(check) }.keys
   end
 
   it 'lists every scan check but bullet, which has no rule text' do
-    expect(Eli::Local::Scan::CHECKS - listed)
-      .to eq([Eli::Local::Checks::Row::Bullet])
+    expect(Eli::Local::Scan::CHECKS - listed).to eq([checks::Row::Bullet])
   end
 
   it 'lists plans in fork only' do
-    lists = described_class::LISTS
-      .select { |_, checks| checks.include?(Eli::Local::Checks::Plans) }
-
-    expect(lists.keys).to eq(%w[fork])
+    expect(named(checks::Plans)).to eq(%w[fork])
   end
 
   it 'lists the role check in core, fork and local' do
-    lists = described_class::LISTS
-      .select { |_, checks| checks.include?(Eli::Local::Checks::Role) }
+    expect(named(checks::Role)).to eq(%w[core fork local])
+  end
 
-    expect(lists.keys).to eq(%w[core fork local])
+  it 'lists the shape check in core and local' do
+    expect(named(checks::Shape)).to eq(%w[core local])
+  end
+
+  it 'lists the once check in core, fork and local' do
+    expect(named(checks::Once)).to eq(%w[core fork local])
+  end
+
+  it 'lists the row index check in core and local' do
+    expect(named(checks::Row::Index)).to eq(%w[core local])
+  end
+
+  it 'lists the gig check in core, fork and local' do
+    expect(named(checks::Gig)).to eq(%w[core fork local])
+  end
+
+  it 'lists the fork check in fork and local' do
+    expect(named(checks::Fork)).to eq(%w[fork local])
+  end
+
+  described_class::SHARED.each do |check|
+    it "lists #{check} in core, fork and local" do
+      expect(named(check)).to eq(%w[core fork local])
+    end
+  end
+
+  it 'knows core, fork and local and no other name' do
+    expect(known).to eq([true, true, true, false])
+  end
+
+  context 'with a rules object' do
+    let(:rules) { Object.new }
+    let(:expected) { lists.fetch('fork').map { |check| check.rule(rules) } }
+
+    before do
+      stub(rules).words { 3 }
+      stub(rules).bulleted { { '## Todo' => { 'chars' => 200, 'max' => 10 } } }
+    end
+
+    it 'gives the rule of each check of a list' do
+      expect(described_class.rules('fork', rules)).to eq(expected)
+    end
   end
 end
