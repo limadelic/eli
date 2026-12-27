@@ -97,9 +97,11 @@ RSpec.describe Eli::Lint do
         stub(bullet).faults { bullet_hits }
       end
 
+      let(:wanted) do
+        ['~/moon.md:3 Moon bullets 3 > 1', '~/moon.md:5 lines 5 > 2']
+      end
       it 'sorts the faults of both checks by line' do
-        expect(lines)
-          .to eq(['~/moon.md:3 Moon bullets 3 > 1', '~/moon.md:5 lines 5 > 2'])
+        expect(lines).to eq(wanted)
       end
     end
 
