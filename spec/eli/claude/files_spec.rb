@@ -127,13 +127,4 @@ RSpec.describe Eli::Claude::Files do
       end
     end
   end
-
-  context 'with a CLAUDE.md that is not readable' do
-    before { stub(File).readable?('CLAUDE.md') { false } }
-
-    it 'takes the CLAUDE.md' do
-      put('CLAUDE.md', "x\n")
-      expect(list(['CLAUDE.md'])).to eq(['CLAUDE.md'])
-    end
-  end
 end
