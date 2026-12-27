@@ -14,9 +14,6 @@ jobs:
   lint:
     if: ${{ github.event_name != 'delete' && github.event.action != 'closed' }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -32,12 +29,12 @@ jobs:
 
       - id: lint
         if: ${{ !cancelled() }}
-        uses: limadelic/badge/lint@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
+        uses: limadelic/badge/lint@f1c654ae326d4aa4c73ffbc9eadf578159e6be4a
         with:
           json: reports/lint.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
+        uses: limadelic/badge/make@f1c654ae326d4aa4c73ffbc9eadf578159e6be4a
         with:
           label: lint
           message: ${{ steps.lint.outputs.message }}
@@ -48,9 +45,6 @@ jobs:
   test:
     if: ${{ github.event_name != 'delete' && github.event.action != 'closed' }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -66,12 +60,12 @@ jobs:
 
       - id: specs
         if: ${{ !cancelled() }}
-        uses: limadelic/badge/specs@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
+        uses: limadelic/badge/specs@f1c654ae326d4aa4c73ffbc9eadf578159e6be4a
         with:
           json: reports/specs.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
+        uses: limadelic/badge/make@f1c654ae326d4aa4c73ffbc9eadf578159e6be4a
         with:
           label: specs
           message: ${{ steps.specs.outputs.message }}
@@ -110,7 +104,7 @@ jobs:
       pages: write
       id-token: write
       pull-requests: write
-    uses: limadelic/badge/.github/workflows/badge.yml@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
+    uses: limadelic/badge/.github/workflows/badge.yml@f1c654ae326d4aa4c73ffbc9eadf578159e6be4a
     with:
       labels: |
         cukes=report.html
