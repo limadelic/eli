@@ -94,7 +94,15 @@ RSpec.describe Eli::Settings::Keys do
     expect(described_class.json(floats)).to eq('{"a":1,"b":[2.5]}')
   end
 
-  it 'writes a non-finite float as null' do
-    expect(described_class.json(Float::NAN)).to eq('null')
+  it 'gives nil for infinity' do
+    expect(described_class.whole(Float::INFINITY)).to eq(nil)
+  end
+
+  it 'gives nil for minus infinity' do
+    expect(described_class.whole(-Float::INFINITY)).to eq(nil)
+  end
+
+  it 'gives nil for nan' do
+    expect(described_class.whole(Float::NAN)).to eq(nil)
   end
 end
