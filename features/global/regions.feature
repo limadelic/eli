@@ -72,3 +72,21 @@ Feature: Global regions
       * > eli global
         """
         """
+
+    @global:regionnames
+    Scenario: headings named 1 and true are no region fault
+      * > cat ../.eli.yml
+        """
+        global:
+          regions:
+            1:
+            true:
+        """
+      * > cat ../CLAUDE.md
+        """
+        # 1
+        # true
+        """
+      * > eli global
+        """
+        """
