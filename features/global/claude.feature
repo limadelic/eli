@@ -16,6 +16,26 @@ Feature: Claude
         moon/CLAUDE.md:3 link pluto.md does not exist
         """
 
+    Scenario: a CLAUDE.md of 200 lines gives no size fault
+      * > yes x | head -n 200 > CLAUDE.md
+      * > eli CLAUDE.md
+        """
+        """
+
+    Scenario: a front pair counts in the size of a CLAUDE.md of 201 lines
+      * > (printf -- '---\n---\n'; yes x | head -n 199) > CLAUDE.md
+      * > eli CLAUDE.md
+        """
+        CLAUDE.md:201 size 201 > 200
+        """
+
+    Scenario: a front pair is read in full
+      * > printf -- '---\n* one\n---\n' > CLAUDE.md
+      * > eli CLAUDE.md
+        """
+        CLAUDE.md:2 bullet * must be -
+        """
+
   Rule: a clean global is silent
 
     @global:cleanhome
