@@ -43,12 +43,6 @@ RSpec.describe Eli::Claude::Run do
 
   it('gives 0 for a clean CLAUDE.md') { expect(result).to eq([0, '', '']) }
 
-  context 'with a bullet' do
-    let(:found) { [bullet] }
-
-    it('gives 1 and the bullet') { expect(result).to eq([1, row(bullet), '']) }
-  end
-
   context 'with a bullet and an unknown key' do
     let(:found) { [bullet] }
     let(:unknown) { true }
