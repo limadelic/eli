@@ -3,6 +3,23 @@ require_relative '../../spec_helper'
 RSpec.describe Eli::Agent::Doc do
   alias_yaml = "base: &mars moon\n*mars: 1\nskills: pluto\n".freeze
   alias_key_yaml = "base: &mars skills\n*mars : pluto\n".freeze
+  merge_yaml = <<~YAML.freeze
+    base: &b
+      name: mars
+      description: Fixture.
+    <<: *b
+  YAML
+  folded = <<~YAML.freeze
+    a: >
+      #{'moon' * 128}
+      #{'moon' * 128}
+  YAML
+  bomb_yaml = <<~YAML.freeze
+    a: &a [x, x, x, x, x, x, x, x, x, x]
+    b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]
+    c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]
+    name: *c
+  YAML
 
   def doc(yaml)
     described_class.new(yaml)
@@ -10,6 +27,9 @@ RSpec.describe Eli::Agent::Doc do
 
   {
     'is broken for yaml that does not parse' => ["a: [\n", true],
+    'is broken for a key written two times in a nested map' => [
+      "x:\n  a: 1\n  a: 2\n", true
+    ],
     'is broken for a key written two times' => ["a: 1\na: 2\n", true],
     'is broken for a symbol' => ["a: :mars\n", true],
     'is broken for an alias with no anchor' => ["a: *mars\n", true],
@@ -39,6 +59,10 @@ RSpec.describe Eli::Agent::Doc do
     'gives the line and tag of a core tag' => [
       "a: 1\nb: !!str 2\n", [[3, '!!str']]
     ],
+    'gives the line and tag of a tag on a list' => [
+      "name: mars\ndescription: x\nskills: !!seq\n  - pluto\n",
+      [[4, '!!seq']]
+    ],
     'gives the line and tag of a local tag' => ["a: !mars 1\n", [[2, '!mars']]],
     'gives no tags for a plain map' => ["a: 1\n", []]
   }.each do |title, (yaml, expected)|
@@ -52,7 +76,10 @@ RSpec.describe Eli::Agent::Doc do
     'is nested for a list value' => ["a:\n  - 1\n", 'a', true],
     'is not nested for a string' => ["a: moon\n", 'a', false],
     'is not nested for a key that is not there' => ["a: moon\n", 'b', false],
-    'is not nested for a yaml that is a list' => ["- pluto\n", 'skills', false]
+    'is not nested for a yaml that is a list' => ["- pluto\n", 'skills', false],
+    'is nested for a quoted key' => ["\"a\": {}\n", 'a', true],
+    'is nested for an alias to a map' => ["b: &b\n  a: 1\nd: *b\n", 'd', true],
+    'is nested for an alias bomb' => [bomb_yaml, 'name', true]
   }.each do |title, (yaml, id, expected)|
     it title do
       expect(doc(yaml).nested?(id)).to eq(expected)
@@ -71,6 +98,21 @@ RSpec.describe Eli::Agent::Doc do
     ],
     'gives an empty value for a yaml that is a list' => [
       "- pluto\n", 'skills', ''
+    ],
+    'gives an empty value for a null' => ["a:\n", 'a', ''],
+    'gives an empty value for an empty string' => ["a: \"\"\n", 'a', ''],
+    'gives the text of a block of two lines' => [
+      "a: |\n  mars\n  moon\n", 'a', "mars\nmoon"
+    ],
+    'gives a folded block as one line' => [
+      folded, 'a', "#{'moon' * 128} #{'moon' * 128}"
+    ],
+    'gives the text of a quoted string with a colon' => [
+      "a: \"mars: moon\"\n", 'a', 'mars: moon'
+    ],
+    'gives the value of a merge key' => [merge_yaml, 'name', 'mars'],
+    'gives the value of an alias to a string' => [
+      "base: &long moon\nname: *long\n", 'name', 'moon'
     ]
   }.each do |title, (yaml, id, expected)|
     it title do
@@ -84,7 +126,11 @@ RSpec.describe Eli::Agent::Doc do
       alias_yaml, 'skills', 4
     ],
     'gives the line of a key that is an alias' => [alias_key_yaml, 'skills', 3],
-    'gives line 1 for a key that is not there' => ["a: 1\n", 'b', 1]
+    'gives line 1 for a key that is not there' => ["a: 1\n", 'b', 1],
+    'gives the line of a quoted key' => ["a: 1\n\"b\": 2\n", 'b', 3],
+    'gives the line of a key with a space before its colon' => [
+      "name: moon\ndescription : [mars]\n", 'description', 3
+    ]
   }.each do |title, (yaml, id, expected)|
     it title do
       expect(doc(yaml).line(id)).to eq(expected)
