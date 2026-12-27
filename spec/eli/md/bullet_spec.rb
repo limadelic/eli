@@ -9,10 +9,12 @@ RSpec.describe Eli::Md::Bullet do
     expect(bullet.text).to eq('a')
   end
 
-  it 'joins each added line with one space' do
+  let(:joined) do
     bullet.add('b')
     bullet.add('c')
-
-    expect(bullet.text).to eq('a b c')
+    bullet.text
+  end
+  it 'joins each added line with one space' do
+    expect(joined).to eq('a b c')
   end
 end
