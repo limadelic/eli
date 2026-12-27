@@ -1,19 +1,31 @@
 RSpec.describe Eli::Checks::Lines do
-  def faults(text, max)
-    document = Eli::Md::Document.new(text)
-    found = described_class.new(document, max).faults
-    found.map { |fault| [fault.line, fault.region, fault.text] }
+  subject(:faults) do
+    described_class.new(document, max).faults.map do |fault|
+      [fault.line, fault.region, fault.text]
+    end
   end
 
-  it 'gives no faults at the max' do
-    expect(faults("x\n" * 200, 200)).to eq([])
+  let(:document) { Object.new.tap { |doc| stub(doc).size { lines } } }
+  let(:lines) { 200 }
+  let(:max) { 200 }
+  let(:want) { [] }
+
+  context 'with lines at the max' do
+    it('gives no faults') { expect(faults).to eq(want) }
   end
 
-  it 'gives a fault over the max' do
-    expect(faults("x\n" * 201, 200)).to eq([[201, nil, 'lines 201 > 200']])
+  context 'with a line over the max' do
+    let(:lines) { 201 }
+    let(:want) { [[201, nil, 'lines 201 > 200']] }
+
+    it('gives a fault past the max') { expect(faults).to eq(want) }
   end
 
-  it 'takes the max from its value' do
-    expect(faults("x\n" * 3, 2)).to eq([[3, nil, 'lines 3 > 2']])
+  context 'with three lines and a max of two' do
+    let(:lines) { 3 }
+    let(:max) { 2 }
+    let(:want) { [[3, nil, 'lines 3 > 2']] }
+
+    it('takes the max from its value') { expect(faults).to eq(want) }
   end
 end
