@@ -124,6 +124,24 @@ RSpec.describe Eli::Local::Rows do
     end
   end
 
+  context 'with two nested items in an item' do
+    include_context 'nested node in an item'
+    let(:nested_kind) { :item }
+    let(:moon_kids) { [moon_words, nested, Object.new] }
+
+    it 'gives one block row at the first nested item' do
+      expect(rows.blocks.map(&:line)).to eq([2, 4])
+    end
+  end
+
+  context 'with a rule node' do
+    let(:extra_kind) { :rule }
+
+    it 'gives no block for it' do
+      expect(rows.blocks).to eq([])
+    end
+  end
+
   [
     ['a star call', 'mars(*moon, **sol) now', 22],
     ['a tab', "mars:\tmoon", 10],

@@ -1,7 +1,23 @@
 RSpec.describe Eli::Local::Key do
-  it 'is not a key for a riley quote line with a colon' do
-    text = '- "Keep the main thing first, and the lanes: it is the riley."'
+  subject(:found) { described_class.of(text) }
 
-    expect(described_class.of(text)).to be_nil
+  let(:text) do
+    '- "Keep the main thing first, and the lanes: it is the riley."'
+  end
+
+  it('is no key for a riley quote with a colon') { expect(found).to be_nil }
+
+  {
+    '- cuke scope: look at venus' => 'cuke scope',
+    '- names-dashes: one' => 'names-dashes',
+    '- ci.watch: one' => 'ci.watch',
+    '- Moon: one' => 'Moon',
+    '- 2025-12-21 10:30: words' => '2025-12-21 10:30',
+    "- kld: say\u2028it clean" => 'kld',
+    '- a:b: words' => nil
+  }.each do |text, key|
+    it("reads #{key.inspect} from #{text.inspect}") do
+      expect(described_class.of(text)).to eq(key)
+    end
   end
 end

@@ -1,167 +1,157 @@
 RSpec.describe Eli::Local::Checks::Row::Keyed do
-  def hits(text, kind = nil)
-    rows, loose = Eli::Local::Rows.new(text).both
-    checker = described_class.new(Eli::Local::Rules.new, kind)
-    checker.hits([*rows, *loose]).map do |hit|
-      [hit.line, hit.id, hit.text]
+  subject(:checker) { described_class.new(rules, kind) }
+
+  let(:rules) { Object.new }
+  let(:kind) { nil }
+  let(:line) { 3 }
+  let(:owner) { '## Rules' }
+  let(:text) { '- moon: main lane' }
+  let(:block) { nil }
+  let(:row) { Object.new }
+  let(:second) { Object.new }
+  let(:rows) { [row] }
+  let(:hits) { checker.hits(rows).map { |hit| [hit.line, hit.id, hit.text] } }
+  let(:flag) { [line, 'local/keyed', 'must be "- <key>: <words>"'] }
+  let(:rule) { '- Each ruling is one line: "- <key>: <clean words>".' }
+
+  it('gives its rule') { expect(described_class.rule).to eq(rule) }
+
+  before do
+    stub(row).line { line }
+    stub(row).text { text }
+    stub(row).owner { owner }
+    stub(row).block { block }
+    stub(row).ruled? { !block }
+    stub(second).line { 5 }
+    stub(second).text { '' }
+    stub(second).owner { owner }
+    stub(second).block { true }
+    stub(second).ruled? { false }
+  end
+
+  context 'with a row that has a key' do
+    it('leaves it') { expect(hits).to eq([]) }
+  end
+
+  {
+    'no key' => '- moon main lane',
+    'a dash' => '-',
+    'a dash and a space' => '- ',
+    'a colon and no words' => '- error exit:',
+    'a colon and no date' => '- a:b: words'
+  }.each do |name, value|
+    context "with a row that has #{name}" do
+      let(:text) { value }
+
+      it('flags it at its line') { expect(hits).to eq([flag]) }
     end
   end
 
-  it 'leaves a two-word key' do
-    expect(hits("## Rules\n- cuke scope: look at venus\n")).to eq([])
+  context 'with a riley quote in riley' do
+    let(:owner) { '## Riley' }
+    let(:text) { '- "Get ready."' }
+
+    it('leaves it') { expect(hits).to eq([]) }
   end
 
-  it 'leaves a key with a dash, a dot and a capital' do
-    text = "## Rules\n- names-dashes: one\n- ci.watch: one\n- Moon: one\n"
+  context 'with a riley quote with a line separator' do
+    let(:owner) { '## Riley' }
+    let(:text) { "- \"say\u2028it clean\"" }
 
-    expect(hits(text)).to eq([])
+    it('leaves it') { expect(hits).to eq([]) }
   end
 
-  it 'leaves a riley quote in riley' do
-    expect(hits("## Riley\n- \"Get ready.\"\n")).to eq([])
+  context 'with a riley quote in rules' do
+    let(:text) { '- "Get ready."' }
+
+    it('flags it') { expect(hits).to eq([flag]) }
   end
 
-  it 'reports the riley quote in rules at its line' do
-    text = "## Riley\n- \"Get ready.\"\n\n## Rules\n- \"Get ready.\"\n"
+  context 'with a riley row that is an empty quote' do
+    let(:owner) { '## Riley' }
+    let(:text) { '- ""' }
 
-    expect(hits(text))
-      .to eq([[5, 'local/keyed', 'must be "- <key>: <words>"']])
+    it('flags it') { expect(hits).to eq([flag]) }
   end
 
-  it 'leaves a key with a date and a time' do
-    expect(hits("## Rules\n- 2025-12-21 10:30: words\n")).to eq([])
+  context 'with a riley row that ends after the quote' do
+    let(:owner) { '## Riley' }
+    let(:text) { '- "Get ready."x' }
+
+    it('flags it') { expect(hits).to eq([flag]) }
   end
 
-  it 'reports a key with a colon and no date at its line' do
-    expect(hits("## Rules\n- a:b: words\n"))
-      .to eq([[2, 'local/keyed', 'must be "- <key>: <words>"']])
+  context 'with a block under todo' do
+    let(:owner) { '## Todo' }
+    let(:text) { '' }
+    let(:block) { true }
+
+    it('flags it') { expect(hits).to eq([flag]) }
   end
 
-  it 'reports a bare dash and space row' do
-    expect(hits("## Rules\n- kld: say it clean\n- \n"))
-      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
+  context 'with a block under todo in a fork' do
+    let(:kind) { 'fork' }
+    let(:owner) { '## Todo' }
+    let(:text) { '' }
+    let(:block) { true }
+
+    it('flags it') { expect(hits).to eq([flag]) }
   end
 
-  it 'reports a bare dash row' do
-    expect(hits("## Rules\n- kld: say it clean\n-\n"))
-      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
+  context 'with a block under rules' do
+    let(:text) { '' }
+    let(:block) { true }
+
+    it('flags it') { expect(hits).to eq([flag]) }
   end
 
-  it 'reports a row after a row with a line separator at its line' do
-    text = "## Rules\n\n- kld: say\u2028it clean\n- moon main lane\n"
+  context 'with a block under plans in a fork' do
+    let(:kind) { 'fork' }
+    let(:owner) { '## Plans' }
+    let(:text) { '' }
+    let(:block) { true }
 
-    expect(hits(text))
-      .to eq([[4, 'local/keyed', 'must be "- <key>: <words>"']])
+    it('flags it') { expect(hits).to eq([flag]) }
   end
 
-  it 'leaves a riley quote with a line separator' do
-    expect(hits("## Riley\n- \"say\u2028it clean\"\n")).to eq([])
+  context 'with a block under plans in a core' do
+    let(:owner) { '## Plans' }
+    let(:text) { '' }
+    let(:block) { true }
+
+    it('leaves it') { expect(hits).to eq([]) }
   end
 
-  it 'leaves a wrapped row with a key and words' do
-    text = "## Rules\n- moon: the wind is strong\n  pingas today\n"
+  context 'with a block under riley' do
+    let(:owner) { '## Riley' }
+    let(:text) { '' }
+    let(:block) { true }
 
-    expect(hits(text)).to eq([])
+    it('leaves it') { expect(hits).to eq([]) }
   end
 
-  it 'reports a nested row at its own line' do
-    expect(hits("## Rules\n- moon: main lane\n  - mars: nested\n"))
-      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
+  context 'with a block under a section that is not known' do
+    let(:owner) { '## Mars' }
+    let(:text) { '' }
+    let(:block) { true }
+
+    it('leaves it') { expect(hits).to eq([]) }
   end
 
-  it 'reports two nested rows under one row once, at the first' do
-    text = "## Rules\n- moon: main lane\n  - mars: one\n  - sol: two\n"
+  context 'with a block before any heading' do
+    let(:owner) { nil }
+    let(:text) { '' }
+    let(:block) { true }
 
-    expect(hits(text))
-      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
+    it('leaves it') { expect(hits).to eq([]) }
   end
 
-  it 'reports a nested row under a nested row once' do
-    text = "## Rules\n- moon: main lane\n  - mars: one\n    - sol: two\n"
+  context 'with two blocks under todo' do
+    let(:owner) { '## Todo' }
+    let(:text) { '' }
+    let(:block) { true }
+    let(:rows) { [row, second] }
 
-    expect(hits(text))
-      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
-  end
-
-  it 'reports a table of three lines once at its first line' do
-    text = "## Rules\n\n| key | words |\n|-----|-------|\n| moon | main |\n"
-
-    expect(hits(text))
-      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
-  end
-
-  it 'reports a code block with rows in it once at its first line' do
-    text = "## Rules\n\n```\n- moon: in code\n- sol: two\n```\n"
-
-    expect(hits(text))
-      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
-  end
-
-  it 'reports each text block after a blank line' do
-    text = "## Rules\n\nmain lane\n\nsol here\n"
-
-    expect(hits(text))
-      .to eq(
-        [
-          [3, 'local/keyed', 'must be "- <key>: <words>"'],
-          [5, 'local/keyed', 'must be "- <key>: <words>"']
-        ]
-      )
-  end
-
-  it 'reports a text block under todo' do
-    expect(hits("## Todo\n\nmain lane here\n"))
-      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
-  end
-
-  it 'reports a text block under todo in a fork' do
-    expect(hits("## Todo\n\nmain lane here\n", 'fork'))
-      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
-  end
-
-  it 'reports a text block under plans in a fork' do
-    expect(hits("## Plans\n\nmain lane here\n", 'fork'))
-      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
-  end
-
-  it 'leaves a text block under plans in a core' do
-    expect(hits("## Plans\n\nmain lane here\n")).to eq([])
-  end
-
-  it 'leaves a text block under riley' do
-    expect(hits("## Riley\n\nmain lane here\n")).to eq([])
-  end
-
-  it 'leaves a text block under a section that is not known' do
-    expect(hits("## Mars\n\nmain lane here\n")).to eq([])
-  end
-
-  it 'leaves text before the first heading' do
-    expect(hits("main lane here\n")).to eq([])
-  end
-
-  it 'reports a comment on one line at its line' do
-    expect(hits("## Rules\n\n<!-- main lane here -->\n"))
-      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
-  end
-
-  it 'reports a comment over three lines once at its first line' do
-    text = "## Rules\n\n<!--\nmain lane\nhere\n-->\n"
-
-    expect(hits(text))
-      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
-  end
-
-  it 'reports a comment right under a row once, and leaves the row' do
-    expect(hits("## Rules\n- moon: main lane\n<!-- sol here -->\n"))
-      .to eq([[3, 'local/keyed', 'must be "- <key>: <words>"']])
-  end
-
-  it 'leaves a comment under riley' do
-    expect(hits("## Riley\n\n<!-- main lane here -->\n")).to eq([])
-  end
-
-  it 'leaves a rule' do
-    expect(hits("## Rules\n\n---\n")).to eq([])
+    it('flags each at its line') { expect(hits.map(&:first)).to eq([3, 5]) }
   end
 end
