@@ -1,7 +1,6 @@
 RSpec.describe Eli::Local::Checks::Nohuman do
-  subject(:check) { described_class.new(rules) }
+  subject(:check) { described_class.new(nil) }
 
-  let(:rules) { Object.new }
   let(:want) { [] }
 
   def row(line, whole)
@@ -73,7 +72,7 @@ RSpec.describe Eli::Local::Checks::Nohuman do
     it('flags it at its line') { expect(found(named)).to eq(want) }
   end
 
-  context 'with a name in code, a link label and bold' do
+  context 'with several rows naming the human' do
     let(:rows) do
       [
         row(2, '- moon: the human'),
@@ -86,10 +85,10 @@ RSpec.describe Eli::Local::Checks::Nohuman do
     it('flags them at the row lines') { expect(lines).to eq([2, 3, 4]) }
   end
 
-  context 'with a name on a wrapped second line' do
-    let(:wrapped) { row(2, '- moon: the wind is strong the human') }
+  context 'with the human after other words' do
+    let(:after) { row(2, '- moon: the wind is strong the human') }
     let(:want) { [flag(2)] }
 
-    it('flags it at the row line') { expect(found(wrapped)).to eq(want) }
+    it('flags it at the row line') { expect(found(after)).to eq(want) }
   end
 end
