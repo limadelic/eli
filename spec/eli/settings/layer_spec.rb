@@ -106,6 +106,17 @@ RSpec.describe Eli::Settings::Layer do
       .to eq('.eli.yml does not parse')
   end
 
+  %w[off no yes on].each do |word|
+    it "reads #{word} without quotes as text" do
+      expect(read_of("sections: #{word}\n").map).to eq('sections' => word)
+    end
+  end
+
+  it 'reads branches no and off as text' do
+    expect(read_of("branches: [no, off]\n").map)
+      .to eq('branches' => %w[no off])
+  end
+
   context 'with a yaml date' do
     let(:result) { read_of(dated) }
 
@@ -178,6 +189,41 @@ RSpec.describe Eli::Settings::Layer do
 
     it 'names it by its home path' do
       expect(layer.note).to eq('~/.claude/.eli.yml cannot be read')
+    end
+  end
+
+  it 'skips a pattern name whose entry is not a map' do
+    expect(read_of("patterns:\n  duo: 5\n  trio:\n    claude: X\n").patterns)
+      .to eq('trio' => { 'claude' => 'X' })
+  end
+
+  it 'gives no patterns for a patterns block that is not a map' do
+    expect(read_of("patterns: 5\n").patterns).to eq({})
+  end
+
+  context 'when checking a path' do
+    def present_of(file:, link:, exist:)
+      item = Object.new
+      stub(item).file? { file }
+      stub(item).symlink? { link }
+      stub(item).exist? { exist }
+      described_class.present?(item)
+    end
+
+    it 'takes a file' do
+      expect(present_of(file: true, link: false, exist: true)).to be true
+    end
+
+    it 'skips a folder and a pipe' do
+      expect(present_of(file: false, link: false, exist: true)).to be false
+    end
+
+    it 'takes a link to nothing and a link to itself' do
+      expect(present_of(file: false, link: true, exist: false)).to be true
+    end
+
+    it 'skips a path that is not there' do
+      expect(present_of(file: false, link: false, exist: false)).to be false
     end
   end
 end
