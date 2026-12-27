@@ -42,7 +42,7 @@ RSpec.describe Eli::Pattern::Folder do
   let(:parent) { ['shut'] }
   let(:stuck_unread) { ['unread/shut', 'unread/CLAUDE.md'] }
 
-  def stat(path, dir: false, open: true, exist: false, read: true)
+  def stat(path, dir: false, open: true, exist: dir, read: true)
     stub(File).directory?(path) { dir }
     stub(File).executable?(path) { open }
     stub(File).exist?(path) { exist }
