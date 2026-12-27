@@ -79,4 +79,11 @@ RSpec.describe Eli::Local::Reader::Inline do
   }.each do |title, (text, limit)|
     it(title) { expect(seconds(text)).to be < limit }
   end
+
+  context 'with a link in two emphasis marks' do
+    let(:text) { '*_[a](b)_*' }
+    let(:got) { described_class.targets(text) }
+
+    it('gives the offset from the whole text') { expect(got).to eq([['b', 2]]) }
+  end
 end
