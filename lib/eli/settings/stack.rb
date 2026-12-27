@@ -1,4 +1,5 @@
 require 'pathname'
+require_relative '../disk'
 
 module Eli
   module Settings
@@ -44,7 +45,7 @@ module Eli
         up = @cwd.ascend.map { |dir| dir + FILE }
         (up + [home + '.claude' + 'skills' + FILE])
           .select { |path| Layer.present?(path) }
-          .uniq { |path| Layer.real(path) }
+          .uniq { |path| Disk.real(path) }
       end
 
       def ok

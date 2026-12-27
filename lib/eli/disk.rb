@@ -47,5 +47,10 @@ module Eli
     def self.ascend(path)
       nul?(path) ? [] : Pathname.new(path).ascend.map(&:to_s)
     end
+
+    def self.real(path)
+      path = File.expand_path(path)
+      Pathname.new(File.exist?(path) ? File.realpath(path) : path)
+    end
   end
 end

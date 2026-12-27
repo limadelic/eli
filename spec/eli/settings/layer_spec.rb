@@ -13,7 +13,7 @@ RSpec.describe Eli::Settings::Layer do
   before do
     stub(path).to_path { file }
     stub(path).readable? { readable }
-    stub(described_class).real { |item| Pathname(resolve(item.to_s)) }
+    stub(Eli::Disk).real { |item| Pathname(resolve(item.to_s)) }
   end
 
   def resolve(text)
@@ -57,12 +57,16 @@ RSpec.describe Eli::Settings::Layer do
 
   context 'with a linked cwd file' do
     it_behaves_like 'a label'
+    let(:file) { '/home/proj/.eli.yml' }
+    let(:cwd) { '/link/proj' }
+    let(:links) { { '/link' => '/home' } }
     let(:expected) { '.eli.yml' }
   end
 
   context 'with a linked home file' do
     it_behaves_like 'a label'
-    let(:file) { '/home/.claude/.eli.yml' }
+    let(:file) { '/link/.claude/.eli.yml' }
+    let(:links) { { '/link' => '/home' } }
     let(:expected) { '~/.claude/.eli.yml' }
   end
 

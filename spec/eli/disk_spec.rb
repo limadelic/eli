@@ -19,6 +19,22 @@ RSpec.describe Eli::Disk do
     expect(described_class.nul?("plans/a\0b.md")).to eq(true)
   end
 
+  describe 'real' do
+    before do
+      stub(File).exist?('/moon/a.md') { true }
+      stub(File).realpath('/moon/a.md') { '/sun/a.md' }
+      stub(File).exist?('/moon/b.md') { false }
+    end
+
+    it 'gives the realpath of a path that exists' do
+      expect(described_class.real('/moon/a.md')).to eq(Pathname('/sun/a.md'))
+    end
+
+    it 'gives a path that does not exist as it is' do
+      expect(described_class.real('/moon/b.md')).to eq(Pathname('/moon/b.md'))
+    end
+  end
+
   describe 'on a stubbed disk' do
     before do
       stub(File).exist?('moon/a.md') { true }
