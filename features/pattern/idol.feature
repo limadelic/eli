@@ -29,3 +29,12 @@ Feature: Idol
         """
         mars/sol/mars.md:1 description missing
         """
+
+  Rule: an idol of the config shows its agent path when the agent is missing
+
+    @local:idolpath
+    Scenario: a missing agent at a config path is shown with that path
+      * > eli idol kent
+        """
+        kent idol/agent has no file ~/agents/kent.md
+        """
