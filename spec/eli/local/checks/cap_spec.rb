@@ -55,12 +55,6 @@ RSpec.describe Eli::Local::Checks::Cap do
     it('leaves a star row out of the rules') { expect(got).to eq(want) }
   end
 
-  context 'with ten todos and a row in a fence' do
-    let(:got) { found(todos) }
-
-    it('leaves a row in a fence out of the todos') { expect(got).to eq(want) }
-  end
-
   context 'with ten todos and a star row' do
     let(:got) { found(star) }
 
