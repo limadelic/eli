@@ -73,3 +73,18 @@ Feature: Claude config
       * > eli CLAUDE.md
         """
         """
+
+  Rule: the patterns of a config are read by a pattern command
+
+    @local:claudeapply
+    Scenario: a pattern from the config names its path, and the CLAUDE.md keeps its own fault
+      * > mkdir -p moon
+      * > eli duo moon
+        """
+        moon duo/claude has no file CLAUDE.md
+        moon duo/skill has no file .claude/skills/moon/SKILL.md
+        """
+      * > eli CLAUDE.md
+        """
+        CLAUDE.md:3 bullet * must be -
+        """
