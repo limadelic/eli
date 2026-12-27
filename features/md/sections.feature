@@ -42,8 +42,6 @@ Feature: Sections
         #### c
         """
       * > eli deep
-        """
-        """
 
   Rule: a section count at the limit is no fault
 
@@ -63,8 +61,6 @@ Feature: Sections
         ## b
         """
       * > eli two
-        """
-        """
 
   Rule: a limit of 0 allows no section
 
