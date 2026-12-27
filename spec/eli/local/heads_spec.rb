@@ -15,9 +15,9 @@ RSpec.describe Eli::Local::Heads do
     described_class.owner(rows(*texts), row(text, line))
   end
 
+  let(:repeated) { ['## Todo', '## Riley', '## Todo'] }
   it 'keeps the first of a repeated head' do
-    expect(lines(heads(:unique, '## Todo', '## Riley', '## Todo')))
-      .to eq([1, 2])
+    expect(lines(heads(:unique, *repeated))).to eq([1, 2])
   end
 
   it 'takes a title only as an h1 at the top' do
