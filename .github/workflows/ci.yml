@@ -14,9 +14,6 @@ jobs:
   lint:
     if: ${{ github.event_name != 'delete' && github.event.action != 'closed' }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -48,9 +45,6 @@ jobs:
   test:
     if: ${{ github.event_name != 'delete' && github.event.action != 'closed' }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
