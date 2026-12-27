@@ -8,6 +8,9 @@ RSpec.describe RuboCop::Cop::Eli::ExampleLength do
   let(:cop_config) { { 'Max' => 5, 'Warn' => 1 } }
   let(:config) { RuboCop::Config.new('Eli/ExampleLength' => cop_config) }
   let(:cop) { described_class.new(config) }
+  let(:comments) do
+    "it 'mars' do\n  mars = 1\n\n  # moon\n  # sol\n\n  # mars\nend"
+  end
 
   def found(source)
     inspect_source(source).map { |o| [o.message, o.severity.name] }
@@ -43,8 +46,7 @@ RSpec.describe RuboCop::Cop::Eli::ExampleLength do
   end
 
   it 'does not count blank and comment lines' do
-    source = "it 'mars' do\n  mars = 1\n\n  # moon\n  # sol\n\n  # mars\nend"
-    expect(found(source)).to eq([])
+    expect(found(comments)).to eq([])
   end
 
   it 'accepts a one-line example' do
@@ -55,8 +57,11 @@ RSpec.describe RuboCop::Cop::Eli::ExampleLength do
     expect(found(block(6, 'before'))).to eq([])
   end
 
-  it 'checks specify and example too' do
+  it 'checks a specify of 6 lines' do
     expect(found(block(6, 'specify'))).to eq([error(6)])
+  end
+
+  it 'checks an example of 6 lines' do
     expect(found(block(6, 'example'))).to eq([error(6)])
   end
 end
