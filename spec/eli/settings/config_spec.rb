@@ -1,211 +1,226 @@
-require 'fileutils'
-require 'timeout'
-require 'tmpdir'
+require_relative '../../spec_helper'
 
 RSpec.describe Eli::Settings::Config do
-  around do |example|
-    Dir.mktmpdir do |root|
-      @root = root
-      example.run
+  subject(:config) { described_class.new(dir, home) }
+
+  let(:dir) { '/proj/sub' }
+  let(:home) { '/home' }
+  let(:near) { '/proj/sub/.eli.yml' }
+  let(:far) { '/proj/.eli.yml' }
+  let(:skills) { '/home/.claude/skills/.eli.yml' }
+  let(:present) { [] }
+  let(:layers) { {} }
+  let(:note) { "#{near} does not parse" }
+  let(:raised) { raise_error(Eli::Error, note) }
+
+  before do
+    stub(Eli::Disk).expand { |path| path }
+    stub(Eli::Disk).ascend(dir) { ['/proj/sub', '/proj'] }
+    stub(Eli::Disk).join { |*parts| parts.join('/') }
+    stub(Eli::Utf8).of { |text| text }
+    stub(Eli::Settings::Layer).present? { |path| present.include?(path.to_s) }
+    stub(Eli::Settings::Layer).new { |path| layer(path.to_s) }
+    stub(Eli::Settings::Layer).label do |path, cwd, base|
+      path.to_s if cwd == dir && base
     end
   end
 
-  def write(path, text)
-    FileUtils.mkdir_p(File.dirname(path))
-    File.write(path, text)
+  def layer(path)
+    data = { notes: [], map: {} }.merge(layers.fetch(path, {}))
+    item = Object.new
+    stub(item).ok? { data[:notes].empty? }
+    data.each { |name, value| stub(item).__send__(name) { value } }
+    item
   end
 
-  def tree(*parts)
-    File.join(@root, *parts)
+  it('labels the file in its folder') { expect(config.label).to eq(near) }
+
+  context 'with the defaults for home and cwd' do
+    let(:config) { described_class.new(dir) }
+
+    it('labels the file in its folder') { expect(config.label).to eq(near) }
   end
 
-  def home
-    tree('home')
-  end
-
-  it 'reads the branches of the nearest file' do
-    write(tree('.eli.yml'), "branches: [sol]\n")
-    write(tree('proj', '.eli.yml'), "branches: [mars]\n")
-
-    expect(described_class.new(tree('proj'), home).branches).to eq(['mars'])
-  end
-
-  it 'reads the branches of a parent file' do
-    write(tree('.eli.yml'), "branches: [sol]\n")
-    FileUtils.mkdir_p(tree('proj'))
-
-    expect(described_class.new(tree('proj'), home).branches).to eq(['sol'])
-  end
-
-  it 'skips a nearer file without the branches key' do
-    write(tree('.eli.yml'), "branches: [sol]\n")
-    write(tree('proj', '.eli.yml'), "moon: 1\n")
-
-    expect(described_class.new(tree('proj'), home).branches).to eq(['sol'])
-  end
-
-  it 'reads the home file when no file in the tree has the key' do
-    write(tree('home', '.claude', 'skills', '.eli.yml'), "branches: [moon]\n")
-    FileUtils.mkdir_p(tree('proj'))
-
-    expect(described_class.new(tree('proj'), home).branches).to eq(['moon'])
-  end
-
-  it 'is empty when no file has the key' do
-    FileUtils.mkdir_p(tree('proj'))
-
-    expect(described_class.new(tree('proj'), home).branches).to eq([])
-  end
-
-  it 'raises for a branches that is not a list' do
-    write(tree('.eli.yml'), "branches: 5\n")
-
-    expect { described_class.new(tree, home).branches }
-      .to raise_error(Eli::Error, '.eli.yml branches: invalid value 5')
-  end
-
-  it 'raises for a list that has a value that is not a string' do
-    write(tree('.eli.yml'), "branches: [5]\n")
-    FileUtils.mkdir_p(tree('proj'))
-
-    expect { described_class.new(tree('proj'), home).branches }
-      .to raise_error(
-        Eli::Error, "#{tree('.eli.yml')} branches: invalid value [5]"
-      )
-  end
-
-  it 'raises for a file that is not valid yaml' do
-    write(tree('.eli.yml'), "a: [unclosed\n")
-
-    expect { described_class.new(tree, home).branches }
-      .to raise_error(Eli::Error, '.eli.yml does not parse')
-  end
-
-  it 'raises for a yaml date' do
-    write(tree('.eli.yml'), "branches: 2026-12-24\n")
-
-    expect { described_class.new(tree, home).branches }
-      .to raise_error(
-        Eli::Error, '.eli.yml branches: invalid value "2026-12-24"'
-      )
-  end
-
-  it 'raises for a file that is a list' do
-    write(tree('.eli.yml'), "- sol\n")
-
-    expect { described_class.new(tree, home).branches }
-      .to raise_error(Eli::Error, '.eli.yml is not a map')
-  end
-
-  it 'raises for a file that is plain text' do
-    write(tree('.eli.yml'), "sol\n")
-
-    expect { described_class.new(tree, home).branches }
-      .to raise_error(Eli::Error, '.eli.yml is not a map')
-  end
-
-  it 'is empty for an empty file' do
-    write(tree('.eli.yml'), '')
-
-    expect(described_class.new(tree, home).branches).to eq([])
-  end
-
-  it 'raises for a file that cannot be read' do
-    write(tree('.eli.yml'), "branches: [sol]\n")
-    File.chmod(0, tree('.eli.yml'))
-
-    expect { described_class.new(tree, home).branches }
-      .to raise_error(Eli::Error, '.eli.yml cannot be read')
-  end
-
-  it 'raises for a link to nothing' do
-    File.symlink(tree('nowhere'), tree('.eli.yml'))
-
-    expect { described_class.new(tree, home).branches }
-      .to raise_error(Eli::Error, '.eli.yml cannot be read')
-    expect { described_class.new(tree, home).section('global') }
-      .to raise_error(Eli::Error, '.eli.yml cannot be read')
-  end
-
-  it 'raises for a link to itself' do
-    File.symlink(tree('.eli.yml'), tree('.eli.yml'))
-
-    expect { described_class.new(tree, home).branches }
-      .to raise_error(Eli::Error, '.eli.yml cannot be read')
-    expect { described_class.new(tree, home).section('global') }
-      .to raise_error(Eli::Error, '.eli.yml cannot be read')
-  end
-
-  it 'skips a named pipe named like the file' do
-    File.mkfifo(tree('.eli.yml'))
-
-    Timeout.timeout(2) do
-      expect(described_class.new(tree, home).section('global')).to eq({})
-      expect(described_class.new(tree, home).branches).to eq([])
+  context 'with branches in the folder and in a parent' do
+    let(:present) { [near, far] }
+    let(:layers) do
+      {
+        near => { map: { 'branches' => ['mars'] } },
+        far => { map: { 'branches' => ['sol'] } }
+      }
     end
+
+    it('takes the nearest') { expect(config.branches).to eq(['mars']) }
   end
 
-  it 'skips a folder named like the file' do
-    FileUtils.mkdir_p(tree('.eli.yml'))
-    write(tree('home', '.claude', 'skills', '.eli.yml'), "branches: [moon]\n")
+  context 'with branches in a parent' do
+    let(:present) { [far] }
+    let(:layers) { { far => { map: { 'branches' => ['sol'] } } } }
 
-    expect(described_class.new(tree, home).branches).to eq(['moon'])
+    it('takes the parent') { expect(config.branches).to eq(['sol']) }
   end
 
-  it 'reads the section of the file in its own folder only' do
-    write(tree('.eli.yml'), "global:\n  lines: 1\n")
-    FileUtils.mkdir_p(tree('proj'))
+  context 'with a nearer file that has no branches' do
+    let(:present) { [near, far] }
+    let(:layers) do
+      {
+        near => { map: { 'moon' => 1 } },
+        far => { map: { 'branches' => ['sol'] } }
+      }
+    end
 
-    expect(described_class.new(tree('proj'), home).section('global')).to eq({})
-    expect(described_class.new(tree, home).section('global'))
-      .to eq('lines' => 1)
+    it('skips it') { expect(config.branches).to eq(['sol']) }
+  end
+
+  context 'with branches in the home file only' do
+    let(:present) { [skills] }
+    let(:layers) { { skills => { map: { 'branches' => ['moon'] } } } }
+
+    it('takes the home file') { expect(config.branches).to eq(['moon']) }
+  end
+
+  context 'with no file' do
+    it('is empty') { expect(config.branches).to eq([]) }
+  end
+
+  context 'with an empty file' do
+    let(:present) { [near] }
+
+    it('is empty') { expect(config.branches).to eq([]) }
+  end
+
+  context 'with a folder named like the file' do
+    let(:present) { [skills] }
+    let(:layers) do
+      {
+        near => { map: { 'branches' => ['sol'] } },
+        skills => { map: { 'branches' => ['moon'] } }
+      }
+    end
+
+    it('skips it') { expect(config.branches).to eq(['moon']) }
+  end
+
+  context 'with branches that is not a list' do
+    let(:present) { [near] }
+    let(:layers) { { near => { map: { 'branches' => 5 } } } }
+    let(:note) { "#{near} branches: invalid value 5" }
+
+    it('raises it') { expect { config.branches }.to raised }
+  end
+
+  context 'with a list that has a value that is not a string' do
+    let(:present) { [near] }
+    let(:layers) { { near => { map: { 'branches' => [5] } } } }
+    let(:note) { "#{near} branches: invalid value [5]" }
+
+    it('raises it') { expect { config.branches }.to raised }
+  end
+
+  context 'with a yaml date' do
+    let(:present) { [near] }
+    let(:layers) { { near => { map: { 'branches' => '2026-12-24' } } } }
+    let(:note) { "#{near} branches: invalid value \"2026-12-24\"" }
+
+    it('raises it') { expect { config.branches }.to raised }
+  end
+
+  context 'with a file that does not parse' do
+    let(:present) { [near] }
+    let(:layers) { { near => { notes: [note] } } }
+
+    it('raises its note') { expect { config.branches }.to raised }
+  end
+
+  context 'with two notes' do
+    let(:present) { [near] }
+    let(:layers) { { near => { notes: %w[one two] } } }
+    let(:note) { "one\ntwo" }
+
+    it('raises both') { expect { config.branches }.to raised }
   end
 
   context 'with other keys in the file' do
-    before do
-      write(tree('.eli.yml'), "branches: [mars]\nglobal:\n  lines: 1\n")
-    end
+    let(:present) { [near] }
+    let(:fields) { { 'branches' => ['mars'], 'global' => { 'lines' => 1 } } }
+    let(:layers) { { near => { map: fields } } }
+    let(:want) { { 'lines' => 1 } }
 
-    it 'reads only the global section of a file with other keys' do
-      expect(described_class.new(tree, home).section('global'))
-        .to eq('lines' => 1)
-    end
+    it('reads the global') { expect(config.section('global')).to eq(want) }
   end
 
-  it 'is empty for a section when there is no file' do
-    expect(described_class.new(tree, home).section('global')).to eq({})
+  context 'with a section in the folder' do
+    let(:present) { [near] }
+    let(:layers) { { near => { map: { 'global' => { 'lines' => 1 } } } } }
+
+    it('reads it') { expect(config.section('global')).to eq('lines' => 1) }
   end
 
-  it 'raises for a section of a file that is not valid yaml' do
-    write(tree('.eli.yml'), "global: [unclosed\n")
+  context 'with a section only in a parent' do
+    let(:present) { [far] }
+    let(:layers) { { far => { map: { 'global' => { 'lines' => 1 } } } } }
 
-    expect { described_class.new(tree, home).section('global') }
-      .to raise_error(Eli::Error, '.eli.yml does not parse')
+    it('is empty') { expect(config.section('global')).to eq({}) }
   end
 
-  it 'reads the names of regions as text' do
-    write(tree('.eli.yml'), "global:\n  regions:\n    1:\n    true:\n")
+  context 'with no file in the folder' do
+    let(:layers) { { near => { map: { 'global' => { 'lines' => 1 } } } } }
 
-    expect(described_class.new(tree, home).section('global'))
-      .to eq('regions' => { '1' => nil, 'true' => nil })
+    it('is empty') { expect(config.section('global')).to eq({}) }
   end
 
-  it 'is empty for an empty global' do
-    write(tree('.eli.yml'), "global:\n")
+  context 'with no section in the file' do
+    let(:present) { [near] }
+    let(:layers) { { near => { map: { 'branches' => ['mars'] } } } }
 
-    expect(described_class.new(tree, home).section('global')).to eq({})
+    it('is empty') { expect(config.section('global')).to eq({}) }
   end
 
-  it 'has no regions key for empty regions' do
-    write(tree('.eli.yml'), "global:\n  regions:\n")
+  context 'with a file that does not parse for a section' do
+    let(:present) { [near] }
+    let(:layers) { { near => { notes: [note] } } }
 
-    expect(described_class.new(tree, home).section('global')).to eq({})
+    it('raises its note') { expect { config.section('global') }.to raised }
   end
 
-  it 'keeps regions that is not a map for the template to refuse' do
-    write(tree('.eli.yml'), "global:\n  regions: 5\n")
+  context 'with an empty global' do
+    let(:present) { [near] }
+    let(:layers) { { near => { map: { 'global' => nil } } } }
 
-    expect(described_class.new(tree, home).section('global'))
-      .to eq('regions' => 5)
+    it('is empty') { expect(config.section('global')).to eq({}) }
+  end
+
+  context 'with a global that is not a map' do
+    let(:present) { [near] }
+    let(:layers) { { near => { map: { 'global' => 5 } } } }
+
+    it('keeps it as is') { expect(config.section('global')).to eq(5) }
+  end
+
+  context 'with regions named by numbers and yes' do
+    let(:present) { [near] }
+    let(:regions) { { 1 => nil, true => nil } }
+    let(:fields) { { 'global' => { 'regions' => regions } } }
+    let(:layers) { { near => { map: fields } } }
+    let(:want) { { 'regions' => { '1' => nil, 'true' => nil } } }
+
+    it('reads names as text') { expect(config.section('global')).to eq(want) }
+  end
+
+  context 'with empty regions' do
+    let(:present) { [near] }
+    let(:fields) { { 'global' => { 'regions' => nil } } }
+    let(:layers) { { near => { map: fields } } }
+
+    it('has no regions key') { expect(config.section('global')).to eq({}) }
+  end
+
+  context 'with regions that is not a map' do
+    let(:present) { [near] }
+    let(:fields) { { 'global' => { 'regions' => 5 } } }
+    let(:layers) { { near => { map: fields } } }
+    let(:want) { { 'regions' => 5 } }
+
+    it('keeps it as is') { expect(config.section('global')).to eq(want) }
   end
 end

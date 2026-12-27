@@ -1,5 +1,6 @@
 require 'json'
 require 'pathname'
+require_relative '../disk'
 
 module Eli
   module Settings
@@ -8,13 +9,13 @@ module Eli
       KEY = 'branches'
 
       def initialize(dir, home = Dir.home, cwd = dir)
-        @dir = Pathname.new(dir).expand_path
-        @home = Pathname.new(Utf8.of(home))
-        @cwd = Pathname.new(cwd).expand_path
+        @dir = Disk.expand(dir)
+        @home = Utf8.of(home)
+        @cwd = Disk.expand(cwd)
       end
 
       def label
-        Layer.label(@dir + FILE, @cwd, @home)
+        Layer.label(Disk.join(@dir, FILE), @cwd, @home)
       end
 
       def branches
@@ -23,7 +24,7 @@ module Eli
       end
 
       def section(name)
-        path = @dir + FILE
+        path = in_dir(@dir)
         Layer.present?(path) ? tidy(data(path).fetch(name, {})) : {}
       end
 
@@ -45,8 +46,12 @@ module Eli
       end
 
       def files
-        up = @dir.ascend.map { |dir| dir + FILE }
-        up + [@home.join('.claude', 'skills', FILE)]
+        up = Disk.ascend(@dir).map { |dir| in_dir(dir) }
+        up + [in_dir(Disk.join(@home, '.claude', 'skills'))]
+      end
+
+      def in_dir(dir)
+        Pathname.new(Disk.join(dir, FILE))
       end
 
       def key?(path)
