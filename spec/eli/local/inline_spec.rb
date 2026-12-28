@@ -1,4 +1,4 @@
-RSpec.describe Eli::Local::Reader::Inline do
+RSpec.describe Eli::Reader::Inline do
   def plain(text) = described_class.plain(text)
 
   def words(text) = described_class.words(text)

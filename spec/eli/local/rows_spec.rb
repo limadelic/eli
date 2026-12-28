@@ -1,6 +1,6 @@
 RSpec.describe Eli::Local::Rows do
   subject(:rows) do
-    stub(Eli::Local::Reader::Blocks).new(lines) { parser }
+    stub(Eli::Reader::Blocks).new(lines) { parser }
     described_class.new(text)
   end
 
@@ -209,7 +209,7 @@ RSpec.describe Eli::Local::Rows do
   context 'with both lists' do
     subject(:rows) { described_class.new(text) }
 
-    before { mock(Eli::Local::Reader::Blocks).new(lines) { parser }.once }
+    before { mock(Eli::Reader::Blocks).new(lines) { parser }.once }
 
     it 'parses the lines one time for both lists' do
       rows.both

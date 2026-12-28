@@ -2,7 +2,7 @@ module Eli
   module Claude
     class Scan
       LABEL = /\A {0,3}\[(?!\^)[^\]\n]+\]:\s*/
-      TITLE = Local::Reader::Targets::TITLE
+      TITLE = Reader::Targets::TITLE
       TAIL = /(<[^<>\n]*>|\S+)(?:#{TITLE})?[ \t]*(?:\n|\z)/
       DEFINITION = /#{LABEL}#{TAIL}/
       NESTS = %i[item quote].freeze
@@ -10,8 +10,8 @@ module Eli
       attr_reader :folder
 
       def initialize(text, folder)
-        @nodes = Local::Reader::Blocks.new(
-          Local::Reader::Text.lines(text)
+        @nodes = Reader::Blocks.new(
+          Reader::Text.lines(text)
         ).nodes
         @folder = folder
       end
@@ -47,7 +47,7 @@ module Eli
       end
 
       def inline(text, line)
-        Local::Reader::Inline.targets(text).map do |dest, start|
+        Reader::Inline.targets(text).map do |dest, start|
           link(line + text[0, start].count("\n"), dest)
         end
       end
@@ -58,7 +58,7 @@ module Eli
 
       def destination(raw)
         path = raw.start_with?('<') ? raw[1...-1] : raw
-        path.gsub(Local::Reader::Inline::ESCAPE, '\1')
+        path.gsub(Reader::Inline::ESCAPE, '\1')
       end
     end
   end

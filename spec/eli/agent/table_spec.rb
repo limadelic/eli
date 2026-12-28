@@ -9,10 +9,10 @@ RSpec.describe Eli::Agent::Table do
     stub(block).text { table }
     stub(block).own { '' }
     stub(block).children { nil }
-    stub(Eli::Local::Reader::Inline).plain('aa') { 'aa' }
-    stub(Eli::Local::Reader::Inline).plain('bb') { 'bb' }
-    stub(Eli::Local::Reader::Inline).plain('cc') { 'cc' }
-    stub(Eli::Local::Reader::Inline).plain('dd') { 'dd' }
+    stub(Eli::Reader::Inline).plain('aa') { 'aa' }
+    stub(Eli::Reader::Inline).plain('bb') { 'bb' }
+    stub(Eli::Reader::Inline).plain('cc') { 'cc' }
+    stub(Eli::Reader::Inline).plain('dd') { 'dd' }
   end
 
   it 'gives the cells of a table joined by one space' do

@@ -18,7 +18,7 @@ module Eli
       def self.cells(text)
         rows = text.split("\n")
         [rows[0], *rows[2..]].flat_map { |row| cut(row) }
-          .map { |cell| Local::Reader::Inline.plain(cell.strip) }
+          .map { |cell| Reader::Inline.plain(cell.strip) }
       end
 
       def self.cut(row)
