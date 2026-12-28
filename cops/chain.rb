@@ -2,7 +2,13 @@ module RuboCop
   module Cop
     module Eli
       module Chain
+        OBJECT = %w[
+          == != hash eql? inspect is_a? nil? dup then tap freeze
+        ].freeze
+
         def self.hit?(rules, node)
+          return false if OBJECT.include?(node.method_name.to_s)
+
           rules[:chains].any? do |name, rule|
             !rule.values.flatten.include?(node.method_name.to_s) &&
               chain?(name, rule[:keep], node.receiver)

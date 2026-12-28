@@ -10,6 +10,7 @@ module RuboCop
               bare: %w[rand srand],
               'Kernel' => %w[rand srand]
             },
+            under: %w[Random],
             any: %w[sample shuffle],
             chains: {}
           }.freeze

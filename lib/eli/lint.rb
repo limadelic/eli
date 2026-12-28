@@ -1,3 +1,5 @@
+require_relative 'disk'
+
 module Eli
   class Lint
     def initialize(name, home = Dir.home, cwd = Dir.pwd)
@@ -8,7 +10,7 @@ module Eli
     end
 
     def lines
-      raise Error, "no #{@template.file}" unless File.file?(path)
+      raise Error, "no #{@template.file}" unless Disk.file?(path)
       raise Error, "#{@template.file} cannot be read" unless readable?
 
       document = Md::Document.new(source, File.dirname(path))
@@ -54,7 +56,7 @@ module Eli
     end
 
     def readable?
-      File.readable?(path)
+      Disk.readable?(path)
     end
 
     def expand(file)

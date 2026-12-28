@@ -45,6 +45,28 @@ RSpec.describe Eli::Disk do
     end
   end
 
+  describe 'same?' do
+    before do
+      stub(File).realpath('moon/a.md') { '/sun/a.md' }
+      stub(File).realpath('/sun/a.md') { '/sun/a.md' }
+      stub(File).realpath('moon/c.md') { '/sun/c.md' }
+      stub(File).realpath('b') { raise Errno::ENOENT }
+      stub(File).realpath('a') { 'a' }
+    end
+
+    it 'gives true for two paths to one file' do
+      expect(described_class.same?('moon/a.md', '/sun/a.md')).to eq(true)
+    end
+
+    it 'gives false for two paths to two files' do
+      expect(described_class.same?('moon/a.md', 'moon/c.md')).to eq(false)
+    end
+
+    it 'raises for a path that is not there' do
+      expect { described_class.same?('b', 'a') }.to raise_error(Errno::ENOENT)
+    end
+  end
+
   describe 'on a stubbed disk' do
     let(:readable) { true }
     let(:executable) { true }

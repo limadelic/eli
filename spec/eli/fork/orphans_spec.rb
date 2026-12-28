@@ -24,18 +24,18 @@ RSpec.describe Eli::Fork::Orphans do
 
   def folder(path, *names, dirs: [], readable: true)
     dir(path, readable:)
-    stub(Dir).children(path) { names }
+    stub(Eli::Disk).children(path) { names }
     names.each { |name| stub_file(File.join(path, name), !dirs.include?(name)) }
   end
 
   def dir(path, readable: true)
-    stub(File).directory?(path) { true }
-    stub(File).readable?(path) { readable }
+    stub(Eli::Disk).directory?(path) { true }
+    stub(Eli::Disk).readable?(path) { readable }
   end
 
-  def stub_file(path, file) = stub(File).file?(path) { file }
+  def stub_file(path, file) = stub(Eli::Disk).file?(path) { file }
 
-  def gone(path) = stub(File).directory?(path) { false }
+  def gone(path) = stub(Eli::Disk).directory?(path) { false }
 
   before do
     folder('moon/sol/.', 'CLAUDE.local.sol.md')
@@ -50,6 +50,8 @@ RSpec.describe Eli::Fork::Orphans do
     dir('moon/cell/locked', readable: false)
     dir('moon/listed/.')
     gone('moon/gone/.')
+    gone("moon/nova/sub\0/CLAUDE.local.{name}.md")
+    gone("moon/nova/CLAUDE.local.{name}\0.md")
   end
 
   {

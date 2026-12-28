@@ -61,8 +61,8 @@ RSpec.describe Eli::Fork::Index do
   end
 
   def file(path, there, open)
-    stub(File).file?(path) { there }
-    stub(File).readable?(path) { open }
+    stub(Eli::Disk).file?(path) { there }
+    stub(Eli::Disk).readable?(path) { open }
   end
 
   def listed(text, rows)

@@ -1,3 +1,5 @@
+require_relative '../disk'
+
 module Eli
   module Fork
     class Index
@@ -23,7 +25,7 @@ module Eli
       end
 
       def unread?
-        File.file?(@file) && !File.readable?(@file)
+        Disk.file?(@file) && !Disk.readable?(@file)
       end
 
       private
@@ -34,7 +36,7 @@ module Eli
       end
 
       def text
-        File.file?(@file) && File.readable?(@file) ? Utf8.read(@file) : ''
+        Disk.file?(@file) && Disk.readable?(@file) ? Utf8.read(@file) : ''
       end
     end
   end

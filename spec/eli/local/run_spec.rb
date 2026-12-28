@@ -43,10 +43,10 @@ RSpec.describe Eli::Local::Run do
     shelf('skill', 'skill/SKILL.md')
     folder('silent', 'silent/CLAUDE.local.mars.md')
     folder('beside', 'beside/CLAUDE.local.md', 'beside/SKILL.md')
-    stub(File).directory?('beside/SKILL.md') { false }
+    stub(Eli::Disk).directory?('beside/SKILL.md') { false }
     folder('sun', 'sun/CLAUDE.local.md')
     folder('vault', 'vault/CLAUDE.local.md', 'vault/cell')
-    stub(File).directory?('vault/cell') { true }
+    stub(Eli::Disk).directory?('vault/cell') { true }
     stub(Eli::Local::Walk).open?('vault/cell') { false }
     lay('vault/CLAUDE.local.md', hit(2, 'local/keyed', 'x'))
   end
@@ -64,8 +64,8 @@ RSpec.describe Eli::Local::Run do
   end
 
   def ask(path, open:)
-    stub(File).directory?(path) { false }
-    stub(File).exist?(path) { true }
+    stub(Eli::Disk).directory?(path) { false }
+    stub(Eli::Disk).exist?(path) { true }
     stub(Eli::Local::Walk).open?(path) { open }
     stub(walk).targets([path]) { [path] }
   end
@@ -79,19 +79,19 @@ RSpec.describe Eli::Local::Run do
   end
 
   def folder(path, *found)
-    stub(File).directory?(path) { true }
-    stub(File).exist?(path) { true }
+    stub(Eli::Disk).directory?(path) { true }
+    stub(Eli::Disk).exist?(path) { true }
     stub(walk).targets([path]) { found }
   end
 
   def shelf(path, *found)
     folder(path, *found)
-    found.each { |file| stub(File).directory?(file) { false } }
+    found.each { |file| stub(Eli::Disk).directory?(file) { false } }
   end
 
   def gone(path)
-    stub(File).directory?(path) { false }
-    stub(File).exist?(path) { false }
+    stub(Eli::Disk).directory?(path) { false }
+    stub(Eli::Disk).exist?(path) { false }
   end
 
   {

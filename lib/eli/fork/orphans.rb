@@ -26,7 +26,7 @@ module Eli
       def files
         return [] if home? || !listable?
 
-        Dir.children(scope).sort.select { |file| wanted?(file) }
+        Disk.children(scope).sort.select { |file| wanted?(file) }
       end
 
       def listable?
@@ -35,7 +35,7 @@ module Eli
 
       def wanted?(file)
         @template.match?(file) && file != Index::FILE &&
-          !skipped?(file) && File.file?(File.join(scope, file))
+          !skipped?(file) && Disk.file?(File.join(scope, file))
       end
 
       def skipped?(file)

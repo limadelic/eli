@@ -12,7 +12,7 @@ module RuboCop
             },
             values: [],
             calls: { 'URI' => %w[open] },
-            under: %w[Net Resolv OpenSSL::SSL],
+            under: %w[Net Resolv OpenSSL::SSL Socket],
             chains: {}
           }.freeze
 

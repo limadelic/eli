@@ -25,6 +25,7 @@ module RuboCop
               ],
               'IO' => %w[console]
             },
+            under: %w[Readline Reline],
             chains: {}
           }.freeze
 
