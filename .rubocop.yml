@@ -37,6 +37,8 @@ Eli/Port:
       - lib/eli/settings/scanner.rb
     text:
       - lib/eli/utf8.rb
+    specs:
+      - spec/spec_helper.rb
 
 Eli/Colons:
   Enabled: true
@@ -45,9 +47,11 @@ Eli/Colons:
     - Psych
     - URI
     - Encoding
+    - RR
+    - RuboCop
   Include:
     - lib/**/*.rb
-    - spec/eli/**/*.rb
+    - spec/**/*.rb
 
 Eli/FewFiles:
   Skip:
