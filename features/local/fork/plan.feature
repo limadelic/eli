@@ -219,3 +219,23 @@ Feature: Fork plan
         """
         plans/mars/cut.md:101 plan/size lines 101 > 100
         """
+
+  Rule: a plan file in the plans of its fork has a Plans row
+
+    @local:orphan
+    Scenario: a plan file with no row is reported on the local
+      * > cat CLAUDE.local.mars.md
+        """
+        ## Riley
+        - "Cut the flags [cut]."
+
+        ## Plans
+        - cut: plans/mars/cut.md
+
+        ## Todo
+        - flags: cut them [cut]
+        """
+      * > eli CLAUDE.local.mars.md
+        """
+        CLAUDE.local.mars.md:4 local/plans plans/mars/old.md has no Plans row
+        """

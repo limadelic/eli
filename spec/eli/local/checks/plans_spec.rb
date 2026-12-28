@@ -20,6 +20,10 @@ RSpec.describe Eli::Local::Checks::Plans do
   let(:full) { '/mars/plans/moon/cut.md' }
   let(:there) { true }
   let(:want) { [] }
+  let(:dir) { '/mars/plans/moon' }
+  let(:dir_there) { false }
+  let(:names) { [] }
+  let(:old) { '/mars/plans/moon/old.md' }
 
   before do
     stub(riley).owner { owner }
@@ -31,6 +35,8 @@ RSpec.describe Eli::Local::Checks::Plans do
     stub(Eli::Disk).expand('~') { '/home' }
     stub(Eli::Disk).clean(raw) { clean_to }
     stub(Eli::Disk).file?(full) { there }
+    stub(Eli::Disk).directory?(dir) { dir_there }
+    stub(Eli::Disk).children(dir) { names }
   end
 
   context 'when the file is not a fork' do
@@ -80,6 +86,7 @@ RSpec.describe Eli::Local::Checks::Plans do
 
   context 'when the local is in a folder of the home' do
     let(:file) { '/home/mars/CLAUDE.local.moon.md' }
+    let(:dir) { '/home/mars/plans/moon' }
     let(:raw) { '~/mars/plans/moon/cut.md' }
     let(:full) { '/home/mars/plans/moon/cut.md' }
 
@@ -90,6 +97,7 @@ RSpec.describe Eli::Local::Checks::Plans do
 
   context 'when the fork name has dots' do
     let(:file) { '/mars/CLAUDE.local.a.b.md' }
+    let(:dir) { '/mars/plans/a.b' }
     let(:raw) { 'plans/a.b/cut.md' }
     let(:full) { '/mars/plans/a.b/cut.md' }
 
@@ -144,6 +152,70 @@ RSpec.describe Eli::Local::Checks::Plans do
 
     it 'gives the line and the text of each fault' do
       expect(found).to eq(pairs)
+    end
+  end
+
+  context 'when a plan folder has a file with no row' do
+    let(:dir_there) { true }
+    let(:rows) { [riley, plans, heading] }
+    let(:heading) { Object.new }
+    let(:names) { %w[old.md cut.md] }
+
+    before do
+      stub(heading).owner { nil }
+      stub(heading).text { '## Plans' }
+      stub(heading).line { 3 }
+      stub(Eli::Disk).file?(old) { true }
+    end
+
+    it 'gives the file at the line of Plans' do
+      expect(found).to eq([[3, 'plans/moon/old.md has no Plans row']])
+    end
+
+    context 'when the local has no Plans section' do
+      let(:rows) { [riley, plans] }
+
+      it 'gives the file at line 1' do
+        expect(found).to eq([[1, 'plans/moon/old.md has no Plans row']])
+      end
+    end
+
+    context 'when the folder is not there' do
+      let(:dir_there) { false }
+
+      it 'gives no fault and no crash' do
+        expect(found).to eq([])
+      end
+    end
+
+    context 'when a name is not a file' do
+      before { stub(Eli::Disk).file?(old) { false } }
+
+      it 'gives no fault for a folder named like a plan' do
+        expect(found).to eq([])
+      end
+    end
+
+    context 'when the files are not in name order' do
+      let(:names) { %w[zed.md old.md cut.md] }
+      let(:zed) { '/mars/plans/moon/zed.md' }
+
+      let(:old_text) { 'plans/moon/old.md has no Plans row' }
+      let(:zed_text) { 'plans/moon/zed.md has no Plans row' }
+
+      before { stub(Eli::Disk).file?(zed) { true } }
+
+      it 'gives the files sorted by name' do
+        expect(texts).to eq([old_text, zed_text])
+      end
+    end
+
+    context 'when a name is not an md file' do
+      let(:names) { %w[old.md notes.txt] }
+
+      it 'gives only the md file' do
+        expect(texts).to eq(['plans/moon/old.md has no Plans row'])
+      end
     end
   end
 
