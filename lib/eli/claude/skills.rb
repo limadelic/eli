@@ -6,7 +6,7 @@ module Eli
       Front = Agent::Front
       Links = Checks::Links
       Refs = Agent::Refs
-      Shape = Agent::Shape
+      AgentShape = Agent::Shape
       LIMITS = %w[sections steps step bullet].freeze
 
       def initialize(stack, home)
@@ -35,7 +35,7 @@ module Eli
       end
 
       def limits
-        Template.new('skill', Shape, config)
+        Template.new('skill', AgentShape, config)
       end
 
       def config
