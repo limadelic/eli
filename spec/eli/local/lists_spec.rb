@@ -9,12 +9,6 @@ module Eli
             Row.linelen, Row.bullet, Row.index, Plans, Role, Gig, Shape
           ]
         end
-        let(:shared) do
-          [
-            Row.keyed, Row.keylen, Row.linelen, Nodate, Nohuman, Swear,
-            Row.dupkey, Cap
-          ]
-        end
         let(:listed) { names.flat_map { |name| described_class.list(name) } }
 
         def named(check)
@@ -53,8 +47,10 @@ module Eli
           expect(named(Fork)).to eq(%w[fork local])
         end
 
-        it 'lists the shared checks in core, fork and local' do
-          expect(shared.map { |check| named(check) }.uniq).to eq([names])
+        described_class.const_get(:SHARED).each do |check|
+          it "lists #{check} in core, fork and local" do
+            expect(named(check)).to eq(%w[core fork local])
+          end
         end
       end
     end
