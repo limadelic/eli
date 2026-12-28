@@ -75,6 +75,10 @@ module RuboCop
               'RSpec.describe Git do; end; end; end',
             'class Mars'
           ],
+          'finds a class around a describe in a module' => [
+            'module Eli; class Pr; describe Git do; end; end; end',
+            'module Eli'
+          ],
           'finds a class with a superclass of describes' => [
             'class Pr < Base; RSpec.describe Git do; end; end', 'class Pr'
           ],
