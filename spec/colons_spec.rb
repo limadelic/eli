@@ -31,10 +31,12 @@ module RuboCop
               'no ::, alias it at the top: Find = Dude::Job::Find'
             ],
             'colons root' => ['::File', 'no ::, ::File'],
-            'superclass' => [
-              'class A < Dude::Base; end',
+            'superclass in a call' => [
+              'class A < Struct.new(Dude::Base); end',
               'no ::, include Dude or alias it at the top: Base = Dude::Base'
             ],
+            'Outside parent outside adapter' =>
+              ['class A < Errno::ENOENT; end', 'no ::, Errno::ENOENT'],
             'class name' => [
               'class A::B; end',
               'no ::, include A or alias it at the top: B = A::B'
@@ -122,6 +124,14 @@ module RuboCop
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
         end
 
+        context 'accepts a parent class of ours' do
+          {
+            'parent in class' => 'class A < Dude::Base; end',
+            'parent in module' => 'module A; class B < Dude::Base; end; end',
+            'parent with three names' => 'class A < Dude::Job::Find; end'
+          }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+        end
+
         context 'accepts an alias at the top' do
           {
             'alias in class' => "class A\n  Job = Dude::Job\nend",
@@ -182,6 +192,10 @@ module RuboCop
             'leading colons stay' => [
               '::Local::Rows',
               'no ::, include Local or alias it at the top: Rows = Local::Rows'
+            ],
+            'parent in reach stays' => [
+              'class Rows < Local::Rows; end',
+              'no ::, Local::Rows is in reach: Rows'
             ],
             'klass root stays' => ['klass::ID', 'no ::, klass::ID'],
             'Outside name stays' => ['Errno::ENOENT', 'no ::, Errno::ENOENT']

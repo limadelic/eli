@@ -2,8 +2,6 @@ module Eli
   module Local
     module Checks
       module Row
-        def self.index = Index
-
         class Index < Check
           ID = 'local/index'.freeze
           ABSOLUTE = %r{\A/.*\.md\z}
@@ -11,10 +9,6 @@ module Eli
           PATH = 'must be the full path of an .md file'.freeze
           RULE = '- Each "## Locals" row is ' \
                  '"- <fork name>: <absolute path to an .md>".'
-
-          def self.rule(_rules = nil) = RULE
-
-          def id = ID
 
           def hits(rows)
             found = rows.select { |row| row.ruled? && row.owner == LOCALS }

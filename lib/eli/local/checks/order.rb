@@ -2,6 +2,7 @@ module Eli
   module Local
     module Checks
       class Order
+        LOCALS = Check::LOCALS
         FORK = [
           '## Riley', '## Plans', '## Cards', '## Todo', '## Rules'
         ].freeze
@@ -38,7 +39,7 @@ module Eli
         end
 
         def first?(head)
-          head.text == Check.locals
+          head.text == LOCALS
         end
       end
     end

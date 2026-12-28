@@ -5,10 +5,6 @@ module Eli
         ID = 'local/swear'.freeze
         RULE = '- A ruling has no swearing.'
 
-        def self.rule(_rules = nil) = RULE
-
-        def id = ID
-
         def initialize(rules, *)
           super
           names = rules.swears.map { |name| name.downcase(:ascii) }

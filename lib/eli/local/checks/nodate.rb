@@ -7,9 +7,6 @@ module Eli
         ID = 'local/nodate'.freeze
         RULE = '- A ruling has no date.'
 
-        def self.rule(_rules = nil) = RULE
-
-        def id = ID
         MONTHS = %w[
           jan(?:uary)? feb(?:ruary)? mar(?:ch)? apr(?:il)? may jun(?:e)?
           jul(?:y)? aug(?:ust)? sep(?:t(?:ember)?)? oct(?:ober)?

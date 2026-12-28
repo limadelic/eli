@@ -1,7 +1,5 @@
 module Eli
   module Pattern
-    def self.table = Table
-
     module Table
       WORDS = {
         'solo' => [

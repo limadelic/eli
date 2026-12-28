@@ -19,14 +19,16 @@ require_relative 'checks/plans'
 module Eli
   module Local
     module Checks
+      include Row
+
       SHARED = [
-        Row.keyed, Row.keylen, Row.linelen,
-        Nodate, Nohuman, Swear, Row.dupkey,
+        Keyed, Keylen, Linelen,
+        Nodate, Nohuman, Swear, Dupkey,
         Cap
       ].freeze
       LISTS = {
         'core' => [
-          *SHARED, Shape, Once, Row.index,
+          *SHARED, Shape, Once, Index,
           Role, Gig
         ],
         'fork' => [
@@ -35,12 +37,12 @@ module Eli
         ],
         'local' => [
           *SHARED, Shape, Fork, Once,
-          Row.index, Role, Gig
+          Index, Role, Gig
         ]
       }.freeze
       CHECKS = [
-        Row.keyed, Row.keylen, Row.dupkey, Nodate, Nohuman, Swear, Cap,
-        Row.linelen, Row.bullet, Row.index, Plans, Role, Gig, Shape
+        Keyed, Keylen, Dupkey, Nodate, Nohuman, Swear, Cap,
+        Linelen, Bullet, Index, Plans, Role, Gig, Shape
       ].freeze
     end
   end

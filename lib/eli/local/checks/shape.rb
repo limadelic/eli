@@ -6,8 +6,6 @@ module Eli
         RULE = '- A core starts with "## Locals" when it has forks. ' \
                'Then "## Riley", "## Todo" and "## Rules", in that order.'
 
-        def self.rule(_rules = nil) = RULE
-
         def hits(rows)
           heads = rows.select(&:heading?)
           found = [*oddities(heads), *order(heads), *strays(heads, rows)]

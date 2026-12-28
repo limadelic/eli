@@ -12,10 +12,6 @@ module Eli
         PLAN = /\A- ([a-z]+): (\S.*)/
         USING = [RILEY, TODO].freeze
 
-        def self.rule(_rules = nil) = RULE
-
-        def id = ID
-
         def hits(rows)
           return [] unless @kind == 'fork'
 

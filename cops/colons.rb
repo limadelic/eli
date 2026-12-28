@@ -45,9 +45,9 @@ module RuboCop
         end
 
         def reached?(node)
-          Reach.spec?(processed_source.file_path) && own?(node.source) &&
-            !node.source.start_with?('::') && !Reach.declared?(node) &&
-            !inside?(node.source, modules(node))
+          own?(node.source) && !node.source.start_with?('::') &&
+            !inside?(node.source, modules(node)) &&
+            Reach.open?(node, processed_source.file_path)
         end
 
         def inside?(path, mods)
