@@ -9,6 +9,7 @@ RSpec.describe RuboCop::Cop::Eli::Port do
   let(:cop_config) { {} }
   let(:config) { RuboCop::Config.new('Eli/Port' => cop_config) }
   let(:cop) { described_class.new(config) }
+  let(:port) { 'commands' }
 
   def found(source)
     inspect_source(source, file).map(&:message)
@@ -16,7 +17,7 @@ RSpec.describe RuboCop::Cop::Eli::Port do
 
   def msgs(*things)
     things.map do |thing|
-      format('commands port: %s outside its adapter.', thing)
+      format('%s port: %s outside its adapter.', port, thing)
     end
   end
 
@@ -38,7 +39,9 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'heredoc backticks' => ["x = <<~`SH`\n  ls\nSH", 'backticks'],
       'Kernel backticks' => ['Kernel.`(x)', 'backticks'],
       'Kernel as value' => ['run(sh: Kernel)', 'Kernel'],
-      'Process as value' => ['run(sh: Process)', 'Process']
+      'Process as value' => ['run(sh: Process)', 'Process'],
+      'Kernel value calls system' =>
+        ['def go(sh: Kernel); @sh.system(x); end', 'Kernel']
     }.each do |name, (source, *things)|
       it(name) { expect(found(source)).to eq(msgs(*things)) }
     end
@@ -49,9 +52,7 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'injected object' => '@shell.system(x)',
       'local object' => 'shell.popen(x)',
       'Mars Open3' => 'Mars::Open3.capture2e(x)',
-      'Process clock' => 'Process.clock_gettime(x)',
       'Process pid' => 'Process.pid',
-      'Kernel puts' => 'Kernel.puts(x)',
       'require' => "require 'open3'",
       'string' => "'system(x)'",
       'regex' => '/Open3/',
@@ -101,5 +102,230 @@ RSpec.describe RuboCop::Cop::Eli::Port do
     let(:source) { 'Open3.capture2e(x)' }
 
     it('flags it') { expect(found(source)).to eq(msgs('Open3.capture2e')) }
+  end
+
+  context 'disk finds with no Adapters' do
+    let(:port) { 'disk' }
+
+    {
+      'File read' => ['File.read(x)', 'File.read'],
+      'File open with colons' => ['::File.open(x)', '::File.open'],
+      'File as value' => ['run(io: File)', 'File'],
+      'File as when body' => ['case x; when 1 then File; end', 'File'],
+      'Dir glob' => ['Dir.glob(x)', 'Dir.glob'],
+      'Dir as value' => ['run(dirs: Dir)', 'Dir'],
+      'FileUtils call' => ['FileUtils.mv(a, b)', 'FileUtils.mv'],
+      'FileUtils as value' => ['run(tools: FileUtils)', 'FileUtils'],
+      'Tempfile new' => ['Tempfile.new(x)', 'Tempfile.new'],
+      'Find find' => ['Find.find(x)', 'Find.find'],
+      'FileTest call' => ['FileTest.exist?(x)', 'FileTest.exist?'],
+      'File::Stat new' => ['File::Stat.new(x)', 'File::Stat.new'],
+      'File::Stat as value' => ['run(stat: File::Stat)', 'File::Stat'],
+      'IO read' => ['IO.read(x)', 'IO.read'],
+      'IO copy_stream' => ['IO.copy_stream(x, y)', 'IO.copy_stream'],
+      'bare open' => ['open(x)', 'open'],
+      'Kernel open' => ['Kernel.open(x)', 'Kernel.open'],
+      'Pathname pwd' => ['Pathname.pwd', 'Pathname.pwd'],
+      'Pathname glob' => ['Pathname.glob(x)', 'Pathname.glob'],
+      'Pathname chain read' =>
+        ['Pathname(x).join(y).read', 'Pathname(x).join(y).read'],
+      'Pathname new exist' =>
+        ['Pathname.new(x).exist?', 'Pathname.new(x).exist?'],
+      'Pathname chain stops at first call' =>
+        ['Pathname(x).read.lines', 'Pathname(x).read'],
+      'Pathname chain through sub' =>
+        ['Pathname(x).sub(a, b).read', 'Pathname(x).sub(a, b).read'],
+      'YAML load_file' => ['YAML.load_file(x)', 'YAML.load_file'],
+      'Psych safe_load_file' =>
+        ['Psych.safe_load_file(x)', 'Psych.safe_load_file'],
+      'JSON load_file' => ['JSON.load_file(x)', 'JSON.load_file'],
+      'CSV read' => ['CSV.read(x)', 'CSV.read']
+    }.each do |name, (source, *things)|
+      it(name) { expect(found(source)).to eq(msgs(*things)) }
+    end
+  end
+
+  context 'disk accepts with no Adapters' do
+    let(:port) { 'disk' }
+
+    {
+      'File join' => 'File.join(a, b)',
+      'File expand_path' => 'File.expand_path(x)',
+      'File absolute_path' => 'File.absolute_path(x)',
+      'File fnmatch' => 'File.fnmatch?(x, y)',
+      'File constant' => 'File::SEPARATOR',
+      'Mars File' => 'Mars::File.read(x)',
+      'Dir home' => 'Dir.home',
+      'Dir pwd' => 'Dir.pwd',
+      'is_a File' => 'x.is_a?(File)',
+      'when File' => 'case x; when File then 1; end',
+      'rescue File' => 'begin; x; rescue File; end',
+      'Pathname new' => 'Pathname.new(x)',
+      'Pathname call' => 'Pathname(x)',
+      'Pathname join' => 'Pathname(x).join(y)',
+      'Pathname to_s' => 'Pathname.new(x).to_s',
+      'Pathname ascend then map' => 'Pathname.new(x).ascend.map(&:to_s)',
+      'injected object' => '@disk.read(x)',
+      'string' => "'File.read(x)'",
+      'symbol' => ':File'
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
+  context 'with a disk adapter' do
+    let(:cop_config) do
+      { 'Adapters' => { 'disk' => ['lib/eli/disk.rb'] } }
+    end
+    let(:file) { 'lib/eli/disk.rb' }
+
+    it('frees the file') { expect(found('File.read(x)')).to eq([]) }
+  end
+
+  context 'terminal finds with no Adapters' do
+    let(:port) { 'terminal' }
+
+    {
+      'bare puts' => ['puts(x)', 'puts'],
+      'bare warn' => ['warn(x)', 'warn'],
+      'bare exit!' => ['exit!(x)', 'exit!'],
+      'self print' => ['self.print(x)', 'self.print'],
+      'Kernel pp' => ['Kernel.pp(x)', 'Kernel.pp'],
+      'Kernel gets' => ['Kernel.gets', 'Kernel.gets'],
+      'stdout puts' => ['$stdout.puts(x)', '$stdout.puts'],
+      'STDERR write' => ['STDERR.write(x)', 'STDERR.write'],
+      'stdin gets' => ['$stdin.gets', '$stdin.gets'],
+      'stdout as value' => ['run(out: $stdout)', '$stdout'],
+      'stdout assigned' => ['$stdout = x', '$stdout'],
+      'stdout swapped' => ['$stdout, $stderr = a, b', '$stdout', '$stderr'],
+      'STDIN as value' => ['run(in: STDIN)', 'STDIN'],
+      'ARGV first' => ['ARGV.first', 'ARGV.first'],
+      'ARGF read' => ['ARGF.read', 'ARGF.read'],
+      'ARGV as value' => ['run(args: ARGV)', 'ARGV'],
+      'IO console' => ['IO.console', 'IO.console'],
+      'Readline call' => ['Readline.readline(x)', 'Readline.readline'],
+      'Reline as value' => ['run(rl: Reline)', 'Reline'],
+      'Kernel value calls exit' =>
+        ['def go(sh: Kernel); @sh.exit; end', 'Kernel']
+    }.each do |name, (source, *things)|
+      it(name) { expect(found(source)).to eq(msgs(*things)) }
+    end
+  end
+
+  context 'terminal accepts with no Adapters' do
+    let(:port) { 'terminal' }
+
+    {
+      'injected object' => '@out.puts(x)',
+      'local object' => 'out.puts(x)',
+      'own def' => 'def warn(x); end; warn(x)',
+      'Mars puts' => 'Mars.puts(x)',
+      'is_a STDOUT' => 'x.is_a?(STDOUT)',
+      'string' => "'puts(x)'",
+      'symbol' => ':STDOUT'
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
+  context 'with a terminal adapter' do
+    let(:cop_config) do
+      { 'Adapters' => { 'terminal' => ['lib/eli/cli.rb'] } }
+    end
+
+    it('frees the file') { expect(found('puts(x)')).to eq([]) }
+  end
+
+  context 'clock finds with no Adapters' do
+    let(:port) { 'clock' }
+
+    {
+      'Time now' => ['Time.now', 'Time.now'],
+      'Time new bare' => ['Time.new', 'Time.new'],
+      'Date today' => ['Date.today', 'Date.today'],
+      'DateTime now' => ['DateTime.now', 'DateTime.now'],
+      'bare sleep' => ['sleep(1)', 'sleep'],
+      'self sleep' => ['self.sleep(1)', 'self.sleep'],
+      'Kernel sleep' => ['Kernel.sleep(1)', 'Kernel.sleep'],
+      'Process clock' => ['Process.clock_gettime(x)', 'Process.clock_gettime'],
+      'Timeout timeout' => ['Timeout.timeout(1)', 'Timeout.timeout'],
+      'Time as value' => ['run(clock: Time)', 'Time'],
+      'Date as value' => ['run(clock: Date)', 'Date'],
+      'DateTime as value' => ['run(clock: DateTime)', 'DateTime'],
+      'Kernel value sleeps' =>
+        ['def go(sh: Kernel); @sh.sleep(1); end', 'Kernel'],
+      'Kernel value sleeps through ivar' =>
+        ['def go(sh: Kernel); @clock = sh; @clock.sleep(1); end', 'Kernel'],
+      'Process value clock' =>
+        ['def go(pr: Process); @pr.clock_gettime(x); end', 'Process']
+    }.each do |name, (source, *things)|
+      it(name) { expect(found(source)).to eq(msgs(*things)) }
+    end
+  end
+
+  context 'taken Kernel for two ports' do
+    let(:source) { 'def go(sh: Kernel); @sh.sleep(1); @sh.exit; end' }
+    let(:offense) { 'terminal and clock port: Kernel outside its adapter.' }
+
+    it('one offense for all ports') { expect(found(source)).to eq([offense]) }
+
+    context 'with an adapter of both ports' do
+      let(:cop_config) do
+        {
+          'Adapters' => {
+            'terminal' => ['lib/eli/cli.rb'],
+            'clock' => ['lib/eli/cli.rb']
+          }
+        }
+      end
+
+      it('frees the file') { expect(found(source)).to eq([]) }
+    end
+  end
+
+  context 'taken Kernel with calls of no port' do
+    let(:source) { 'def go(sh: Kernel); @sh.foo(x); end' }
+    let(:offense) { 'commands port: Kernel outside its adapter.' }
+
+    it('falls back to commands') { expect(found(source)).to eq([offense]) }
+  end
+
+  context 'with Ports of only commands' do
+    let(:cop_config) { { 'Ports' => ['commands'] } }
+
+    it('reports commands') { expect(found('system(x)')).to eq(msgs('system')) }
+
+    it('skips a clock call') { expect(found('sleep(1)')).to eq([]) }
+
+    it('skips a clock value') { expect(found('run(clock: Time)')).to eq([]) }
+
+    it('skips a taken Kernel of clock') do
+      expect(found('def go(sh: Kernel); @sh.sleep(1); end')).to eq([])
+    end
+
+    it('skips a taken Kernel of two off ports') do
+      expect(found('def go(sh: Kernel); @sh.sleep(1); @sh.exit; end')).to eq([])
+    end
+  end
+
+  context 'clock accepts with no Adapters' do
+    let(:port) { 'clock' }
+
+    {
+      'Time at' => 'Time.at(x)',
+      'Time parse' => 'Time.parse(x)',
+      'Time new with args' => 'Time.new(2020, 1, 1)',
+      'Time local' => 'Time.local(2020)',
+      'Date new' => 'Date.new(2020)',
+      'Date parse' => 'Date.parse(x)',
+      'injected sleep' => '@clock.sleep(1)',
+      'is_a Time' => 'x.is_a?(Time)',
+      'Time in a list' => 'run(classes: [Date, Time])',
+      'own def sleep' => 'def sleep(x); end; sleep(x)'
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
+  context 'with a clock adapter' do
+    let(:cop_config) do
+      { 'Adapters' => { 'clock' => ['lib/eli/cli.rb'] } }
+    end
+
+    it('frees the file') { expect(found('sleep(1)')).to eq([]) }
   end
 end

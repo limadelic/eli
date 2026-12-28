@@ -21,6 +21,9 @@ Eli/RealObject:
     - Eli::Md::Bullet
 
 Eli/Port:
+  Ports:
+    - commands
+    - clock
   Adapters:
     commands:
       - lib/eli/git.rb
