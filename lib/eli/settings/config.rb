@@ -4,8 +4,6 @@ require_relative '../disk'
 
 module Eli
   module Settings
-    def self.config(...) = Config.new(...)
-
     class Config
       FILE = '.eli.yml'
       KEY = 'branches'

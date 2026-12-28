@@ -7,7 +7,7 @@ module Eli
     end
 
     before do
-      stub(Settings).stack('mars', 'home') { stub!.patterns { {} } }
+      stub(Settings::Stack).new('mars', 'home') { stub!.patterns { {} } }
     end
 
     shared_examples 'a word that does not run' do
@@ -64,7 +64,7 @@ module Eli
       let(:fault) { 0 }
 
       before do
-        stub(Settings).stack('mars', 'home') { stub!.check { fault } }
+        stub(Settings::Stack).new('mars', 'home') { stub!.check { fault } }
         stub(Pr).check('mars', 'home') { lines }
       end
 

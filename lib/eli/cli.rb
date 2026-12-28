@@ -1,5 +1,7 @@
 module Eli
   class CLI
+    Stack = Settings::Stack
+
     LOCAL = %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}
     USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
             'PATH...'
@@ -77,7 +79,7 @@ module Eli
     end
 
     def names
-      Settings.stack(@dir, @home).patterns
+      Stack.new(@dir, @home).patterns
     end
 
     def pattern
@@ -97,7 +99,7 @@ module Eli
     end
 
     def settings
-      @argv[0] == 'pr' ? Settings.stack(@dir, @home).check : 0
+      @argv[0] == 'pr' ? Stack.new(@dir, @home).check : 0
     end
 
     def show(lines)

@@ -29,7 +29,7 @@ module Eli
       let(:out) { shown(one.to_s) }
 
       before do
-        stub(Settings).stack('/proj', '/home') { stack }
+        stub(Settings::Stack).new('/proj', '/home') { stack }
         stub(Skills).new(stack, '/home') { skills }
         stub(Template).new('claude', anything) { template }
         walk = Object.new

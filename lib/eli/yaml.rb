@@ -4,6 +4,8 @@ require_relative 'settings/scanner'
 
 module Eli
   module Yaml
+    Scanner = Settings::Scanner
+
     def self.load(text, **options)
       guard do
         check(Psych.parse(text))
@@ -47,7 +49,7 @@ module Eli
 
     def self.revive(tree)
       loader = Psych::ClassLoader::Restricted.new([], [])
-      scanner = Settings.scanner(loader)
+      scanner = Scanner.new(loader)
       Psych::Visitors::ToRuby.new(scanner, loader).accept(tree)
     end
 
