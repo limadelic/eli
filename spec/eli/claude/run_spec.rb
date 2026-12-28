@@ -1,246 +1,268 @@
 require_relative '../../spec_helper'
 
-RSpec.describe Eli::Claude::Run do
-  include Capture
+module Eli
+  module Claude
+    RSpec.describe Run do
+      include Capture
 
-  subject(:run) { described_class.new(files, '/proj', '/home') }
+      subject(:run) { described_class.new(files, '/proj', '/home') }
 
-  let(:files) { %w[mars/SKILL.md moon/SKILL.md] }
-  let(:kinds) { files.to_h { |file| [file, :skill] } }
-  let(:pairs) { files.map { |file| [:skill, file] } }
-  let(:got) { run.hits(pairs).map(&:to_s) }
-  let(:result) do
-    streams = Array.new(2) { StringIO.new }
-    code = swap(streams) { run.code }
-    [code, *streams.map(&:string)]
-  end
-  let(:found) { {} }
-  let(:notes) { [] }
-  let(:halted) { false }
-  let(:unknown) { false }
-  let(:absent) { [] }
-  let(:unreadable) { [] }
-  let(:wide) { [] }
-  let(:memo) { Hash.new { |_, text| text } }
-  let(:patterns) { { 'duo' => 5 } }
-  let(:stack) { Object.new }
-  let(:skills) { Object.new }
-  let(:template) { Object.new }
-  let(:one) { hit(files[0], 1, 'bullet') }
-  let(:two) { hit(files[1], 1, 'bullet') }
-  let(:out) { shown(one.to_s) }
+      let(:files) { %w[mars/SKILL.md moon/SKILL.md] }
+      let(:kinds) { files.to_h { |file| [file, :skill] } }
+      let(:pairs) { files.map { |file| [:skill, file] } }
+      let(:got) { run.hits(pairs).map(&:to_s) }
+      let(:result) do
+        streams = Array.new(2) { StringIO.new }
+        code = swap(streams) { run.code }
+        [code, *streams.map(&:string)]
+      end
+      let(:found) { {} }
+      let(:notes) { [] }
+      let(:halted) { false }
+      let(:unknown) { false }
+      let(:absent) { [] }
+      let(:unreadable) { [] }
+      let(:wide) { [] }
+      let(:memo) { Hash.new { |_, text| text } }
+      let(:patterns) { { 'duo' => 5 } }
+      let(:stack) { Object.new }
+      let(:skills) { Object.new }
+      let(:template) { Object.new }
+      let(:one) { hit(files[0], 1, 'bullet') }
+      let(:two) { hit(files[1], 1, 'bullet') }
+      let(:out) { shown(one.to_s) }
 
-  before do
-    stub(Eli::Settings).stack('/proj', '/home') { stack }
-    stub(Eli::Claude::Skills).new(stack, '/home') { skills }
-    stub(Eli::Template).new('claude', anything) { template }
-    stub(Eli::Local::Walk).present? { |file| !absent.include?(file) }
-    stub(Eli::Local::Walk).open? { |file| !unreadable.include?(file) }
-    stub(Eli::Local::Order).memo { memo }
-    stub(Eli::Claude::Kind).of { |file| kinds[file] }
-    stub(Eli::Utf8).show(is_a(String)) { |text| "shown #{text}" }
-    stub(stack).notes { notes }
-    stub(stack).halted? { halted }
-    stub(stack).unknown? { unknown }
-    stub(stack).patterns { patterns }
-    stub(skills).hits(:skill, anything) { |_, file| answer(file) }
-    stub(skills).hits(:agent, anything) { |_, file| answer(file) }
-    stub(Eli::Claude::Lint).new(anything, template) { |file, _| checker(file) }
-    stub(Eli::Local).lint(anything, :local) { |file, _| checker(file) }
-    stub(Eli::Local).lint(anything, :fork) { |file, _| checker(file) }
-    stub(Eli::Local).lint(anything, :plan) { |file, _| checker(file) }
-  end
+      before do
+        stub(Settings).stack('/proj', '/home') { stack }
+        stub(Skills).new(stack, '/home') { skills }
+        stub(Template).new('claude', anything) { template }
+        walk = Object.new
+        stub(Local).walk { walk }
+        stub(walk).present? { |file| !absent.include?(file) }
+        stub(walk).open? { |file| !unreadable.include?(file) }
+        order = Object.new
+        stub(Local).order { order }
+        stub(order).memo { memo }
+        stub(Kind).of { |file| kinds[file] }
+        stub(Utf8).show(is_a(String)) { |text| "shown #{text}" }
+        stub(stack).notes { notes }
+        stub(stack).halted? { halted }
+        stub(stack).unknown? { unknown }
+        stub(stack).patterns { patterns }
+        stub(skills).hits(:skill, anything) { |_, file| answer(file) }
+        stub(skills).hits(:agent, anything) { |_, file| answer(file) }
+        stub(Lint).new(anything, template) { |file, _| checker(file) }
+        stub(Local).lint(anything, :local) { |file, _| checker(file) }
+        stub(Local).lint(anything, :fork) { |file, _| checker(file) }
+        stub(Local).lint(anything, :plan) { |file, _| checker(file) }
+      end
 
-  def hit(file, line, text)
-    Eli::Claude::Hit.new(file, Eli::Fault.new(line, nil, text))
-  end
+      def hit(file, line, text)
+        Hit.new(file, Fault.new(line, nil, text))
+      end
 
-  def answer(file)
-    raise Eli::Wide if wide.include?(file)
+      def answer(file)
+        raise Wide if wide.include?(file)
 
-    found.fetch(file, [])
-  end
+        found.fetch(file, [])
+      end
 
-  def checker(file) = Object.new.tap { |lint| stub(lint).hits { answer(file) } }
+      def checker(file)
+        Object.new.tap { |lint| stub(lint).hits { answer(file) } }
+      end
 
-  def no_skill = dont_allow(skills).hits(:skill, anything)
+      def no_skill = dont_allow(skills).hits(:skill, anything)
 
-  def shown(text) = "shown #{text}\n"
+      def shown(text) = "shown #{text}\n"
 
-  it('gives 0 for a clean file') { expect(result).to eq([0, '', '']) }
+      it('gives 0 for a clean file') { expect(result).to eq([0, '', '']) }
 
-  context 'with no files' do
-    let(:files) { [] }
+      context 'with no files' do
+        let(:files) { [] }
 
-    it('gives 0 and no output') { expect(result).to eq([0, '', '']) }
-  end
+        it('gives 0 and no output') { expect(result).to eq([0, '', '']) }
+      end
 
-  it('gives the patterns of the stack') { expect(run.patterns).to eq(patterns) }
+      it 'gives the patterns of the stack' do
+        expect(run.patterns).to eq(patterns)
+      end
 
-  it('tells if the stack halted') { expect(run.halted?).to eq(halted) }
+      it('tells if the stack halted') { expect(run.halted?).to eq(halted) }
 
-  it('tells if a key is unknown') { expect(run.unknown?).to eq(unknown) }
+      it('tells if a key is unknown') { expect(run.unknown?).to eq(unknown) }
 
-  context 'with a hit' do
-    let(:found) { { files[0] => [one] } }
+      context 'with a hit' do
+        let(:found) { { files[0] => [one] } }
 
-    it('gives 1 and the hit') { expect(result).to eq([1, out, '']) }
-  end
+        it('gives 1 and the hit') { expect(result).to eq([1, out, '']) }
+      end
 
-  context 'with hits out of order' do
-    let(:files) { %w[moon/SKILL.md mars/SKILL.md] }
-    let(:moon) { hit('moon/SKILL.md', 1, 'x') }
-    let(:mars) { hit('mars/SKILL.md', 2, 'x') }
-    let(:found) { { files[0] => [moon], files[1] => [mars] } }
-    let(:want) { [mars, moon].map(&:to_s) }
+      context 'with hits out of order' do
+        let(:files) { %w[moon/SKILL.md mars/SKILL.md] }
+        let(:moon) { hit('moon/SKILL.md', 1, 'x') }
+        let(:mars) { hit('mars/SKILL.md', 2, 'x') }
+        let(:found) { { files[0] => [moon], files[1] => [mars] } }
+        let(:want) { [mars, moon].map(&:to_s) }
 
-    it('sorts the hits by file first') { expect(got).to eq(want) }
-  end
+        it('sorts the hits by file first') { expect(got).to eq(want) }
+      end
 
-  context 'with two rules on one line' do
-    let(:link) { hit(files[0], 1, 'link') }
-    let(:found) { { files[0] => [link, one] } }
-    let(:want) { [one, link].map(&:to_s) }
+      context 'with two rules on one line' do
+        let(:link) { hit(files[0], 1, 'link') }
+        let(:found) { { files[0] => [link, one] } }
+        let(:want) { [one, link].map(&:to_s) }
 
-    it('sorts the hits by rule') { expect(got).to eq(want) }
-  end
+        it('sorts the hits by rule') { expect(got).to eq(want) }
+      end
 
-  context 'with a file given twice' do
-    let(:files) { %w[mars/SKILL.md mars/SKILL.md] }
-    let(:found) { { files[0] => [one] } }
-    let(:out) { shown(one.to_s) * 2 }
+      context 'with a file given twice' do
+        let(:files) { %w[mars/SKILL.md mars/SKILL.md] }
+        let(:found) { { files[0] => [one] } }
+        let(:out) { shown(one.to_s) * 2 }
 
-    it('gives the hit twice') { expect(result).to eq([1, out, '']) }
-  end
+        it('gives the hit twice') { expect(result).to eq([1, out, '']) }
+      end
 
-  context 'with a claude file' do
-    let(:files) { %w[CLAUDE.md] }
-    let(:kinds) { { 'CLAUDE.md' => :claude } }
-    let(:found) { { files[0] => [one] } }
+      context 'with a claude file' do
+        let(:files) { %w[CLAUDE.md] }
+        let(:kinds) { { 'CLAUDE.md' => :claude } }
+        let(:found) { { files[0] => [one] } }
 
-    it('lints it with the claude lint') { expect(result).to eq([1, out, '']) }
-  end
+        it 'lints it with the claude lint' do
+          expect(result).to eq([1, out, ''])
+        end
+      end
 
-  context 'with a local file' do
-    let(:files) { %w[mars/CLAUDE.local.md] }
-    let(:kinds) { { files[0] => :local } }
-    let(:found) { { files[0] => [one] } }
+      context 'with a local file' do
+        let(:files) { %w[mars/CLAUDE.local.md] }
+        let(:kinds) { { files[0] => :local } }
+        let(:found) { { files[0] => [one] } }
 
-    it('lints it with the local lint') { expect(result).to eq([1, out, '']) }
-  end
+        it 'lints it with the local lint' do
+          expect(result).to eq([1, out, ''])
+        end
+      end
 
-  context 'with a plan file' do
-    let(:files) { %w[plans/mars/cut.md] }
-    let(:kinds) { { files[0] => :plan } }
-    let(:found) { { files[0] => [one] } }
+      context 'with a plan file' do
+        let(:files) { %w[plans/mars/cut.md] }
+        let(:kinds) { { files[0] => :plan } }
+        let(:found) { { files[0] => [one] } }
 
-    it('lints it with the local lint') { expect(result).to eq([1, out, '']) }
-  end
+        it 'lints it with the local lint' do
+          expect(result).to eq([1, out, ''])
+        end
+      end
 
-  context 'with a fork file' do
-    let(:files) { %w[mars/CLAUDE.local.mars.md] }
-    let(:kinds) { { files[0] => :fork } }
-    let(:found) { { files[0] => [one] } }
+      context 'with a fork file' do
+        let(:files) { %w[mars/CLAUDE.local.mars.md] }
+        let(:kinds) { { files[0] => :fork } }
+        let(:found) { { files[0] => [one] } }
 
-    it('lints it with the fork lint') { expect(result).to eq([1, out, '']) }
-  end
+        it('lints it with the fork lint') { expect(result).to eq([1, out, '']) }
+      end
 
-  context 'with an agent file' do
-    let(:files) { %w[agents/mars.md] }
-    let(:kinds) { { files[0] => :agent } }
-    let(:found) { { files[0] => [one] } }
+      context 'with an agent file' do
+        let(:files) { %w[agents/mars.md] }
+        let(:kinds) { { files[0] => :agent } }
+        let(:found) { { files[0] => [one] } }
 
-    before { no_skill }
+        before { no_skill }
 
-    it('is an agent') { expect(result).to eq([1, out, '']) }
-  end
+        it('is an agent') { expect(result).to eq([1, out, '']) }
+      end
 
-  context 'with a skill and a claude file' do
-    let(:files) { %w[mars/SKILL.md mars/CLAUDE.md] }
-    let(:kinds) { { files[0] => :skill, files[1] => :claude } }
-    let(:found) { { files[0] => [one], files[1] => [two] } }
-    let(:out) { shown(two.to_s) + shown(one.to_s) }
+      context 'with a skill and a claude file' do
+        let(:files) { %w[mars/SKILL.md mars/CLAUDE.md] }
+        let(:kinds) { { files[0] => :skill, files[1] => :claude } }
+        let(:found) { { files[0] => [one], files[1] => [two] } }
+        let(:out) { shown(two.to_s) + shown(one.to_s) }
 
-    it('gives both hits in path order') { expect(result).to eq([1, out, '']) }
-  end
+        it 'gives both hits in path order' do
+          expect(result).to eq([1, out, ''])
+        end
+      end
 
-  context 'with a skill at any path' do
-    let(:files) { %w[notes.md] }
-    let(:found) { { 'notes.md' => [one] } }
+      context 'with a skill at any path' do
+        let(:files) { %w[notes.md] }
+        let(:found) { { 'notes.md' => [one] } }
 
-    it('checks it as a skill by its slot') { expect(got).to eq([one.to_s]) }
-  end
+        it('checks it as a skill by its slot') { expect(got).to eq([one.to_s]) }
+      end
 
-  context 'with a missing file' do
-    let(:absent) { [files[0]] }
-    let(:notes) { ['note'] }
-    let(:found) { { files[1] => [two] } }
-    let(:err) { shown("no file #{files[0]}") }
+      context 'with a missing file' do
+        let(:absent) { [files[0]] }
+        let(:notes) { ['note'] }
+        let(:found) { { files[1] => [two] } }
+        let(:err) { shown("no file #{files[0]}") }
 
-    it('names the file, lints none') { expect(result).to eq([2, '', err]) }
-  end
+        it('names the file, lints none') { expect(result).to eq([2, '', err]) }
+      end
 
-  context 'with an unreadable file' do
-    let(:unreadable) { [files[0]] }
-    let(:found) { { files[0] => [one], files[1] => [two] } }
-    let(:out) { shown(two.to_s) }
-    let(:err) { shown("#{files[0]} cannot be read") }
+      context 'with an unreadable file' do
+        let(:unreadable) { [files[0]] }
+        let(:found) { { files[0] => [one], files[1] => [two] } }
+        let(:out) { shown(two.to_s) }
+        let(:err) { shown("#{files[0]} cannot be read") }
 
-    it('gives 2, hit and name') { expect(result).to eq([2, out, err]) }
-  end
+        it('gives 2, hit and name') { expect(result).to eq([2, out, err]) }
+      end
 
-  context 'with a file that is not UTF-8' do
-    let(:wide) { [files[0]] }
-    let(:found) { { files[0] => [one], files[1] => [two] } }
-    let(:out) { shown(two.to_s) }
-    let(:err) { shown("#{files[0]} is not UTF-8") }
+      context 'with a file that is not UTF-8' do
+        let(:wide) { [files[0]] }
+        let(:found) { { files[0] => [one], files[1] => [two] } }
+        let(:out) { shown(two.to_s) }
+        let(:err) { shown("#{files[0]} is not UTF-8") }
 
-    it('gives 2, hit and name') { expect(result).to eq([2, out, err]) }
-  end
+        it('gives 2, hit and name') { expect(result).to eq([2, out, err]) }
+      end
 
-  context 'with a note' do
-    let(:notes) { ['.eli.yml does not parse'] }
-    let(:err) { shown(notes[0]) }
+      context 'with a note' do
+        let(:notes) { ['.eli.yml does not parse'] }
+        let(:err) { shown(notes[0]) }
 
-    it('prints the note on stderr') { expect(result).to eq([0, '', err]) }
-  end
+        it('prints the note on stderr') { expect(result).to eq([0, '', err]) }
+      end
 
-  context 'when halted' do
-    let(:halted) { true }
-    let(:notes) { ['.eli.yml does not parse'] }
-    let(:found) { { files[0] => [one] } }
-    let(:err) { shown(notes[0]) }
+      context 'when halted' do
+        let(:halted) { true }
+        let(:notes) { ['.eli.yml does not parse'] }
+        let(:found) { { files[0] => [one] } }
+        let(:err) { shown(notes[0]) }
 
-    it('gives 2, the note and no hit') { expect(result).to eq([2, '', err]) }
-  end
+        it 'gives 2, the note and no hit' do
+          expect(result).to eq([2, '', err])
+        end
+      end
 
-  context 'with an unknown key' do
-    let(:unknown) { true }
+      context 'with an unknown key' do
+        let(:unknown) { true }
 
-    it('gives 2 and no output') { expect(result).to eq([2, '', '']) }
-  end
+        it('gives 2 and no output') { expect(result).to eq([2, '', '']) }
+      end
 
-  context 'with an unknown key and a hit' do
-    let(:unknown) { true }
-    let(:found) { { files[0] => [one] } }
+      context 'with an unknown key and a hit' do
+        let(:unknown) { true }
+        let(:found) { { files[0] => [one] } }
 
-    it('gives 2 and the hit') { expect(result).to eq([2, out, '']) }
-  end
+        it('gives 2 and the hit') { expect(result).to eq([2, out, '']) }
+      end
 
-  context 'with an unknown key and an unreadable file' do
-    let(:unknown) { true }
-    let(:unreadable) { [files[0]] }
-    let(:err) { shown("#{files[0]} cannot be read") }
+      context 'with an unknown key and an unreadable file' do
+        let(:unknown) { true }
+        let(:unreadable) { [files[0]] }
+        let(:err) { shown("#{files[0]} cannot be read") }
 
-    it('gives 2 and names the file') { expect(result).to eq([2, '', err]) }
-  end
+        it('gives 2 and names the file') { expect(result).to eq([2, '', err]) }
+      end
 
-  context 'with a memo that ignores case' do
-    let(:files) { %w[Moon/SKILL.md mars/SKILL.md] }
-    let(:memo) { Hash.new { |_, text| text.downcase } }
-    let(:found) { { files[0] => [one], files[1] => [two] } }
-    let(:want) { [two, one].map(&:to_s) }
+      context 'with a memo that ignores case' do
+        let(:files) { %w[Moon/SKILL.md mars/SKILL.md] }
+        let(:memo) { Hash.new { |_, text| text.downcase } }
+        let(:found) { { files[0] => [one], files[1] => [two] } }
+        let(:want) { [two, one].map(&:to_s) }
 
-    it('sorts the files without case') { expect(got).to eq(want) }
+        it('sorts the files without case') { expect(got).to eq(want) }
+      end
+    end
   end
 end
