@@ -5,12 +5,11 @@ module Eli
     Run = Claude::Run
     Table = Pattern::Table
     Word = Pattern::Word
+    LocalRun = Local::Run
+    LOCAL = Local::Walk::LOCAL
 
-    LOCAL = %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}
     USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
             'PATH...'
-
-    def self.local?(path) = path.match?(LOCAL)
 
     def initialize(argv, home = Dir.home, dir = Dir.pwd)
       @argv = argv.map { |arg| Utf8.of(arg) }
@@ -29,7 +28,7 @@ module Eli
 
     def dispatch
       return Rulebook.new(@argv.drop(1)).code if rules?
-      return Local.run(local_argv, @dir, @home).code if local?
+      return LocalRun.new(local_argv, @dir, @home).code if local?
       return report if checks?
 
       pattern? ? pattern : run_files
@@ -71,7 +70,7 @@ module Eli
     end
 
     def local_files?
-      @argv.any? && @argv.all? { |arg| CLI.local?(arg) }
+      @argv.any? && @argv.all? { |arg| arg.match?(LOCAL) }
     end
 
     def checks?

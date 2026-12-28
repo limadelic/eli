@@ -3,10 +3,9 @@ require_relative '../terminal'
 
 module Eli
   module Local
-    def self.run(...) = Run.new(...)
-
     class Run
       Stack = Settings::Stack
+      LOCAL = Walk::LOCAL
       MODES = %w[role gig].freeze
 
       def initialize(argv, dir, home)
@@ -17,14 +16,10 @@ module Eli
       end
 
       def code
-        config = check_config
+        config = Stack.new(@dir, @home).check
         return absent if bare? && missing.any?
 
         [config, clean(report(hits)), absent].max
-      end
-
-      def check_config
-        Stack.new(@dir, @home).check
       end
 
       def report(found)
@@ -95,7 +90,7 @@ module Eli
       def walked(name)
         @walked ||= {}
         @walked[name] ||= Walk.new.targets([name]).select do |path|
-          path == name || Disk.directory?(path) || CLI.local?(path)
+          path == name || Disk.directory?(path) || path.match?(LOCAL)
         end
       end
 

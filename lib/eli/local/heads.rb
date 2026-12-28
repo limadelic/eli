@@ -1,6 +1,7 @@
 module Eli
   module Local
     module Heads
+      SINGLE = Checks::Check::SINGLE
       TITLE = /\A# /
 
       module_function
@@ -15,8 +16,7 @@ module Eli
 
       def titled(heads)
         heads.select do |head|
-          head.top && TITLE.match?(head.text) &&
-            !Checks.single?(head.text)
+          head.top && TITLE.match?(head.text) && head.text != SINGLE
         end
       end
 

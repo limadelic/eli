@@ -4,6 +4,7 @@ module Eli
   module Fork
     class Index
       LOCALS = Local::Checks::Check::LOCALS
+      Rows = Local::Rows
       FILE = 'CLAUDE.local.md'.freeze
       ROW = /\A- ([^:\s]+): (.+)\z/
       attr_reader :file
@@ -31,7 +32,7 @@ module Eli
       private
 
       def rows
-        Local.rows(text).to_a.select { |row| row.owner == LOCALS }
+        Rows.new(text).to_a.select { |row| row.owner == LOCALS }
           .filter_map { |row| ROW.match(row.text)&.captures }
       end
 

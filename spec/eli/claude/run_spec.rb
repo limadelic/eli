@@ -32,13 +32,9 @@ module Eli
         stub(Settings::Stack).new('/proj', '/home') { stack }
         stub(Skills).new(stack, '/home') { skills }
         stub(Template).new('claude', anything) { template }
-        walk = Object.new
-        stub(Local).walk { walk }
-        stub(walk).present? { |file| !absent.include?(file) }
-        stub(walk).open? { |file| !unreadable.include?(file) }
-        order = Object.new
-        stub(Local).order { order }
-        stub(order).memo { memo }
+        stub(Local::Walk).present? { |file| !absent.include?(file) }
+        stub(Local::Walk).open? { |file| !unreadable.include?(file) }
+        stub(Local::Order).memo { memo }
         stub(Kind).of { |file| kinds[file] }
         stub(Terminal).say { |text| said << text }
         stub(Terminal).warn { |text| warned << text }
@@ -49,9 +45,9 @@ module Eli
         stub(skills).hits(:skill, anything) { |_, file| answer(file) }
         stub(skills).hits(:agent, anything) { |_, file| answer(file) }
         stub(Lint).new(anything, template) { |file, _| checker(file) }
-        stub(Local).lint(anything, :local) { |file, _| checker(file) }
-        stub(Local).lint(anything, :fork) { |file, _| checker(file) }
-        stub(Local).lint(anything, :plan) { |file, _| checker(file) }
+        stub(Local::Lint).new(anything, :local) { |file, _| checker(file) }
+        stub(Local::Lint).new(anything, :fork) { |file, _| checker(file) }
+        stub(Local::Lint).new(anything, :plan) { |file, _| checker(file) }
       end
 
       def hit(file, line, text)

@@ -48,7 +48,7 @@ module Eli
       let(:words) { %w[local CLAUDE.local.md] }
 
       before do
-        mock(Local).run(%w[CLAUDE.local.md], 'mars', 'home') do
+        mock(Local::Run).new(%w[CLAUDE.local.md], 'mars', 'home') do
           stub!.code { 3 }
         end
       end
@@ -201,7 +201,7 @@ module Eli
         let(:words) { %w[CLAUDE.local.md notes.md] }
 
         before do
-          dont_allow(Local).run
+          dont_allow(Local::Run).new
         end
 
         it 'returns the code of the run' do

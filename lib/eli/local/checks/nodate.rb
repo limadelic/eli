@@ -1,8 +1,6 @@
 module Eli
   module Local
     module Checks
-      def self.dated?(...) = Nodate.dated?(...)
-
       class Nodate < Check
         ID = 'local/nodate'.freeze
         RULE = '- A ruling has no date.'
@@ -18,7 +16,6 @@ module Eli
         DAYMONTH = "#{BEFORE}#{DAY} (?:#{MONTHS})#{AFTER}"
         DATED = /#{ISO}|#{MONTHDAY}|#{DAYMONTH}/
 
-        def self.dated?(text) = DATED.match?(text.downcase(:ascii))
         KEYED = 'key has a date, use "- <key>: <words>"'.freeze
 
         def hits(rows)

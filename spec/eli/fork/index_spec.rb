@@ -70,7 +70,7 @@ module Eli
       def listed(text, rows)
         list = Object.new
         stub(list).to_a { rows.map { |owner, line| row(owner, line) } }
-        stub(Local).rows(text) { list }
+        stub(Local::Rows).new(text) { list }
       end
 
       def row(owner, text)

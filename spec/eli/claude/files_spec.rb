@@ -17,9 +17,7 @@ module Eli
         stub(Disk).file? { |path| disk[path] == :file }
         stub(Disk).exist? { |path| disk.key?(path) }
         stub(Kind).of { |path| :claude if kinds.include?(path) }
-        walker = Object.new
-        stub(Local).walk { walker }
-        stub(walker).new { walk }
+        stub(Local::Walk).new { walk }
         stub(walk).targets { |args| walked.fetch(args) }
       end
 

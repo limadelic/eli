@@ -1,7 +1,5 @@
 module Eli
   module Local
-    def self.rows(...) = Rows.new(...)
-
     class Rows
       Blocks = Reader::Blocks
       Text = Reader::Text

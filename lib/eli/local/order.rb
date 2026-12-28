@@ -1,7 +1,5 @@
 module Eli
   module Local
-    def self.order = Order
-
     module Order
       PUNCT = " _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$".freeze
 
