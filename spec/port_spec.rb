@@ -52,7 +52,6 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'Mars Open3' => 'Mars::Open3.capture2e(x)',
       'Process clock' => 'Process.clock_gettime(x)',
       'Process pid' => 'Process.pid',
-      'Kernel puts' => 'Kernel.puts(x)',
       'require' => "require 'open3'",
       'string' => "'system(x)'",
       'regex' => '/Open3/',
@@ -178,5 +177,53 @@ RSpec.describe RuboCop::Cop::Eli::Port do
     let(:file) { 'lib/eli/disk.rb' }
 
     it('frees the file') { expect(found('File.read(x)')).to eq([]) }
+  end
+
+  context 'terminal finds with no Adapters' do
+    let(:port) { 'terminal' }
+
+    {
+      'bare puts' => ['puts(x)', 'puts'],
+      'bare warn' => ['warn(x)', 'warn'],
+      'bare exit!' => ['exit!(x)', 'exit!'],
+      'self print' => ['self.print(x)', 'self.print'],
+      'Kernel pp' => ['Kernel.pp(x)', 'Kernel.pp'],
+      'Kernel gets' => ['Kernel.gets', 'Kernel.gets'],
+      'stdout puts' => ['$stdout.puts(x)', '$stdout.puts'],
+      'STDERR write' => ['STDERR.write(x)', 'STDERR.write'],
+      'stdin gets' => ['$stdin.gets', '$stdin.gets'],
+      'stdout as value' => ['run(out: $stdout)', '$stdout'],
+      'STDIN as value' => ['run(in: STDIN)', 'STDIN'],
+      'ARGV first' => ['ARGV.first', 'ARGV.first'],
+      'ARGF read' => ['ARGF.read', 'ARGF.read'],
+      'ARGV as value' => ['run(args: ARGV)', 'ARGV'],
+      'IO console' => ['IO.console', 'IO.console'],
+      'Readline call' => ['Readline.readline(x)', 'Readline.readline'],
+      'Reline as value' => ['run(rl: Reline)', 'Reline']
+    }.each do |name, (source, *things)|
+      it(name) { expect(found(source)).to eq(msgs(*things)) }
+    end
+  end
+
+  context 'terminal accepts with no Adapters' do
+    let(:port) { 'terminal' }
+
+    {
+      'injected object' => '@out.puts(x)',
+      'local object' => 'out.puts(x)',
+      'own def' => 'def warn(x); end; warn(x)',
+      'Mars puts' => 'Mars.puts(x)',
+      'is_a STDOUT' => 'x.is_a?(STDOUT)',
+      'string' => "'puts(x)'",
+      'symbol' => ':STDOUT'
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
+  context 'with a terminal adapter' do
+    let(:cop_config) do
+      { 'Adapters' => { 'terminal' => ['lib/eli/cli.rb'] } }
+    end
+
+    it('frees the file') { expect(found('puts(x)')).to eq([]) }
   end
 end

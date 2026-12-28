@@ -54,6 +54,30 @@ module RuboCop
                 ]
               }
             }
+          },
+          'terminal' => {
+            consts: {
+              'ARGF' => [], 'ARGV' => [], 'Readline' => [], 'Reline' => [],
+              '$stdout' => [], '$stderr' => [], '$stdin' => [],
+              'STDOUT' => [], 'STDERR' => [], 'STDIN' => []
+            },
+            values: [],
+            calls: {
+              'bare' => %w[
+                puts print p pp putc printf warn abort
+                exit exit! gets readline readlines
+              ],
+              'self' => %w[
+                puts print p pp putc printf warn abort
+                exit exit! gets readline readlines
+              ],
+              'Kernel' => %w[
+                puts print p pp putc printf warn abort
+                exit exit! gets readline readlines
+              ],
+              'IO' => %w[console]
+            },
+            chains: {}
           }
         }.freeze
       end

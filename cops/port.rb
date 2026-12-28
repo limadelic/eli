@@ -34,6 +34,8 @@ module RuboCop
           end
         end
 
+        alias on_gvar on_const
+
         private
 
         def own?(node)
