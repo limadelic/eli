@@ -12,6 +12,7 @@ require:
   - ./cops/hand_stub.rb
   - ./cops/real_object.rb
   - ./cops/port.rb
+  - ./cops/colons.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -102,6 +103,35 @@ Eli/Port:
   Severity: error
   Include:
     - lib/**/*.rb
+
+Eli/Colons:
+  Enabled: false
+  Severity: error
+  Outside:
+    - Errno
+    - File
+    - Dir
+    - IO
+    - Process
+    - Encoding
+    - Float
+    - Etc
+    - Gem
+    - Psych
+    - YAML
+    - JSON
+    - Net
+    - URI
+    - OpenSSL
+    - Socket
+    - Timeout
+    - RbConfig
+    - Open3
+    - PTY
+    - RR
+    - RSpec
+    - RuboCop
+    - Cucumber
 
 Eli/FilesPerFolder:
   Enabled: true
