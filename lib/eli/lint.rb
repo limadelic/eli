@@ -2,6 +2,8 @@ require_relative 'disk'
 
 module Eli
   class Lint
+    Document = Md::Document
+
     def initialize(name, home, cwd)
       @name = name
       @home = Utf8.of(home)
@@ -13,7 +15,7 @@ module Eli
       raise Error, "no #{@template.file}" unless Disk.file?(path)
       raise Error, "#{@template.file} cannot be read" unless readable?
 
-      document = Md.document(source, File.dirname(path))
+      document = Document.new(source, File.dirname(path))
       sorted(faults(document)).map { |fault| text(fault) }
     end
 

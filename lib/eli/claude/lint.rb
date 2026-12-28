@@ -3,6 +3,8 @@ require_relative '../disk'
 module Eli
   module Claude
     class Lint
+      Document = Md::Document
+
       def initialize(file, template, disk = Disk)
         @file = file
         @template = template
@@ -49,7 +51,7 @@ module Eli
 
       def size
         limit = @template.value('size')
-        count = Md.document(text).size
+        count = Document.new(text).size
         return [] unless count > limit
 
         [Fault.new(limit + 1, nil, "size #{count} > #{limit}")]

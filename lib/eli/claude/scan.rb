@@ -4,6 +4,7 @@ module Eli
       Blocks = Local::Reader::Blocks
       ESCAPE = Local::Reader::Inline::ESCAPE
       Inline = Local::Reader::Inline
+      Link = Md::Link
       Text = Local::Reader::Text
       TITLE = Local::Reader::Targets::TITLE
       LABEL = /\A {0,3}\[(?!\^)[^\]\n]+\]:\s*/
@@ -55,7 +56,7 @@ module Eli
       end
 
       def link(line, raw)
-        Md.link(line, nil, destination(raw))
+        Link.new(line, nil, destination(raw))
       end
 
       def destination(raw)

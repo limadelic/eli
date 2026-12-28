@@ -1,6 +1,7 @@
 module Eli
   module Claude
     class Skills
+      Document = Md::Document
       LIMITS = %w[sections steps step bullet].freeze
 
       def initialize(stack, home)
@@ -37,7 +38,7 @@ module Eli
       end
 
       def links(text, file)
-        doc = Md.document(text, File.dirname(file))
+        doc = Document.new(text, File.dirname(file))
         Checks.links(doc, nil, 'does not exist').faults
       end
     end

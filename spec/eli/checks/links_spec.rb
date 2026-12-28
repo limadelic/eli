@@ -15,7 +15,7 @@ module Eli
       end
 
       def link(target, line = 1, region = nil)
-        Md.link(line, region, target)
+        Md::Link.new(line, region, target)
       end
 
       def found

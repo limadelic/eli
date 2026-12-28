@@ -31,7 +31,7 @@ module Eli
         mock(Agent).front(text, kind.to_s, file) { front }
         stub(front).faults { ['front'] }
         stub(front).doc { front_doc }
-        mock(Md).document(text, '/proj/mars') { md }
+        mock(Md::Document).new(text, '/proj/mars') { md }
         mock(Checks).links(md, nil, 'does not exist') { links }
         stub(links).faults { ['link'] }
         stub(Agent).shape { shape }
