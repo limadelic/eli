@@ -9,7 +9,7 @@ module RuboCop
             consts: { 'Open3' => [], 'PTY' => [] },
             values: %w[Kernel Process],
             calls: {
-              'bare' => %w[system spawn exec popen `],
+              bare: %w[system spawn exec popen `],
               'self' => %w[system spawn exec],
               'Kernel' => %w[system spawn exec `],
               'Process' => %w[system spawn exec],
@@ -32,7 +32,7 @@ module RuboCop
             },
             values: [],
             calls: {
-              'bare' => %w[open],
+              bare: %w[open],
               'Kernel' => %w[open],
               'IO' => %w[
                 read write readlines foreach binread
@@ -65,7 +65,7 @@ module RuboCop
             },
             values: [],
             calls: {
-              'bare' => %w[
+              bare: %w[
                 puts print p pp putc printf warn abort
                 exit exit! gets readline readlines
               ],
@@ -85,7 +85,7 @@ module RuboCop
             consts: {},
             values: %w[Time Date DateTime],
             calls: {
-              'bare' => %w[sleep],
+              bare: %w[sleep],
               'self' => %w[sleep],
               'Kernel' => %w[sleep],
               'Process' => %w[clock_gettime],

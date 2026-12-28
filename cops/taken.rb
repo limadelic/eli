@@ -20,7 +20,7 @@ module RuboCop
 
         def self.calls(ast, node)
           names = names(ast, node)
-          ast.each_node(:send).filter_map do |send|
+          ast.each_node(:send, :csend).filter_map do |send|
             send.method_name if names.include?(holder(send.receiver))
           end
         end
@@ -42,8 +42,12 @@ module RuboCop
           parent = node.parent
           case parent&.type
           when :pair then pair_name(parent, node)
-          when :optarg, :kwoptarg then parent.children.first.to_s
+          when :optarg, :kwoptarg, :lvasgn, :ivasgn then var_name(parent)
           end
+        end
+
+        def self.var_name(node)
+          node.children.first.to_s.delete_prefix('@')
         end
 
         def self.pair_name(pair, node)
