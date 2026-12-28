@@ -4,9 +4,9 @@
 
 <!-- badges-start -->
 
-[![cukes](https://limadelic.github.io/eli/main/cukes/badge.svg?v=52186792084)](https://limadelic.github.io/eli/main/cukes/report.html)
-[![specs](https://limadelic.github.io/eli/main/specs/badge.svg?v=52186792084)](https://limadelic.github.io/eli/main/specs/specs.html)
-[![lint](https://limadelic.github.io/eli/main/lint/badge.svg?v=52186792084)](https://limadelic.github.io/eli/main/lint/lint.html)
+[![cukes](https://limadelic.github.io/eli/main/cukes/badge.svg?v=52326034395)](https://limadelic.github.io/eli/main/cukes/report.html)
+[![specs](https://limadelic.github.io/eli/main/specs/badge.svg?v=52326034395)](https://limadelic.github.io/eli/main/specs/specs.html)
+[![lint](https://limadelic.github.io/eli/main/lint/badge.svg?v=52326034395)](https://limadelic.github.io/eli/main/lint/lint.html)
 
 <!-- badges-end -->
 
