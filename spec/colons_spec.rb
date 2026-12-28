@@ -27,6 +27,7 @@ RSpec.describe RuboCop::Cop::Eli::Colons do
       'colons root' => ['::File', '::File'],
       'superclass' => ['class A < Dude::Base; end', 'Dude::Base'],
       'class name' => ['class A::B; end', 'A::B'],
+      'scoped assignment' => ['A::B = 1', 'A::B'],
       'parameter default' => ['def go(x = Dude::Job); end', 'Dude::Job'],
       'hidden const' => ['Missing = Errno::ENOENT', 'Errno::ENOENT'],
       'dynamic root' => ['self.class::RULE', 'self.class::RULE'],
