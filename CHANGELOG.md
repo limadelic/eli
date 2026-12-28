@@ -8,7 +8,7 @@
 - A plan is 100 lines or fewer.
 - `eli CLAUDE.local.NAME.md` says `plans/NAME/FILE.md has no Plans row` for a plan file in the fork's `plans/` folder with no row under `## Plans`.
 - `Eli/Port` finds calls and values outside the adapter of nine ports (commands, disk, terminal, clock, env, home, processes, network, random), all on by default. `Ports` picks them and `Adapters` names the files.
-- `Eli/Colons` finds each outermost `A::B` path, off by default, turned on per folder with `Enabled: true` and `Include`. An `Outside` name in an adapter of `Eli/Port` is free. Its message says to include the module or to alias the name, and it lets one-line aliases at the top of a class or module be.
+- `Eli/Colons` finds each outermost `A::B` path, off by default, turned on per folder with `Enabled: true` and `Include`. An `Outside` name in an adapter of `Eli/Port` is free. Its message says to include the module or to alias the name, and it lets one-line aliases at the top of a class or module, and `self.class::NAME`, be.
 - `Eli/OneClassPerFile` lets the file of a class open its own door, a one-line endless `def self.x` in the module around the class.
 - Specs may stand in the module or class of their subject: `Eli/HandStub` lets it be, `Eli/RealObject` finds a real object by its short name, `Metrics/ModuleLength` and `Metrics/ClassLength` leave the specs out.
 - `Eli/RealObject` lets the door of a class in `Values` be: `Claude.hit(...)` for `Eli::Claude::Hit`.

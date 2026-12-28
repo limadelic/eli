@@ -11,7 +11,7 @@ module RuboCop
 
         def on_const(node)
           return unless node.source.include?('::')
-          return if scope?(node) || outside?(node.source) || aliased?(node)
+          return if free?(node)
 
           add_offense(node, message: reason(node.source))
         end
@@ -35,6 +35,15 @@ module RuboCop
           return format(ALIAS, parts.last, parts.join('::')) if parts.size > 2
 
           format(INCLUDE, parts.first, parts.last, parts.join('::'))
+        end
+
+        def free?(node)
+          scope?(node) || outside?(node.source) || aliased?(node) ||
+            self_class?(node)
+        end
+
+        def self_class?(node)
+          node.children.first&.source == 'self.class'
         end
 
         def scope?(node)

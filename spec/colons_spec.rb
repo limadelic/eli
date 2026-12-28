@@ -51,7 +51,10 @@ module RuboCop
             ],
             'hidden const' =>
               ['Missing = Errno::ENOENT', 'no ::, Errno::ENOENT'],
-            'dynamic root' => ['self.class::RULE', 'no ::, self.class::RULE'],
+            'self.class with two names' =>
+              ['self.class::A::B', 'no ::, self.class::A::B'],
+            'other.class root' => ['other.class::ID', 'no ::, other.class::ID'],
+            'klass root' => ['klass::ID', 'no ::, klass::ID'],
             'Ruby name outside adapter' =>
               ['Errno::ENOENT', 'no ::, Errno::ENOENT'],
             'our name as receiver' => [
@@ -108,7 +111,8 @@ module RuboCop
             'method call' => 'Dude.job(x)',
             'string' => "'Dude::Job'",
             'symbol' => ':Dude',
-            'comment' => '# Dude::Job'
+            'comment' => '# Dude::Job',
+            'self.class root' => 'self.class::RULE'
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
         end
 
@@ -147,10 +151,7 @@ module RuboCop
               'Mars::Job.run',
               'no ::, include Mars or alias it at the top: Job = Mars::Job'
             ],
-            'adapter dynamic root' => [
-              'self.class::RULE',
-              'no ::, self.class::RULE'
-            ]
+            'adapter klass root' => ['klass::ID', 'no ::, klass::ID']
           }.each do |name, (source, *expected)|
             it(name) { expect(found(source)).to eq(expected) }
           end
