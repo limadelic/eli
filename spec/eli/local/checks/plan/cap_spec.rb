@@ -12,11 +12,8 @@ RSpec.describe Eli::Local::Checks::Plan::Cap do
     stub(rules).bulleted { limits }
   end
 
-  def row(line, owner: '## Why', ruled: true)
-    object = Object.new
-    { line:, owner:, ruled?: ruled }
-      .each { |name, value| stub(object, name).returns(value) }
-    object
+  def row(line, owner: '## Why')
+    Eli::Local::Row.new(line:, owner:, text: '- cut')
   end
 
   def found(list)

@@ -10,10 +10,7 @@ RSpec.describe Eli::Local::Checks::Plan::Steps do
   end
 
   def row(text, owner: '## Steps')
-    object = Object.new
-    { line: 2, text:, owner:, ruled?: text.start_with?('- ') }
-      .each { |name, value| stub(object, name).returns(value) }
-    object
+    Eli::Local::Row.new(line: 2, text:, owner:)
   end
 
   def found(text, owner: '## Steps')

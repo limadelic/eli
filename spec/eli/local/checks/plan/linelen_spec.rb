@@ -10,10 +10,7 @@ RSpec.describe Eli::Local::Checks::Plan::Linelen do
   end
 
   def row(size)
-    object = Object.new
-    { line: 2, owner: '## Why', size:, ruled?: true }
-      .each { |name, value| stub(object, name).returns(value) }
-    object
+    Eli::Local::Row.new(line: 2, owner: '## Why', size:, text: '- cut')
   end
 
   def found(size)

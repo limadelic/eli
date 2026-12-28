@@ -10,10 +10,7 @@ RSpec.describe Eli::Local::Checks::Plan::Bullet do
   end
 
   def row(mark, owner: '## Why')
-    object = Object.new
-    { line: 4, owner:, mark: }
-      .each { |name, value| stub(object, name).returns(value) }
-    object
+    Eli::Local::Row.new(line: 4, owner:, mark:)
   end
 
   def found(list)
