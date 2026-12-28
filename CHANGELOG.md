@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.3
+
+- `eli plans/NAME/FILE.md` checks a plan file: `## Why`, `## Steps` and `## Done`, each one time, in that order, each with at least one row, and no other `##` heading.
+- A plan has up to 3 bullets in `## Why`, 10 in `## Steps` and 5 in `## Done`. A bullet is a dash, 200 characters or fewer.
+- A step in `## Steps` is a checkbox, `- [ ] `.
+- A plan is 100 lines or fewer.
+- `eli CLAUDE.local.NAME.md` says `plans/NAME/FILE.md has no Plans row` for a plan file in the fork's `plans/` folder with no row under `## Plans`.
+- A fork's unknown heading says which sections it can use, as a local's does.
+
 ## 0.0.2
 
 - `eli CLAUDE.md` runs in ruby, also with a `.eli.yml` in the folder, a parent or `~/.claude/skills`.
