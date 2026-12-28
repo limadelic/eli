@@ -1,4 +1,5 @@
 require_relative 'port'
+require_relative 'reach'
 
 module RuboCop
   module Cop
@@ -13,7 +14,7 @@ module RuboCop
           return unless node.source.include?('::')
           return if free?(node)
 
-          add_offense(node, message: reason(node.source))
+          add_offense(node, message: reason(node.source, modules(node)))
         end
 
         def on_casgn(node)
@@ -28,8 +29,9 @@ module RuboCop
 
         private
 
-        def reason(path)
+        def reason(path, mods = [])
           return format(MESSAGE, path) unless own?(path)
+          return Reach.message(path, mods) if inside?(path, mods)
 
           parts = names(path)
           return format(ALIAS, parts.last, parts.join('::')) if parts.size > 2
@@ -39,7 +41,20 @@ module RuboCop
 
         def free?(node)
           scope?(node) || outside?(node.source) || aliased?(node) ||
-            self_class?(node)
+            self_class?(node) || reached?(node)
+        end
+
+        def reached?(node)
+          mods = modules(node)
+          mods.any? && own?(node.source) && !inside?(node.source, mods)
+        end
+
+        def inside?(path, mods)
+          mods.include?(names(path).first)
+        end
+
+        def modules(node)
+          Reach.modules(node, processed_source.file_path)
         end
 
         def self_class?(node)
