@@ -114,13 +114,24 @@ module RuboCop
             'dep given to the subject' =>
               [src('subject { 1 }; subject.new(Eli::Git)'), 'Eli::Git'],
             'dep given to a named subject' =>
-              [src('subject(:sut) { 1 }; sut.new(Eli::Git)'), 'Eli::Git'],
-            'door builds, with args' =>
-              [src('Eli::Claude.hit(x)'), 'Eli::Claude'],
-            'door builds, no args' => [src('Eli::Claude.hit'), 'Eli::Claude']
+              [src('subject(:sut) { 1 }; sut.new(Eli::Git)'), 'Eli::Git']
           }.each do |name, (source, *classes)|
             it(name) do
               expect(found(source)).to eq(real_msgs(classes, 'Eli::CLI'))
+            end
+          end
+        end
+
+        context 'finds by name in the module' do
+          {
+            'short name' => [nested('Row.new(x)'), 'Eli::Local::Row'],
+            'plain path' =>
+              [nested('Eli::Local::Row.new(x)'), 'Eli::Local::Row'],
+            'one-line alias' =>
+              [nested('Row = Local::Row; Row.new(x)'), 'Eli::Local::Row']
+          }.each do |name, (source, *classes)|
+            it(name) do
+              expect(found(source)).to eq(real_msgs(classes))
             end
           end
         end
@@ -290,17 +301,6 @@ module RuboCop
               expect(found(source)).to eq(real_msgs(classes, 'Eli::CLI'))
             end
           end
-        end
-
-        context 'with the door of a listed value' do
-          let(:cop_config) do
-            { 'Ours' => 'Eli', 'Values' => ['Eli::Claude::Hit'] }
-          end
-
-          {
-            'door by full name' => src('Eli::Claude.hit(1)'),
-            'door by short name' => nested('Claude.hit(1)')
-          }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
         end
       end
     end

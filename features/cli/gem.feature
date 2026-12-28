@@ -10,7 +10,6 @@ Feature: Gem
         bin/eli
         cops/chain.rb
         cops/colons.rb
-        cops/door.rb
         cops/example_length.rb
         cops/expect_to.rb
         cops/few_files.rb

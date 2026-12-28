@@ -49,15 +49,7 @@ module RuboCop
               'end; end; end',
           'accepts two describes in a module' =>
             'module Eli; RSpec.describe A do; end; ' \
-              'RSpec.describe B do; end; end',
-          'accepts a class of describes' =>
-            'class Pr; RSpec.describe Git do; end; end',
-          'accepts a class of describes in a module' =>
-            'module Eli; class Pr; RSpec.describe Git do; end; end; end',
-          'accepts a module of describes in a class' =>
-            'class Pr; module Git; RSpec.describe Done do; end; end; end',
-          'accepts two describes in a class' =>
-            'class Pr; RSpec.describe A do; end; RSpec.describe B do; end; end'
+              'RSpec.describe B do; end; end'
         }.each do |name, source|
           it(name) { expect(found(source)).to eq([]) }
         end

@@ -67,12 +67,6 @@ module RuboCop
               [41, 5]
             ],
             [
-              'flags a second class beside a door',
-              'module Door; def self.x = 1; class Text; end; end; ' \
-                'class Second; end',
-              [57, 6]
-            ],
-            [
               'flags a multi-line endless def beside a class',
               "module Reader; def self.x(...) =\n" \
                 "  Text.x(...); class Text; end; end",
@@ -93,16 +87,6 @@ module RuboCop
             [
               'accepts a module with only methods',
               'module Helpers; def self.run; end; def helper; end; end'
-            ],
-            [
-              'accepts a door of endless class methods beside a class',
-              'module Reader; def self.x(...) = Text.x(...); ' \
-                'class Text; end; end'
-            ],
-            [
-              'accepts a door of two endless class methods beside a module',
-              'module Reader; def self.a = 1; def self.b = 2; ' \
-                'module Text; end; end'
             ]
           ]
         }.each_value do |rows|

@@ -16,22 +16,14 @@ module RuboCop
         private
 
         def namespace?(node)
-          return false if node.body.nil? || subclass?(node)
+          return false if node.body.nil?
+          return false if node.class_type? && node.parent_class
 
-          kids = children(node.body)
-          kids.any? { |child| definition?(child) } &&
-            kids.all? { |child| definition?(child) || door?(child) }
+          children(node.body).all? { |child| definition?(child) }
         end
-
-        def subclass?(node) = node.class_type? && node.parent_class
 
         def definition?(child)
           child.class_type? || child.module_type?
-        end
-
-        def door?(child)
-          child.defs_type? && child.receiver.self_type? &&
-            child.endless? && child.single_line?
         end
 
         def children(body)

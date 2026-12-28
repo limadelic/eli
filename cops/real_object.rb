@@ -1,12 +1,10 @@
 require_relative 'stub_target'
-require_relative 'door'
 
 module RuboCop
   module Cop
     module Eli
       class RealObject < RuboCop::Cop::Base
         include StubTarget
-        include Door
 
         MESSAGE = 'Real %s in the spec of %s; mock it with rr.'
 
@@ -25,8 +23,7 @@ module RuboCop
 
         def check_call(node)
           rec = node.receiver
-          return unless rec && const?(rec) && !free?(node)
-          return unless real?(rec, node.method_name)
+          return unless rec&.const_type? && real?(rec, node.method_name)
 
           add_offense(node, message: text(rec, node))
         end
@@ -50,7 +47,7 @@ module RuboCop
 
         def real?(const, method = nil)
           ours?(const) && name_of(const) != subject(const) &&
-            !value?(const, method) && !listed?(const, method)
+            !value?(const, method) && !listed?(const)
         end
 
         def ours?(const)
@@ -67,9 +64,8 @@ module RuboCop
           name_of(const).delete_prefix("#{cop_config['Ours']}::").include?('::')
         end
 
-        def listed?(const, method = nil)
-          values = cop_config.fetch('Values', [])
-          (values & [name_of(const), door(const, method)]).any?
+        def listed?(const)
+          cop_config.fetch('Values', []).include?(name_of(const))
         end
 
         def stubbed
@@ -90,8 +86,6 @@ module RuboCop
         end
 
         def name_of(node)
-          return door(node.receiver, node.method_name) if free?(node)
-
           name = node.source.delete_prefix('::')
           lexical(name, node).find { |full| lib?(full) } || name
         end
@@ -113,9 +107,15 @@ module RuboCop
           File.exist?("#{path}.rb") || File.directory?(path)
         end
 
-        def base
-          File.dirname(config.loaded_path)
+        def path_of(full)
+          File.join(base, 'lib', *full.split('::').map { |part| snake(part) })
         end
+
+        def snake(part)
+          part.gsub(/([a-z\d])([A-Z])/, '\1_\2').downcase
+        end
+
+        def base = File.dirname(config.loaded_path)
 
         def subject(node)
           arg = described(node)&.first_argument
