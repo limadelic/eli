@@ -11,7 +11,7 @@ RSpec.describe Eli::Local::Lists do
   end
 
   it 'lists every scan check but bullet, which has no rule text' do
-    expect(Eli::Local::Scan::CHECKS - listed).to eq([checks::Row::Bullet])
+    expect(checks::Picks::CHECKS - listed).to eq([checks::Row::Bullet])
   end
 
   it 'lists plans in fork only' do

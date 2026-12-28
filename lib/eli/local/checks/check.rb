@@ -23,6 +23,8 @@ module Eli
           @file = file
         end
 
+        def wide? = false
+
         def lines(rows, key)
           rows.select { |row| row.ruled? && row.text.match?(/\A- #{key}: \S/) }
         end

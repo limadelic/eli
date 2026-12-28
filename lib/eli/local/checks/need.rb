@@ -7,6 +7,8 @@ module Eli
           @key = key
         end
 
+        def wide? = true
+
         def hits(rows)
           return [] if lines(rows, @key).any? || heading_only?(rows)
 

@@ -13,6 +13,8 @@ module Eli
 
           def id = ID
 
+          def wide? = true
+
           def flag?(row)
             Key.of(row.text).nil? && !quoted?(row)
           end

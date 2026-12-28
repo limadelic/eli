@@ -19,7 +19,10 @@ RSpec.describe Eli::Local::Scan do
     stub(rows).both { [[:row], [:block]] }
     stub(check).hits(anything) { found }
     stub(keyed).hits([:row, :block]) { [] }
-    described_class::CHECKS.each do |klass|
+    stub(check).wide? { false }
+    stub(keyed).wide? { true }
+    stub(need).wide? { true }
+    Eli::Local::Checks::Picks::CHECKS.each do |klass|
       stub(klass).new(rules, kind, file) { doubles.fetch(klass, check) }
     end
   end
@@ -62,6 +65,7 @@ RSpec.describe Eli::Local::Scan do
 
     before do
       stub(shape).hits(anything) { [hit] }
+      stub(shape).wide? { false }
     end
 
     it 'gives the shape hit' do
@@ -108,6 +112,9 @@ RSpec.describe Eli::Local::Scan do
       stub(cap).hits(anything) { [] }
       stub(linelen).hits(anything) { [] }
       stub(steps).hits(anything) { [] }
+      [plan, size, bullet, cap, linelen, steps].each do |double|
+        stub(double).wide? { false }
+      end
     end
 
     it 'gives the plan hit and the size hit' do
@@ -128,6 +135,8 @@ RSpec.describe Eli::Local::Scan do
     before do
       stub(swear).hits(anything) { [] }
       stub(nodate).hits(anything) { [] }
+      stub(swear).wide? { false }
+      stub(nodate).wide? { false }
       mock(swear).hits([:row]) { [] }
       mock(nodate).hits([:row]) { [] }
     end
