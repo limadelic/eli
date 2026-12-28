@@ -13,6 +13,15 @@ module RuboCop
             node.parent.children.first.equal?(node)
         end
 
+        def self.superclass?(node)
+          parent = node.parent
+          parent&.class_type? && parent.children[1].equal?(node)
+        end
+
+        def self.open?(node, file)
+          superclass?(node) || spec?(file) && !declared?(node)
+        end
+
         def self.modules(node, file)
           return [] unless spec?(file)
           return [] if node.source.start_with?('::')
