@@ -4,14 +4,17 @@ module RuboCop
       module Taken
         def self.ports(ast, node, key)
           seen = calls(ast, node)
-          Ports::TABLE.filter_map do |port, rules|
+          ports = Ports::TABLE.filter_map do |port, rules|
             port if hit?(rules, key, seen)
+          end
+          return ports unless ports.empty?
+
+          Ports::TABLE.filter_map do |port, rules|
+            port if rules[:values].include?(key)
           end
         end
 
         def self.hit?(rules, key, seen)
-          return rules[:values].include?(key) if seen.empty?
-
           seen.any? { |m| Array(rules[:calls][key]).include?(m.to_s) }
         end
 

@@ -279,6 +279,16 @@ RSpec.describe RuboCop::Cop::Eli::Port do
     end
   end
 
+  context 'taken Kernel with calls of no port' do
+    let(:source) { 'def go(sh: Kernel); @sh.foo(x); end' }
+
+    it('falls back to commands') do
+      expect(found(source)).to eq(
+        ['commands port: Kernel outside its adapter.']
+      )
+    end
+  end
+
   context 'clock accepts with no Adapters' do
     let(:port) { 'clock' }
 
@@ -290,8 +300,8 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'Date new' => 'Date.new(2020)',
       'Date parse' => 'Date.parse(x)',
       'injected sleep' => '@clock.sleep(1)',
-      'Kernel value no clock call' => 'def go(sh: Kernel); @sh.pid; end',
       'is_a Time' => 'x.is_a?(Time)',
+      'Time in a list' => 'run(classes: [Date, Time])',
       'own def sleep' => 'def sleep(x); end; sleep(x)'
     }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
   end

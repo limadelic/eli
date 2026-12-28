@@ -32,7 +32,7 @@ module RuboCop
           return taken(node) if Ports::TAKEN.include?(key_of(node))
 
           Ports::TABLE.each do |port, rules|
-            report(port, node, node.source) if named?(rules, key_of(node))
+            report(port, node, node.source) if const?(rules, node)
           end
         end
 
@@ -79,6 +79,12 @@ module RuboCop
 
         def named?(rules, name)
           (rules[:consts].keys + rules[:values]).include?(name)
+        end
+
+        def const?(rules, node)
+          name = key_of(node)
+          rules[:consts].key?(name) ||
+            (rules[:values].include?(name) && Taken.bound(node))
         end
 
         def const_hit?(rules, key, method)
