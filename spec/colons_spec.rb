@@ -28,6 +28,8 @@ RSpec.describe RuboCop::Cop::Eli::Colons do
       'superclass' => ['class A < Dude::Base; end', 'Dude::Base'],
       'class name' => ['class A::B; end', 'A::B'],
       'scoped assignment' => ['A::B = 1', 'A::B'],
+      'nested scoped assignment, one offense' => ['A::B::C = 1', 'A::B::C'],
+      'Outside assignment outside adapter' => ['File::FOO = 1', 'File::FOO'],
       'parameter default' => ['def go(x = Dude::Job); end', 'Dude::Job'],
       'hidden const' => ['Missing = Errno::ENOENT', 'Errno::ENOENT'],
       'dynamic root' => ['self.class::RULE', 'self.class::RULE'],
@@ -54,7 +56,8 @@ RSpec.describe RuboCop::Cop::Eli::Colons do
     {
       'adapter Ruby name' => 'Errno::ENOENT',
       'adapter Ruby default' => 'def go(x = File::SEPARATOR); end',
-      'adapter colons root' => '::File'
+      'adapter colons root' => '::File',
+      'adapter Outside assignment' => 'File::FOO = 1'
     }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
 
     {
