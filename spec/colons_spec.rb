@@ -27,7 +27,7 @@ module RuboCop
         context 'finds each outermost path' do
           {
             'nested path, one offense' => [
-              'Dude::Job::Find',
+              'class X; Dude::Job::Find; end',
               'no ::, alias it at the top: Find = Dude::Job::Find'
             ],
             'colons root' => ['::File', 'no ::, ::File'],
@@ -52,7 +52,7 @@ module RuboCop
             'Outside assignment outside adapter' =>
               ['File::FOO = 1', 'no ::, File::FOO'],
             'parameter default' => [
-              'def go(x = Dude::Job); end',
+              'class X; def go(x = Dude::Job); end; end',
               'no ::, include Dude or alias it at the top: Job = Dude::Job'
             ],
             'hidden const' =>
@@ -65,7 +65,7 @@ module RuboCop
             'Ruby name outside adapter' =>
               ['Errno::ENOENT', 'no ::, Errno::ENOENT'],
             'our name as receiver' => [
-              'Dude::Job.find(x)',
+              'class X; Dude::Job.find(x); end',
               'no ::, include Dude or alias it at the top: Job = Dude::Job'
             ]
           }.each do |name, (source, *expected)|
@@ -81,10 +81,6 @@ module RuboCop
             ],
             'inside a method' => [
               "class A\n  def go\n    Dude::Job.new\n  end\nend",
-              'no ::, include Dude or alias it at the top: Job = Dude::Job'
-            ],
-            'at the top level of the file' => [
-              'Job = Dude::Job',
               'no ::, include Dude or alias it at the top: Job = Dude::Job'
             ],
             'after a constant' => [
@@ -118,6 +114,13 @@ module RuboCop
           }.each do |name, (source, *expected)|
             it(name) { expect(found(source)).to eq(expected) }
           end
+        end
+
+        context 'accepts a script with no module' do
+          {
+            'path with no module' => 'Dude::Launch::Boot.new(ARGV).run',
+            'alias at the top of a script' => 'Job = Dude::Job'
+          }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
         end
 
         context 'accepts with no colons' do
@@ -174,11 +177,11 @@ module RuboCop
 
           {
             'adapter our name' => [
-              'Dude::Job::Find',
+              'class X; Dude::Job::Find; end',
               'no ::, alias it at the top: Find = Dude::Job::Find'
             ],
             'adapter other name' => [
-              'Mars::Job.run',
+              'class X; Mars::Job.run; end',
               'no ::, include Mars or alias it at the top: Job = Mars::Job'
             ],
             'adapter klass root' => ['klass::ID', 'no ::, klass::ID']

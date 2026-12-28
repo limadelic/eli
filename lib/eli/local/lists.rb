@@ -1,14 +1,36 @@
-require_relative 'checks/lists'
+require_relative 'checks'
 
 module Eli
   module Local
     module Lists
+      include Checks
+
+      SHARED = [
+        Keyed, Keylen, Linelen,
+        Nodate, Nohuman, Swear, Dupkey,
+        Cap
+      ].freeze
+      LISTS = {
+        'core' => [
+          *SHARED, Shape, Once, Index,
+          Role, Gig
+        ],
+        'fork' => [
+          *SHARED, Fork, Plans, Once,
+          Role, Gig
+        ],
+        'local' => [
+          *SHARED, Shape, Fork, Once,
+          Index, Role, Gig
+        ]
+      }.freeze
+
       def self.known?(name)
-        !Checks.list(name).nil?
+        LISTS.key?(name)
       end
 
       def self.rules(name, rules = Rules.new)
-        Checks.list(name).map { |check| check.rule(rules) }
+        LISTS.fetch(name).map { |check| check.rule(rules) }
       end
     end
   end

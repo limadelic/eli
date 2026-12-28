@@ -9,8 +9,6 @@ module Eli
   module Local
     module Checks
       module Plan
-        def self.picks(...) = Picks.new(...)
-
         class Picks
           def initialize(rules, kind, file, text)
             @rules = rules

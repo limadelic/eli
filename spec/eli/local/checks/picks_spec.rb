@@ -65,7 +65,7 @@ module Eli
 
           before do
             dont_allow(Shape).new
-            mock(Plan).picks(rules, 'plan', nil, text) { plan }
+            mock(Plan::Picks).new(rules, 'plan', nil, text) { plan }
             stub(plan).all { [check] }
           end
 
