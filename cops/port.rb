@@ -16,13 +16,13 @@ module RuboCop
         def on_send(node)
           return if own?(node)
 
-          Ports::TABLE.each do |port, rules|
+          table.each do |port, rules|
             report(port, node, thing(node)) if hits?(rules, node)
           end
         end
 
         def on_xstr(node)
-          Ports::TABLE.each do |port, rules|
+          table.each do |port, rules|
             report(port, node, 'backticks') if calls?(rules, 'bare', :`)
           end
         end
@@ -31,7 +31,7 @@ module RuboCop
           return if receiver?(node) || scope?(node) || TestUse.test?(node)
           return taken(node) if Ports::TAKEN.include?(key_of(node))
 
-          Ports::TABLE.each do |port, rules|
+          table.each do |port, rules|
             report(port, node, node.source) if const?(rules, node)
           end
         end
@@ -40,12 +40,16 @@ module RuboCop
 
         def on_gvasgn(node)
           name = node.children.first.to_s
-          Ports::TABLE.each do |port, rules|
+          table.each do |port, rules|
             report(port, node, name) if named?(rules, name)
           end
         end
 
         private
+
+        def table
+          Ports::TABLE.slice(*cop_config.fetch('Ports', Ports::TABLE.keys))
+        end
 
         def own?(node)
           node.receiver.nil? && own_names.include?(node.method_name)
@@ -70,7 +74,7 @@ module RuboCop
 
         def taken(node)
           key = key_of(node)
-          ports = Taken.ports(processed_source.ast, node, key)
+          ports = Taken.ports(processed_source.ast, node, key) & table.keys
           ports = ports.reject { |port| adapter?(port) }
           return if ports.empty?
 

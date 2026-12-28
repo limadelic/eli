@@ -281,11 +281,26 @@ RSpec.describe RuboCop::Cop::Eli::Port do
 
   context 'taken Kernel with calls of no port' do
     let(:source) { 'def go(sh: Kernel); @sh.foo(x); end' }
+    let(:offense) { 'commands port: Kernel outside its adapter.' }
 
-    it('falls back to commands') do
-      expect(found(source)).to eq(
-        ['commands port: Kernel outside its adapter.']
-      )
+    it('falls back to commands') { expect(found(source)).to eq([offense]) }
+  end
+
+  context 'with Ports of only commands' do
+    let(:cop_config) { { 'Ports' => ['commands'] } }
+
+    it('reports commands') { expect(found('system(x)')).to eq(msgs('system')) }
+
+    it('skips a clock call') { expect(found('sleep(1)')).to eq([]) }
+
+    it('skips a clock value') { expect(found('run(clock: Time)')).to eq([]) }
+
+    it('skips a taken Kernel of clock') do
+      expect(found('def go(sh: Kernel); @sh.sleep(1); end')).to eq([])
+    end
+
+    it('skips a taken Kernel of two off ports') do
+      expect(found('def go(sh: Kernel); @sh.sleep(1); @sh.exit; end')).to eq([])
     end
   end
 
