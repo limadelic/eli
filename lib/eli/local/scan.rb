@@ -3,6 +3,7 @@ require_relative 'checks/picks'
 module Eli
   module Local
     class Scan
+      Picks = Checks::Picks
       FORK = %r{(\A|/)CLAUDE\.local\.[^/]+\.md\z}
 
       def initialize(text, rules = Rules.new, file: nil, mode: nil, kind: nil)
@@ -24,7 +25,7 @@ module Eli
       private
 
       def picks
-        Checks.picks(@rules, @kind, @file, @text, @mode).all
+        Picks.new(@rules, @kind, @file, @text, @mode).all
       end
 
       def feed(check)

@@ -17,7 +17,7 @@ module Eli
       before do
         stub(Rows).new(text) { rows }
         stub(rows).both { [[:row], [:block]] }
-        mock(Checks).picks(rules, kind, file, text, mode) { picks }
+        mock(Checks::Picks).new(rules, kind, file, text, mode) { picks }
         stub(picks).all { [check] }
         stub(check).hits(anything) { found }
         stub(check).wide? { false }

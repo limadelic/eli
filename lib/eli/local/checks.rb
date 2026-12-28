@@ -21,25 +21,6 @@ module Eli
     module Checks
       include Row
 
-      SHARED = [
-        Keyed, Keylen, Linelen,
-        Nodate, Nohuman, Swear, Dupkey,
-        Cap
-      ].freeze
-      LISTS = {
-        'core' => [
-          *SHARED, Shape, Once, Index,
-          Role, Gig
-        ],
-        'fork' => [
-          *SHARED, Fork, Plans, Once,
-          Role, Gig
-        ],
-        'local' => [
-          *SHARED, Shape, Fork, Once,
-          Index, Role, Gig
-        ]
-      }.freeze
       CHECKS = [
         Keyed, Keylen, Dupkey, Nodate, Nohuman, Swear, Cap,
         Linelen, Bullet, Index, Plans, Role, Gig, Shape

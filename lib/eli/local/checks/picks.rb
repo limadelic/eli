@@ -5,9 +5,9 @@ require_relative 'plan/picks'
 module Eli
   module Local
     module Checks
-      def self.picks(...) = Picks.new(...)
-
       class Picks
+        PlanPicks = Plan::Picks
+
         def initialize(rules, kind, file, text, mode)
           @rules = rules
           @kind = kind
@@ -17,7 +17,9 @@ module Eli
         end
 
         def all
-          return Plan.picks(@rules, @kind, @file, @text).all if @kind == 'plan'
+          if @kind == 'plan'
+            return PlanPicks.new(@rules, @kind, @file, @text).all
+          end
 
           CHECKS.map { |check| built(check) }
         end
