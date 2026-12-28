@@ -3,7 +3,7 @@ module Eli
   require_relative 'eli/utf8'
   require_relative 'eli/yaml'
   require_relative 'eli/settings/config'
-  require_relative 'eli/git'
+  require_relative 'eli/pr/git'
   require_relative 'eli/pr'
   require_relative 'eli/pr/branch'
   require_relative 'eli/pr/refs'

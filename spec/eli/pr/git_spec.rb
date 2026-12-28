@@ -1,4 +1,4 @@
-RSpec.describe Eli::Git do
+RSpec.describe Eli::Pr::Git do
   subject(:git) { described_class.new('/moon') }
 
   let(:env) { { 'LC_ALL' => 'C' } }

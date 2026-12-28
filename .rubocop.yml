@@ -27,7 +27,7 @@ Eli/Port:
     - disk
   Adapters:
     commands:
-      - lib/eli/git.rb
+      - lib/eli/pr/git.rb
     disk:
       - lib/eli/disk.rb
 

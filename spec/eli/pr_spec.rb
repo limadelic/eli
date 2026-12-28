@@ -160,7 +160,7 @@ RSpec.describe Eli::Pr do
     let(:checked) { Eli::Pr.check('/moon') }
 
     before do
-      stub(Eli::Git).new('/moon') { git }
+      stub(Eli::Pr::Git).new('/moon') { git }
       stub(Eli::Settings::Config).new('/moon') { config }
       stub(Eli::Pr::Rules).new { rules }
     end
