@@ -3,9 +3,10 @@ module Eli
     def self.body(...) = Body.new(...)
 
     class Body
-      Reader = Local::Reader
+      Blocks = Local::Reader::Blocks
+      Text = Local::Reader::Text
       def initialize(text)
-        @nodes = Reader.blocks(lines(text))
+        @nodes = Blocks.new(lines(text)).nodes
       end
 
       def faults(limits)
@@ -35,7 +36,7 @@ module Eli
       end
 
       def lines(text)
-        Front.blank(Reader.lines(text).join("\n")).split("\n", -1)
+        Front.blank(Text.lines(text).join("\n")).split("\n", -1)
       end
 
       def level2?(node)

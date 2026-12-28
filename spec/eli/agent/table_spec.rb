@@ -11,10 +11,10 @@ module Eli
         stub(block).text { table }
         stub(block).own { '' }
         stub(block).children { nil }
-        stub(Local::Reader).plain('aa') { 'aa' }
-        stub(Local::Reader).plain('bb') { 'bb' }
-        stub(Local::Reader).plain('cc') { 'cc' }
-        stub(Local::Reader).plain('dd') { 'dd' }
+        stub(Local::Reader::Inline).plain('aa') { 'aa' }
+        stub(Local::Reader::Inline).plain('bb') { 'bb' }
+        stub(Local::Reader::Inline).plain('cc') { 'cc' }
+        stub(Local::Reader::Inline).plain('dd') { 'dd' }
       end
 
       it 'gives the cells of a table joined by one space' do

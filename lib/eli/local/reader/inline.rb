@@ -4,10 +4,9 @@ require 'strscan'
 module Eli
   module Local
     module Reader
-      def self.plain(...) = Inline.plain(...)
-      def self.targets(...) = Inline.targets(...)
-
       class Inline
+        PATTERN = Targets::PATTERN
+        ESCAPE = /\\([!-\/:-@\x5b-\x60{-~])/
         BREAK = /\\\n/
         TICKS = /`+/
         HTML = %r{<!--.*?-->|</?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>}m
@@ -33,9 +32,7 @@ module Eli
           new(text).tokens.map { |kind, value| top(kind, value) }.join
         end
 
-        def self.targets(text)
-          Targets.of(new(text, 0, Targets.pattern).tokens)
-        end
+        def self.targets(text) = Targets.of(new(text, 0, PATTERN).tokens)
 
         def self.spell(kind, value = nil, *)
           return value.map { |part| spell(*part) }.join if WRAPS.include?(kind)
@@ -71,7 +68,7 @@ module Eli
         end
 
         def escaped
-          [:text, @scan[1]] if @scan.scan(Text.escape)
+          [:text, @scan[1]] if @scan.scan(ESCAPE)
         end
 
         def entity

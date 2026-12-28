@@ -1,8 +1,6 @@
 module Eli
   module Local
     module Reader
-      def self.blocks(lines) = Blocks.new(lines).nodes
-
       class Blocks
         include Marks
         include Interrupts

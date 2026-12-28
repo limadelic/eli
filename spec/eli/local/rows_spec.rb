@@ -2,13 +2,14 @@ module Eli
   module Local
     RSpec.describe Rows do
       subject(:rows) do
-        stub(Reader).blocks(lines) { nodes }
+        stub(Reader::Blocks).new(lines) { blocks }
         described_class.new(text)
       end
 
       let(:text) { "# mars\n\n- moon\n- sol\n" }
       let(:lines) { text.split("\n", -1) }
       let(:nodes) { [heading, extra, moon, sol] }
+      let(:blocks) { Object.new.tap { |block| stub(block).nodes { nodes } } }
       let(:got) { rows.to_a.map { |row| [row.line, row.text] } }
       let(:extra_kind) { :para }
       let(:moon_kids) { [moon_words] }
@@ -211,7 +212,7 @@ module Eli
       context 'with both lists' do
         subject(:rows) { described_class.new(text) }
 
-        before { mock(Reader).blocks(lines) { nodes }.once }
+        before { mock(Reader::Blocks).new(lines) { blocks }.once }
 
         it 'parses the lines one time for both lists' do
           rows.both

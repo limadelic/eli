@@ -1,7 +1,7 @@
 module Eli
   module Agent
     class Chars
-      Reader = Local::Reader
+      Text = Local::Reader::Text
       def initialize(body, max)
         @body = body
         @max = max
@@ -17,7 +17,7 @@ module Eli
       private
 
       def size(step)
-        Reader.squeeze(Table.plain(step)).size
+        Text.squeeze(Table.plain(step)).size
       end
 
       def fault(step, count)
