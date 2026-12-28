@@ -2,8 +2,6 @@ module Eli
   module Local
     module Checks
       module Row
-        def self.bullet = Bullet
-
         class Bullet < Check
           ID = 'bullet'.freeze
 

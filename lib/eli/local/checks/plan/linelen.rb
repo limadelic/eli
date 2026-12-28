@@ -5,7 +5,7 @@ module Eli
   module Local
     module Checks
       module Plan
-        class Linelen < Row.linelen
+        class Linelen < Row::Linelen
           ID = 'plan/bullets'.freeze
 
           def initialize(_rules, kind = nil, file = nil)

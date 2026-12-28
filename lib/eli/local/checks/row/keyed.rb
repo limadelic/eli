@@ -2,8 +2,6 @@ module Eli
   module Local
     module Checks
       module Row
-        def self.keyed = Keyed
-
         class Keyed < Check
           ID = 'local/keyed'.freeze
           RULE = '- Each ruling is one line: "- <key>: <clean words>".'

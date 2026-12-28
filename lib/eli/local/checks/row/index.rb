@@ -2,8 +2,6 @@ module Eli
   module Local
     module Checks
       module Row
-        def self.index = Index
-
         class Index < Check
           ID = 'local/index'.freeze
           ABSOLUTE = %r{\A/.*\.md\z}

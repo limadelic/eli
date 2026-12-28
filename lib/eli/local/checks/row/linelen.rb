@@ -2,8 +2,6 @@ module Eli
   module Local
     module Checks
       module Row
-        def self.linelen = Linelen
-
         class Linelen < Check
           ID = 'local/linelen'.freeze
 

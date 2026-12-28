@@ -78,8 +78,7 @@ module RuboCop
             'short mock is not real' => nested('mock(Settings).stack(1)'),
             'short name not in lib' => nested('StringScanner.new(x)'),
             'short described class as arg' =>
-              nested('described_class.new(Blocks)'),
-            'door with no args is free' => src('Eli::Local::Checks::Row.index')
+              nested('described_class.new(Blocks)')
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
         end
 
@@ -116,11 +115,6 @@ module RuboCop
               [src('subject { 1 }; subject.new(Eli::Git)'), 'Eli::Git'],
             'dep given to a named subject' =>
               [src('subject(:sut) { 1 }; sut.new(Eli::Git)'), 'Eli::Git'],
-            'door .new is the class .new' =>
-              [
-                src('Eli::Local::Checks::Row.index.new(x)'),
-                'Eli::Local::Checks::Row::Index'
-              ],
             'door builds, with args' =>
               [src('Eli::Claude.hit(x)'), 'Eli::Claude'],
             'door builds, no args' => [src('Eli::Claude.hit'), 'Eli::Claude']

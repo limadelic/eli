@@ -2,8 +2,6 @@ module Eli
   module Local
     module Checks
       module Row
-        def self.keylen = Keylen
-
         class Keylen < Check
           ID = 'local/keylen'.freeze
 

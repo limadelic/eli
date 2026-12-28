@@ -2,8 +2,6 @@ module Eli
   module Local
     module Checks
       module Row
-        def self.dupkey = Dupkey
-
         class Dupkey < Check
           ID = 'local/dupkey'.freeze
           RULE = '- A key is used one time in its section. ' \

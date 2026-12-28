@@ -10,7 +10,7 @@ module Eli
         end
 
         it 'lists every scan check but bullet, which has no rule text' do
-          expect(CHECKS - listed).to eq([Row.bullet])
+          expect(CHECKS - listed).to eq([Row::Bullet])
         end
 
         it 'lists plans in fork only' do
@@ -30,7 +30,7 @@ module Eli
         end
 
         it 'lists the row index check in core and local' do
-          expect(named(Row.index)).to eq(%w[core local])
+          expect(named(Row::Index)).to eq(%w[core local])
         end
 
         it 'lists the gig check in core, fork and local' do
