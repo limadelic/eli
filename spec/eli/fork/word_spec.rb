@@ -3,11 +3,13 @@ require_relative '../../spec_helper'
 module Eli
   module Pattern
     RSpec.describe Word do
-      include Capture
-
       let(:local) { [[:local, 'CLAUDE.local.{name}.md']].freeze }
+      let(:said) { [] }
+      let(:warned) { [] }
 
       before do
+        stub(Terminal).say { |text| said << text }
+        stub(Terminal).warn { |text| warned << text }
         stub(Table).of('fork', [:pat]) { local }
         stub(Table).of('solo', [:pat]) { [[:claude, 'CLAUDE.md']] }
         bad([], ['usage: fork needs a folder'])
@@ -44,7 +46,7 @@ module Eli
         state('both', locked: ['both/a'], run: { wide: ['both/b'] })
         state('ctl', lines: ["ctl has no file a\x07"])
         state('ctl2', locked: ["ctl2/a\x07.md"])
-        state('notes', run: { note: "note\n" }, lines: ['notes has no file a'])
+        state('notes', run: { note: 'note' }, lines: ['notes has no file a'])
         usage(%w[solo], [], 'solo')
         folder(
           'solo', word: 'solo', rows: [[:claude, 'CLAUDE.md']],
@@ -88,14 +90,14 @@ module Eli
         'prints locked paths before wide ones' => [
           %w[both], [2, '', "both/a cannot be read\nboth/b is not UTF-8\n"]
         ],
-        'escapes a control character in a line' => [
-          %w[ctl], [1, "ctl has no file a\\x07\n", '']
+        'gives Terminal the raw line' => [
+          %w[ctl], [1, "ctl has no file a\x07\n", '']
         ],
-        'escapes a control character in a locked path' => [
-          %w[ctl2], [2, '', "ctl2/a\\x07.md cannot be read\n"]
+        'gives Terminal the raw locked path' => [
+          %w[ctl2], [2, '', "ctl2/a\x07.md cannot be read\n"]
         ],
-        'escapes a control character in a usage line' => [
-          %w[ctl3], [1, '', "usage: fork needs a\\x07\n"]
+        'gives Terminal the raw usage line' => [
+          %w[ctl3], [1, '', "usage: fork needs a\x07\n"]
         ],
         'prints the notes of the run' => [
           %w[notes], [1, "notes has no file a\n", "note\n"]
@@ -110,12 +112,11 @@ module Eli
       end
 
       def word(dir, folders, name = 'fork')
-        streams = Array.new(2) { StringIO.new }
-        code = swap(streams) do
-          described_class.new(name, folders, dir, '/h').code
-        end
-        [code, *streams.map(&:string)]
+        code = described_class.new(name, folders, dir, '/h').code
+        [code, printed(said), printed(warned)]
       end
+
+      def printed(lines) = lines.map { |line| "#{line}\n" }.join
 
       def fake(answers)
         obj = Object.new
@@ -131,7 +132,7 @@ module Eli
       def bad(folders, lines)
         usage(folders, lines)
         folders.each { |name| folder(name) }
-        run("/#{folders.first}", note: "note\n")
+        run("/#{folders.first}", note: 'note')
       end
 
       def state(name, run: {}, **answers)
@@ -145,7 +146,7 @@ module Eli
           patterns: [:pat], wide: [], halted?: false, unknown?: false, **answers
         )
         stub(obj).hits(pairs) { hits }
-        stub(obj).warn_notes { warn note if note }
+        stub(obj).warn_notes { warned << note if note }
         stub(Claude).run([], dir, '/h') { obj }
       end
 

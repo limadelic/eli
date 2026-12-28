@@ -3,8 +3,6 @@ require_relative '../../spec_helper'
 module Eli
   module Claude
     RSpec.describe Run do
-      include Capture
-
       subject(:run) { described_class.new(['CLAUDE.md'], '/proj', '/home') }
 
       let(:stack) { Object.new }
@@ -20,11 +18,9 @@ module Eli
       let(:wide) { false }
       let(:fault) { Fault.new(1, nil, 'bullet * must be -') }
       let(:bullet) { Hit.new('CLAUDE.md', fault) }
-      let(:result) do
-        streams = Array.new(2) { StringIO.new }
-        code = swap(streams) { run.code }
-        [code, *streams.map(&:string)]
-      end
+      let(:said) { [] }
+      let(:warned) { [] }
+      let(:result) { [run.code, printed(said), printed(warned)] }
 
       before do
         stub(Settings).stack('/proj', '/home') { stack }
@@ -43,7 +39,11 @@ module Eli
         stub(stack).notes { notes }
         stub(stack).halted? { halted }
         stub(stack).unknown? { unknown }
+        stub(Terminal).say { |text| said << text }
+        stub(Terminal).warn { |text| warned << text }
       end
+
+      def printed(lines) = lines.map { |line| row(line) }.join
 
       def row(text) = "#{text}\n"
 
