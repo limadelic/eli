@@ -52,6 +52,7 @@ Eli/Colons:
     - spec/eli/pattern/**/*.rb
     - spec/eli/pr/**/*.rb
     - spec/eli/checks/**/*.rb
+    - spec/eli/fork/**/*.rb
 
 Eli/FewFiles:
   Skip:
