@@ -3,7 +3,7 @@ require_relative '../terminal'
 module Eli
   module Pattern
     class Word
-      def initialize(word, folders, dir = Dir.pwd, home = Dir.home)
+      def initialize(word, folders, dir, home)
         @run = Claude::Run.new([], dir, home)
         @usage = Usage.new(word, folders)
         rows = Table.of(word, @run.patterns)

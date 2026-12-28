@@ -3,8 +3,8 @@ module Eli
     NOT_REPO = 'pr/repo is not a git repo'
     NO_MAIN = 'pr/main is missing'
 
-    def self.check(dir)
-      new(Git.new(dir), Settings::Config.new(dir)).lines
+    def self.check(dir, home)
+      new(Git.new(dir), Settings::Config.new(dir, home)).lines
     end
 
     def initialize(git, config, rules = Rules.new)

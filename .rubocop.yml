@@ -21,11 +21,6 @@ Eli/RealObject:
     - Eli::Md::Bullet
 
 Eli/Port:
-  Ports:
-    - commands
-    - clock
-    - disk
-    - terminal
   Adapters:
     commands:
       - lib/eli/pr/git.rb
@@ -33,6 +28,8 @@ Eli/Port:
       - lib/eli/disk.rb
     terminal:
       - lib/eli/terminal.rb
+    home:
+      - lib/eli/cli.rb
 
 Eli/FewFiles:
   Skip:

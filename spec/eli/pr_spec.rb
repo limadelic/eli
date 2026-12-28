@@ -157,11 +157,11 @@ RSpec.describe Eli::Pr do
   context 'when the dir is checked' do
     let(:branch_lines) { ['pr/branch is moon, use wip'] }
     let(:answer) { ['pr/branch is moon, use wip'] }
-    let(:checked) { Eli::Pr.check('/moon') }
+    let(:checked) { Eli::Pr.check('/moon', '/home') }
 
     before do
       stub(Eli::Pr::Git).new('/moon') { git }
-      stub(Eli::Settings::Config).new('/moon') { config }
+      stub(Eli::Settings::Config).new('/moon', '/home') { config }
       stub(Eli::Pr::Rules).new { rules }
     end
 

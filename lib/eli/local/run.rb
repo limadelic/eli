@@ -6,9 +6,10 @@ module Eli
     class Run
       MODES = %w[role gig].freeze
 
-      def initialize(argv, dir = Dir.pwd)
+      def initialize(argv, dir, home)
         @argv = argv
         @dir = dir
+        @home = home
         @wide = []
       end
 
@@ -20,7 +21,7 @@ module Eli
       end
 
       def check_config
-        Settings::Stack.new(@dir).check
+        Settings::Stack.new(@dir, @home).check
       end
 
       def report(found)

@@ -3,7 +3,7 @@ require_relative '../disk'
 module Eli
   module Fork
     class Folder < Pattern::Folder
-      def initialize(word, folder, rows, home = Dir.home)
+      def initialize(word, folder, rows, home)
         super
         @index = Index.new(File.join(folder, Index::FILE))
       end
