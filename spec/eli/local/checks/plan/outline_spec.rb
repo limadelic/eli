@@ -3,7 +3,7 @@ RSpec.describe Eli::Local::Checks::Plan::Outline do
 
   let(:bullets) { { 'max' => 3, 'chars' => 200 } }
 
-  before { stub(Eli::Template).data('moon') { data } }
+  before { mock(Eli::Template).data('moon') { data } }
 
   context 'with bullets in a section' do
     let(:data) { { 'sections' => { 'Mars' => { 'bullets' => bullets } } } }

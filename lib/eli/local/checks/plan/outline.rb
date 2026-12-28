@@ -4,7 +4,7 @@ module Eli
       module Plan
         class Outline
           def initialize(name)
-            @name = name
+            @data = Template.data(name)
           end
 
           def bulleted
@@ -20,13 +20,13 @@ module Eli
           end
 
           def lines
-            Template.data(@name)['lines']
+            @data['lines']
           end
 
           private
 
           def sections
-            Hash.try_convert(Template.data(@name)['sections']).to_h
+            Template.table(@data)
           end
         end
       end

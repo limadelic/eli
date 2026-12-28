@@ -14,7 +14,9 @@ module Eli
 
     def self.data(name) = YAML.safe_load(Utf8.read(path(name)))
 
-    def self.sections(name) = Hash.try_convert(data(name)['sections']).to_h.keys
+    def self.sections(name) = table(data(name)).keys
+
+    def self.table(data) = Hash.try_convert(data['sections']).to_h
 
     def initialize(name, schema = Checks, user = {}, label = '.eli.yml')
       @name = name
