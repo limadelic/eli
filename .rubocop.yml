@@ -55,6 +55,7 @@ Eli/Colons:
     - spec/eli/fork/**/*.rb
     - spec/eli/agent/**/*.rb
     - spec/eli/claude/**/*.rb
+    - spec/eli/local/checks/**/*.rb
 
 Eli/FewFiles:
   Skip:
