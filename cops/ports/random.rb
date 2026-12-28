@@ -14,8 +14,6 @@ module RuboCop
             any: %w[sample shuffle],
             chains: {}
           }.freeze
-
-          def self.row = ROW
         end
       end
     end

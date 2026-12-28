@@ -28,8 +28,6 @@ module RuboCop
             under: %w[Readline Reline],
             chains: {}
           }.freeze
-
-          def self.row = ROW
         end
       end
     end

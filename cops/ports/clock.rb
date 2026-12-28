@@ -19,8 +19,6 @@ module RuboCop
             empty: { 'Time' => %w[new] },
             chains: {}
           }.freeze
-
-          def self.row = ROW
         end
       end
     end

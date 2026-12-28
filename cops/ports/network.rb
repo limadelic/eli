@@ -15,8 +15,6 @@ module RuboCop
             under: %w[Net Resolv OpenSSL::SSL Socket],
             chains: {}
           }.freeze
-
-          def self.row = ROW
         end
       end
     end

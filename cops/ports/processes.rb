@@ -7,7 +7,8 @@ module RuboCop
     module Eli
       module Ports
         module Processes
-          OWNED = Clock.row[:calls]['Process'] + Commands.row[:calls]['Process']
+          OWNED =
+            Clock::ROW[:calls]['Process'] + Commands::ROW[:calls]['Process']
           OBJECT_CALLS =
             Chain::OBJECT + %w[respond_to? singleton_class method methods]
 
@@ -23,8 +24,6 @@ module RuboCop
             every: { 'Process' => OWNED + OBJECT_CALLS },
             chains: {}
           }.freeze
-
-          def self.row = ROW
         end
       end
     end

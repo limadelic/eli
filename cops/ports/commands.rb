@@ -15,8 +15,6 @@ module RuboCop
             },
             chains: {}
           }.freeze
-
-          def self.row = ROW
         end
       end
     end

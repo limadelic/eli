@@ -43,8 +43,6 @@ module RuboCop
               }
             }
           }.freeze
-
-          def self.row = ROW
         end
       end
     end
