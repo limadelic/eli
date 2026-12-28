@@ -15,9 +15,7 @@ module Eli
           /#{BEFORE}(?:#{words})#{AFTER}/
         end
 
-        def self.rule(_rules = nil)
-          self::RULE
-        end
+        def self.locals = LOCALS
 
         def initialize(rules, kind = nil, file = nil)
           @rules = rules
@@ -55,7 +53,7 @@ module Eli
         end
 
         def hit(row, text)
-          Hit.new(line: row.line, id: self.class::ID, text:)
+          Hit.new(line: row.line, id:, text:)
         end
       end
     end

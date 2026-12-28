@@ -2,10 +2,16 @@ module Eli
   module Local
     module Checks
       module Row
+        def self.dupkey = Dupkey
+
         class Dupkey < Check
           ID = 'local/dupkey'.freeze
           RULE = '- A key is used one time in its section. ' \
                  'A new ruling with the same key replaces the old line.'
+
+          def self.rule(_rules = nil) = RULE
+
+          def id = ID
 
           def hits(rows)
             keyed = rows.filter_map { |row| entry(row) }

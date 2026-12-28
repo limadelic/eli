@@ -6,6 +6,8 @@ module Eli
       module Plan
         class Steps < Check
           ID = 'plan/steps'.freeze
+
+          def id = ID
           BOX = /\A- \[[ x]\] \S/
 
           def initialize(_rules, kind = nil, file = nil)

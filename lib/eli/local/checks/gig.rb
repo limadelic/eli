@@ -6,6 +6,10 @@ module Eli
         RULE = '- An idol or core local has a gig line, ' \
                'a solo may, a fork never (eli local gig needs one).'
 
+        def self.rule(_rules = nil) = RULE
+
+        def id = ID
+
         def hits(rows)
           return [] unless @kind == 'fork'
 

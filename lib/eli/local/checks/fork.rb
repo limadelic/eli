@@ -6,6 +6,8 @@ module Eli
         RULE = '- A fork starts with "## Riley". ' \
                'Then "## Todo" and "## Rules", in that order.'
 
+        def self.rule(_rules = nil) = RULE
+
         def initialize(sections)
           super(nil)
           @sections = sections

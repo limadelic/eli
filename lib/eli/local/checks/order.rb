@@ -38,7 +38,7 @@ module Eli
         end
 
         def first?(head)
-          head.text == Check::LOCALS
+          head.text == Check.locals
         end
       end
     end
