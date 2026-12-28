@@ -43,7 +43,7 @@ module RuboCop
 
         def real?(const, method = nil)
           ours?(const) && name_of(const) != subject &&
-            !value?(const, method) && !listed?(const)
+            !value?(const, method) && !listed?(const, method)
         end
 
         def ours?(const)
@@ -60,8 +60,15 @@ module RuboCop
           name_of(const).delete_prefix("#{cop_config['Ours']}::").include?('::')
         end
 
-        def listed?(const)
-          cop_config.fetch('Values', []).include?(name_of(const))
+        def listed?(const, method = nil)
+          values = cop_config.fetch('Values', [])
+          (values & [name_of(const), door(const, method)]).any?
+        end
+
+        def door(const, method)
+          return unless method
+
+          "#{name_of(const)}::#{method.to_s.split('_').map(&:capitalize).join}"
         end
 
         def stubbed
