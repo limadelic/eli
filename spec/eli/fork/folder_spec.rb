@@ -61,7 +61,7 @@ RSpec.describe Eli::Fork::Folder do
   def skip(folder, rel, regex)
     template = Object.new
     stub(template).regex { regex }
-    stub(Eli::Pattern::Template).new(rel) { template }
+    stub(Eli::Pattern).template(rel) { template }
     state(
       folder, "#{folder}/L-nova.md", lines: ['from its orphans'],
       skip_rows: [regex]

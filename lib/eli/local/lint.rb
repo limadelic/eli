@@ -1,5 +1,7 @@
 module Eli
   module Local
+    def self.lint(...) = Lint.new(...)
+
     class Lint
       KINDS = { fork: 'fork', plan: 'plan' }.freeze
 
@@ -11,7 +13,7 @@ module Eli
       def hits
         Scan.new(Utf8.read(@file), file: @file, kind: @kind).hits.map do |hit|
           fault = Fault.new(hit.line, nil, "#{hit.id} #{hit.text}")
-          Claude::Hit.new(@file, fault)
+          Claude.hit(@file, fault)
         end
       end
     end

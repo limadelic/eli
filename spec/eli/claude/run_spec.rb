@@ -31,7 +31,7 @@ RSpec.describe Eli::Claude::Run do
   let(:out) { shown(one.to_s) }
 
   before do
-    stub(Eli::Settings::Stack).new('/proj', '/home') { stack }
+    stub(Eli::Settings).stack('/proj', '/home') { stack }
     stub(Eli::Claude::Skills).new(stack, '/home') { skills }
     stub(Eli::Template).new('claude', anything) { template }
     stub(Eli::Local::Walk).present? { |file| !absent.include?(file) }
@@ -46,9 +46,9 @@ RSpec.describe Eli::Claude::Run do
     stub(skills).hits(:skill, anything) { |_, file| answer(file) }
     stub(skills).hits(:agent, anything) { |_, file| answer(file) }
     stub(Eli::Claude::Lint).new(anything, template) { |file, _| checker(file) }
-    stub(Eli::Local::Lint).new(anything, :local) { |file, _| checker(file) }
-    stub(Eli::Local::Lint).new(anything, :fork) { |file, _| checker(file) }
-    stub(Eli::Local::Lint).new(anything, :plan) { |file, _| checker(file) }
+    stub(Eli::Local).lint(anything, :local) { |file, _| checker(file) }
+    stub(Eli::Local).lint(anything, :fork) { |file, _| checker(file) }
+    stub(Eli::Local).lint(anything, :plan) { |file, _| checker(file) }
   end
 
   def hit(file, line, text)

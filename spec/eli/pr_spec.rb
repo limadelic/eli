@@ -161,7 +161,7 @@ RSpec.describe Eli::Pr do
 
     before do
       stub(Eli::Pr::Git).new('/moon') { git }
-      stub(Eli::Settings::Config).new('/moon', '/home') { config }
+      stub(Eli::Settings).config('/moon', '/home') { config }
       stub(Eli::Pr::Rules).new { rules }
     end
 

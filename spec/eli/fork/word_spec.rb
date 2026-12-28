@@ -139,7 +139,7 @@ RSpec.describe Eli::Pattern::Word do
     )
     stub(obj).hits(pairs) { hits }
     stub(obj).warn_notes { warn note if note }
-    stub(Eli::Claude::Run).new([], dir, '/h') { obj }
+    stub(Eli::Claude).run([], dir, '/h') { obj }
   end
 
   def folder(name, word: 'fork', rows: local, **answers)

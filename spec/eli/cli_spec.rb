@@ -6,7 +6,7 @@ RSpec.describe Eli::CLI do
   end
 
   before do
-    stub(Eli::Settings::Stack).new('mars', 'home') { stub!.patterns { {} } }
+    stub(Eli::Settings).stack('mars', 'home') { stub!.patterns { {} } }
   end
 
   shared_examples 'a word that does not run' do
@@ -63,7 +63,7 @@ RSpec.describe Eli::CLI do
     let(:fault) { 0 }
 
     before do
-      stub(Eli::Settings::Stack).new('mars', 'home') { stub!.check { fault } }
+      stub(Eli::Settings).stack('mars', 'home') { stub!.check { fault } }
       stub(Eli::Pr).check('mars', 'home') { lines }
     end
 
@@ -170,7 +170,7 @@ RSpec.describe Eli::CLI do
     let(:words) { %w[solo moon] }
 
     before do
-      stub(Eli::Pattern::Word).new('solo', %w[moon], 'mars', 'home') do
+      stub(Eli::Pattern).word('solo', %w[moon], 'mars', 'home') do
         stub!.code { 3 }
       end
     end
@@ -186,10 +186,10 @@ RSpec.describe Eli::CLI do
     let(:files) { Object.new }
 
     before do
-      stub(Eli::Claude::Files).new(words) { files }
+      stub(Eli::Claude).files(words) { files }
       stub(files).list { words }
       stub(files).ruled? { true }
-      stub(Eli::Claude::Run).new(words, 'mars', 'home') { stub!.code { 3 } }
+      stub(Eli::Claude).run(words, 'mars', 'home') { stub!.code { 3 } }
     end
 
     it 'returns the code of the run' do
@@ -213,7 +213,7 @@ RSpec.describe Eli::CLI do
     let(:files) { Object.new }
 
     before do
-      stub(Eli::Claude::Files).new(words) { files }
+      stub(Eli::Claude).files(words) { files }
       stub(files).list { nil }
       stub(files).unrun { words }
     end

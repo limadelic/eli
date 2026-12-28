@@ -28,9 +28,9 @@ module Eli
     end
 
     def run_files
-      files = Claude::Files.new(@argv)
+      files = Claude.files(@argv)
       list = files.list
-      return Claude::Run.new(list, @dir, @home).code if list && files.ruled?
+      return Claude.run(list, @dir, @home).code if list && files.ruled?
 
       unrun(files.unrun)
     end
@@ -71,15 +71,15 @@ module Eli
     end
 
     def pattern?
-      Pattern::Table.known?(@argv[0], names)
+      Pattern.table.known?(@argv[0], names)
     end
 
     def names
-      Settings::Stack.new(@dir, @home).patterns
+      Settings.stack(@dir, @home).patterns
     end
 
     def pattern
-      Pattern::Word.new(@argv[0], @argv.drop(1), @dir, @home).code
+      Pattern.word(@argv[0], @argv.drop(1), @dir, @home).code
     end
 
     def report
@@ -95,7 +95,7 @@ module Eli
     end
 
     def settings
-      @argv[0] == 'pr' ? Settings::Stack.new(@dir, @home).check : 0
+      @argv[0] == 'pr' ? Settings.stack(@dir, @home).check : 0
     end
 
     def show(lines)

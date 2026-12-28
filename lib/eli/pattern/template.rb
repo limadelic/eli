@@ -2,6 +2,8 @@ require_relative '../disk'
 
 module Eli
   module Pattern
+    def self.template(...) = Template.new(...)
+
     class Template
       def initialize(rel)
         @rel = rel

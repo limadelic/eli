@@ -1,5 +1,7 @@
 module Eli
   module Agent
+    def self.body(...) = Body.new(...)
+
     class Body
       def initialize(text)
         @nodes = Reader.blocks(lines(text))

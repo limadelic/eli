@@ -6,7 +6,7 @@ module Eli
       def initialize(folder, rel, skip)
         @folder = folder
         @rel = rel
-        @template = Pattern::Template.new(rel)
+        @template = Pattern.template(rel)
         @skip = skip
       end
 

@@ -1,5 +1,7 @@
 module Eli
   module Local
+    def self.walk = Walk
+
     class Walk
       LINTABLE = [
         %r{(\A|/)SKILL\.md\z}, %r{(\A|/)agents/[^/]+\.md\z},

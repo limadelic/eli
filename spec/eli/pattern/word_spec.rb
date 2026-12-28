@@ -26,7 +26,7 @@ RSpec.describe Eli::Pattern::Word do
 
   before do
     stub(Eli::Pattern::Usage).new(name, folders) { fake(lines: usage) }
-    stub(Eli::Claude::Run).new([], '/proj', '/home') { run_obj }
+    stub(Eli::Claude).run([], '/proj', '/home') { run_obj }
     stub(Eli::Pattern::Table).of(name, patterns) { rows }
     folders.each do |path|
       stub(Eli::Pattern::Folder).new(name, path, rows, '/home') { folder(path) }

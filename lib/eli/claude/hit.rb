@@ -1,5 +1,7 @@
 module Eli
   module Claude
+    def self.hit(...) = Hit.new(...)
+
     class Hit
       attr_reader :file, :fault
 

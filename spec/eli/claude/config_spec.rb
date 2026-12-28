@@ -25,7 +25,7 @@ RSpec.describe Eli::Claude::Run do
   end
 
   before do
-    stub(Eli::Settings::Stack).new('/proj', '/home') { stack }
+    stub(Eli::Settings).stack('/proj', '/home') { stack }
     stub(Eli::Claude::Skills).new(stack, '/home') { Object.new }
     stub(Eli::Template).new('claude', anything) { template }
     stub(Eli::Claude::Kind).of('CLAUDE.md') { :claude }

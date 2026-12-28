@@ -34,7 +34,7 @@ module Eli
       end
 
       def links
-        Checks::Links.new(scan, nil, 'does not exist', @disk).faults
+        Checks.links(scan, nil, 'does not exist', @disk).faults
       end
 
       def bullets
@@ -49,7 +49,7 @@ module Eli
 
       def size
         limit = @template.value('size')
-        count = Md::Document.new(text).size
+        count = Md.document(text).size
         return [] unless count > limit
 
         [Fault.new(limit + 1, nil, "size #{count} > #{limit}")]

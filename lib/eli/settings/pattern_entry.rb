@@ -1,6 +1,8 @@
 module Eli
   module Settings
     class PatternEntry
+      include Patterns
+
       def initialize(name, entry)
         @name = name
         @entry = entry
@@ -16,11 +18,11 @@ module Eli
       private
 
       def command?
-        Patterns::WORDS.include?(@name)
+        WORDS.include?(@name)
       end
 
       def fault(kind, path)
-        return unknown(kind) unless Patterns::KINDS.include?(kind)
+        return unknown(kind) unless KINDS.include?(kind)
         return bad_path(kind) unless path.is_a?(String) && !path.strip.empty?
         return local if kind == 'local' && path.scan('{name}').size != 1
 
@@ -28,7 +30,7 @@ module Eli
       end
 
       def unknown(kind)
-        %(patterns: #{@name} unknown kind "#{kind}", #{Patterns::HINT})
+        %(patterns: #{@name} unknown kind "#{kind}", #{HINT})
       end
 
       def bad_path(kind)
