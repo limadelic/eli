@@ -57,6 +57,7 @@ module RuboCop
               ['Missing = Errno::ENOENT', 'no ::, Errno::ENOENT'],
             'self.class with two names' =>
               ['self.class::A::B', 'no ::, self.class::A::B'],
+            'self with two names' => ['self::A::B', 'no ::, self::A::B'],
             'other.class root' => ['other.class::ID', 'no ::, other.class::ID'],
             'klass root' => ['klass::ID', 'no ::, klass::ID'],
             'Ruby name outside adapter' =>
@@ -116,7 +117,8 @@ module RuboCop
             'string' => "'Dude::Job'",
             'symbol' => ':Dude',
             'comment' => '# Dude::Job',
-            'self.class root' => 'self.class::RULE'
+            'self.class root' => 'self.class::RULE',
+            'self root' => 'self::RULE'
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
         end
 
@@ -185,6 +187,25 @@ module RuboCop
             'Outside name stays' => ['Errno::ENOENT', 'no ::, Errno::ENOENT']
           }.each do |name, (body, *expected)|
             it(name) { expect(found(spec_in(body))).to eq(expected) }
+          end
+        end
+
+        context 'in a spec of a folder module' do
+          let(:file) { 'spec/eli/local/rows_spec.rb' }
+
+          {
+            'module with two names' => [
+              'module Eli::Local; describe Rows do; Local::Rows; end; end',
+              'no ::, include Eli or alias it at the top: Local = Eli::Local',
+              'no ::, Local::Rows is in reach: Rows'
+            ],
+            'module with two names, long path' => [
+              'module Eli::Local; Eli::Settings::Stack; end',
+              'no ::, include Eli or alias it at the top: Local = Eli::Local',
+              'no ::, Eli::Settings::Stack is in reach: Settings::Stack'
+            ]
+          }.each do |name, (source, *expected)|
+            it(name) { expect(found(source)).to eq(expected) }
           end
         end
 

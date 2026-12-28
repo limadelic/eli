@@ -41,7 +41,7 @@ module RuboCop
 
         def free?(node)
           scope?(node) || outside?(node.source) || aliased?(node) ||
-            self_class?(node) || reached?(node)
+            self_scope?(node) || reached?(node)
         end
 
         def reached?(node)
@@ -57,8 +57,8 @@ module RuboCop
           Reach.modules(node, processed_source.file_path)
         end
 
-        def self_class?(node)
-          node.children.first&.source == 'self.class'
+        def self_scope?(node)
+          %w[self self.class].include?(node.children.first&.source)
         end
 
         def scope?(node)

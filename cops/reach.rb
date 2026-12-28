@@ -8,7 +8,9 @@ module RuboCop
           return [] unless file.end_with?('_spec.rb')
           return [] if node.source.start_with?('::')
 
-          node.each_ancestor(:module).map { |mod| mod.identifier.source }
+          ancestors = node.each_ancestor(:module)
+          outer = ancestors.reject { |mod| mod.identifier.equal?(node) }
+          outer.flat_map { |mod| mod.identifier.source.split('::') }
         end
 
         def self.message(path, mods)
