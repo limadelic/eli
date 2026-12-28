@@ -2,7 +2,7 @@ module Eli
   module Agent
     class Body
       Blocks = Local::Reader::Blocks
-      Head = Front::HEAD
+      HEAD = Front::HEAD
       Text = Local::Reader::Text
       def initialize(text)
         @nodes = Blocks.new(lines(text)).nodes
@@ -36,7 +36,7 @@ module Eli
 
       def lines(text)
         Text.lines(text).join("\n")
-          .sub(Head) { |head| "\n" * head.count("\n") }
+          .sub(HEAD) { |head| "\n" * head.count("\n") }
           .split("\n", -1)
       end
 
