@@ -69,7 +69,7 @@ module Eli
 
         def orphans(rows, plans)
           dir = Disk.join(folder, "plans/#{fork}")
-          return [] unless Disk.directory?(dir)
+          return [] unless Disk.directory?(dir) && Disk.readable?(dir)
 
           listed = plans.map { |_, path, _| locate(path) }
           line = plans_line(rows)

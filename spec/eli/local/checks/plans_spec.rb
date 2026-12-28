@@ -24,8 +24,10 @@ RSpec.describe Eli::Local::Checks::Plans do
   let(:dir_there) { false }
   let(:names) { [] }
   let(:old) { '/mars/plans/moon/old.md' }
+  let(:readable) { true }
 
   before do
+    stub(Eli::Disk).readable?(dir) { readable }
     stub(riley).owner { owner }
     stub(riley).text { riley_text }
     stub(riley).line { 2 }
@@ -182,6 +184,14 @@ RSpec.describe Eli::Local::Checks::Plans do
 
     context 'when the folder is not there' do
       let(:dir_there) { false }
+
+      it 'gives no fault and no crash' do
+        expect(found).to eq([])
+      end
+    end
+
+    context 'when the folder cannot be read' do
+      let(:readable) { false }
 
       it 'gives no fault and no crash' do
         expect(found).to eq([])
