@@ -1,3 +1,5 @@
+require_relative '../terminal'
+
 module Eli
   module Pattern
     class Word
@@ -26,13 +28,13 @@ module Eli
       private
 
       def refuse(bad)
-        bad.each { |line| warn Utf8.show(line) }
+        bad.each { |line| Terminal.warn(line) }
         1
       end
 
       def report(found)
-        found.each { |line| puts Utf8.show(line) }
-        faults.each { |path, why| warn Utf8.show("#{path} #{why}") }
+        found.each { |line| Terminal.say(line) }
+        faults.each { |path, why| Terminal.warn("#{path} #{why}") }
         return 2 if faults.any? || @run.unknown?
 
         found.empty? ? 0 : 1

@@ -1,5 +1,6 @@
 require 'pathname'
 require_relative '../disk'
+require_relative '../terminal'
 
 module Eli
   module Settings
@@ -19,7 +20,7 @@ module Eli
       def check
         raise Error, notes.join("\n") if halted?
 
-        notes.each { |note| warn Utf8.show(note) }
+        notes.each { |note| Terminal.warn(note) }
         unknown? ? 2 : 0
       end
 
