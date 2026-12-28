@@ -36,10 +36,7 @@ module RuboCop
         alias on_numblock on_block
 
         def on_class(node)
-          return unless described?
-          return if spec_class?(node)
-
-          report(node, "class #{node.identifier.source}")
+          report(node, "class #{node.identifier.source}") if described?
         end
 
         def on_module(node)
@@ -82,15 +79,9 @@ module RuboCop
           body.begin_type? ? body.children : [body]
         end
 
-        def spec_class?(node)
-          !node.parent_class && node.each_ancestor(:block).none? &&
-            specs?(node)
-        end
-
         def spec_part?(part)
           part.block_type? && part.send_node.method?(:describe) ||
-            part.module_type? && specs?(part) ||
-            part.class_type? && spec_class?(part)
+            part.module_type? && specs?(part)
         end
 
         def report(node, name)
