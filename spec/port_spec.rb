@@ -121,6 +121,7 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'FileTest call' => ['FileTest.exist?(x)', 'FileTest.exist?'],
       'File::Stat new' => ['File::Stat.new(x)', 'File::Stat.new'],
       'File::Stat as value' => ['run(stat: File::Stat)', 'File::Stat'],
+      'File::Stat new stays disk' => ['File::Stat.new(x)', 'File::Stat.new'],
       'IO read' => ['IO.read(x)', 'IO.read'],
       'IO copy_stream' => ['IO.copy_stream(x, y)', 'IO.copy_stream'],
       'bare open' => ['open(x)', 'open'],
@@ -145,6 +146,24 @@ RSpec.describe RuboCop::Cop::Eli::Port do
     end
   end
 
+  context 'disk accepts plain object methods on a Pathname' do
+    let(:port) { 'disk' }
+
+    {
+      'equal' => 'Pathname.new(x) == y',
+      'not equal' => 'Pathname.new(x) != y',
+      'hash' => 'Pathname.new(x).hash',
+      'eql' => 'Pathname.new(x).eql?(y)',
+      'inspect' => 'Pathname.new(x).inspect',
+      'is_a' => 'Pathname.new(x).is_a?(Pathname)',
+      'nil' => 'Pathname.new(x).nil?',
+      'dup' => 'Pathname.new(x).dup',
+      'then' => 'Pathname.new(x).then { |p| p }',
+      'tap' => 'Pathname.new(x).tap { |p| p }',
+      'freeze' => 'Pathname.new(x).freeze'
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
   context 'disk accepts with no Adapters' do
     let(:port) { 'disk' }
 
@@ -154,6 +173,8 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'File absolute_path' => 'File.absolute_path(x)',
       'File fnmatch' => 'File.fnmatch?(x, y)',
       'File constant' => 'File::SEPARATOR',
+      'File NULL to_s' => 'File::NULL.to_s',
+      'File SEPARATOR freeze' => 'File::SEPARATOR.freeze',
       'Mars File' => 'Mars::File.read(x)',
       'is_a File' => 'x.is_a?(File)',
       'when File' => 'case x; when File then 1; end',
@@ -285,6 +306,7 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'TCPSocket as value' => ['run(io: TCPSocket)', 'TCPSocket'],
       'Net::HTTP as default' => ['def go(http: Net::HTTP); end', 'Net::HTTP'],
       'Net::SMTP as value' => ['run(smtp: Net::SMTP)', 'Net::SMTP'],
+      'Socket option' => ['Socket::Option.int(x)', 'Socket::Option.int'],
       'Resolv class as value' => ['run(dns: Resolv::DNS)', 'Resolv::DNS'],
       'SSLSocket as value' =>
         ['run(sock: OpenSSL::SSL::SSLSocket)', 'OpenSSL::SSL::SSLSocket']
@@ -319,7 +341,9 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'Kernel srand' => ['Kernel.srand(1)', 'Kernel.srand'],
       'sample' => ['x.sample', 'x.sample'],
       'shuffle' => ['x.shuffle', 'x.shuffle'],
-      'sample with other args' => ['x.sample(2)', 'x.sample']
+      'sample with other args' => ['x.sample(2)', 'x.sample'],
+      'Random Formatter' =>
+        ['Random::Formatter.hex(x)', 'Random::Formatter.hex']
     }.each do |name, (source, *things)|
       it(name) { expect(found(source)).to eq(msgs(*things)) }
     end
@@ -360,6 +384,8 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'IO console' => ['IO.console', 'IO.console'],
       'Readline call' => ['Readline.readline(x)', 'Readline.readline'],
       'Reline as value' => ['run(rl: Reline)', 'Reline'],
+      'Readline history push' =>
+        ['Readline::HISTORY.push(x)', 'Readline::HISTORY.push'],
       'Kernel value calls exit' =>
         ['def go(sh: Kernel); @sh.exit; end', 'Kernel']
     }.each do |name, (source, *things)|

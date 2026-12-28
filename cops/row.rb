@@ -18,10 +18,14 @@ module RuboCop
         end
 
         def self.const_rule(rules, key)
-          names = key.to_s.split('::')
-          names.size.downto(1).lazy
-            .filter_map { |size| rules[:consts][names.first(size).join('::')] }
-            .first
+          rules[:consts][key] || under_rule(rules, key)
+        end
+
+        def self.under_rule(rules, key)
+          space = Array(rules[:under]).find do |name|
+            key.to_s.start_with?("#{name}::")
+          end
+          rules[:consts][space] if space
         end
 
         def self.calls?(rules, key, method)
