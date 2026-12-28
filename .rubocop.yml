@@ -56,6 +56,18 @@ Eli/Colons:
     - spec/eli/agent/**/*.rb
     - spec/eli/claude/**/*.rb
     - spec/eli/local/checks/**/*.rb
+    - spec/eli/local/heads_spec.rb
+    - spec/eli/local/inline_spec.rb
+    - spec/eli/local/inline_targets_spec.rb
+    - spec/eli/local/key_spec.rb
+    - spec/eli/local/lint_spec.rb
+    - spec/eli/local/order_spec.rb
+    - spec/eli/local/row_spec.rb
+    - spec/eli/local/rows_spec.rb
+    - spec/eli/local/rules_spec.rb
+    - spec/eli/local/run_spec.rb
+    - spec/eli/local/text_spec.rb
+    - spec/eli/local/walk_spec.rb
 
 Eli/FewFiles:
   Skip:
