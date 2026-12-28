@@ -23,6 +23,10 @@ module RuboCop
           superclass?(node) || spec?(file) && !declared?(node)
         end
 
+        def self.described?(node, file)
+          node.children.first&.source == 'described_class' && spec?(file)
+        end
+
         def self.bare?(node)
           node.each_ancestor(:module, :class).none?
         end

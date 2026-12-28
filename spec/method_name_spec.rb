@@ -20,13 +20,11 @@ module RuboCop
         end
 
         def long(name)
-          text = 'Method %s is %d characters; two words get 12.'
-          [format(text, name, name.length), :warning]
+          [format(described_class::LONG, name, name.length), :warning]
         end
 
         def many(name)
-          text = 'Method %s has %d words; the limit is 2.'
-          [format(text, name, name.count('_') + 1), :error]
+          [format(described_class::WORDS, name, name.count('_') + 1), :error]
         end
 
         {

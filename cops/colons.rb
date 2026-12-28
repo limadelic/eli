@@ -58,7 +58,8 @@ module RuboCop
         end
 
         def self_scope?(node)
-          %w[self self.class].include?(node.children.first&.source)
+          %w[self self.class].include?(node.children.first&.source) ||
+            Reach.described?(node, processed_source.file_path)
         end
 
         def scope?(node)

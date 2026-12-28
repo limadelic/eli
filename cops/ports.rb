@@ -15,15 +15,15 @@ module RuboCop
         TAKEN = %w[Kernel Process].freeze
 
         TABLE = {
-          'commands' => Commands.row,
-          'disk' => Disk.row,
-          'terminal' => Terminal.row,
-          'clock' => Clock.row,
-          'env' => Env.row,
-          'home' => Home.row,
-          'processes' => Processes.row,
-          'network' => Network.row,
-          'random' => Random.row
+          'commands' => Commands::ROW,
+          'disk' => Disk::ROW,
+          'terminal' => Terminal::ROW,
+          'clock' => Clock::ROW,
+          'env' => Env::ROW,
+          'home' => Home::ROW,
+          'processes' => Processes::ROW,
+          'network' => Network::ROW,
+          'random' => Random::ROW
         }.freeze
       end
     end

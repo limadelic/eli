@@ -14,8 +14,6 @@ module RuboCop
             tilde: { 'File' => %w[expand_path], 'Pathname' => %w[expand_path] },
             chains: {}
           }.freeze
-
-          def self.row = ROW
         end
       end
     end

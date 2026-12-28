@@ -9,8 +9,6 @@ module RuboCop
             calls: {},
             chains: {}
           }.freeze
-
-          def self.row = ROW
         end
       end
     end

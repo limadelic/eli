@@ -251,6 +251,21 @@ module RuboCop
           end
         end
 
+        context 'in a spec with described_class' do
+          let(:file) { 'spec/eli/local/lists_spec.rb' }
+
+          {
+            'described_class name is free' =>
+              ['let(:lists) { described_class::LISTS }', []],
+            'described_class name of two names stays' => [
+              'described_class::A::B',
+              ['no ::, described_class::A::B']
+            ]
+          }.each do |name, (body, expected)|
+            it(name) { expect(found(spec_in(body))).to eq(expected) }
+          end
+        end
+
         context 'in a file that is not a spec' do
           let(:file) { 'lib/eli/local/rows.rb' }
 
@@ -258,6 +273,10 @@ module RuboCop
             'own name reported' => [
               'Dude::Job.new(path)',
               'no ::, include Dude or alias it at the top: Job = Dude::Job'
+            ],
+            'described_class name reported' => [
+              'described_class::NAME',
+              'no ::, described_class::NAME'
             ]
           }.each do |name, (body, *expected)|
             it(name) { expect(found(spec_in(body))).to eq(expected) }

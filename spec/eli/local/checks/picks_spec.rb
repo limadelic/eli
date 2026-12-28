@@ -15,6 +15,8 @@ module Eli
 
         before { stub(Swear).new(rules, kind, file) { check } }
 
+        it('includes shape') { expect(all.map(&:class)).to include(Shape) }
+
         context 'with a fork kind' do
           let(:file) { 'CLAUDE.local.mars.md' }
           let(:kind) { 'fork' }
@@ -30,7 +32,12 @@ module Eli
             mock(Need).new('role') { need }
           end
 
+          let(:kinds) { { Swear => Object } }
+          let(:expected) { (CHECKS - [Role]).map { |c| kinds.fetch(c, c) } }
+          let(:rest) { all.reject { |one| one == need }.map(&:class) }
+
           it('swaps the role check for a need') { expect(all).to include(need) }
+          it('keeps the other checks in order') { expect(rest).to eq(expected) }
         end
 
         context 'in gig mode of a core' do
