@@ -3,19 +3,15 @@ require_relative '../../spec_helper'
 module Eli
   module Claude
     RSpec.describe Run do
-      include Capture
-
       subject(:run) { described_class.new(files, '/proj', '/home') }
 
       let(:files) { %w[mars/SKILL.md moon/SKILL.md] }
       let(:kinds) { files.to_h { |file| [file, :skill] } }
       let(:pairs) { files.map { |file| [:skill, file] } }
       let(:got) { run.hits(pairs).map(&:to_s) }
-      let(:result) do
-        streams = Array.new(2) { StringIO.new }
-        code = swap(streams) { run.code }
-        [code, *streams.map(&:string)]
-      end
+      let(:result) { [run.code, printed(said), printed(warned)] }
+      let(:said) { [] }
+      let(:warned) { [] }
       let(:found) { {} }
       let(:notes) { [] }
       let(:halted) { false }
@@ -44,7 +40,8 @@ module Eli
         stub(Local).order { order }
         stub(order).memo { memo }
         stub(Kind).of { |file| kinds[file] }
-        stub(Utf8).show(is_a(String)) { |text| "shown #{text}" }
+        stub(Terminal).say { |text| said << text }
+        stub(Terminal).warn { |text| warned << text }
         stub(stack).notes { notes }
         stub(stack).halted? { halted }
         stub(stack).unknown? { unknown }
@@ -73,7 +70,9 @@ module Eli
 
       def no_skill = dont_allow(skills).hits(:skill, anything)
 
-      def shown(text) = "shown #{text}\n"
+      def printed(lines) = lines.map { |line| "#{line}\n" }.join
+
+      def shown(text) = "#{text}\n"
 
       it('gives 0 for a clean file') { expect(result).to eq([0, '', '']) }
 
