@@ -1,6 +1,9 @@
+require_relative '../checks/lines'
+
 module Eli
   module Md
     class Document
+      Lines = Checks::Lines
       HEADING = /\A#+\s+(.*?)(\s+#+)?\s*\z/
       BULLET = /\A(\s*)([-*+])\s+(.*?)\s*\z/
       RULE = /\A\s*([-*_])(\s*\1){2,}\s*\z/
@@ -18,7 +21,7 @@ module Eli
         @rows.size
       end
 
-      def over(max) = Checks.lines(self, max).faults
+      def over(max) = Lines.new(self, max).faults
 
       def regions
         @regions ||= scan

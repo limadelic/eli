@@ -4,6 +4,7 @@ module Eli
       Body = Agent::Body
       Document = Md::Document
       Front = Agent::Front
+      Links = Checks::Links
       Refs = Agent::Refs
       Shape = Agent::Shape
       LIMITS = %w[sections steps step bullet].freeze
@@ -43,7 +44,7 @@ module Eli
 
       def links(text, file)
         doc = Document.new(text, File.dirname(file))
-        Checks.links(doc, nil, 'does not exist').faults
+        Links.new(doc, nil, 'does not exist').faults
       end
     end
   end

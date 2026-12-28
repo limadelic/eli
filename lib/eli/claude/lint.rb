@@ -4,6 +4,7 @@ module Eli
   module Claude
     class Lint
       Document = Md::Document
+      Links = Checks::Links
 
       def initialize(file, template, disk = Disk)
         @file = file
@@ -36,7 +37,7 @@ module Eli
       end
 
       def links
-        Checks.links(scan, nil, 'does not exist', @disk).faults
+        Links.new(scan, nil, 'does not exist', @disk).faults
       end
 
       def bullets
