@@ -21,7 +21,17 @@ Feature: Gem
         cops/one_class_per_file.rb
         cops/port.rb
         cops/ports.rb
+        cops/ports/clock.rb
+        cops/ports/commands.rb
+        cops/ports/disk.rb
+        cops/ports/env.rb
+        cops/ports/home.rb
+        cops/ports/network.rb
+        cops/ports/processes.rb
+        cops/ports/random.rb
+        cops/ports/terminal.rb
         cops/real_object.rb
+        cops/row.rb
         cops/spec_setup.rb
         cops/step_list.rb
         cops/stub_target.rb

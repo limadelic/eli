@@ -53,7 +53,6 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'injected object' => '@shell.system(x)',
       'local object' => 'shell.popen(x)',
       'Mars Open3' => 'Mars::Open3.capture2e(x)',
-      'Process pid' => 'Process.pid',
       'require' => "require 'open3'",
       'string' => "'system(x)'",
       'regex' => '/Open3/',
@@ -126,7 +125,6 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'IO copy_stream' => ['IO.copy_stream(x, y)', 'IO.copy_stream'],
       'bare open' => ['open(x)', 'open'],
       'Kernel open' => ['Kernel.open(x)', 'Kernel.open'],
-      'Pathname pwd' => ['Pathname.pwd', 'Pathname.pwd'],
       'Pathname glob' => ['Pathname.glob(x)', 'Pathname.glob'],
       'Pathname safe read' => ['Pathname.new(x)&.read', 'Pathname.new(x).read'],
       'Pathname chain read' =>
@@ -157,8 +155,6 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'File fnmatch' => 'File.fnmatch?(x, y)',
       'File constant' => 'File::SEPARATOR',
       'Mars File' => 'Mars::File.read(x)',
-      'Dir home' => 'Dir.home',
-      'Dir pwd' => 'Dir.pwd',
       'is_a File' => 'x.is_a?(File)',
       'when File' => 'case x; when File then 1; end',
       'rescue File' => 'begin; x; rescue File; end',
@@ -181,6 +177,164 @@ RSpec.describe RuboCop::Cop::Eli::Port do
     let(:file) { 'lib/eli/disk.rb' }
 
     it('frees the file') { expect(found('File.read(x)')).to eq([]) }
+  end
+
+  context 'env finds with no Adapters' do
+    let(:port) { 'env' }
+
+    {
+      'ENV fetch' => ['ENV.fetch(x)', 'ENV.fetch'],
+      'ENV index' => ["ENV['X']", 'ENV.[]'],
+      'ENV as value' => ['run(env: ENV)', 'ENV']
+    }.each do |name, (source, *things)|
+      it(name) { expect(found(source)).to eq(msgs(*things)) }
+    end
+  end
+
+  context 'env accepts with no Adapters' do
+    let(:port) { 'env' }
+
+    {
+      'injected env' => '@env.fetch(x)',
+      'string' => "'ENV.fetch(x)'"
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
+  context 'home finds with no Adapters' do
+    let(:port) { 'home' }
+
+    {
+      'Dir home' => ['Dir.home', 'Dir.home'],
+      'Dir pwd' => ['Dir.pwd', 'Dir.pwd'],
+      'Dir getwd' => ['Dir.getwd', 'Dir.getwd'],
+      'Dir chdir' => ['Dir.chdir(x)', 'Dir.chdir'],
+      'Etc getlogin' => ['Etc.getlogin', 'Etc.getlogin'],
+      'Etc getpwuid' => ['Etc.getpwuid(x)', 'Etc.getpwuid'],
+      'Pathname pwd' => ['Pathname.pwd', 'Pathname.pwd'],
+      'expand_path with tilde' =>
+        ["File.expand_path('~/x')", 'File.expand_path'],
+      'expand_path tilde dir' =>
+        ["File.expand_path('x', '~')", 'File.expand_path'],
+      'Pathname tilde' =>
+        ["Pathname.new('~/x').expand_path", "Pathname.new('~/x').expand_path"],
+      'Pathname call tilde' =>
+        ["Pathname('~').expand_path", "Pathname('~').expand_path"]
+    }.each do |name, (source, *things)|
+      it(name) { expect(found(source)).to eq(msgs(*things)) }
+    end
+  end
+
+  context 'home accepts with no Adapters' do
+    let(:port) { 'home' }
+
+    {
+      'expand_path plain' => 'File.expand_path(x)',
+      'expand_path absolute' => "File.expand_path('/tmp')",
+      'Etc nprocessors' => 'Etc.nprocessors',
+      'string' => "'Dir.home'"
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
+  context 'processes finds with no Adapters' do
+    let(:port) { 'processes' }
+
+    {
+      'bare fork' => ['fork', 'fork'],
+      'Process fork' => ['Process.fork', 'Process.fork'],
+      'Process pid' => ['Process.pid', 'Process.pid'],
+      'Process kill' => ['Process.kill(x, y)', 'Process.kill'],
+      'Process wait' => ['Process.wait', 'Process.wait'],
+      'Process detach' => ['Process.detach(x)', 'Process.detach'],
+      'bare trap' => ['trap(x) { y }', 'trap'],
+      'Signal trap' => ['Signal.trap(x) { y }', 'Signal.trap'],
+      'bare at_exit' => ['at_exit { x }', 'at_exit'],
+      'IO pipe' => ['IO.pipe', 'IO.pipe'],
+      'pid gvar' => ['$$', '$$']
+    }.each do |name, (source, *things)|
+      it(name) { expect(found(source)).to eq(msgs(*things)) }
+    end
+  end
+
+  context 'processes accepts with no Adapters' do
+    let(:port) { 'processes' }
+
+    {
+      'Process respond_to' => 'Process.respond_to?(x)',
+      'string' => "'Process.pid'"
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
+  context 'network finds with no Adapters' do
+    let(:port) { 'network' }
+
+    {
+      'Net::HTTP get' => ['Net::HTTP.get(x)', 'Net::HTTP.get'],
+      'Net under Net::HTTP' => ['Net::HTTP::Get.new(x)', 'Net::HTTP::Get.new'],
+      'Net::SMTP' => ['Net::SMTP.new(x)', 'Net::SMTP.new'],
+      'TCPSocket' => ['TCPSocket.new(x, y)', 'TCPSocket.new'],
+      'TCPServer' => ['TCPServer.new(x)', 'TCPServer.new'],
+      'UDPSocket' => ['UDPSocket.new', 'UDPSocket.new'],
+      'UNIXSocket' => ['UNIXSocket.new(x)', 'UNIXSocket.new'],
+      'UNIXServer' => ['UNIXServer.new(x)', 'UNIXServer.new'],
+      'Socket' => ['Socket.tcp(x, y)', 'Socket.tcp'],
+      'Addrinfo' => ['Addrinfo.tcp(x, y)', 'Addrinfo.tcp'],
+      'Resolv' => ['Resolv.getaddress(x)', 'Resolv.getaddress'],
+      'OpenSSL::SSL' =>
+        ['OpenSSL::SSL::SSLSocket.new(x)', 'OpenSSL::SSL::SSLSocket.new'],
+      'URI open' => ['URI.open(x)', 'URI.open'],
+      'TCPSocket as value' => ['run(io: TCPSocket)', 'TCPSocket'],
+      'Net::HTTP as default' => ['def go(http: Net::HTTP); end', 'Net::HTTP'],
+      'Net::SMTP as value' => ['run(smtp: Net::SMTP)', 'Net::SMTP'],
+      'Resolv class as value' => ['run(dns: Resolv::DNS)', 'Resolv::DNS'],
+      'SSLSocket as value' =>
+        ['run(sock: OpenSSL::SSL::SSLSocket)', 'OpenSSL::SSL::SSLSocket']
+    }.each do |name, (source, *things)|
+      it(name) { expect(found(source)).to eq(msgs(*things)) }
+    end
+  end
+
+  context 'network accepts with no Adapters' do
+    let(:port) { 'network' }
+
+    {
+      'URI parse' => 'URI.parse(x)',
+      'injected socket' => '@socket.connect(x)',
+      'string' => "'TCPSocket.new(x)'",
+      'rescue Net error' => 'begin; x; rescue Net::OpenTimeout; end',
+      'File NULL value' => 'run(err: File::NULL)',
+      'File SEPARATOR value' => 'run(sep: File::SEPARATOR)'
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
+  context 'random finds with no Adapters' do
+    let(:port) { 'random' }
+
+    {
+      'SecureRandom hex' => ['SecureRandom.hex(8)', 'SecureRandom.hex'],
+      'Random new' => ['Random.new(x)', 'Random.new'],
+      'Random rand' => ['Random.rand(x)', 'Random.rand'],
+      'bare rand' => ['rand(3)', 'rand'],
+      'bare srand' => ['srand(1)', 'srand'],
+      'Kernel rand' => ['Kernel.rand(3)', 'Kernel.rand'],
+      'Kernel srand' => ['Kernel.srand(1)', 'Kernel.srand'],
+      'sample' => ['x.sample', 'x.sample'],
+      'shuffle' => ['x.shuffle', 'x.shuffle'],
+      'sample with other args' => ['x.sample(2)', 'x.sample']
+    }.each do |name, (source, *things)|
+      it(name) { expect(found(source)).to eq(msgs(*things)) }
+    end
+  end
+
+  context 'random accepts with no Adapters' do
+    let(:port) { 'random' }
+
+    {
+      'seeded sample' => 'x.sample(random: r)',
+      'seeded shuffle' => 'x.shuffle(2, random: r)',
+      'other rand' => 'x.rand(3)',
+      'injected random' => '@random.rand(3)',
+      'string' => "'rand(3)'"
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
   end
 
   context 'terminal finds with no Adapters' do

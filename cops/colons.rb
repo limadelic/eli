@@ -13,6 +13,14 @@ module RuboCop
           add_offense(node, message: format(MESSAGE, node.source))
         end
 
+        def on_casgn(node)
+          scope, name = node.children
+          return unless scope&.const_type?
+
+          path = "#{scope.source}::#{name}"
+          add_offense(node, message: format(MESSAGE, path))
+        end
+
         private
 
         def scope?(node)

@@ -7,6 +7,8 @@
 - A step in `## Steps` is a checkbox, `- [ ] `.
 - A plan is 100 lines or fewer.
 - `eli CLAUDE.local.NAME.md` says `plans/NAME/FILE.md has no Plans row` for a plan file in the fork's `plans/` folder with no row under `## Plans`.
+- `Eli/Port` finds calls and values outside the adapter of nine ports (commands, disk, terminal, clock, env, home, processes, network, random), all on by default. `Ports` picks them and `Adapters` names the files.
+- `Eli/Colons` finds each outermost `A::B` path, off by default, turned on per folder with `Enabled: true` and `Include`. An `Outside` name in an adapter of `Eli/Port` is free.
 
 ## 0.0.2
 
