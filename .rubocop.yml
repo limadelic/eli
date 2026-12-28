@@ -51,6 +51,7 @@ Eli/Colons:
     - lib/eli/md/**/*.rb
     - lib/eli/claude/**/*.rb
     - lib/eli/pattern/**/*.rb
+    - lib/eli/local/checks/**/*.rb
 
 Eli/FewFiles:
   Skip:
