@@ -47,7 +47,7 @@ module Eli
 
           def filled?(heads, rows, head)
             rows.any? do |row|
-              row.ruled? && Heads.owner(heads, row).equal?(head)
+              row.mark && Heads.owner(heads, row).equal?(head)
             end
           end
         end

@@ -37,6 +37,10 @@ RSpec.describe Eli::Local::Checks::Plan::Shape do
       ['## Why', '- a', '## Steps', '- [ ] b', '## Why', '## Done', '- d'],
       [[5, 'plan/shape', '"## Why" is already at line 1']]
     ],
+    'leaves a section with a star bullet' => [
+      ['## Why', '- a', '## Steps', '* b', '## Done', '- c'],
+      []
+    ],
     'flags an empty steps' => [
       ['## Why', '- a', '## Steps', '## Done', '- c'],
       [[3, 'plan/shape', '"## Steps" is empty']]

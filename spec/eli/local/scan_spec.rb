@@ -91,8 +91,12 @@ RSpec.describe Eli::Local::Scan do
     let(:steps) { Object.new }
     let(:doubles) { super().merge(Eli::Local::Checks::Shape => shape) }
 
+    let(:bullet) { Object.new }
+
     before do
       stub(Eli::Local::Checks::Plan::Shape).new(rules, 'plan', nil) { plan }
+      stub(Eli::Local::Checks::Plan::Bullet).new(rules, 'plan', nil) { bullet }
+      stub(bullet).hits(anything) { [] }
       stub(Eli::Local::Checks::Plan::Cap).new(rules, 'plan', nil) { cap }
       stub(Eli::Local::Checks::Plan::Linelen)
         .new(rules, 'plan', nil) { linelen }

@@ -1,4 +1,5 @@
 require_relative 'checks/plan/shape'
+require_relative 'checks/plan/bullet'
 require_relative 'checks/plan/cap'
 require_relative 'checks/plan/linelen'
 require_relative 'checks/plan/steps'
@@ -14,8 +15,8 @@ module Eli
         Checks::Plans, Checks::Role, Checks::Gig, Checks::Shape
       ].freeze
       PLAN = [
-        Checks::Plan::Shape, Checks::Plan::Cap, Checks::Plan::Linelen,
-        Checks::Plan::Steps, Checks::Plan::Size
+        Checks::Plan::Shape, Checks::Plan::Bullet, Checks::Plan::Cap,
+        Checks::Plan::Linelen, Checks::Plan::Steps, Checks::Plan::Size
       ].freeze
       FORK = %r{(\A|/)CLAUDE\.local\.[^/]+\.md\z}
 

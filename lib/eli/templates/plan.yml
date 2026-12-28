@@ -1,5 +1,5 @@
 lines: 100
 sections:
-  Why: { bullets: { max: 3, chars: 200 } }
-  Steps: { checkbox: true, bullets: { max: 10, chars: 200 } }
-  Done: { bullets: { max: 5, chars: 200 } }
+  Why: { bullets: { mark: "-", max: 3, chars: 200 } }
+  Steps: { checkbox: true, bullets: { mark: "-", max: 10, chars: 200 } }
+  Done: { bullets: { mark: "-", max: 5, chars: 200 } }

@@ -168,6 +168,27 @@ Feature: Fork plan
         plans/mars/cut.md:4 plan/bullets over 200 characters, cut 1
         """
 
+    @local:planmark
+    Scenario: a star bullet in why and done is reported
+      * > cat plans/mars/cut.md
+        """
+        # Cut
+
+        ## Why
+        * flags are noise
+
+        ## Steps
+        - [ ] cut it
+
+        ## Done
+        * flags are gone
+        """
+      * > eli plans/mars/cut.md
+        """
+        plans/mars/cut.md:4 plan/bullets bullet * must be -
+        plans/mars/cut.md:10 plan/bullets bullet * must be -
+        """
+
   Rule: a step is a checkbox, `- [ ] ` or `- [x] ` and then text
 
     @local:planbox
