@@ -45,6 +45,8 @@ Eli/Colons:
     - Encoding
   Include:
     - lib/**/*.rb
+    - spec/eli/reader/**/*.rb
+    - spec/eli/md/**/*.rb
 
 Eli/FewFiles:
   Skip:
