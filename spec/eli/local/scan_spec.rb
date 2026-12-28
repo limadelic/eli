@@ -94,6 +94,7 @@ RSpec.describe Eli::Local::Scan do
     let(:bullet) { Object.new }
 
     before do
+      dont_allow(Eli::Local::Checks::Shape).new
       stub(Eli::Local::Checks::Plan::Shape).new(rules, 'plan', nil) { plan }
       stub(Eli::Local::Checks::Plan::Bullet).new(rules, 'plan', nil) { bullet }
       stub(bullet).hits(anything) { [] }
