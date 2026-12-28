@@ -82,7 +82,34 @@ module RuboCop
         end
 
         def name_of(node)
-          node.source.delete_prefix('::')
+          name = node.source.delete_prefix('::')
+          lexical(name).find { |full| lib?(full) } || name
+        end
+
+        def lexical(name)
+          outer = spaces
+          outer.size.downto(0).map { |k| [*outer.first(k), name].join('::') }
+        end
+
+        def spaces
+          return [] unless described
+
+          mods = described.each_ancestor(:module)
+          mods.map { |mod| mod.identifier.source }.reverse
+        end
+
+        def lib?(full)
+          parts = full.split('::').map { |part| snake(part) }
+          path = File.join(base, 'lib', *parts)
+          File.exist?("#{path}.rb") || File.directory?(path)
+        end
+
+        def snake(part)
+          part.gsub(/([a-z\d])([A-Z])/, '\1_\2').downcase
+        end
+
+        def base
+          File.dirname(config.loaded_path)
         end
 
         def subject
