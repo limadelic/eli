@@ -1,7 +1,5 @@
 module Eli
   module Local
-    def self.lint(...) = Lint.new(...)
-
     class Lint
       Hit = Claude::Hit
       KINDS = { fork: 'fork', plan: 'plan' }.freeze

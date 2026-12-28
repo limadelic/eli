@@ -27,13 +27,9 @@ module Eli
         stub(Skills).new(stack, '/home') { Object.new }
         stub(Template).new('claude', anything) { template }
         stub(Kind).of('CLAUDE.md') { :claude }
-        walk = Object.new
-        stub(Local).walk { walk }
-        stub(walk).present?('CLAUDE.md') { present }
-        stub(walk).open?('CLAUDE.md') { readable }
-        order = Object.new
-        stub(Local).order { order }
-        stub(order).memo { Hash.new { |_, text| text } }
+        stub(Local::Walk).present?('CLAUDE.md') { present }
+        stub(Local::Walk).open?('CLAUDE.md') { readable }
+        stub(Local::Order).memo { Hash.new { |_, text| text } }
         stub(Lint).new('CLAUDE.md', template) { checker }
         stub(checker).hits { wide ? raise(Wide) : found }
         stub(stack).notes { notes }

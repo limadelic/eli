@@ -1,14 +1,16 @@
 module Eli
   class Rulebook
+    Lists = Local::Lists
+
     def initialize(argv)
       @name = argv.first
     end
 
     def code
       return 0 unless @name
-      raise Error, unknown unless Local.known?(@name)
+      raise Error, unknown unless Lists.known?(@name)
 
-      Local.rules(@name).each { |line| Terminal.say(line) }
+      Lists.rules(@name).each { |line| Terminal.say(line) }
       0
     end
 

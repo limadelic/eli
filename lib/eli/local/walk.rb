@@ -1,11 +1,10 @@
 module Eli
   module Local
-    def self.walk = Walk
-
     class Walk
+      LOCAL = %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}
       LINTABLE = [
         %r{(\A|/)SKILL\.md\z}, %r{(\A|/)agents/[^/]+\.md\z},
-        %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}, %r{(\A|/)CLAUDE\.md\z}
+        LOCAL, %r{(\A|/)CLAUDE\.md\z}
       ].freeze
       SKIPPED = %w[.git .trash node_modules].freeze
 

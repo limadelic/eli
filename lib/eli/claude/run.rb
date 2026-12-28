@@ -4,6 +4,9 @@ module Eli
   module Claude
     class Run
       Stack = Settings::Stack
+      Walk = Local::Walk
+      Order = Local::Order
+      LocalLint = Local::Lint
 
       attr_reader :wide
 
@@ -16,7 +19,7 @@ module Eli
       end
 
       def code
-        missing = @files.reject { |file| Local.walk.present?(file) }
+        missing = @files.reject { |file| Walk.present?(file) }
         return absent(missing) if missing.any?
 
         warn_notes
@@ -24,8 +27,8 @@ module Eli
       end
 
       def hits(pairs)
-        readable = pairs.select { |_, file| Local.walk.open?(file) }
-        memo = Local.order.memo
+        readable = pairs.select { |_, file| Walk.open?(file) }
+        memo = Order.memo
         found = readable.flat_map { |kind, file| safe(kind, file) }
         found.sort_by { |hit| hit.key(memo) }
       end
@@ -63,7 +66,7 @@ module Eli
         case kind
         when :skill, :agent then @skills.hits(kind, file)
         when :claude then Lint.new(file, @template).hits
-        when :local, :fork, :plan then Local.lint(file, kind).hits
+        when :local, :fork, :plan then LocalLint.new(file, kind).hits
         end
       end
 
@@ -76,7 +79,7 @@ module Eli
       end
 
       def unreadable
-        @files.reject { |file| Local.walk.open?(file) }
+        @files.reject { |file| Walk.open?(file) }
       end
 
       def locked
