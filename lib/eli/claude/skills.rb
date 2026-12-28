@@ -37,7 +37,7 @@ module Eli
       end
 
       def links(text, file)
-        doc = Md::Document.new(text, File.dirname(file))
+        doc = Md.document(text, File.dirname(file))
         Checks::Links.new(doc, nil, 'does not exist').faults
       end
     end

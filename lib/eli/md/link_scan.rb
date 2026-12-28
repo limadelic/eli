@@ -19,14 +19,14 @@ module Eli
         name = nil
         @rows.each_with_index.flat_map do |row, index|
           name = heading(row) || name
-          targets(row).map { |target| Link.new(index + 1, name, target) }
+          targets(row).map { |target| Md.link(index + 1, name, target) }
         end
       end
 
       private
 
       def heading(row)
-        Document::HEADING.match(row)&.[](1)
+        Document.heading(row)
       end
 
       def targets(row)

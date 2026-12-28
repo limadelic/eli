@@ -51,7 +51,7 @@ module Eli
       end
 
       def link(line, raw)
-        Eli::Md::Link.new(line, nil, destination(raw))
+        Eli::Md.link(line, nil, destination(raw))
       end
 
       def destination(raw)

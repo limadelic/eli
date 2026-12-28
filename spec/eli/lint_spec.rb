@@ -27,7 +27,7 @@ RSpec.describe Eli::Lint do
     stub(Eli::Disk).file?(path) { exists }
     stub(Eli::Disk).readable?(path) { readable }
     stub(Eli::Utf8).read(path) { read }
-    stub(Eli::Md::Document).new(text, '/mars') { document }
+    stub(Eli::Md).document(text, '/mars') { document }
     stub(Eli::Checks::Lines).new(document, 2) { checker }
     stub(checker).faults { faults }
   end

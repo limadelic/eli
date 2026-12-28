@@ -20,7 +20,7 @@ module Eli
           private
 
           def document
-            Eli::Md::Document.new(@text)
+            Eli::Md.document(@text)
           end
 
           def to_hit(fault)

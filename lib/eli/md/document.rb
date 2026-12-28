@@ -1,11 +1,15 @@
 module Eli
   module Md
+    def self.document(...) = Document.new(...)
+
     class Document
       HEADING = /\A#+\s+(.*?)(\s+#+)?\s*\z/
       BULLET = /\A(\s*)([-*+])\s+(.*?)\s*\z/
       RULE = /\A\s*([-*_])(\s*\1){2,}\s*\z/
       TABLE = /\A\s*\|/
       NUMBERED = /\A\s*1[.)]\s/
+
+      def self.heading(row) = HEADING.match(row)&.[](1)
 
       attr_reader :folder
 
