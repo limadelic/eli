@@ -4,6 +4,8 @@ module Eli
     USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
             'PATH...'
 
+    def self.local?(path) = path.match?(LOCAL)
+
     def initialize(argv, home = Dir.home, dir = Dir.pwd)
       @argv = argv.map { |arg| Utf8.of(arg) }
       @dir = Utf8.of(dir)
@@ -63,7 +65,7 @@ module Eli
     end
 
     def local_files?
-      @argv.any? && @argv.all? { |arg| arg.match?(LOCAL) }
+      @argv.any? && @argv.all? { |arg| CLI.local?(arg) }
     end
 
     def checks?

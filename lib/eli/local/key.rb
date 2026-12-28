@@ -11,12 +11,12 @@ module Eli
 
       def self.timed(text)
         key = TIMED.match(text)&.[](1)
-        key if key && Checks::Nodate::DATED.match?(key.downcase(:ascii))
+        key if key && Checks.dated?(key)
       end
 
       def self.dated?(text)
         key = of(text)
-        !key.nil? && Checks::Nodate::DATED.match?(key.downcase(:ascii))
+        !key.nil? && Checks.dated?(key)
       end
 
       def self.body(text)
