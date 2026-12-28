@@ -1,5 +1,7 @@
 require_relative 'ports'
 require_relative 'test_use'
+require_relative 'taken'
+require_relative 'chain'
 
 module RuboCop
   module Cop
@@ -27,6 +29,7 @@ module RuboCop
 
         def on_const(node)
           return if receiver?(node) || scope?(node) || TestUse.test?(node)
+          return taken(node) if Ports::TAKEN.include?(key_of(node))
 
           Ports::TABLE.each do |port, rules|
             report(port, node, node.source) if named?(rules, key_of(node))
@@ -56,27 +59,22 @@ module RuboCop
           key = key_of(node.receiver)
           const_hit?(rules, key, node.method_name) ||
             calls?(rules, key || 'bare', node.method_name) ||
-            chained?(rules, node)
+            empty_hit?(rules, key, node) ||
+            Chain.hit?(rules, node)
         end
 
-        def chained?(rules, node)
-          rules[:chains].any? do |name, rule|
-            !rule.values.flatten.include?(node.method_name.to_s) &&
-              chain?(name, rule[:keep], node.receiver)
-          end
+        def empty_hit?(rules, key, node)
+          node.arguments.empty? &&
+            Array(rules.fetch(:empty, {})[key]).include?(node.method_name.to_s)
         end
 
-        def chain?(name, keep, node)
-          return false unless node&.send_type?
+        def taken(node)
+          key = key_of(node)
+          ports = Taken.ports(processed_source.ast, node, key)
+          ports = ports.reject { |port| adapter?(port) }
+          return if ports.empty?
 
-          start?(name, node) ||
-            keep.include?(node.method_name.to_s) &&
-              chain?(name, keep, node.receiver)
-        end
-
-        def start?(name, node)
-          node.method_name.to_s == name && node.receiver.nil? ||
-            key_of(node.receiver) == name && node.method?(:new)
+          add_offense(node, message: format(MESSAGE, ports.join(' and '), key))
         end
 
         def named?(rules, name)

@@ -2,6 +2,8 @@ module RuboCop
   module Cop
     module Eli
       module Ports
+        TAKEN = %w[Kernel Process].freeze
+
         TABLE = {
           'commands' => {
             consts: { 'Open3' => [], 'PTY' => [] },
@@ -77,6 +79,22 @@ module RuboCop
               ],
               'IO' => %w[console]
             },
+            chains: {}
+          },
+          'clock' => {
+            consts: {},
+            values: %w[Time Date DateTime],
+            calls: {
+              'bare' => %w[sleep],
+              'self' => %w[sleep],
+              'Kernel' => %w[sleep],
+              'Process' => %w[clock_gettime],
+              'Time' => %w[now],
+              'Date' => %w[today],
+              'DateTime' => %w[now],
+              'Timeout' => %w[timeout]
+            },
+            empty: { 'Time' => %w[new] },
             chains: {}
           }
         }.freeze

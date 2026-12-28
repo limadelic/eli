@@ -39,7 +39,9 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'heredoc backticks' => ["x = <<~`SH`\n  ls\nSH", 'backticks'],
       'Kernel backticks' => ['Kernel.`(x)', 'backticks'],
       'Kernel as value' => ['run(sh: Kernel)', 'Kernel'],
-      'Process as value' => ['run(sh: Process)', 'Process']
+      'Process as value' => ['run(sh: Process)', 'Process'],
+      'Kernel value calls system' =>
+        ['def go(sh: Kernel); @sh.system(x); end', 'Kernel']
     }.each do |name, (source, *things)|
       it(name) { expect(found(source)).to eq(msgs(*things)) }
     end
@@ -50,7 +52,6 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'injected object' => '@shell.system(x)',
       'local object' => 'shell.popen(x)',
       'Mars Open3' => 'Mars::Open3.capture2e(x)',
-      'Process clock' => 'Process.clock_gettime(x)',
       'Process pid' => 'Process.pid',
       'require' => "require 'open3'",
       'string' => "'system(x)'",
@@ -201,7 +202,9 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'ARGV as value' => ['run(args: ARGV)', 'ARGV'],
       'IO console' => ['IO.console', 'IO.console'],
       'Readline call' => ['Readline.readline(x)', 'Readline.readline'],
-      'Reline as value' => ['run(rl: Reline)', 'Reline']
+      'Reline as value' => ['run(rl: Reline)', 'Reline'],
+      'Kernel value calls exit' =>
+        ['def go(sh: Kernel); @sh.exit; end', 'Kernel']
     }.each do |name, (source, *things)|
       it(name) { expect(found(source)).to eq(msgs(*things)) }
     end
@@ -227,5 +230,77 @@ RSpec.describe RuboCop::Cop::Eli::Port do
     end
 
     it('frees the file') { expect(found('puts(x)')).to eq([]) }
+  end
+
+  context 'clock finds with no Adapters' do
+    let(:port) { 'clock' }
+
+    {
+      'Time now' => ['Time.now', 'Time.now'],
+      'Time new bare' => ['Time.new', 'Time.new'],
+      'Date today' => ['Date.today', 'Date.today'],
+      'DateTime now' => ['DateTime.now', 'DateTime.now'],
+      'bare sleep' => ['sleep(1)', 'sleep'],
+      'self sleep' => ['self.sleep(1)', 'self.sleep'],
+      'Kernel sleep' => ['Kernel.sleep(1)', 'Kernel.sleep'],
+      'Process clock' => ['Process.clock_gettime(x)', 'Process.clock_gettime'],
+      'Timeout timeout' => ['Timeout.timeout(1)', 'Timeout.timeout'],
+      'Time as value' => ['run(clock: Time)', 'Time'],
+      'Date as value' => ['run(clock: Date)', 'Date'],
+      'DateTime as value' => ['run(clock: DateTime)', 'DateTime'],
+      'Kernel value sleeps' =>
+        ['def go(sh: Kernel); @sh.sleep(1); end', 'Kernel'],
+      'Kernel value sleeps through ivar' =>
+        ['def go(sh: Kernel); @clock = sh; @clock.sleep(1); end', 'Kernel'],
+      'Process value clock' =>
+        ['def go(pr: Process); @pr.clock_gettime(x); end', 'Process']
+    }.each do |name, (source, *things)|
+      it(name) { expect(found(source)).to eq(msgs(*things)) }
+    end
+  end
+
+  context 'taken Kernel for two ports' do
+    let(:source) { 'def go(sh: Kernel); @sh.sleep(1); @sh.exit; end' }
+    let(:offense) { 'terminal and clock port: Kernel outside its adapter.' }
+
+    it('one offense for all ports') { expect(found(source)).to eq([offense]) }
+
+    context 'with an adapter of both ports' do
+      let(:cop_config) do
+        {
+          'Adapters' => {
+            'terminal' => ['lib/eli/cli.rb'],
+            'clock' => ['lib/eli/cli.rb']
+          }
+        }
+      end
+
+      it('frees the file') { expect(found(source)).to eq([]) }
+    end
+  end
+
+  context 'clock accepts with no Adapters' do
+    let(:port) { 'clock' }
+
+    {
+      'Time at' => 'Time.at(x)',
+      'Time parse' => 'Time.parse(x)',
+      'Time new with args' => 'Time.new(2020, 1, 1)',
+      'Time local' => 'Time.local(2020)',
+      'Date new' => 'Date.new(2020)',
+      'Date parse' => 'Date.parse(x)',
+      'injected sleep' => '@clock.sleep(1)',
+      'Kernel value no clock call' => 'def go(sh: Kernel); @sh.pid; end',
+      'is_a Time' => 'x.is_a?(Time)',
+      'own def sleep' => 'def sleep(x); end; sleep(x)'
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
+  context 'with a clock adapter' do
+    let(:cop_config) do
+      { 'Adapters' => { 'clock' => ['lib/eli/cli.rb'] } }
+    end
+
+    it('frees the file') { expect(found('sleep(1)')).to eq([]) }
   end
 end
