@@ -1,10 +1,12 @@
 require_relative 'stub_target'
+require_relative 'door'
 
 module RuboCop
   module Cop
     module Eli
       class RealObject < RuboCop::Cop::Base
         include StubTarget
+        include Door
 
         MESSAGE = 'Real %s in the spec of %s; mock it with rr.'
 
@@ -23,7 +25,8 @@ module RuboCop
 
         def check_call(node)
           rec = node.receiver
-          return unless rec&.const_type? && real?(rec, node.method_name)
+          return unless rec && const?(rec) && !free?(node)
+          return unless real?(rec, node.method_name)
 
           add_offense(node, message: format(MESSAGE, name_of(rec), subject))
         end
@@ -65,12 +68,6 @@ module RuboCop
           (values & [name_of(const), door(const, method)]).any?
         end
 
-        def door(const, method)
-          return unless method
-
-          "#{name_of(const)}::#{method.to_s.split('_').map(&:capitalize).join}"
-        end
-
         def stubbed
           calls(:stub, :mock).filter_map do |node|
             arg = node.first_argument
@@ -89,6 +86,8 @@ module RuboCop
         end
 
         def name_of(node)
+          return door(node.receiver, node.method_name) if free?(node)
+
           name = node.source.delete_prefix('::')
           lexical(name).find { |full| lib?(full) } || name
         end
@@ -106,13 +105,8 @@ module RuboCop
         end
 
         def lib?(full)
-          parts = full.split('::').map { |part| snake(part) }
-          path = File.join(base, 'lib', *parts)
+          path = path_of(full)
           File.exist?("#{path}.rb") || File.directory?(path)
-        end
-
-        def snake(part)
-          part.gsub(/([a-z\d])([A-Z])/, '\1_\2').downcase
         end
 
         def base

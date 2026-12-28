@@ -19,13 +19,6 @@ Eli/RealObject:
     - Eli::Md::Link
     - Eli::Md::Region
     - Eli::Md::Bullet
-    - Eli::Local::Checks::Row::Keyed
-    - Eli::Local::Checks::Row::Keylen
-    - Eli::Local::Checks::Row::Linelen
-    - Eli::Local::Checks::Row::Dupkey
-    - Eli::Local::Checks::Row::Bullet
-    - Eli::Local::Checks::Row::Index
-    - Eli::Local::Checks::List
 
 Eli/Port:
   Adapters:

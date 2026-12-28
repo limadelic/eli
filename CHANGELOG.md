@@ -12,6 +12,7 @@
 - `Eli/OneClassPerFile` lets the file of a class open its own door, a one-line endless `def self.x` in the module around the class.
 - Specs may stand in the module or class of their subject: `Eli/HandStub` lets it be, `Eli/RealObject` finds a real object by its short name, `Metrics/ModuleLength` and `Metrics/ClassLength` leave the specs out.
 - `Eli/RealObject` lets the door of a listed value be.
+- `Eli/RealObject` lets a door that answers the class itself be.
 
 ## 0.0.2
 

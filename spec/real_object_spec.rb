@@ -65,7 +65,8 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
       'short name stubbed' => nested('stub(Text); described_class.new(Text)'),
       'short mock is not real' => nested('mock(Settings).stack(1)'),
       'short name not in lib' => nested('StringScanner.new(x)'),
-      'short described class as arg' => nested('described_class.new(Blocks)')
+      'short described class as arg' => nested('described_class.new(Blocks)'),
+      'door with no args is free' => src('Eli::Local::Checks::Row.index')
     }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
   end
 
@@ -99,7 +100,14 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
       'dep given to the subject' =>
         [src('subject { 1 }; subject.new(Eli::Git)'), 'Eli::Git'],
       'dep given to a named subject' =>
-        [src('subject(:sut) { 1 }; sut.new(Eli::Git)'), 'Eli::Git']
+        [src('subject(:sut) { 1 }; sut.new(Eli::Git)'), 'Eli::Git'],
+      'door .new is the class .new' =>
+        [
+          src('Eli::Local::Checks::Row.index.new(x)'),
+          'Eli::Local::Checks::Row::Index'
+        ],
+      'door builds, with args' => [src('Eli::Claude.hit(x)'), 'Eli::Claude'],
+      'door builds, no args' => [src('Eli::Claude.hit'), 'Eli::Claude']
     }.each do |name, (source, *classes)|
       it(name) { expect(found(source)).to eq(real_msgs(classes, 'Eli::CLI')) }
     end

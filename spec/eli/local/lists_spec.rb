@@ -66,17 +66,15 @@ module Eli
 
       context 'with a rules object' do
         let(:rules) { Object.new }
-        let(:expected) { Checks.list('fork').map { |check| check.rule(rules) } }
+        let(:check) { Object.new }
 
         before do
-          stub(rules).words { 3 }
-          stub(rules).bulleted do
-            { '## Todo' => { 'chars' => 200, 'max' => 10 } }
-          end
+          stub(Checks).list('fork') { [check] }
+          mock(check).rule(rules) { 'a rule' }
         end
 
         it 'gives the rule of each check of a list' do
-          expect(described_class.rules('fork', rules)).to eq(expected)
+          expect(described_class.rules('fork', rules)).to eq(['a rule'])
         end
       end
     end
