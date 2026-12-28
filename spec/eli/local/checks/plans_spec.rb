@@ -167,18 +167,43 @@ RSpec.describe Eli::Local::Checks::Plans do
       stub(heading).owner { nil }
       stub(heading).text { '## Plans' }
       stub(heading).line { 3 }
-      stub(Eli::Disk).file?(old) { true }
     end
 
-    it 'gives the file at the line of Plans' do
-      expect(found).to eq([[3, 'plans/moon/old.md has no Plans row']])
-    end
+    context 'when the file is in the folder' do
+      before { stub(Eli::Disk).file?(old) { true } }
 
-    context 'when the local has no Plans section' do
-      let(:rows) { [riley, plans] }
+      it 'gives the file at the line of Plans' do
+        expect(found).to eq([[3, 'plans/moon/old.md has no Plans row']])
+      end
 
-      it 'gives the file at line 1' do
-        expect(found).to eq([[1, 'plans/moon/old.md has no Plans row']])
+      context 'when the local has no Plans section' do
+        let(:rows) { [riley, plans] }
+
+        it 'gives the file at line 1' do
+          expect(found).to eq([[1, 'plans/moon/old.md has no Plans row']])
+        end
+      end
+
+      context 'when the files are not in name order' do
+        let(:names) { %w[zed.md old.md cut.md] }
+        let(:zed) { '/mars/plans/moon/zed.md' }
+
+        let(:old_text) { 'plans/moon/old.md has no Plans row' }
+        let(:zed_text) { 'plans/moon/zed.md has no Plans row' }
+
+        before { stub(Eli::Disk).file?(zed) { true } }
+
+        it 'gives the files sorted by name' do
+          expect(texts).to eq([old_text, zed_text])
+        end
+      end
+
+      context 'when a name is not an md file' do
+        let(:names) { %w[old.md notes.txt] }
+
+        it 'gives only the md file' do
+          expect(texts).to eq(['plans/moon/old.md has no Plans row'])
+        end
       end
     end
 
@@ -203,28 +228,6 @@ RSpec.describe Eli::Local::Checks::Plans do
 
       it 'gives no fault for a folder named like a plan' do
         expect(found).to eq([])
-      end
-    end
-
-    context 'when the files are not in name order' do
-      let(:names) { %w[zed.md old.md cut.md] }
-      let(:zed) { '/mars/plans/moon/zed.md' }
-
-      let(:old_text) { 'plans/moon/old.md has no Plans row' }
-      let(:zed_text) { 'plans/moon/zed.md has no Plans row' }
-
-      before { stub(Eli::Disk).file?(zed) { true } }
-
-      it 'gives the files sorted by name' do
-        expect(texts).to eq([old_text, zed_text])
-      end
-    end
-
-    context 'when a name is not an md file' do
-      let(:names) { %w[old.md notes.txt] }
-
-      it 'gives only the md file' do
-        expect(texts).to eq(['plans/moon/old.md has no Plans row'])
       end
     end
   end

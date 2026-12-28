@@ -85,11 +85,11 @@ RSpec.describe Eli::Local::Scan do
     let(:kind) { 'plan' }
     let(:plan) { Object.new }
     let(:plan_hit) { Eli::Local::Hit.new(line: 3, id: 'plan/shape', text: 'x') }
-    let(:shape) { Object.new }
+    let(:size) { Object.new }
+    let(:size_hit) { Eli::Local::Hit.new(line: 5, id: 'plan/size', text: 'x') }
     let(:cap) { Object.new }
     let(:linelen) { Object.new }
     let(:steps) { Object.new }
-    let(:doubles) { super().merge(Eli::Local::Checks::Shape => shape) }
 
     let(:bullet) { Object.new }
 
@@ -101,15 +101,16 @@ RSpec.describe Eli::Local::Scan do
       stub(Eli::Local::Checks::Plan::Linelen)
         .new(rules, 'plan', nil) { linelen }
       stub(Eli::Local::Checks::Plan::Steps).new(rules, 'plan', nil) { steps }
+      stub(Eli::Local::Checks::Plan::Size).new(text) { size }
       stub(plan).hits(anything) { [plan_hit] }
+      mock(size).hits(anything) { [size_hit] }
       stub(cap).hits(anything) { [] }
       stub(linelen).hits(anything) { [] }
       stub(steps).hits(anything) { [] }
-      stub(shape).hits(anything) { [hit] }
     end
 
-    it 'gives the plan hit and no shape hit' do
-      expect(scan.hits).to eq([plan_hit])
+    it 'gives the plan hit and the size hit' do
+      expect(scan.hits).to eq([plan_hit, size_hit])
     end
   end
 
