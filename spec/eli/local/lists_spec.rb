@@ -1,8 +1,11 @@
 module Eli
   module Local
-    RSpec.describe Checks do
+    RSpec.describe Lists do
       let(:lists) { Lists::LISTS }
       let(:listed) { lists.values.flatten.uniq }
+      let(:known) do
+        %w[core fork local moon].map { |name| described_class.known?(name) }
+      end
 
       def named(check)
         lists.select { |_, all| all.include?(check) }.keys
@@ -45,13 +48,6 @@ module Eli
           expect(named(check)).to eq(%w[core fork local])
         end
       end
-    end
-
-    RSpec.describe Lists do
-      let(:lists) { Lists::LISTS }
-      let(:known) do
-        %w[core fork local moon].map { |name| Lists.known?(name) }
-      end
 
       it 'knows core, fork and local and no other name' do
         expect(known).to eq([true, true, true, false])
@@ -71,7 +67,7 @@ module Eli
         end
 
         it 'gives the rule of each check of a list' do
-          expect(Lists.rules('fork', rules)).to eq(expected)
+          expect(described_class.rules('fork', rules)).to eq(expected)
         end
       end
     end
