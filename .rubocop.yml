@@ -56,6 +56,7 @@ Eli/Colons:
     - spec/eli/agent/**/*.rb
     - spec/eli/claude/**/*.rb
     - spec/eli/local/checks/row/**/*.rb
+    - spec/eli/local/checks/plan/**/*.rb
 
 Eli/FewFiles:
   Skip:
