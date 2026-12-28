@@ -4,7 +4,8 @@ module Eli
       skill: %r{(\A|/)SKILL\.md\z},
       claude: %r{(\A|/)CLAUDE\.md\z},
       local: %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z},
-      agent: %r{(\A|/)agents/[^/]+\.md\z}
+      agent: %r{(\A|/)agents/[^/]+\.md\z},
+      plan: %r{(\A|/)plans/[^/]+/[^/]+\.md\z}
     }.freeze
 
     def self.of(path)

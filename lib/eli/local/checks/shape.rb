@@ -30,11 +30,10 @@ module Eli
         end
 
         def reason(head)
-          quoted = %("#{head.shown}" is not a section)
-          return "#{quoted}, use \"#{LOCALS}\"" if head.text == SINGLE
+          return not_section(head, %("#{LOCALS}")) if head.text == SINGLE
           return if sections.include?(head.text)
 
-          "#{quoted}, use #{choice(sections)}"
+          not_section(head, choice(sections))
         end
 
         def order(heads)

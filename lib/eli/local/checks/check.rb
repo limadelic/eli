@@ -34,6 +34,10 @@ module Eli
           "#{quoted[0...-1].join(', ')} or #{quoted.last}"
         end
 
+        def not_section(head, use)
+          %("#{head.shown}" is not a section, use #{use})
+        end
+
         def hits(rows)
           rulings(rows).filter_map do |row|
             hit(row, message(row)) if flag?(row)

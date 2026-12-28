@@ -27,7 +27,9 @@ module Eli
         def aliens(untitled)
           known = [*@sections, SINGLE, PLANS]
           heads = untitled.reject { |head| known.include?(head.text) }
-          heads.map { |head| [head.line, say(head, 'is not a section')] }
+          heads.map do |head|
+            [head.line, not_section(head, choice(@sections.drop(1)))]
+          end
         end
 
         def say(head, reason)

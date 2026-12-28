@@ -11,7 +11,7 @@ RSpec.shared_context 'with headings' do
   end
 
   def mark?(text)
-    text.start_with?('#', '-')
+    text.start_with?('#', '-', '*')
   end
 
   def row(text, line, shown: text, top: line == 1)
@@ -24,8 +24,13 @@ RSpec.shared_context 'with headings' do
 
   def fields(text, line, top)
     {
-      line:, text:, top:,
-      heading?: text.start_with?('#'), ruled?: text.start_with?('-')
+      line:, text:, top:, mark: mark(text),
+      heading?: text.start_with?('#'), ruled?: text.start_with?('-'),
+      owner: nil
     }
+  end
+
+  def mark(text)
+    text.start_with?('#') ? nil : text[/\A\S+/]
   end
 end

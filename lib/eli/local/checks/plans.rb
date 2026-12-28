@@ -17,7 +17,7 @@ module Eli
 
           plans = plan_rows(rows)
           found = [*marks(rows, plans), *plans.filter_map { |p| judge(p) }]
-          found.map { |row, text| hit(row, text) }
+          found.map { |row, text| hit(row, text) } + orphans(rows, plans)
         end
 
         private
@@ -65,6 +65,32 @@ module Eli
           return [row, "#{key} is not in plans/#{fork}/"] unless inside?(full)
 
           [row, "#{key} has no file #{path}"] unless Disk.file?(full)
+        end
+
+        def orphans(rows, plans)
+          dir = Disk.join(folder, "plans/#{fork}")
+          return [] unless Disk.directory?(dir) && Disk.readable?(dir)
+
+          listed = plans.map { |_, path, _| locate(path) }
+          line = plans_line(rows)
+          unlisted(dir, listed).map { |name| orphan(line, name) }
+        end
+
+        def plans_line(rows)
+          rows.find { |row| row.text == PLANS }&.line || 1
+        end
+
+        def orphan(line, name)
+          text = "plans/#{fork}/#{name} has no Plans row"
+          Hit.new(line:, id: ID, text:)
+        end
+
+        def unlisted(dir, listed)
+          names = Disk.children(dir).select { |name| name.end_with?('.md') }
+          names.sort.reject do |name|
+            full = Disk.join(dir, name)
+            listed.include?(full) || !Disk.file?(full)
+          end
         end
 
         def inside?(full)

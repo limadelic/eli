@@ -55,6 +55,12 @@ RSpec.describe Eli::Template do
 
       it('gives no names') { expect(sections).to eq([]) }
     end
+
+    context 'with a sections count and no names' do
+      let(:text) { "file: ~/moon.md\nsections: 7\n" }
+
+      it('gives no names') { expect(sections).to eq([]) }
+    end
   end
 
   describe '#file' do
