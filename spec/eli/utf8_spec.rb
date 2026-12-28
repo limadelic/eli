@@ -31,6 +31,8 @@ RSpec.describe Eli::Utf8 do
 
   it('scrubs a bad byte') { expect(utf8.of("a\xFFb".b)).to eq("a\uFFFDb") }
 
+  it('unescapes a space') { expect(utf8.unescape('a%20b')).to eq('a b') }
+
   it('keeps the text') { expect { utf8.of(raw) }.not_to change(raw, :encoding) }
 
   it('shows a null byte as \0') { expect(utf8.show("a\0b")).to eq('a\0b') }
