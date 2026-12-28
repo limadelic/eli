@@ -15,7 +15,7 @@ module RuboCop
         end
 
         def self.hit?(rules, key, seen)
-          seen.any? { |m| Array(rules[:calls][key]).include?(m.to_s) }
+          seen.any? { |m| Row.calls?(rules, key, m) }
         end
 
         def self.calls(ast, node)

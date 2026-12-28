@@ -1,13 +1,13 @@
-require 'stringio'
-
 RSpec.describe Eli::Rulebook do
-  subject(:rulebook) { described_class.new(argv, out:) }
+  subject(:rulebook) { described_class.new(argv) }
 
   let(:argv) { [] }
-  let(:out) { StringIO.new }
+  let(:out) { [] }
   let(:code) { rulebook.code }
-  let(:text) { code.then { out.string } }
+  let(:text) { code.then { out.map { |line| "#{line}\n" }.join } }
   let(:shape) { [code, text.lines.size] }
+
+  before { stub(Eli::Terminal).say { |line| out << line } }
 
   context 'with core' do
     let(:argv) { %w[core] }
@@ -72,7 +72,7 @@ RSpec.describe Eli::Rulebook do
     end
 
     it('raises an unknown list name') do
-      expect([raised, out.string]).to eq([unknown, ''])
+      expect([raised, out]).to eq([unknown, []])
     end
   end
 end

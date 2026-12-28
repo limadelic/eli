@@ -13,7 +13,7 @@ module Eli
     def run
       help? ? help : dispatch
     rescue Error => e
-      warn Utf8.show(e.message)
+      Terminal.warn(e.message)
       2
     end
 
@@ -36,8 +36,8 @@ module Eli
     end
 
     def unrun(words)
-      warn(USAGE) if words.empty?
-      words.each { |word| warn(Utf8.show(%(eli does not run "#{word}"))) }
+      Terminal.warn(USAGE) if words.empty?
+      words.each { |word| Terminal.warn(%(eli does not run "#{word}")) }
       1
     end
 
@@ -46,7 +46,7 @@ module Eli
     end
 
     def help
-      puts USAGE
+      Terminal.say(USAGE)
       0
     end
 
@@ -90,7 +90,7 @@ module Eli
 
     def extra
       noun = @argv[0] == 'pr' ? 'word' : 'path'
-      warn "usage: #{@argv[0]} takes no #{noun}"
+      Terminal.warn("usage: #{@argv[0]} takes no #{noun}")
       1
     end
 
@@ -99,7 +99,7 @@ module Eli
     end
 
     def show(lines)
-      lines.each { |line| puts Utf8.show(line) }
+      lines.each { |line| Terminal.say(line) }
       lines.empty? ? 0 : 1
     end
 

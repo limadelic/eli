@@ -1,3 +1,5 @@
+require_relative '../terminal'
+
 module Eli
   module Claude
     class Run
@@ -38,7 +40,7 @@ module Eli
       end
 
       def warn_notes
-        @stack.notes.each { |note| warn Utf8.show(note) }
+        @stack.notes.each { |note| Terminal.warn(note) }
       end
 
       def halted?
@@ -64,7 +66,7 @@ module Eli
       end
 
       def report_lines(lines)
-        lines.each { |line| puts Utf8.show(line) }
+        lines.each { |line| Terminal.say(line) }
         return locked if unreadable.any? || wide.any?
         return 2 if @stack.unknown?
 
@@ -76,13 +78,13 @@ module Eli
       end
 
       def locked
-        unreadable.each { |file| warn Utf8.show("#{file} cannot be read") }
-        wide.each { |file| warn Utf8.show("#{file} is not UTF-8") }
+        unreadable.each { |file| Terminal.warn("#{file} cannot be read") }
+        wide.each { |file| Terminal.warn("#{file} is not UTF-8") }
         2
       end
 
       def absent(files)
-        files.each { |file| warn Utf8.show("no file #{file}") }
+        files.each { |file| Terminal.warn("no file #{file}") }
         2
       end
     end

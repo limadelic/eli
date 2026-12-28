@@ -1,6 +1,4 @@
 RSpec.describe Eli::Local::Run do
-  let(:out) { StringIO.new }
-  let(:err) { StringIO.new }
   let(:walk) { Object.new }
   let(:check) { 0 }
   let(:stack) { anything }
@@ -52,9 +50,13 @@ RSpec.describe Eli::Local::Run do
   end
 
   def run(*argv, dir: '/moon')
-    code = described_class.new(argv, dir, out:, err:).code
-    [code, out.string, err.string]
+    out, err = [], []
+    stub(Eli::Terminal).say { |line| out << line }
+    stub(Eli::Terminal).warn { |line| err << line }
+    [described_class.new(argv, dir).code, joined(out), joined(err)]
   end
+
+  def joined(lines) = lines.map { |line| "#{line}\n" }.join
 
   def hit(line, id, text) = Eli::Local::Hit.new(line:, id:, text:)
 
@@ -114,7 +116,7 @@ RSpec.describe Eli::Local::Run do
     ],
     'a SKILL.md beside a local' =>
       [%w[beside], 1, "beside/CLAUDE.local.md:2 local/keyed x\n", ''],
-    'a null byte' => [%w[nul.md], 1, "nul.md:4 local/nul a\\0b\n", ''],
+    'a null byte' => [%w[nul.md], 1, "nul.md:4 local/nul a\0b\n", ''],
     'a fork file' =>
       [%w[fork mars], 1, "/moon/CLAUDE.local.mars.md:5 local/nohuman x\n", ''],
     'a bare role with a need' =>

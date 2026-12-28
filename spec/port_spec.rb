@@ -266,6 +266,10 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'Process kill' => ['Process.kill(x, y)', 'Process.kill'],
       'Process wait' => ['Process.wait', 'Process.wait'],
       'Process detach' => ['Process.detach(x)', 'Process.detach'],
+      'Process getpgrp' => ['Process.getpgrp', 'Process.getpgrp'],
+      'Process getpgid' => ['Process.getpgid(x)', 'Process.getpgid'],
+      'Process value getpgrp' =>
+        ['def go(pr: Process); @pr.getpgrp; end', 'Process'],
       'bare trap' => ['trap(x) { y }', 'trap'],
       'Signal trap' => ['Signal.trap(x) { y }', 'Signal.trap'],
       'bare at_exit' => ['at_exit { x }', 'at_exit'],
@@ -281,7 +285,23 @@ RSpec.describe RuboCop::Cop::Eli::Port do
 
     {
       'Process respond_to' => 'Process.respond_to?(x)',
+      'Process singleton_class' => 'Process.singleton_class',
+      'Process method' => 'Process.method(x)',
+      'Process methods' => 'Process.methods',
+      'Process inspect' => 'Process.inspect',
+      'Process constant' => 'Process::CLOCK_MONOTONIC',
       'string' => "'Process.pid'"
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
+  context 'processes leaves commands and clock calls to their ports' do
+    let(:port) { 'processes' }
+    let(:cop_config) { { 'Ports' => ['processes'] } }
+
+    {
+      'Process spawn' => 'Process.spawn(x)',
+      'Process exec' => 'Process.exec(x)',
+      'Process clock' => 'Process.clock_gettime(x)'
     }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
   end
 

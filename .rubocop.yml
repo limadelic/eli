@@ -25,11 +25,14 @@ Eli/Port:
     - commands
     - clock
     - disk
+    - terminal
   Adapters:
     commands:
-      - lib/eli/git.rb
+      - lib/eli/pr/git.rb
     disk:
       - lib/eli/disk.rb
+    terminal:
+      - lib/eli/terminal.rb
 
 Eli/FewFiles:
   Skip:

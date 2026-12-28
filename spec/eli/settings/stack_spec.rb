@@ -51,13 +51,21 @@ RSpec.describe Eli::Settings::Stack do
 
   context 'with an unknown rule to check' do
     let(:files) { { near => { map: { 'moon' => 1 } } } }
-    let(:warned) { "#{near} unknown rule moon\n" }
+    let(:warned) { "#{near} unknown rule moon" }
 
-    it('warns it') { expect { stack.check }.to output(warned).to_stderr }
+    context 'when warned' do
+      before { mock(Eli::Terminal).warn(warned) }
+
+      it('warns it') { stack.check }
+    end
+
     context 'when checked' do
       let(:code) { stack.check }
 
-      before { expect { code }.to output(warned).to_stderr }
+      before do
+        mock(Eli::Terminal).warn(warned)
+        code
+      end
 
       it('returns 2 for it') { expect(code).to eq(2) }
     end
