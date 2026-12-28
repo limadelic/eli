@@ -23,25 +23,23 @@ module Eli
         skills.hits(kind, file).map { |hit| [hit.file, hit.fault] }
       end
       let(:expected) { sources.map { |source| [file, source] } }
-      let(:shape) { Object.new }
 
       before do
         stub(Utf8).read(file) { text }
         stub(stack).merged { config }
-        mock(Agent).front(text, kind.to_s, file) { front }
+        mock(Agent::Front).new(text, kind.to_s, file) { front }
         stub(front).faults { ['front'] }
         stub(front).doc { front_doc }
         mock(Md::Document).new(text, '/proj/mars') { md }
         mock(Checks).links(md, nil, 'does not exist') { links }
         stub(links).faults { ['link'] }
-        stub(Agent).shape { shape }
-        mock(Template).new('skill', shape, limit) { template }
-        mock(Agent).body(text) { body }
+        mock(Template).new('skill', Agent::Shape, limit) { template }
+        mock(Agent::Body).new(text) { body }
         stub(body).faults(template) { ['body'] }
       end
 
       context 'with a skill' do
-        before { dont_allow(Agent).refs }
+        before { dont_allow(Agent::Refs).new }
 
         it('gives the faults in source order') { expect(found).to eq(expected) }
 
@@ -53,7 +51,7 @@ module Eli
         let(:sources) { %w[front link body refs] }
 
         before do
-          stub(Agent).refs(front_doc, file, '/home') { refs }
+          stub(Agent::Refs).new(front_doc, file, '/home') { refs }
           stub(refs).faults { ['refs'] }
         end
 

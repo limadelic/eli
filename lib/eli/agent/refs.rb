@@ -3,8 +3,6 @@ require_relative '../disk'
 
 module Eli
   module Agent
-    def self.refs(...) = Refs.new(...)
-
     class Refs
       AGENT = %r{(\A|/)\.claude/agents/[^/]+\z}
 

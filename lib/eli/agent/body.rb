@@ -1,9 +1,8 @@
 module Eli
   module Agent
-    def self.body(...) = Body.new(...)
-
     class Body
       Blocks = Local::Reader::Blocks
+      Head = Front::HEAD
       Text = Local::Reader::Text
       def initialize(text)
         @nodes = Blocks.new(lines(text)).nodes
@@ -36,7 +35,9 @@ module Eli
       end
 
       def lines(text)
-        Front.blank(Text.lines(text).join("\n")).split("\n", -1)
+        Text.lines(text).join("\n")
+          .sub(Head) { |head| "\n" * head.count("\n") }
+          .split("\n", -1)
       end
 
       def level2?(node)
