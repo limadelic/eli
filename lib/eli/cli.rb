@@ -3,6 +3,8 @@ module Eli
     Stack = Settings::Stack
     Files = Claude::Files
     Run = Claude::Run
+    Table = Pattern::Table
+    Word = Pattern::Word
 
     LOCAL = %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}
     USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
@@ -77,7 +79,7 @@ module Eli
     end
 
     def pattern?
-      Pattern.table.known?(@argv[0], names)
+      Table.known?(@argv[0], names)
     end
 
     def names
@@ -85,7 +87,7 @@ module Eli
     end
 
     def pattern
-      Pattern.word(@argv[0], @argv.drop(1), @dir, @home).code
+      Word.new(@argv[0], @argv.drop(1), @dir, @home).code
     end
 
     def report

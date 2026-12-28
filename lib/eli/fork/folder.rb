@@ -2,12 +2,13 @@ require_relative '../disk'
 
 module Eli
   module Fork
-    def self.folder = Folder
+    class Folder < Pattern::Folder
+      Template = Pattern::Template
+      FILE = Index::FILE
 
-    class Folder < Pattern.folder
       def initialize(word, folder, rows, home)
         super
-        @index = Index.new(Index.file_in(folder))
+        @index = Index.new(File.join(folder, FILE))
       end
 
       def names
@@ -62,7 +63,7 @@ module Eli
 
       def skip
         @rows.reject { |kind, _| kind == :local }
-          .map { |_, rel| Pattern.template(rel).regex }
+          .map { |_, rel| Template.new(rel).regex }
       end
 
       def template

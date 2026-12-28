@@ -3,10 +3,13 @@ require_relative '../disk'
 module Eli
   module Fork
     class Orphans
+      Template = Pattern::Template
+      FILE = Index::FILE
+
       def initialize(folder, rel, skip)
         @folder = folder
         @rel = rel
-        @template = Pattern.template(rel)
+        @template = Template.new(rel)
         @skip = skip
       end
 
@@ -34,7 +37,7 @@ module Eli
       end
 
       def wanted?(file)
-        @template.match?(file) && !Index.index?(file) &&
+        @template.match?(file) && file != FILE &&
           !skipped?(file) && Disk.file?(File.join(scope, file))
       end
 

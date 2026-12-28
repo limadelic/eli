@@ -63,7 +63,7 @@ module Eli
       def skip(folder, rel, regex)
         template = Object.new
         stub(template).regex { regex }
-        stub(Pattern).template(rel) { template }
+        stub(Pattern::Template).new(rel) { template }
         state(
           folder, "#{folder}/L-nova.md", lines: ['from its orphans'],
           skip_rows: [regex]

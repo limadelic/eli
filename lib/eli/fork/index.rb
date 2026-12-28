@@ -3,14 +3,10 @@ require_relative '../disk'
 module Eli
   module Fork
     class Index
+      LOCALS = Local::Checks::Check::LOCALS
       FILE = 'CLAUDE.local.md'.freeze
       ROW = /\A- ([^:\s]+): (.+)\z/
-      LOCALS = '## Locals'.freeze
       attr_reader :file
-
-      def self.file_in(folder) = File.join(folder, FILE)
-
-      def self.index?(name) = name == FILE
 
       def initialize(file)
         @file = file

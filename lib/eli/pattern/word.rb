@@ -2,16 +2,15 @@ require_relative '../terminal'
 
 module Eli
   module Pattern
-    def self.word(...) = Word.new(...)
-
     class Word
       Run = Claude::Run
+      ForkFolder = Fork::Folder
 
       def initialize(word, folders, dir, home)
         @run = Run.new([], dir, home)
         @usage = Usage.new(word, folders)
         rows = Table.of(word, @run.patterns)
-        klass = word == 'fork' ? Fork.folder : Folder
+        klass = word == 'fork' ? ForkFolder : Folder
         @folders = folders.map { |folder| klass.new(word, folder, rows, home) }
       end
 
