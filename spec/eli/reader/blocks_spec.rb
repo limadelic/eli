@@ -1,4 +1,4 @@
-RSpec.describe Eli::Local::Reader::Blocks do
+RSpec.describe Eli::Reader::Blocks do
   def data(node)
     {
       kind: node.kind, line: node.line, text: node.text,

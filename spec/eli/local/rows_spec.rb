@@ -1,10 +1,9 @@
 RSpec.describe Eli::Local::Rows do
   subject(:rows) do
-    stub(Eli::Local::Reader::Blocks).new(lines) { parser }
+    stub(Eli::Reader).blocks(lines) { nodes }
     described_class.new(text)
   end
 
-  let(:parser) { Object.new }
   let(:text) { "# mars\n\n- moon\n- sol\n" }
   let(:lines) { text.split("\n", -1) }
   let(:nodes) { [heading, extra, moon, sol] }
@@ -20,7 +19,6 @@ RSpec.describe Eli::Local::Rows do
   let(:sol_words) { Object.new }
 
   before do
-    stub(parser).nodes { nodes }
     stub(heading).kind { :heading }
     stub(heading).label { '# mars' }
     stub(heading).shown { '# mars' }
@@ -209,7 +207,7 @@ RSpec.describe Eli::Local::Rows do
   context 'with both lists' do
     subject(:rows) { described_class.new(text) }
 
-    before { mock(Eli::Local::Reader::Blocks).new(lines) { parser }.once }
+    before { mock(Eli::Reader).blocks(lines) { nodes }.once }
 
     it 'parses the lines one time for both lists' do
       rows.both
