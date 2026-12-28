@@ -67,6 +67,7 @@ Eli/Colons:
     - spec/eli/local/rows_spec.rb
     - spec/eli/local/rules_spec.rb
     - spec/eli/local/run_spec.rb
+    - spec/eli/local/scan_spec.rb
     - spec/eli/local/text_spec.rb
     - spec/eli/local/walk_spec.rb
     - spec/eli/cli_spec.rb
