@@ -5,6 +5,7 @@ module Eli
     module Checks
       module Plan
         class Size < Check
+          Document = Md::Document
           ID = 'plan/size'.freeze
 
           def initialize(text)
@@ -20,7 +21,7 @@ module Eli
           private
 
           def document
-            Md.document(@text)
+            Document.new(@text)
           end
 
           def to_hit(fault)

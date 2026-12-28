@@ -1,6 +1,7 @@
 module Eli
   module Md
     class LinkScan
+      HEADING = Document::HEADING
       CODE = /(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)/
       TEXT = /(?:[^\[\]]|\[[^\[\]]*\])*/
       DEST = /<([^<>]*)>|((?:[^()\s]|\([^()\s]*\))+)/
@@ -19,14 +20,14 @@ module Eli
         name = nil
         @rows.each_with_index.flat_map do |row, index|
           name = heading(row) || name
-          targets(row).map { |target| Md.link(index + 1, name, target) }
+          targets(row).map { |target| Link.new(index + 1, name, target) }
         end
       end
 
       private
 
       def heading(row)
-        Document.heading(row)
+        HEADING.match(row)&.[](1)
       end
 
       def targets(row)

@@ -1,6 +1,6 @@
 module Eli
-  module Reader
-    RSpec.describe Text do
+  module Local
+    RSpec.describe Reader::Text do
       let(:line) { "say\u2028it on 12 dec" }
 
       it 'splits crlf and cr into lines' do

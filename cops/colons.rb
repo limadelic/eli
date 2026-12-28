@@ -45,8 +45,9 @@ module RuboCop
         end
 
         def reached?(node)
-          mods = modules(node)
-          mods.any? && own?(node.source) && !inside?(node.source, mods)
+          Reach.spec?(processed_source.file_path) && own?(node.source) &&
+            !node.source.start_with?('::') && !Reach.declared?(node) &&
+            !inside?(node.source, modules(node))
         end
 
         def inside?(path, mods)

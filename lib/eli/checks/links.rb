@@ -3,8 +3,6 @@ require_relative '../disk'
 
 module Eli
   module Checks
-    def self.links(...) = Links.new(...)
-
     class Links
       SKIP = %r{\A\z|\A[a-z][a-z0-9+.-]*:|\A[/~]}i
 

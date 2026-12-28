@@ -1,7 +1,5 @@
 module Eli
   module Agent
-    def self.shape = Shape
-
     class Shape
       def self.keys(_data)
         {

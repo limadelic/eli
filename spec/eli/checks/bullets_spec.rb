@@ -12,11 +12,11 @@ module Eli
       let(:want) { [] }
 
       def region(name, bullets)
-        Md.region(name).tap { |item| item.bullets.concat(bullets) }
+        Md::Region.new(name).tap { |item| item.bullets.concat(bullets) }
       end
 
       def bullet(line, mark = '-', depth = 0, text = 'a')
-        Md.bullet(line, mark, depth, text)
+        Md::Bullet.new(line, mark, depth, text)
       end
 
       def dashes(count, first = 2, depth = 0)

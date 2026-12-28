@@ -1,7 +1,7 @@
 module Eli
   module Local
     module Key
-      S = Reader.spaces
+      S = Reader::Text::SPACES
       PATTERN = /\A- ([^#{S}:"][^#{S}:]*(?: [^#{S}:]+)*): [^#{S}]/
       TIMED = /\A- ([^#{S}:]+(?:(?: |:(?=[^#{S}]))[^#{S}:]+)*): [^#{S}]/
 

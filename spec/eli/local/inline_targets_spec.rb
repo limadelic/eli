@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
 
 module Eli
-  module Reader
-    RSpec.describe Inline do
+  module Local
+    RSpec.describe Reader::Inline do
       it 'gives the target and its offset' do
         expect(described_class.targets('mars [moon](sol)')).to eq([['sol', 5]])
       end

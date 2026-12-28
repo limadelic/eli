@@ -1,7 +1,5 @@
 module Eli
   module Md
-    def self.region(...) = Region.new(...)
-
     class Region
       attr_reader :name, :line, :bullets
 

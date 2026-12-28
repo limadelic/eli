@@ -1,6 +1,6 @@
 module Eli
-  module Reader
-    RSpec.describe Inline do
+  module Local
+    RSpec.describe Reader::Inline do
       def plain(text) = described_class.plain(text)
 
       def words(text) = described_class.words(text)

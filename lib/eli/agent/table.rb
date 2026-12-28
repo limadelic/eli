@@ -1,6 +1,7 @@
 module Eli
   module Agent
     class Table
+      Inline = Local::Reader::Inline
       DELIM = /\A\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*\z/
       PIPE = /(?<!\\)\|/
       END_PIPE = /(?<!\\)\|\s*\z/
@@ -18,7 +19,7 @@ module Eli
       def self.cells(text)
         rows = text.split("\n")
         [rows[0], *rows[2..]].flat_map { |row| cut(row) }
-          .map { |cell| Reader.plain(cell.strip) }
+          .map { |cell| Inline.plain(cell.strip) }
       end
 
       def self.cut(row)

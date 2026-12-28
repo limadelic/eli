@@ -1,7 +1,5 @@
 module Eli
   module Md
-    def self.bullet(...) = Bullet.new(...)
-
     class Bullet
       attr_reader :line, :mark, :depth
 

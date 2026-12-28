@@ -30,7 +30,7 @@ module Eli
       stub(Disk).file?(path) { exists }
       stub(Disk).readable?(path) { readable }
       stub(Utf8).read(path) { read }
-      stub(Md).document(text, '/mars') { document }
+      stub(Md::Document).new(text, '/mars') { document }
       stub(Checks).check('lines') { lines_check }
       stub(lines_check).whole? { true }
       stub(lines_check).new(document, 2) { checker }

@@ -1,7 +1,5 @@
 module Eli
   module Checks
-    def self.lines(...) = Lines.new(...)
-
     class Lines
       def self.whole?
         true
