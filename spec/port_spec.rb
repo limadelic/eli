@@ -25,6 +25,7 @@ RSpec.describe RuboCop::Cop::Eli::Port do
     {
       'Open3 call' => ['Open3.capture2e(x)', 'Open3.capture2e'],
       'Open3 with colons' => ['::Open3.capture2e(x)', '::Open3.capture2e'],
+      'Open3 safe call' => ['Open3&.capture2e(x)', 'Open3.capture2e'],
       'Open3 capture3, one offense' => ['Open3.capture3(x)', 'Open3.capture3'],
       'Open3 as value' => ['run(shell: Open3)', 'Open3'],
       'PTY call' => ['PTY.spawn(x)', 'PTY.spawn'],
@@ -127,6 +128,7 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'Kernel open' => ['Kernel.open(x)', 'Kernel.open'],
       'Pathname pwd' => ['Pathname.pwd', 'Pathname.pwd'],
       'Pathname glob' => ['Pathname.glob(x)', 'Pathname.glob'],
+      'Pathname safe read' => ['Pathname.new(x)&.read', 'Pathname.new(x).read'],
       'Pathname chain read' =>
         ['Pathname(x).join(y).read', 'Pathname(x).join(y).read'],
       'Pathname new exist' =>
@@ -165,6 +167,7 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'Pathname join' => 'Pathname(x).join(y)',
       'Pathname to_s' => 'Pathname.new(x).to_s',
       'Pathname ascend then map' => 'Pathname.new(x).ascend.map(&:to_s)',
+      'bare named local' => 'def go(bare); bare.open(x); end',
       'injected object' => '@disk.read(x)',
       'string' => "'File.read(x)'",
       'symbol' => ':File'
@@ -245,6 +248,14 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'Kernel sleep' => ['Kernel.sleep(1)', 'Kernel.sleep'],
       'Process clock' => ['Process.clock_gettime(x)', 'Process.clock_gettime'],
       'Timeout timeout' => ['Timeout.timeout(1)', 'Timeout.timeout'],
+      'Kernel safe sleep' => ['Kernel&.sleep(1)', 'Kernel.sleep'],
+      'Kernel value safe sleep' =>
+        ['def go(sh: Kernel); @sh&.sleep(1); end', 'Kernel'],
+      'Kernel local safe sleep' =>
+        ['def go(sh: Kernel); sh&.sleep(1); end', 'Kernel'],
+      'Kernel in a local' => ['sh = Kernel; sh.sleep(1)', 'Kernel'],
+      'Kernel in an ivar' => ['@sh = Kernel; @sh.sleep(1)', 'Kernel'],
+      'Time in a local' => ['clock = Time; clock.now', 'Time'],
       'Time as value' => ['run(clock: Time)', 'Time'],
       'Date as value' => ['run(clock: Date)', 'Date'],
       'DateTime as value' => ['run(clock: DateTime)', 'DateTime'],
@@ -295,13 +306,21 @@ RSpec.describe RuboCop::Cop::Eli::Port do
 
     it('skips a clock value') { expect(found('run(clock: Time)')).to eq([]) }
 
-    it('skips a taken Kernel of clock') do
-      expect(found('def go(sh: Kernel); @sh.sleep(1); end')).to eq([])
-    end
+    {
+      'skips a taken Kernel of clock' =>
+        'def go(sh: Kernel); @sh.sleep(1); end',
+      'skips a taken Kernel of two off ports' =>
+        'def go(sh: Kernel); @sh.sleep(1); @sh.exit; end'
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
 
-    it('skips a taken Kernel of two off ports') do
-      expect(found('def go(sh: Kernel); @sh.sleep(1); @sh.exit; end')).to eq([])
-    end
+  context 'with a blank Ports' do
+    let(:cop_config) { { 'Ports' => nil } }
+    let(:offense) { 'clock port: sleep outside its adapter.' }
+
+    it('reports commands') { expect(found('system(x)')).to eq(msgs('system')) }
+
+    it('reports clock') { expect(found('sleep(1)')).to eq([offense]) }
   end
 
   context 'clock accepts with no Adapters' do

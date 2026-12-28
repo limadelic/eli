@@ -21,9 +21,11 @@ module RuboCop
           end
         end
 
+        alias on_csend on_send
+
         def on_xstr(node)
           table.each do |port, rules|
-            report(port, node, 'backticks') if calls?(rules, 'bare', :`)
+            report(port, node, 'backticks') if calls?(rules, :bare, :`)
           end
         end
 
@@ -48,7 +50,7 @@ module RuboCop
         private
 
         def table
-          Ports::TABLE.slice(*cop_config.fetch('Ports', Ports::TABLE.keys))
+          Ports::TABLE.slice(*(cop_config['Ports'] || Ports::TABLE.keys))
         end
 
         def own?(node)
@@ -62,7 +64,7 @@ module RuboCop
         def hits?(rules, node)
           key = key_of(node.receiver)
           const_hit?(rules, key, node.method_name) ||
-            calls?(rules, key || 'bare', node.method_name) ||
+            calls?(rules, key || :bare, node.method_name) ||
             empty_hit?(rules, key, node) ||
             Chain.hit?(rules, node)
         end
@@ -108,7 +110,7 @@ module RuboCop
         end
 
         def receiver?(node)
-          node.parent&.send_type? && node.parent.receiver.equal?(node)
+          node.parent&.call_type? && node.parent.receiver.equal?(node)
         end
 
         def scope?(node)

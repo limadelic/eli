@@ -10,7 +10,7 @@ module RuboCop
         end
 
         def self.chain?(name, keep, node)
-          return false unless node&.send_type?
+          return false unless node&.call_type?
 
           start?(name, node) ||
             keep.include?(node.method_name.to_s) &&
