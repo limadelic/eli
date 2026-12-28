@@ -106,6 +106,14 @@ module RuboCop
             'Outside alias outside adapter' => [
               "class A\n  Bad = Errno::ENOENT\nend",
               'no ::, Errno::ENOENT'
+            ],
+            'after a def self in module' => [
+              "module A\n  def self.go; end\n  Job = Dude::Job\nend",
+              'no ::, include Dude or alias it at the top: Job = Dude::Job'
+            ],
+            'after module_function and a def' => [
+              'module A; module_function; def go; end; Job = Dude::Job; end',
+              'no ::, include Dude or alias it at the top: Job = Dude::Job'
             ]
           }.each do |name, (source, *expected)|
             it(name) { expect(found(source)).to eq(expected) }
@@ -143,7 +151,13 @@ module RuboCop
             'alias after alias' =>
               "class A\n  Rig = Dude::Rig\n  Job = Dude::Job\nend",
             'alias of three names' => "class A\n  Job = Dude::Job::Find\nend",
-            'alias alone on one line' => 'class A; Job = Dude::Job; end'
+            'alias alone on one line' => 'class A; Job = Dude::Job; end',
+            'alias before def self' =>
+              "module A\n  Job = Dude::Job\n  def self.go; end\nend",
+            'alias after module_function' =>
+              "module A\n  module_function\n  Job = Dude::Job\nend",
+            'alias after module_function and extend' =>
+              'module A; extend self; module_function; Job = Dude::Job; end'
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
         end
 

@@ -8,7 +8,6 @@ module RuboCop
         MESSAGE = 'no ::, %s'
         INCLUDE = 'no ::, include %s or alias it at the top: %s = %s'
         ALIAS = 'no ::, alias it at the top: %s = %s'
-        PATH = /\A[A-Z]\w*(::[A-Z]\w*)+\z/
 
         def on_const(node)
           return unless node.source.include?('::')
@@ -72,46 +71,8 @@ module RuboCop
         def aliased?(node)
           line = node.parent
           line&.casgn_type? && line.children[2].equal?(node) &&
-            alias_line?(line) && top?(line) && !outer?(node.source)
-        end
-
-        def alias_line?(line)
-          return false unless line.casgn_type? && line.single_line?
-
-          scope, _name, value = line.children
-          scope.nil? && value&.const_type? && PATH.match?(value.source)
-        end
-
-        def top?(line)
-          scope = scope_of(line)
-          return false unless class_body?(scope)
-
-          before(scope, line).all? { |item| top_line?(item) }
-        end
-
-        def scope_of(line)
-          parent = line.parent
-          parent&.begin_type? ? parent : line
-        end
-
-        def class_body?(scope)
-          owner = scope.parent
-          %i[class module].include?(owner&.type) &&
-            owner.children.last.equal?(scope)
-        end
-
-        def before(scope, line)
-          items = scope.begin_type? ? scope.children : [scope]
-          items.take_while { |item| !item.equal?(line) }
-        end
-
-        def top_line?(line)
-          alias_line?(line) || include_line?(line)
-        end
-
-        def include_line?(line)
-          line.send_type? && line.receiver.nil? &&
-            %i[include extend].include?(line.method_name)
+            Reach.alias_line?(line) && Reach.top?(line) &&
+            !outer?(node.source)
         end
 
         def names(path)
