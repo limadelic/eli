@@ -28,7 +28,7 @@ module RuboCop
 
         def target?(rec)
           rec&.send_type? && rec.method_name == :described_class ||
-            rec&.const_type? && name_of(rec) == subject
+            rec&.const_type? && name_of(rec) == subject(rec)
         end
 
         def target_ref?(arg)
