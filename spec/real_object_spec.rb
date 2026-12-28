@@ -7,11 +7,17 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
   include Spots
 
   let(:cop_config) { { 'Ours' => 'Eli' } }
-  let(:config) { RuboCop::Config.new('Eli/RealObject' => cop_config) }
+  let(:config) do
+    RuboCop::Config.new({ 'Eli/RealObject' => cop_config }, '.rubocop.yml')
+  end
   let(:cop) { described_class.new(config) }
 
   def self.src(body, of = 'Eli::CLI')
     "RSpec.describe #{of}; #{body}"
+  end
+
+  def self.nested(body, of = 'Blocks')
+    "module Eli; module Reader; RSpec.describe #{of}; #{body}; end; end"
   end
 
   def found(source)
@@ -53,8 +59,28 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
       'mocked const .new is not real' => src('mock(Eli::Agent::Front).new(x)'),
       'const in dont_allow()' => src('dont_allow(Eli::X)'),
       'Object.new is not ours' => src('o = Object.new'),
-      'Pathname() call is not a dep' => src("Pathname('/a')")
+      'Pathname() call is not a dep' => src("Pathname('/a')"),
+      'short described class' => nested('Blocks.new(x)'),
+      'short described_class' => nested('described_class.new(x)'),
+      'short name stubbed' => nested('stub(Text); described_class.new(Text)'),
+      'short mock is not real' => nested('mock(Settings).stack(1)'),
+      'short name not in lib' => nested('StringScanner.new(x)'),
+      'short described class as arg' => nested('described_class.new(Blocks)')
     }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
+  context 'finds short names' do
+    {
+      'short real dep' => [nested('Text.parse(x)'), 'Eli::Reader::Text'],
+      'short dep of a parent namespace' =>
+        [nested('Settings.new(x)'), 'Eli::Settings'],
+      'short dep as arg of described_class' =>
+        [nested('described_class.new(Text)'), 'Eli::Reader::Text']
+    }.each do |name, (source, *classes)|
+      it(name) do
+        expect(found(source)).to eq(real_msgs(classes, 'Eli::Reader::Blocks'))
+      end
+    end
   end
 
   context 'finds' do
