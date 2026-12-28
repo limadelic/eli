@@ -4,8 +4,17 @@ module RuboCop
       module Reach
         MESSAGE = 'no ::, %s is in reach: %s'
 
+        def self.spec?(file)
+          file.end_with?('_spec.rb')
+        end
+
+        def self.declared?(node)
+          %i[class module].include?(node.parent&.type) &&
+            node.parent.children.first.equal?(node)
+        end
+
         def self.modules(node, file)
-          return [] unless file.end_with?('_spec.rb')
+          return [] unless spec?(file)
           return [] if node.source.start_with?('::')
 
           ancestors = node.each_ancestor(:module)

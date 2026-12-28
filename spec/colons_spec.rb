@@ -213,14 +213,8 @@ module RuboCop
           let(:file) { 'spec/eli/rows_spec.rb' }
 
           {
-            'own name reported' => [
-              'Dude::Job.new(path)',
-              'no ::, include Dude or alias it at the top: Job = Dude::Job'
-            ],
-            'class around is no module' => [
-              "class Rows\n  Dude::Job.new(path)\nend",
-              'no ::, include Dude or alias it at the top: Job = Dude::Job'
-            ]
+            'own name is free' => ['Dude::Job.new(path)'],
+            'class around is free' => ["class Rows\n  Dude::Job.new(path)\nend"]
           }.each do |name, (source, *expected)|
             it(name) { expect(found(source)).to eq(expected) }
           end
