@@ -19,8 +19,6 @@ module Eli
 
         def self.rule(_rules = nil) = self::RULE
 
-        def self.locals = LOCALS
-
         def self.single?(text) = text == SINGLE
 
         def initialize(rules, kind = nil, file = nil)

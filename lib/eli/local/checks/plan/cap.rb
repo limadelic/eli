@@ -5,7 +5,7 @@ module Eli
   module Local
     module Checks
       module Plan
-        class Cap < Checks.cap
+        class Cap < Checks::Cap
           ID = 'plan/bullets'.freeze
 
           def initialize(_rules, kind = nil, file = nil)

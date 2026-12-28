@@ -1,8 +1,6 @@
 module Eli
   module Local
     module Checks
-      def self.cap = Cap
-
       class Cap < Check
         ID = 'local/cap'.freeze
 
