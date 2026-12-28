@@ -166,6 +166,22 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
     end
   end
 
+  context 'with the describe in a class' do
+    def self.inside(body)
+      "module Eli; class Pr; RSpec.describe Git do; #{body}; end; end; end"
+    end
+
+    {
+      'accepts new of described class' => [inside('Git.new(x)'), []],
+      'finds a real dep by short name' =>
+        [inside('Done.new(x)'), ['Eli::Pr::Done']]
+    }.each do |name, (source, classes)|
+      it(name) do
+        expect(found(source)).to eq(real_msgs(classes, 'Eli::Pr::Git'))
+      end
+    end
+  end
+
   context 'with another namespace in the config' do
     let(:cop_config) { { 'Ours' => 'Dude' } }
 

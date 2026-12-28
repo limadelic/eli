@@ -101,7 +101,7 @@ module RuboCop
         def spaces
           return [] unless described
 
-          mods = described.each_ancestor(:module)
+          mods = described.each_ancestor(:module, :class)
           mods.map { |mod| mod.identifier.source }.reverse
         end
 

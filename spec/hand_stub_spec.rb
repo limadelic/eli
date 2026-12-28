@@ -41,7 +41,15 @@ RSpec.describe RuboCop::Cop::Eli::HandStub do
     'accepts a describe in nested modules' =>
       'module Eli; module Reader; RSpec.describe Blocks do; end; end; end',
     'accepts two describes in a module' =>
-      'module Eli; RSpec.describe A do; end; RSpec.describe B do; end; end'
+      'module Eli; RSpec.describe A do; end; RSpec.describe B do; end; end',
+    'accepts a class of describes' =>
+      'class Pr; RSpec.describe Git do; end; end',
+    'accepts a class of describes in a module' =>
+      'module Eli; class Pr; RSpec.describe Git do; end; end; end',
+    'accepts a module of describes in a class' =>
+      'class Pr; module Git; RSpec.describe Done do; end; end; end',
+    'accepts two describes in a class' =>
+      'class Pr; RSpec.describe A do; end; RSpec.describe B do; end; end'
   }.each do |name, source|
     it(name) { expect(found(source)).to eq([]) }
   end
@@ -59,6 +67,21 @@ RSpec.describe RuboCop::Cop::Eli::HandStub do
       'module Eli; RSpec.describe Blocks do; module Reader; end; end; end',
       'module Reader'
     ],
+    'finds a class inside a describe' => [
+      'RSpec.describe Pr do; class Mars; RSpec.describe Git do; end; end; end',
+      'class Mars'
+    ],
+    'finds a class with a superclass of describes' => [
+      'class Pr < Base; RSpec.describe Git do; end; end', 'class Pr'
+    ],
+    'finds a def in a class of describes' => [
+      'class Pr; def run; end; RSpec.describe Git do; end; end', 'class Pr'
+    ],
+    'finds a constant in a class of describes' => [
+      'class Pr; X = 1; RSpec.describe Git do; end; end', 'class Pr'
+    ],
+    'finds an empty class next to a describe' =>
+      ['class Pr; end; RSpec.describe Git do; end', 'class Pr'],
     'finds Module.new in a module of describes' => [
       'module Eli; RSpec.describe Blocks do; Module.new; end; end',
       'Module.new'

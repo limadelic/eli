@@ -10,6 +10,7 @@
 - `Eli/Port` finds calls and values outside the adapter of nine ports (commands, disk, terminal, clock, env, home, processes, network, random), all on by default. `Ports` picks them and `Adapters` names the files.
 - `Eli/Colons` finds each outermost `A::B` path, off by default, turned on per folder with `Enabled: true` and `Include`. An `Outside` name in an adapter of `Eli/Port` is free.
 - `Eli/OneClassPerFile` lets the file of a class open its own door, a one-line endless `def self.x` in the module around the class.
+- Specs may stand in the module or class of their subject: `Eli/HandStub` lets it be, `Eli/RealObject` finds a real object by its short name, `Metrics/ModuleLength` and `Metrics/ClassLength` leave the specs out.
 
 ## 0.0.2
 
