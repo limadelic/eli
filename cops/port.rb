@@ -1,19 +1,10 @@
+require_relative 'ports'
+
 module RuboCop
   module Cop
     module Eli
       class Port < RuboCop::Cop::Base
         MESSAGE = '%s port: %s outside its adapter.'
-        PORTS = {
-          'commands' => {
-            consts: %w[Open3 PTY],
-            values: %w[Kernel Process],
-            calls: [
-              [[nil, 'self', 'Kernel', 'Process'], %i[system spawn exec]],
-              [[nil, 'IO'], %i[popen]],
-              [[nil, 'Kernel'], %i[`]]
-            ]
-          }
-        }.freeze
 
         def on_new_investigation
           @own = nil
@@ -22,22 +13,22 @@ module RuboCop
         def on_send(node)
           return if own?(node)
 
-          PORTS.each do |port, rules|
+          Ports::TABLE.each do |port, rules|
             report(port, node, thing(node)) if hits?(rules, node)
           end
         end
 
         def on_xstr(node)
-          PORTS.each do |port, rules|
-            report(port, node, 'backticks') if calls?(rules, nil, :`)
+          Ports::TABLE.each do |port, rules|
+            report(port, node, 'backticks') if calls?(rules, 'bare', :`)
           end
         end
 
         def on_const(node)
           return if receiver?(node) || scope?(node)
 
-          PORTS.each do |port, rules|
-            names = rules[:consts] + rules[:values]
+          Ports::TABLE.each do |port, rules|
+            names = rules[:consts].keys + rules[:values]
             report(port, node, node.source) if names.include?(key_of(node))
           end
         end
@@ -54,13 +45,17 @@ module RuboCop
 
         def hits?(rules, node)
           key = key_of(node.receiver)
-          rules[:consts].include?(key) || calls?(rules, key, node.method_name)
+          const_hit?(rules, key, node.method_name) ||
+            calls?(rules, key || 'bare', node.method_name)
+        end
+
+        def const_hit?(rules, key, method)
+          pure = rules[:consts][key]
+          pure && !pure.include?(method.to_s)
         end
 
         def calls?(rules, key, method)
-          rules[:calls].any? do |keys, methods|
-            keys.include?(key) && methods.include?(method)
-          end
+          Array(rules[:calls][key]).include?(method.to_s)
         end
 
         def thing(node)
