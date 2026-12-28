@@ -3,6 +3,8 @@ require_relative '../terminal'
 
 module Eli
   module Local
+    def self.run(...) = Run.new(...)
+
     class Run
       MODES = %w[role gig].freeze
 
@@ -92,7 +94,7 @@ module Eli
       def walked(name)
         @walked ||= {}
         @walked[name] ||= Walk.new.targets([name]).select do |path|
-          path == name || Disk.directory?(path) || path.match?(CLI::LOCAL)
+          path == name || Disk.directory?(path) || CLI.local?(path)
         end
       end
 

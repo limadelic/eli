@@ -34,7 +34,7 @@ module Eli
       end
 
       def wanted?(file)
-        @template.match?(file) && file != Index::FILE &&
+        @template.match?(file) && !Index.index?(file) &&
           !skipped?(file) && Disk.file?(File.join(scope, file))
       end
 

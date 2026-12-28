@@ -5,8 +5,12 @@ module Eli
     class Index
       FILE = 'CLAUDE.local.md'.freeze
       ROW = /\A- ([^:\s]+): (.+)\z/
-      LOCALS = Local::Checks::Check::LOCALS
+      LOCALS = '## Locals'.freeze
       attr_reader :file
+
+      def self.file_in(folder) = File.join(folder, FILE)
+
+      def self.index?(name) = name == FILE
 
       def initialize(file)
         @file = file
@@ -31,7 +35,7 @@ module Eli
       private
 
       def rows
-        Local::Rows.new(text).to_a.select { |row| row.owner == LOCALS }
+        Local.rows(text).to_a.select { |row| row.owner == LOCALS }
           .filter_map { |row| ROW.match(row.text)&.captures }
       end
 

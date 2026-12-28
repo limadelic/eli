@@ -7,6 +7,8 @@ module Eli
       OPEN = /\A---\n\s*["']?[\w.-]+["']?[ \t]*:/
       FIELDS = %w[name description].freeze
 
+      def self.blank(text) = text.sub(HEAD) { |head| "\n" * head.count("\n") }
+
       def initialize(text, kind = 'agent', file = nil)
         @text = Utf8.of(text).delete_prefix("\uFEFF").gsub("\r\n", "\n")
         @kind = kind

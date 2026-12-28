@@ -68,7 +68,7 @@ RSpec.describe Eli::Fork::Index do
   def listed(text, rows)
     list = Object.new
     stub(list).to_a { rows.map { |owner, line| row(owner, line) } }
-    stub(Eli::Local::Rows).new(text) { list }
+    stub(Eli::Local).rows(text) { list }
   end
 
   def row(owner, text)

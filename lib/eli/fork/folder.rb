@@ -7,7 +7,7 @@ module Eli
     class Folder < Pattern.folder
       def initialize(word, folder, rows, home)
         super
-        @index = Index.new(File.join(folder, Index::FILE))
+        @index = Index.new(Index.file_in(folder))
       end
 
       def names

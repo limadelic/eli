@@ -1,5 +1,7 @@
 module Eli
   module Local
+    def self.rows(...) = Rows.new(...)
+
     class Rows
       LOOSE = %i[para code quote html].freeze
 

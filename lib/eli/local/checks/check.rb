@@ -1,6 +1,8 @@
 module Eli
   module Local
     module Checks
+      def self.single?(...) = Check.single?(...)
+
       class Check
         LOCALS = '## Locals'.freeze
         RILEY = '## Riley'.freeze
@@ -16,6 +18,8 @@ module Eli
         end
 
         def self.locals = LOCALS
+
+        def self.single?(text) = text == SINGLE
 
         def initialize(rules, kind = nil, file = nil)
           @rules = rules

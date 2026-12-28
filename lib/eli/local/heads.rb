@@ -16,7 +16,7 @@ module Eli
       def titled(heads)
         heads.select do |head|
           head.top && TITLE.match?(head.text) &&
-            head.text != Checks::Check::SINGLE
+            !Checks.single?(head.text)
         end
       end
 
