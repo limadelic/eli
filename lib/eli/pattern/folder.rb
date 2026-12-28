@@ -3,6 +3,8 @@ require_relative 'template'
 
 module Eli
   module Pattern
+    def self.folder = Folder
+
     class Folder
       def initialize(word, folder, rows, home)
         @word = word

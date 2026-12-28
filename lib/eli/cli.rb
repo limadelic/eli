@@ -71,7 +71,7 @@ module Eli
     end
 
     def pattern?
-      Pattern::Table.known?(@argv[0], names)
+      Pattern.table.known?(@argv[0], names)
     end
 
     def names
@@ -79,7 +79,7 @@ module Eli
     end
 
     def pattern
-      Pattern::Word.new(@argv[0], @argv.drop(1), @dir, @home).code
+      Pattern.word(@argv[0], @argv.drop(1), @dir, @home).code
     end
 
     def report

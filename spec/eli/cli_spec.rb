@@ -170,7 +170,7 @@ RSpec.describe Eli::CLI do
     let(:words) { %w[solo moon] }
 
     before do
-      stub(Eli::Pattern::Word).new('solo', %w[moon], 'mars', 'home') do
+      stub(Eli::Pattern).word('solo', %w[moon], 'mars', 'home') do
         stub!.code { 3 }
       end
     end
