@@ -12,6 +12,11 @@ module RuboCop
             Chain.hit?(rules, node)
         end
 
+        def self.every?(rules, key, method)
+          names = rules.fetch(:every, {})[key]
+          !names.nil? && !names.include?(method.to_s)
+        end
+
         def self.const_hit?(rules, key, method)
           pure = const_rule(rules, key)
           pure && !pure.include?(method.to_s)
@@ -29,7 +34,8 @@ module RuboCop
         end
 
         def self.calls?(rules, key, method)
-          Array(rules[:calls][key || :bare]).include?(method.to_s)
+          Array(rules[:calls][key || :bare]).include?(method.to_s) ||
+            every?(rules, key, method)
         end
 
         def self.empty_hit?(rules, key, node)
