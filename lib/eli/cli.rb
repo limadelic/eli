@@ -1,10 +1,8 @@
 module Eli
   class CLI
+    include Claude
+    include Pattern
     Stack = Settings::Stack
-    Files = Claude::Files
-    Run = Claude::Run
-    Table = Pattern::Table
-    Word = Pattern::Word
     LocalRun = Local::Run
     LOCAL = Local::Walk::LOCAL
 

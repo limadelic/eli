@@ -1,9 +1,8 @@
 module Eli
   module Agent
     class Body
-      Blocks = Local::Reader::Blocks
+      include Local::Reader
       HEAD = Front::HEAD
-      Text = Local::Reader::Text
       def initialize(text)
         @nodes = Blocks.new(lines(text)).nodes
       end

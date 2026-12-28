@@ -1,11 +1,9 @@
 module Eli
   module Claude
     class Skills
-      Body = Agent::Body
+      include Agent
       Document = Md::Document
-      Front = Agent::Front
       Links = Checks::Links
-      Refs = Agent::Refs
       AgentShape = Agent::Shape
       LIMITS = %w[sections steps step bullet].freeze
 

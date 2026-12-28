@@ -3,9 +3,8 @@ require_relative '../terminal'
 module Eli
   module Claude
     class Run
+      include Local
       Stack = Settings::Stack
-      Walk = Local::Walk
-      Order = Local::Order
       LocalLint = Local::Lint
 
       attr_reader :wide

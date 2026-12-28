@@ -1,8 +1,7 @@
 module Eli
   module Local
     class Rows
-      Blocks = Reader::Blocks
-      Text = Reader::Text
+      include Reader
       LOOSE = %i[para code quote html].freeze
 
       def initialize(text)
