@@ -1,3 +1,5 @@
+require_relative '../checks'
+require_relative 'need'
 require_relative 'plan/picks'
 
 module Eli
@@ -6,11 +8,6 @@ module Eli
       def self.picks(...) = Picks.new(...)
 
       class Picks
-        CHECKS = [
-          Row.keyed, Row.keylen, Row.dupkey, Nodate, Nohuman, Swear, Cap,
-          Row.linelen, Row.bullet, Row.index, Plans, Role, Gig, Shape
-        ].freeze
-
         def initialize(rules, kind, file, text, mode)
           @rules = rules
           @kind = kind
