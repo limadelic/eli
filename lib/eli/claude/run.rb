@@ -7,7 +7,7 @@ module Eli
 
       def initialize(files, dir, home)
         @files = files
-        @stack = Settings::Stack.new(dir, home)
+        @stack = Settings.stack(dir, home)
         @template = Template.new('claude', Shape)
         @skills = Skills.new(@stack, home)
         @wide = []

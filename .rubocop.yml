@@ -47,6 +47,7 @@ Eli/Colons:
     - lib/eli/pr/**/*.rb
     - lib/eli/checks/**/*.rb
     - lib/eli/reader/**/*.rb
+    - lib/eli/settings/**/*.rb
 
 Eli/FewFiles:
   Skip:

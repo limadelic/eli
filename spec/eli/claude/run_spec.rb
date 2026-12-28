@@ -31,7 +31,7 @@ RSpec.describe Eli::Claude::Run do
   let(:out) { shown(one.to_s) }
 
   before do
-    stub(Eli::Settings::Stack).new('/proj', '/home') { stack }
+    stub(Eli::Settings).stack('/proj', '/home') { stack }
     stub(Eli::Claude::Skills).new(stack, '/home') { skills }
     stub(Eli::Template).new('claude', anything) { template }
     stub(Eli::Local::Walk).present? { |file| !absent.include?(file) }

@@ -47,7 +47,7 @@ module Eli
 
     def self.revive(tree)
       loader = Psych::ClassLoader::Restricted.new([], [])
-      scanner = Settings::Scanner.new(loader)
+      scanner = Settings.scanner(loader)
       Psych::Visitors::ToRuby.new(scanner, loader).accept(tree)
     end
 

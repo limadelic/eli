@@ -18,7 +18,7 @@ RSpec.describe Eli::Lint do
   before do
     stub(Eli::Template).new('moon') { first }
     stub(first).file { '~/moon.md' }
-    stub(Eli::Settings::Config).new('/mars', '/mars', 'mars') { config }
+    stub(Eli::Settings).config('/mars', '/mars', 'mars') { config }
     stub(config).section('moon') { {} }
     stub(config).label { '.eli.yml' }
     stub(Eli::Template).new('moon', Eli::Checks, {}, '.eli.yml') { template }

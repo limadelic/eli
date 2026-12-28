@@ -6,7 +6,7 @@ RSpec.describe Eli::CLI do
   end
 
   before do
-    stub(Eli::Settings::Stack).new('mars', 'home') { stub!.patterns { {} } }
+    stub(Eli::Settings).stack('mars', 'home') { stub!.patterns { {} } }
   end
 
   shared_examples 'a word that does not run' do
@@ -63,7 +63,7 @@ RSpec.describe Eli::CLI do
     let(:fault) { 0 }
 
     before do
-      stub(Eli::Settings::Stack).new('mars', 'home') { stub!.check { fault } }
+      stub(Eli::Settings).stack('mars', 'home') { stub!.check { fault } }
       stub(Eli::Pr).check('mars', 'home') { lines }
     end
 

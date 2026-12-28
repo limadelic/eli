@@ -75,7 +75,7 @@ module Eli
     end
 
     def names
-      Settings::Stack.new(@dir, @home).patterns
+      Settings.stack(@dir, @home).patterns
     end
 
     def pattern
@@ -95,7 +95,7 @@ module Eli
     end
 
     def settings
-      @argv[0] == 'pr' ? Settings::Stack.new(@dir, @home).check : 0
+      @argv[0] == 'pr' ? Settings.stack(@dir, @home).check : 0
     end
 
     def show(lines)

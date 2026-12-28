@@ -48,7 +48,7 @@ module Eli
 
     def config
       dir = File.dirname(expand(Template.new(@name).file))
-      Settings::Config.new(dir, @home, @cwd)
+      Settings.config(dir, @home, @cwd)
     end
 
     def path

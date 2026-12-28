@@ -5,7 +5,7 @@ RSpec.describe Eli::Local::Run do
   let(:msg) { '.eli.yml does not parse' }
 
   before do
-    stub(Eli::Settings::Stack).new(stack, '/home') { stub!.check { check } }
+    stub(Eli::Settings).stack(stack, '/home') { stub!.check { check } }
     stub(Eli::Local::Walk).new { walk }
     lay('notes.md', hit(2, 'local/keyed', 'x'))
     lay('/sol/a.md', hit(2, 'local/keyed', 'x'))

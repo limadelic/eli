@@ -21,7 +21,7 @@ module Eli
       end
 
       def check_config
-        Settings::Stack.new(@dir, @home).check
+        Settings.stack(@dir, @home).check
       end
 
       def report(found)
