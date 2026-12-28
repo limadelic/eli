@@ -47,7 +47,10 @@ module Eli
           expect(named(Fork)).to eq(%w[fork local])
         end
 
-        described_class.const_get(:SHARED).each do |check|
+        [
+          Row.keyed, Row.keylen, Row.linelen, Nodate,
+          Nohuman, Swear, Row.dupkey, Cap
+        ].each do |check|
           it "lists #{check} in core, fork and local" do
             expect(named(check)).to eq(%w[core fork local])
           end
