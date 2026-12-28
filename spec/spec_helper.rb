@@ -2,11 +2,14 @@ require 'simplecov'
 SimpleCov.start
 require 'stringio'
 require 'rr'
+require 'rubocop'
+require 'rubocop/rspec/support'
 require_relative '../lib/eli'
 
 RSpec.configure do |config|
   config.mock_with :rr
   config.include RR::DSL
+  config.include RuboCop::RSpec::ExpectOffense
 end
 
 module Capture
