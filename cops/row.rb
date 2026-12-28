@@ -6,18 +6,26 @@ module RuboCop
       module Row
         def self.hit?(rules, node, key)
           name = node.method_name
-          const_hit?(rules, key, name) || calls?(rules, key || :bare, name) ||
+          const_hit?(rules, key, name) || calls?(rules, key, name) ||
             empty_hit?(rules, key, node) || tilde_hit?(rules, key, node) ||
-            path_hit?(rules, node) || Chain.hit?(rules, node)
+            path_hit?(rules, node) || any_hit?(rules, node) ||
+            Chain.hit?(rules, node)
         end
 
         def self.const_hit?(rules, key, method)
-          pure = rules[:consts][key]
+          pure = const_rule(rules, key)
           pure && !pure.include?(method.to_s)
         end
 
+        def self.const_rule(rules, key)
+          names = key.to_s.split('::')
+          names.size.downto(1).lazy
+            .filter_map { |size| rules[:consts][names.first(size).join('::')] }
+            .first
+        end
+
         def self.calls?(rules, key, method)
-          Array(rules[:calls][key]).include?(method.to_s)
+          Array(rules[:calls][key || :bare]).include?(method.to_s)
         end
 
         def self.empty_hit?(rules, key, node)
@@ -34,6 +42,15 @@ module RuboCop
           names = Array(rules.fetch(:tilde, {})['Pathname'])
           names.include?(node.method_name.to_s) && pathname?(node.receiver) &&
             tilde?(node.receiver.arguments)
+        end
+
+        def self.any_hit?(rules, node)
+          Array(rules[:any]).include?(node.method_name.to_s) && !seeded?(node)
+        end
+
+        def self.seeded?(node)
+          pairs = node.arguments.select(&:hash_type?).flat_map(&:pairs)
+          pairs.any? { |pair| pair.key.sym_type? && pair.key.value == :random }
         end
 
         def self.pathname?(node)

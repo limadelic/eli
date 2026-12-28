@@ -26,7 +26,9 @@ Feature: Gem
         cops/ports/disk.rb
         cops/ports/env.rb
         cops/ports/home.rb
+        cops/ports/network.rb
         cops/ports/processes.rb
+        cops/ports/random.rb
         cops/ports/terminal.rb
         cops/real_object.rb
         cops/row.rb

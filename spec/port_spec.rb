@@ -264,6 +264,71 @@ RSpec.describe RuboCop::Cop::Eli::Port do
     }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
   end
 
+  context 'network finds with no Adapters' do
+    let(:port) { 'network' }
+
+    {
+      'Net::HTTP get' => ['Net::HTTP.get(x)', 'Net::HTTP.get'],
+      'Net under Net::HTTP' => ['Net::HTTP::Get.new(x)', 'Net::HTTP::Get.new'],
+      'Net::SMTP' => ['Net::SMTP.new(x)', 'Net::SMTP.new'],
+      'TCPSocket' => ['TCPSocket.new(x, y)', 'TCPSocket.new'],
+      'TCPServer' => ['TCPServer.new(x)', 'TCPServer.new'],
+      'UDPSocket' => ['UDPSocket.new', 'UDPSocket.new'],
+      'UNIXSocket' => ['UNIXSocket.new(x)', 'UNIXSocket.new'],
+      'UNIXServer' => ['UNIXServer.new(x)', 'UNIXServer.new'],
+      'Socket' => ['Socket.tcp(x, y)', 'Socket.tcp'],
+      'Addrinfo' => ['Addrinfo.tcp(x, y)', 'Addrinfo.tcp'],
+      'Resolv' => ['Resolv.getaddress(x)', 'Resolv.getaddress'],
+      'OpenSSL::SSL' =>
+        ['OpenSSL::SSL::SSLSocket.new(x)', 'OpenSSL::SSL::SSLSocket.new'],
+      'URI open' => ['URI.open(x)', 'URI.open'],
+      'TCPSocket as value' => ['run(io: TCPSocket)', 'TCPSocket']
+    }.each do |name, (source, *things)|
+      it(name) { expect(found(source)).to eq(msgs(*things)) }
+    end
+  end
+
+  context 'network accepts with no Adapters' do
+    let(:port) { 'network' }
+
+    {
+      'URI parse' => 'URI.parse(x)',
+      'injected socket' => '@socket.connect(x)',
+      'string' => "'TCPSocket.new(x)'"
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
+  context 'random finds with no Adapters' do
+    let(:port) { 'random' }
+
+    {
+      'SecureRandom hex' => ['SecureRandom.hex(8)', 'SecureRandom.hex'],
+      'Random new' => ['Random.new(x)', 'Random.new'],
+      'Random rand' => ['Random.rand(x)', 'Random.rand'],
+      'bare rand' => ['rand(3)', 'rand'],
+      'bare srand' => ['srand(1)', 'srand'],
+      'Kernel rand' => ['Kernel.rand(3)', 'Kernel.rand'],
+      'Kernel srand' => ['Kernel.srand(1)', 'Kernel.srand'],
+      'sample' => ['x.sample', 'x.sample'],
+      'shuffle' => ['x.shuffle', 'x.shuffle'],
+      'sample with other args' => ['x.sample(2)', 'x.sample']
+    }.each do |name, (source, *things)|
+      it(name) { expect(found(source)).to eq(msgs(*things)) }
+    end
+  end
+
+  context 'random accepts with no Adapters' do
+    let(:port) { 'random' }
+
+    {
+      'seeded sample' => 'x.sample(random: r)',
+      'seeded shuffle' => 'x.shuffle(2, random: r)',
+      'other rand' => 'x.rand(3)',
+      'injected random' => '@random.rand(3)',
+      'string' => "'rand(3)'"
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
   context 'terminal finds with no Adapters' do
     let(:port) { 'terminal' }
 

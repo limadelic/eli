@@ -5,6 +5,8 @@ require_relative 'ports/clock'
 require_relative 'ports/env'
 require_relative 'ports/home'
 require_relative 'ports/processes'
+require_relative 'ports/network'
+require_relative 'ports/random'
 
 module RuboCop
   module Cop
@@ -19,7 +21,9 @@ module RuboCop
           'clock' => Clock.row,
           'env' => Env.row,
           'home' => Home.row,
-          'processes' => Processes.row
+          'processes' => Processes.row,
+          'network' => Network.row,
+          'random' => Random.row
         }.freeze
       end
     end
