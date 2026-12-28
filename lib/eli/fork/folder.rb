@@ -71,7 +71,7 @@ module Eli
         return false unless path.start_with?('/')
         return Disk.expand(path) == want unless present?(path, want)
 
-        File.realpath(path) == File.realpath(want)
+        Disk.same?(path, want)
       end
 
       def present?(path, want)

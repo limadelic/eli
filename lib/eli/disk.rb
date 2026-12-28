@@ -70,5 +70,9 @@ module Eli
     def self.bytes(path)
       File.binread(path)
     end
+
+    def self.same?(path, other)
+      File.realpath(path) == File.realpath(other)
+    end
   end
 end

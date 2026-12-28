@@ -2,6 +2,10 @@ require_relative '../../spec_helper'
 
 RSpec.describe Eli::Fork::Folder do
   before do
+    @real = {}
+    stub(Eli::Disk).same?(anything, anything) do |path, want|
+      real(path) == real(want)
+    end
     ['/', '/h', '/mond', '/far'].each { |path| stat(path, dir: true) }
     stat('/h/L-nova.md', exist: true)
     stat('/mond/L-nova.md', exist: true, real: '/link/L-nova.md')
@@ -15,6 +19,7 @@ RSpec.describe Eli::Fork::Folder do
     state('/stray', '/gone/nova.md', lines: ['a file with no row'])
     state('/unread', '/gone/nova.md', unread: true, lines: ['an orphan'])
     state('/nul', "/nul/L-a\0b.md", name: "a\0b")
+    stat("/nul/L-a\0b.md")
     state('/shut', '/shut/L-nova.md', locked: ['/shut'])
     state('/stuck', '/stuck/L-nova.md', open: false, locked: ['/stuck'])
     state('/closed', '/closed/L-nova.md', open: false)
@@ -31,10 +36,12 @@ RSpec.describe Eli::Fork::Folder do
   def stat(path, dir: false, open: true, exist: false, real: path)
     stub(File).directory?(path) { dir }
     stub(File).executable?(path) { open }
-    stub(File).exist?(path) { exist }
-    stub(File).readable?(path) { true }
-    stub(File).realpath(path) { exist ? real : raise(Errno::ENOENT) }
+    stub(Eli::Disk).exist?(path) { exist }
+    stub(Eli::Disk).readable?(path) { true }
+    @real[path] = real
   end
+
+  def real(path) = @real.fetch(path, path)
 
   def state(folder, path, open: true, unread: false, lines: [], locked: [],
     name: 'nova', skip_rows: [])
