@@ -34,9 +34,7 @@ module Eli
       end
 
       def lines(text)
-        Reader.lines(text).join("\n")
-          .sub(Front::HEAD) { |head| "\n" * head.count("\n") }
-          .split("\n", -1)
+        Front.blank(Reader.lines(text).join("\n")).split("\n", -1)
       end
 
       def level2?(node)
