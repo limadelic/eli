@@ -77,8 +77,12 @@ module RuboCop
 
         def const?(rules, node)
           name = key_of(node)
-          rules[:consts].key?(name) ||
+          rules[:consts].key?(name) || nested?(rules, name) ||
             (rules[:values].include?(name) && Taken.bound(node))
+        end
+
+        def nested?(rules, name)
+          Array(rules[:under]).any? { |space| name.start_with?("#{space}::") }
         end
 
         def thing(node)

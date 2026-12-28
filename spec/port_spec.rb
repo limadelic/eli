@@ -282,7 +282,12 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'OpenSSL::SSL' =>
         ['OpenSSL::SSL::SSLSocket.new(x)', 'OpenSSL::SSL::SSLSocket.new'],
       'URI open' => ['URI.open(x)', 'URI.open'],
-      'TCPSocket as value' => ['run(io: TCPSocket)', 'TCPSocket']
+      'TCPSocket as value' => ['run(io: TCPSocket)', 'TCPSocket'],
+      'Net::HTTP as default' => ['def go(http: Net::HTTP); end', 'Net::HTTP'],
+      'Net::SMTP as value' => ['run(smtp: Net::SMTP)', 'Net::SMTP'],
+      'Resolv class as value' => ['run(dns: Resolv::DNS)', 'Resolv::DNS'],
+      'SSLSocket as value' =>
+        ['run(sock: OpenSSL::SSL::SSLSocket)', 'OpenSSL::SSL::SSLSocket']
     }.each do |name, (source, *things)|
       it(name) { expect(found(source)).to eq(msgs(*things)) }
     end
@@ -294,7 +299,10 @@ RSpec.describe RuboCop::Cop::Eli::Port do
     {
       'URI parse' => 'URI.parse(x)',
       'injected socket' => '@socket.connect(x)',
-      'string' => "'TCPSocket.new(x)'"
+      'string' => "'TCPSocket.new(x)'",
+      'rescue Net error' => 'begin; x; rescue Net::OpenTimeout; end',
+      'File NULL value' => 'run(err: File::NULL)',
+      'File SEPARATOR value' => 'run(sep: File::SEPARATOR)'
     }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
   end
 
