@@ -1,4 +1,5 @@
 require 'psych'
+require_relative 'broken'
 require_relative 'settings/scanner'
 
 module Eli
