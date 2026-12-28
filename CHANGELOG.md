@@ -7,7 +7,6 @@
 - A step in `## Steps` is a checkbox, `- [ ] `.
 - A plan is 100 lines or fewer.
 - `eli CLAUDE.local.NAME.md` says `plans/NAME/FILE.md has no Plans row` for a plan file in the fork's `plans/` folder with no row under `## Plans`.
-- A fork's unknown heading says which sections it can use, as a local's does.
 
 ## 0.0.2
 
