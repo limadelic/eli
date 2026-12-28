@@ -47,7 +47,7 @@ RSpec.describe Eli::CLI do
     let(:words) { %w[local CLAUDE.local.md] }
 
     before do
-      stub(Eli::Local::Run).new(%w[CLAUDE.local.md], 'mars') do
+      stub(Eli::Local::Run).new(%w[CLAUDE.local.md], 'mars', 'home') do
         stub!.code { 3 }
       end
     end
@@ -63,8 +63,8 @@ RSpec.describe Eli::CLI do
     let(:fault) { 0 }
 
     before do
-      stub(Eli::Settings::Stack).new('mars') { stub!.check { fault } }
-      stub(Eli::Pr).check('mars') { lines }
+      stub(Eli::Settings::Stack).new('mars', 'home') { stub!.check { fault } }
+      stub(Eli::Pr).check('mars', 'home') { lines }
     end
 
     context 'with lines' do
@@ -127,7 +127,7 @@ RSpec.describe Eli::CLI do
     let(:lines) { [] }
 
     before do
-      stub(Eli::Lint).new('global', 'home') { stub!.lines { lines } }
+      stub(Eli::Lint).new('global', 'home', 'mars') { stub!.lines { lines } }
     end
 
     context 'with lines' do
@@ -189,7 +189,7 @@ RSpec.describe Eli::CLI do
       stub(Eli::Claude::Files).new(words) { files }
       stub(files).list { words }
       stub(files).ruled? { true }
-      stub(Eli::Claude::Run).new(words) { stub!.code { 3 } }
+      stub(Eli::Claude::Run).new(words, 'mars', 'home') { stub!.code { 3 } }
     end
 
     it 'returns the code of the run' do

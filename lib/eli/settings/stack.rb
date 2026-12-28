@@ -7,7 +7,7 @@ module Eli
     class Stack
       FILE = '.eli.yml'
 
-      def initialize(cwd, home = Dir.home)
+      def initialize(cwd, home)
         @cwd = Pathname.new(cwd).expand_path
         @home = Pathname.new(home)
         @layers = sources(@home).map { |path| Layer.new(path, @cwd, @home) }

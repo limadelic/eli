@@ -21,7 +21,7 @@ module Eli
 
     def dispatch
       return Rulebook.new(@argv.drop(1)).code if rules?
-      return Local::Run.new(local_argv, @dir).code if local?
+      return Local::Run.new(local_argv, @dir, @home).code if local?
       return report if checks?
 
       pattern? ? pattern : run_files
@@ -30,7 +30,7 @@ module Eli
     def run_files
       files = Claude::Files.new(@argv)
       list = files.list
-      return Claude::Run.new(list).code if list && files.ruled?
+      return Claude::Run.new(list, @dir, @home).code if list && files.ruled?
 
       unrun(files.unrun)
     end
@@ -95,7 +95,7 @@ module Eli
     end
 
     def settings
-      @argv[0] == 'pr' ? Settings::Stack.new(@dir).check : 0
+      @argv[0] == 'pr' ? Settings::Stack.new(@dir, @home).check : 0
     end
 
     def show(lines)
@@ -104,7 +104,9 @@ module Eli
     end
 
     def check
-      @argv[0] == 'pr' ? Pr.check(@dir) : Lint.new(@argv[0], @home).lines
+      return Pr.check(@dir, @home) if @argv[0] == 'pr'
+
+      Lint.new(@argv[0], @home, @dir).lines
     end
   end
 end

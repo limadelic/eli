@@ -5,7 +5,7 @@ module Eli
     class Run
       attr_reader :wide
 
-      def initialize(files, dir = Dir.pwd, home = Dir.home)
+      def initialize(files, dir, home)
         @files = files
         @stack = Settings::Stack.new(dir, home)
         @template = Template.new('claude', Shape)

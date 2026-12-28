@@ -4,7 +4,7 @@ require_relative 'template'
 module Eli
   module Pattern
     class Folder
-      def initialize(word, folder, rows, home = Dir.home)
+      def initialize(word, folder, rows, home)
         @word = word
         @folder = folder
         @rows = rows

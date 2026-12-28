@@ -7,7 +7,6 @@ require_relative '../lib/eli'
 RSpec.configure do |config|
   config.mock_with :rr
   config.include RR::DSL
-  config.before { stub(Dir).home { '/nowhere' } }
 end
 
 module Capture

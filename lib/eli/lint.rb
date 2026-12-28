@@ -2,7 +2,7 @@ require_relative 'disk'
 
 module Eli
   class Lint
-    def initialize(name, home = Dir.home, cwd = Dir.pwd)
+    def initialize(name, home, cwd)
       @name = name
       @home = Utf8.of(home)
       @cwd = cwd

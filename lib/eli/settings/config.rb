@@ -8,7 +8,7 @@ module Eli
       FILE = '.eli.yml'
       KEY = 'branches'
 
-      def initialize(dir, home = Dir.home, cwd = dir)
+      def initialize(dir, home, cwd = dir)
         @dir = Disk.expand(dir)
         @home = Utf8.of(home)
         @cwd = Disk.expand(cwd)

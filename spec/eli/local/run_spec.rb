@@ -5,7 +5,7 @@ RSpec.describe Eli::Local::Run do
   let(:msg) { '.eli.yml does not parse' }
 
   before do
-    stub(Eli::Settings::Stack).new(stack) { stub!.check { check } }
+    stub(Eli::Settings::Stack).new(stack, '/home') { stub!.check { check } }
     stub(Eli::Local::Walk).new { walk }
     lay('notes.md', hit(2, 'local/keyed', 'x'))
     lay('/sol/a.md', hit(2, 'local/keyed', 'x'))
@@ -53,7 +53,7 @@ RSpec.describe Eli::Local::Run do
     out, err = [], []
     stub(Eli::Terminal).say { |line| out << line }
     stub(Eli::Terminal).warn { |line| err << line }
-    [described_class.new(argv, dir).code, joined(out), joined(err)]
+    [described_class.new(argv, dir, '/home').code, joined(out), joined(err)]
   end
 
   def joined(lines) = lines.map { |line| "#{line}\n" }.join
