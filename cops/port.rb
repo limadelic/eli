@@ -5,6 +5,7 @@ module RuboCop
     module Eli
       class Port < RuboCop::Cop::Base
         MESSAGE = '%s port: %s outside its adapter.'
+        TESTS = %w[is_a? kind_of? instance_of?].freeze
 
         def on_new_investigation
           @own = nil
@@ -25,7 +26,7 @@ module RuboCop
         end
 
         def on_const(node)
-          return if receiver?(node) || scope?(node)
+          return if receiver?(node) || scope?(node) || test?(node)
 
           Ports::TABLE.each do |port, rules|
             names = rules[:consts].keys + rules[:values]
@@ -46,7 +47,41 @@ module RuboCop
         def hits?(rules, node)
           key = key_of(node.receiver)
           const_hit?(rules, key, node.method_name) ||
-            calls?(rules, key || 'bare', node.method_name)
+            calls?(rules, key || 'bare', node.method_name) ||
+            chained?(rules, node)
+        end
+
+        def chained?(rules, node)
+          rules[:chains].any? do |name, rule|
+            !rule.values.flatten.include?(node.method_name.to_s) &&
+              chain?(name, rule[:keep], node.receiver)
+          end
+        end
+
+        def chain?(name, keep, node)
+          return false unless node&.send_type?
+
+          start?(name, node) ||
+            keep.include?(node.method_name.to_s) &&
+              chain?(name, keep, node.receiver)
+        end
+
+        def start?(name, node)
+          node.method_name.to_s == name && node.receiver.nil? ||
+            key_of(node.receiver) == name && node.method?(:new)
+        end
+
+        def test?(node)
+          case node.parent&.type
+          when :send then TESTS.include?(node.parent.method_name.to_s)
+          when :when then !node.equal?(node.parent.children.last)
+          when :array then rescued?(node.parent)
+          end
+        end
+
+        def rescued?(list)
+          resbody = list.parent
+          resbody&.resbody_type? && list.equal?(resbody.children.first)
         end
 
         def const_hit?(rules, key, method)

@@ -9,6 +9,7 @@ RSpec.describe RuboCop::Cop::Eli::Port do
   let(:cop_config) { {} }
   let(:config) { RuboCop::Config.new('Eli/Port' => cop_config) }
   let(:cop) { described_class.new(config) }
+  let(:port) { 'commands' }
 
   def found(source)
     inspect_source(source, file).map(&:message)
@@ -16,7 +17,7 @@ RSpec.describe RuboCop::Cop::Eli::Port do
 
   def msgs(*things)
     things.map do |thing|
-      format('commands port: %s outside its adapter.', thing)
+      format('%s port: %s outside its adapter.', port, thing)
     end
   end
 
@@ -101,5 +102,81 @@ RSpec.describe RuboCop::Cop::Eli::Port do
     let(:source) { 'Open3.capture2e(x)' }
 
     it('flags it') { expect(found(source)).to eq(msgs('Open3.capture2e')) }
+  end
+
+  context 'disk finds with no Adapters' do
+    let(:port) { 'disk' }
+
+    {
+      'File read' => ['File.read(x)', 'File.read'],
+      'File open with colons' => ['::File.open(x)', '::File.open'],
+      'File as value' => ['run(io: File)', 'File'],
+      'File as when body' => ['case x; when 1 then File; end', 'File'],
+      'Dir glob' => ['Dir.glob(x)', 'Dir.glob'],
+      'Dir as value' => ['run(dirs: Dir)', 'Dir'],
+      'FileUtils call' => ['FileUtils.mv(a, b)', 'FileUtils.mv'],
+      'FileUtils as value' => ['run(tools: FileUtils)', 'FileUtils'],
+      'Tempfile new' => ['Tempfile.new(x)', 'Tempfile.new'],
+      'Find find' => ['Find.find(x)', 'Find.find'],
+      'FileTest call' => ['FileTest.exist?(x)', 'FileTest.exist?'],
+      'File::Stat new' => ['File::Stat.new(x)', 'File::Stat.new'],
+      'File::Stat as value' => ['run(stat: File::Stat)', 'File::Stat'],
+      'IO read' => ['IO.read(x)', 'IO.read'],
+      'IO copy_stream' => ['IO.copy_stream(x, y)', 'IO.copy_stream'],
+      'bare open' => ['open(x)', 'open'],
+      'Kernel open' => ['Kernel.open(x)', 'Kernel.open'],
+      'Pathname pwd' => ['Pathname.pwd', 'Pathname.pwd'],
+      'Pathname glob' => ['Pathname.glob(x)', 'Pathname.glob'],
+      'Pathname chain read' =>
+        ['Pathname(x).join(y).read', 'Pathname(x).join(y).read'],
+      'Pathname new exist' =>
+        ['Pathname.new(x).exist?', 'Pathname.new(x).exist?'],
+      'Pathname chain stops at first call' =>
+        ['Pathname(x).read.lines', 'Pathname(x).read'],
+      'Pathname chain through sub' =>
+        ['Pathname(x).sub(a, b).read', 'Pathname(x).sub(a, b).read'],
+      'YAML load_file' => ['YAML.load_file(x)', 'YAML.load_file'],
+      'Psych safe_load_file' =>
+        ['Psych.safe_load_file(x)', 'Psych.safe_load_file'],
+      'JSON load_file' => ['JSON.load_file(x)', 'JSON.load_file'],
+      'CSV read' => ['CSV.read(x)', 'CSV.read']
+    }.each do |name, (source, *things)|
+      it(name) { expect(found(source)).to eq(msgs(*things)) }
+    end
+  end
+
+  context 'disk accepts with no Adapters' do
+    let(:port) { 'disk' }
+
+    {
+      'File join' => 'File.join(a, b)',
+      'File expand_path' => 'File.expand_path(x)',
+      'File absolute_path' => 'File.absolute_path(x)',
+      'File fnmatch' => 'File.fnmatch?(x, y)',
+      'File constant' => 'File::SEPARATOR',
+      'Mars File' => 'Mars::File.read(x)',
+      'Dir home' => 'Dir.home',
+      'Dir pwd' => 'Dir.pwd',
+      'is_a File' => 'x.is_a?(File)',
+      'when File' => 'case x; when File then 1; end',
+      'rescue File' => 'begin; x; rescue File; end',
+      'Pathname new' => 'Pathname.new(x)',
+      'Pathname call' => 'Pathname(x)',
+      'Pathname join' => 'Pathname(x).join(y)',
+      'Pathname to_s' => 'Pathname.new(x).to_s',
+      'Pathname ascend then map' => 'Pathname.new(x).ascend.map(&:to_s)',
+      'injected object' => '@disk.read(x)',
+      'string' => "'File.read(x)'",
+      'symbol' => ':File'
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+  end
+
+  context 'with a disk adapter' do
+    let(:cop_config) do
+      { 'Adapters' => { 'disk' => ['lib/eli/disk.rb'] } }
+    end
+    let(:file) { 'lib/eli/disk.rb' }
+
+    it('frees the file') { expect(found('File.read(x)')).to eq([]) }
   end
 end
