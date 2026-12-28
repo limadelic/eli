@@ -2,8 +2,12 @@ module Eli
   module Local
     module Checks
       module Row
+        def self.keylen = Keylen
+
         class Keylen < Check
           ID = 'local/keylen'.freeze
+
+          def id = ID
 
           def self.rule(rules)
             "- A key is 1 to #{rules.words} words."

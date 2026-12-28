@@ -50,6 +50,12 @@ RSpec.describe Eli::Md::Document do
     end
   end
 
+  describe '#over' do
+    def faults = described_class.new("x\nx\n").over(1).map(&:text)
+
+    it('gives a fault past the max') { expect(faults).to eq(['lines 2 > 1']) }
+  end
+
   describe '#links' do
     def links
       described_class.new(text, '.').links.map do |link|

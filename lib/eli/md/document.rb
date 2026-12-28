@@ -22,6 +22,8 @@ module Eli
         @rows.size
       end
 
+      def over(max) = Checks.lines(self, max).faults
+
       def regions
         @regions ||= scan
       end

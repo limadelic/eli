@@ -2,8 +2,12 @@ module Eli
   module Local
     module Checks
       module Row
+        def self.linelen = Linelen
+
         class Linelen < Check
           ID = 'local/linelen'.freeze
+
+          def id = ID
 
           def self.rule(rules)
             groups = rules.bulleted.group_by { |_, body| body['chars'] }

@@ -13,7 +13,7 @@ module Eli
           end
 
           def hits(_rows)
-            found = Eli::Checks::Lines.new(document, @rules.lines).faults
+            found = document.over(@rules.lines)
             found.map { |fault| to_hit(fault) }
           end
 

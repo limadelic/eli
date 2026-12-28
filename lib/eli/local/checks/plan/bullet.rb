@@ -5,8 +5,10 @@ module Eli
   module Local
     module Checks
       module Plan
-        class Bullet < Checks::Row::Bullet
+        class Bullet < Row.bullet
           ID = 'plan/bullets'.freeze
+
+          def id = ID
 
           def initialize(_rules, kind = nil, file = nil)
             super(Outline.new('plan'), kind, file)
