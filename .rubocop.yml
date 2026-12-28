@@ -47,36 +47,7 @@ Eli/Colons:
     - Encoding
   Include:
     - lib/**/*.rb
-    - spec/eli/reader/**/*.rb
-    - spec/eli/md/**/*.rb
-    - spec/eli/settings/**/*.rb
-    - spec/eli/pattern/**/*.rb
-    - spec/eli/pr/**/*.rb
-    - spec/eli/checks/**/*.rb
-    - spec/eli/fork/**/*.rb
-    - spec/eli/agent/**/*.rb
-    - spec/eli/claude/**/*.rb
-    - spec/eli/local/checks/**/*.rb
-    - spec/eli/local/heads_spec.rb
-    - spec/eli/local/inline_spec.rb
-    - spec/eli/local/inline_targets_spec.rb
-    - spec/eli/local/key_spec.rb
-    - spec/eli/local/lint_spec.rb
-    - spec/eli/local/order_spec.rb
-    - spec/eli/local/row_spec.rb
-    - spec/eli/local/rows_spec.rb
-    - spec/eli/local/rules_spec.rb
-    - spec/eli/local/run_spec.rb
-    - spec/eli/local/text_spec.rb
-    - spec/eli/local/walk_spec.rb
-    - spec/eli/cli_spec.rb
-    - spec/eli/pr_spec.rb
-    - spec/eli/template_spec.rb
-    - spec/eli/utf8_spec.rb
-    - spec/eli/yaml_spec.rb
-    - spec/eli/disk_spec.rb
-    - spec/eli/rulebook_spec.rb
-    - spec/eli/terminal_spec.rb
+    - spec/eli/**/*.rb
 
 Eli/FewFiles:
   Skip:
