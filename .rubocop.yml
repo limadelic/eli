@@ -20,6 +20,11 @@ Eli/RealObject:
     - Eli::Md::Region
     - Eli::Md::Bullet
 
+Eli/Port:
+  Adapters:
+    commands:
+      - lib/eli/git.rb
+
 Eli/FewFiles:
   Skip:
     - "lib"

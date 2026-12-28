@@ -11,6 +11,7 @@ require:
   - ./cops/spec_setup.rb
   - ./cops/hand_stub.rb
   - ./cops/real_object.rb
+  - ./cops/port.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -95,6 +96,12 @@ Eli/RealObject:
   Severity: error
   Include:
     - spec/**/*.rb
+
+Eli/Port:
+  Enabled: true
+  Severity: error
+  Include:
+    - lib/**/*.rb
 
 Eli/FilesPerFolder:
   Enabled: true
