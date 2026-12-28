@@ -1,11 +1,11 @@
 require_relative 'ports'
+require_relative 'test_use'
 
 module RuboCop
   module Cop
     module Eli
       class Port < RuboCop::Cop::Base
         MESSAGE = '%s port: %s outside its adapter.'
-        TESTS = %w[is_a? kind_of? instance_of?].freeze
 
         def on_new_investigation
           @own = nil
@@ -26,15 +26,21 @@ module RuboCop
         end
 
         def on_const(node)
-          return if receiver?(node) || scope?(node) || test?(node)
+          return if receiver?(node) || scope?(node) || TestUse.test?(node)
 
           Ports::TABLE.each do |port, rules|
-            names = rules[:consts].keys + rules[:values]
-            report(port, node, node.source) if names.include?(key_of(node))
+            report(port, node, node.source) if named?(rules, key_of(node))
           end
         end
 
         alias on_gvar on_const
+
+        def on_gvasgn(node)
+          name = node.children.first.to_s
+          Ports::TABLE.each do |port, rules|
+            report(port, node, name) if named?(rules, name)
+          end
+        end
 
         private
 
@@ -73,17 +79,8 @@ module RuboCop
             key_of(node.receiver) == name && node.method?(:new)
         end
 
-        def test?(node)
-          case node.parent&.type
-          when :send then TESTS.include?(node.parent.method_name.to_s)
-          when :when then !node.equal?(node.parent.children.last)
-          when :array then rescued?(node.parent)
-          end
-        end
-
-        def rescued?(list)
-          resbody = list.parent
-          resbody&.resbody_type? && list.equal?(resbody.children.first)
+        def named?(rules, name)
+          (rules[:consts].keys + rules[:values]).include?(name)
         end
 
         def const_hit?(rules, key, method)

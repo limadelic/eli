@@ -193,6 +193,8 @@ RSpec.describe RuboCop::Cop::Eli::Port do
       'STDERR write' => ['STDERR.write(x)', 'STDERR.write'],
       'stdin gets' => ['$stdin.gets', '$stdin.gets'],
       'stdout as value' => ['run(out: $stdout)', '$stdout'],
+      'stdout assigned' => ['$stdout = x', '$stdout'],
+      'stdout swapped' => ['$stdout, $stderr = a, b', '$stdout', '$stderr'],
       'STDIN as value' => ['run(in: STDIN)', 'STDIN'],
       'ARGV first' => ['ARGV.first', 'ARGV.first'],
       'ARGF read' => ['ARGF.read', 'ARGF.read'],
