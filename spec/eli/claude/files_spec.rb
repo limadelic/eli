@@ -14,7 +14,7 @@ RSpec.describe Eli::Claude::Files do
     stub(Eli::Disk).directory? { |path| disk[path] == :dir }
     stub(Eli::Disk).file? { |path| disk[path] == :file }
     stub(Eli::Disk).exist? { |path| disk.key?(path) }
-    stub(Eli::Kind).of { |path| :claude if kinds.include?(path) }
+    stub(Eli::Claude::Kind).of { |path| :claude if kinds.include?(path) }
     stub(Eli::Local::Walk).new { walk }
     stub(walk).targets { |args| walked.fetch(args) }
   end
