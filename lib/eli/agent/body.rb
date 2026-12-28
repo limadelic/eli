@@ -3,6 +3,7 @@ module Eli
     def self.body(...) = Body.new(...)
 
     class Body
+      Reader = Local::Reader
       def initialize(text)
         @nodes = Reader.blocks(lines(text))
       end

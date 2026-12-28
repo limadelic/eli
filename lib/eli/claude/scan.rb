@@ -1,6 +1,7 @@
 module Eli
   module Claude
     class Scan
+      Reader = Local::Reader
       LABEL = /\A {0,3}\[(?!\^)[^\]\n]+\]:\s*/
       TITLE = Reader.title
       TAIL = /(<[^<>\n]*>|\S+)(?:#{TITLE})?[ \t]*(?:\n|\z)/

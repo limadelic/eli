@@ -1,6 +1,6 @@
 module Eli
-  module Reader
-    RSpec.describe Blocks do
+  module Local
+    RSpec.describe Reader::Blocks do
       def data(node)
         {
           kind: node.kind, line: node.line, text: node.text,

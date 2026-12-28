@@ -1,6 +1,7 @@
 module Eli
   module Agent
     class Table
+      Reader = Local::Reader
       DELIM = /\A\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*\z/
       PIPE = /(?<!\\)\|/
       END_PIPE = /(?<!\\)\|\s*\z/
