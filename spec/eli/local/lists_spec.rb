@@ -1,7 +1,7 @@
 module Eli
   module Local
     RSpec.describe Lists do
-      let(:lists) { Lists::LISTS }
+      let(:lists) { described_class::LISTS }
       let(:listed) { lists.values.flatten.uniq }
       let(:known) do
         %w[core fork local moon].map { |name| described_class.known?(name) }
@@ -43,7 +43,7 @@ module Eli
         expect(named(Checks::Fork)).to eq(%w[fork local])
       end
 
-      Lists::SHARED.each do |check|
+      described_class::SHARED.each do |check|
         it "lists #{check} in core, fork and local" do
           expect(named(check)).to eq(%w[core fork local])
         end
