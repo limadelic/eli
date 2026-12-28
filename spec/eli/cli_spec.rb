@@ -1,242 +1,244 @@
-RSpec.describe Eli::CLI do
-  subject(:code) { described_class.new(words, 'home', 'mars').run }
+module Eli
+  RSpec.describe CLI do
+    subject(:code) { described_class.new(words, 'home', 'mars').run }
 
-  let(:usage) do
-    "usage: eli global | pr | local | rules | solo | idol | fork | PATH...\n"
-  end
-
-  before do
-    stub(Eli::Settings).stack('mars', 'home') { stub!.patterns { {} } }
-  end
-
-  shared_examples 'a word that does not run' do
-    it 'returns 1' do
-      expect(code).to eq(1)
+    let(:usage) do
+      "usage: eli global | pr | local | rules | solo | idol | fork | PATH...\n"
     end
-
-    it 'names it on stderr' do
-      expect { code }.to output(text).to_stderr
-    end
-  end
-
-  context 'with help' do
-    let(:words) { %w[help] }
-
-    it 'prints the usage' do
-      expect { code }.to output(usage).to_stdout
-    end
-
-    it 'returns 0' do
-      expect(code).to eq(0)
-    end
-  end
-
-  context 'with rules' do
-    let(:words) { %w[rules core] }
 
     before do
-      stub(Eli::Rulebook).new(%w[core]) { stub!.code { 3 } }
+      stub(Settings).stack('mars', 'home') { stub!.patterns { {} } }
     end
 
-    it 'returns the code of the rulebook' do
-      expect(code).to eq(3)
-    end
-  end
-
-  context 'with local and a file' do
-    let(:words) { %w[local CLAUDE.local.md] }
-
-    before do
-      mock(Eli::Local).run(%w[CLAUDE.local.md], 'mars', 'home') do
-        stub!.code { 3 }
-      end
-    end
-
-    it 'returns the code of local' do
-      expect(code).to eq(3)
-    end
-  end
-
-  context 'with pr' do
-    let(:words) { %w[pr] }
-    let(:lines) { [] }
-    let(:fault) { 0 }
-
-    before do
-      stub(Eli::Settings).stack('mars', 'home') { stub!.check { fault } }
-      stub(Eli::Pr).check('mars', 'home') { lines }
-    end
-
-    context 'with lines' do
-      let(:lines) { ['pr/x is bad'] }
-
+    shared_examples 'a word that does not run' do
       it 'returns 1' do
         expect(code).to eq(1)
       end
 
-      it 'prints the lines' do
-        expect { code }.to output("pr/x is bad\n").to_stdout
+      it 'names it on stderr' do
+        expect { code }.to output(text).to_stderr
       end
     end
 
-    context 'with no lines' do
+    context 'with help' do
+      let(:words) { %w[help] }
+
+      it 'prints the usage' do
+        expect { code }.to output(usage).to_stdout
+      end
+
       it 'returns 0' do
         expect(code).to eq(0)
       end
     end
 
-    context 'with a settings fault' do
-      let(:fault) { 3 }
+    context 'with rules' do
+      let(:words) { %w[rules core] }
 
-      it 'returns the code of the settings' do
+      before do
+        stub(Rulebook).new(%w[core]) { stub!.code { 3 } }
+      end
+
+      it 'returns the code of the rulebook' do
         expect(code).to eq(3)
       end
     end
 
-    context 'with an error' do
-      let(:lines) { raise Eli::Error, 'bad config' }
+    context 'with local and a file' do
+      let(:words) { %w[local CLAUDE.local.md] }
 
-      it 'returns 2' do
-        expect(code).to eq(2)
+      before do
+        mock(Local).run(%w[CLAUDE.local.md], 'mars', 'home') do
+          stub!.code { 3 }
+        end
       end
 
-      it 'prints the error' do
-        expect { code }.to output("bad config\n").to_stderr
+      it 'returns the code of local' do
+        expect(code).to eq(3)
       end
     end
-  end
 
-  context 'with pr and an extra word' do
-    let(:words) { %w[pr main] }
+    context 'with pr' do
+      let(:words) { %w[pr] }
+      let(:lines) { [] }
+      let(:fault) { 0 }
 
-    before do
-      dont_allow(Eli::Pr).check
+      before do
+        stub(Settings).stack('mars', 'home') { stub!.check { fault } }
+        stub(Pr).check('mars', 'home') { lines }
+      end
+
+      context 'with lines' do
+        let(:lines) { ['pr/x is bad'] }
+
+        it 'returns 1' do
+          expect(code).to eq(1)
+        end
+
+        it 'prints the lines' do
+          expect { code }.to output("pr/x is bad\n").to_stdout
+        end
+      end
+
+      context 'with no lines' do
+        it 'returns 0' do
+          expect(code).to eq(0)
+        end
+      end
+
+      context 'with a settings fault' do
+        let(:fault) { 3 }
+
+        it 'returns the code of the settings' do
+          expect(code).to eq(3)
+        end
+      end
+
+      context 'with an error' do
+        let(:lines) { raise Error, 'bad config' }
+
+        it 'returns 2' do
+          expect(code).to eq(2)
+        end
+
+        it 'prints the error' do
+          expect { code }.to output("bad config\n").to_stderr
+        end
+      end
     end
 
-    it 'returns 1' do
-      expect(code).to eq(1)
-    end
+    context 'with pr and an extra word' do
+      let(:words) { %w[pr main] }
 
-    it 'names the extra word on stderr' do
-      expect { code }.to output("usage: pr takes no word\n").to_stderr
-    end
-  end
-
-  context 'with global' do
-    let(:words) { %w[global] }
-    let(:lines) { [] }
-
-    before do
-      stub(Eli::Lint).new('global', 'home', 'mars') { stub!.lines { lines } }
-    end
-
-    context 'with lines' do
-      let(:lines) { ['~/.claude/CLAUDE.md:201 lines 201 > 200'] }
+      before do
+        dont_allow(Pr).check
+      end
 
       it 'returns 1' do
         expect(code).to eq(1)
       end
 
-      let(:printed) { "~/.claude/CLAUDE.md:201 lines 201 > 200\n" }
-      it 'prints the lines' do
-        expect { code }.to output(printed).to_stdout
+      it 'names the extra word on stderr' do
+        expect { code }.to output("usage: pr takes no word\n").to_stderr
       end
     end
 
-    context 'with no lines' do
-      it 'returns 0' do
-        expect(code).to eq(0)
-      end
-    end
-  end
-
-  context 'with global and a path' do
-    let(:words) { %w[global x.md] }
-
-    before do
-      dont_allow(Eli::Lint).new
-    end
-
-    it 'returns 1' do
-      expect(code).to eq(1)
-    end
-
-    it 'names the extra path on stderr' do
-      expect { code }.to output("usage: global takes no path\n").to_stderr
-    end
-  end
-
-  context 'with a pattern word' do
-    let(:words) { %w[solo moon] }
-
-    before do
-      stub(Eli::Pattern).word('solo', %w[moon], 'mars', 'home') do
-        stub!.code { 3 }
-      end
-    end
-
-    it 'returns the code of the pattern' do
-      expect(code).to eq(3)
-    end
-  end
-
-  context 'with files that have rules' do
-    let(:words) { %w[CLAUDE.md] }
-
-    let(:files) { Object.new }
-
-    before do
-      stub(Eli::Claude).files(words) { files }
-      stub(files).list { words }
-      stub(files).ruled? { true }
-      stub(Eli::Claude).run(words, 'mars', 'home') { stub!.code { 3 } }
-    end
-
-    it 'returns the code of the run' do
-      expect(code).to eq(3)
-    end
-
-    context 'with another file and a local one' do
-      let(:words) { %w[CLAUDE.local.md notes.md] }
+    context 'with global' do
+      let(:words) { %w[global] }
+      let(:lines) { [] }
 
       before do
-        dont_allow(Eli::Local).run
+        stub(Lint).new('global', 'home', 'mars') { stub!.lines { lines } }
+      end
+
+      context 'with lines' do
+        let(:lines) { ['~/.claude/CLAUDE.md:201 lines 201 > 200'] }
+
+        it 'returns 1' do
+          expect(code).to eq(1)
+        end
+
+        let(:printed) { "~/.claude/CLAUDE.md:201 lines 201 > 200\n" }
+        it 'prints the lines' do
+          expect { code }.to output(printed).to_stdout
+        end
+      end
+
+      context 'with no lines' do
+        it 'returns 0' do
+          expect(code).to eq(0)
+        end
+      end
+    end
+
+    context 'with global and a path' do
+      let(:words) { %w[global x.md] }
+
+      before do
+        dont_allow(Lint).new
+      end
+
+      it 'returns 1' do
+        expect(code).to eq(1)
+      end
+
+      it 'names the extra path on stderr' do
+        expect { code }.to output("usage: global takes no path\n").to_stderr
+      end
+    end
+
+    context 'with a pattern word' do
+      let(:words) { %w[solo moon] }
+
+      before do
+        stub(Pattern).word('solo', %w[moon], 'mars', 'home') do
+          stub!.code { 3 }
+        end
+      end
+
+      it 'returns the code of the pattern' do
+        expect(code).to eq(3)
+      end
+    end
+
+    context 'with files that have rules' do
+      let(:words) { %w[CLAUDE.md] }
+
+      let(:files) { Object.new }
+
+      before do
+        stub(Claude).files(words) { files }
+        stub(files).list { words }
+        stub(files).ruled? { true }
+        stub(Claude).run(words, 'mars', 'home') { stub!.code { 3 } }
       end
 
       it 'returns the code of the run' do
         expect(code).to eq(3)
       end
-    end
-  end
 
-  context 'with words that do not run' do
-    let(:files) { Object.new }
+      context 'with another file and a local one' do
+        let(:words) { %w[CLAUDE.local.md notes.md] }
 
-    before do
-      stub(Eli::Claude).files(words) { files }
-      stub(files).list { nil }
-      stub(files).unrun { words }
-    end
+        before do
+          dont_allow(Local).run
+        end
 
-    context 'with a name' do
-      let(:words) { %w[agent] }
-      let(:text) { %(eli does not run "agent"\n) }
-
-      include_examples 'a word that does not run'
+        it 'returns the code of the run' do
+          expect(code).to eq(3)
+        end
+      end
     end
 
-    context 'with no word' do
-      let(:words) { [] }
-      let(:text) { usage }
+    context 'with words that do not run' do
+      let(:files) { Object.new }
 
-      include_examples 'a word that does not run'
-    end
+      before do
+        stub(Claude).files(words) { files }
+        stub(files).list { nil }
+        stub(files).unrun { words }
+      end
 
-    context 'with a bell' do
-      let(:words) { ["a\u0007b"] }
-      let(:text) { %(eli does not run "a\\x07b"\n) }
+      context 'with a name' do
+        let(:words) { %w[agent] }
+        let(:text) { %(eli does not run "agent"\n) }
 
-      include_examples 'a word that does not run'
+        include_examples 'a word that does not run'
+      end
+
+      context 'with no word' do
+        let(:words) { [] }
+        let(:text) { usage }
+
+        include_examples 'a word that does not run'
+      end
+
+      context 'with a bell' do
+        let(:words) { ["a\u0007b"] }
+        let(:text) { %(eli does not run "a\\x07b"\n) }
+
+        include_examples 'a word that does not run'
+      end
     end
   end
 end
