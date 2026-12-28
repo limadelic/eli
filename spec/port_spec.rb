@@ -285,6 +285,10 @@ RSpec.describe RuboCop::Cop::Eli::Port do
 
     {
       'Process respond_to' => 'Process.respond_to?(x)',
+      'Process singleton_class' => 'Process.singleton_class',
+      'Process method' => 'Process.method(x)',
+      'Process methods' => 'Process.methods',
+      'Process inspect' => 'Process.inspect',
       'Process constant' => 'Process::CLOCK_MONOTONIC',
       'string' => "'Process.pid'"
     }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }

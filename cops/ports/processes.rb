@@ -1,3 +1,4 @@
+require_relative '../chain'
 require_relative 'clock'
 require_relative 'commands'
 
@@ -7,6 +8,8 @@ module RuboCop
       module Ports
         module Processes
           OWNED = Clock.row[:calls]['Process'] + Commands.row[:calls]['Process']
+          OBJECT_CALLS =
+            Chain::OBJECT + %w[respond_to? singleton_class method methods]
 
           ROW = {
             consts: { '$$' => [] },
@@ -17,7 +20,7 @@ module RuboCop
               'Signal' => %w[trap],
               'IO' => %w[pipe]
             },
-            every: { 'Process' => OWNED + %w[respond_to?] },
+            every: { 'Process' => OWNED + OBJECT_CALLS },
             chains: {}
           }.freeze
 
