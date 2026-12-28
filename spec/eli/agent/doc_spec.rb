@@ -180,16 +180,15 @@ module Eli
       end
 
       {
-        'gives a scalar node for a string' => [
-          "a: moon\n", 'a', 'Psych::Nodes::Scalar'
-        ],
-        'gives a sequence node for a list' => [
-          "a:\n  - 1\n", 'a', 'Psych::Nodes::Sequence'
-        ],
-        'gives no node for a key that is not there' => ["a: moon\n", 'b', nil]
-      }.each do |title, (yaml, id, expected)|
+        'gives a scalar node for a string' =>
+          ["a: moon\n", 'a', :scalar?, true],
+        'gives a sequence node for a list' =>
+          ["a:\n  - 1\n", 'a', :sequence?, true],
+        'gives no node for a key that is not there' =>
+          ["a: moon\n", 'b', :scalar?, nil]
+      }.each do |title, (yaml, id, kind, expected)|
         it title do
-          expect(doc(yaml).field(id)&.last&.class&.name).to eq(expected)
+          expect(doc(yaml).field(id)&.last&.public_send(kind)).to eq(expected)
         end
       end
 
