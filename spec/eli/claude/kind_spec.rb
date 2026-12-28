@@ -1,6 +1,6 @@
-require_relative '../spec_helper'
+require_relative '../../spec_helper'
 
-RSpec.describe Eli::Kind do
+RSpec.describe Eli::Claude::Kind do
   subject(:kind) { described_class.of(path) }
 
   context 'with a plan file of a fork' do

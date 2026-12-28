@@ -1,3 +1,4 @@
+require 'uri'
 require_relative 'disk'
 require_relative 'wide'
 
@@ -8,6 +9,10 @@ module Eli
 
     def self.of(text)
       text.dup.force_encoding(Encoding::UTF_8).scrub
+    end
+
+    def self.unescape(text)
+      URI::DEFAULT_PARSER.unescape(text)
     end
 
     def self.show(text)

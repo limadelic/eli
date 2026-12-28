@@ -29,7 +29,7 @@ module Eli
   require_relative 'eli/settings/keys'
   require_relative 'eli/settings/layer'
   require_relative 'eli/settings/stack'
-  require_relative 'eli/kind'
+  require_relative 'eli/claude/kind'
   require_relative 'eli/claude/shape'
   require_relative 'eli/claude/files'
   require_relative 'eli/claude/hit'

@@ -30,6 +30,22 @@ Eli/Port:
       - lib/eli/terminal.rb
     home:
       - lib/eli/cli.rb
+    yaml:
+      - lib/eli/yaml.rb
+      - lib/eli/settings/scanner.rb
+    text:
+      - lib/eli/utf8.rb
+
+Eli/Colons:
+  Enabled: true
+  Outside:
+    - Errno
+    - Psych
+    - URI
+    - Encoding
+  Include:
+    - lib/eli/pr/**/*.rb
+    - lib/eli/checks/**/*.rb
 
 Eli/FewFiles:
   Skip:

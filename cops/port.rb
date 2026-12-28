@@ -31,7 +31,7 @@ module RuboCop
         end
 
         def on_const(node)
-          return if receiver?(node) || scope?(node) || TestUse.test?(node)
+          return if free?(node)
           return taken(node) if Ports::TAKEN.include?(key_of(node))
 
           table.each do |port, rules|
@@ -98,6 +98,16 @@ module RuboCop
 
         def scope?(node)
           node.parent&.const_type? && node.parent.children.first.equal?(node)
+        end
+
+        def free?(node)
+          receiver?(node) || scope?(node) || definition?(node) ||
+            TestUse.test?(node)
+        end
+
+        def definition?(node)
+          %i[class module].include?(node.parent&.type) &&
+            node.parent.children.first.equal?(node)
         end
 
         def key_of(node)

@@ -28,7 +28,7 @@ RSpec.describe Eli::Claude::Run do
     stub(Eli::Settings::Stack).new('/proj', '/home') { stack }
     stub(Eli::Claude::Skills).new(stack, '/home') { Object.new }
     stub(Eli::Template).new('claude', anything) { template }
-    stub(Eli::Kind).of('CLAUDE.md') { :claude }
+    stub(Eli::Claude::Kind).of('CLAUDE.md') { :claude }
     stub(Eli::Local::Walk).present?('CLAUDE.md') { present }
     stub(Eli::Local::Walk).open?('CLAUDE.md') { readable }
     stub(Eli::Local::Order).memo { Hash.new { |_, text| text } }

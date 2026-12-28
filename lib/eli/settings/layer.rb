@@ -62,7 +62,7 @@ module Eli
 
       def read
         body
-      rescue Psych::Exception
+      rescue Broken
         ["#{rel} does not parse"]
       rescue Wide
         ["#{rel} is not UTF-8"]

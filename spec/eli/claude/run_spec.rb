@@ -37,7 +37,7 @@ RSpec.describe Eli::Claude::Run do
     stub(Eli::Local::Walk).present? { |file| !absent.include?(file) }
     stub(Eli::Local::Walk).open? { |file| !unreadable.include?(file) }
     stub(Eli::Local::Order).memo { memo }
-    stub(Eli::Kind).of { |file| kinds[file] }
+    stub(Eli::Claude::Kind).of { |file| kinds[file] }
     stub(Eli::Utf8).show(is_a(String)) { |text| "shown #{text}" }
     stub(stack).notes { notes }
     stub(stack).halted? { halted }

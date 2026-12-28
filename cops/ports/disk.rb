@@ -13,7 +13,6 @@ module RuboCop
               'File::Stat' => [],
               'FileUtils' => [],
               'Tempfile' => [],
-              'Find' => [],
               'Dir' => %w[home pwd getwd chdir]
             },
             values: [],
@@ -25,6 +24,7 @@ module RuboCop
                 binwrite copy_stream sysopen
               ],
               'Pathname' => %w[glob],
+              'Find' => %w[find prune],
               'YAML' => %w[load_file safe_load_file unsafe_load_file],
               'Psych' => %w[load_file safe_load_file unsafe_load_file],
               'JSON' => %w[load_file],
