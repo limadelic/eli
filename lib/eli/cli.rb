@@ -1,6 +1,8 @@
 module Eli
   class CLI
     Stack = Settings::Stack
+    Files = Claude::Files
+    Run = Claude::Run
 
     LOCAL = %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}
     USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
@@ -32,9 +34,9 @@ module Eli
     end
 
     def run_files
-      files = Claude.files(@argv)
+      files = Files.new(@argv)
       list = files.list
-      return Claude.run(list, @dir, @home).code if list && files.ruled?
+      return Run.new(list, @dir, @home).code if list && files.ruled?
 
       unrun(files.unrun)
     end

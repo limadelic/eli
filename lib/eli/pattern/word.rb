@@ -5,8 +5,10 @@ module Eli
     def self.word(...) = Word.new(...)
 
     class Word
+      Run = Claude::Run
+
       def initialize(word, folders, dir, home)
-        @run = Claude.run([], dir, home)
+        @run = Run.new([], dir, home)
         @usage = Usage.new(word, folders)
         rows = Table.of(word, @run.patterns)
         klass = word == 'fork' ? Fork.folder : Folder

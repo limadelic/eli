@@ -187,10 +187,10 @@ module Eli
       let(:files) { Object.new }
 
       before do
-        stub(Claude).files(words) { files }
+        stub(Claude::Files).new(words) { files }
         stub(files).list { words }
         stub(files).ruled? { true }
-        stub(Claude).run(words, 'mars', 'home') { stub!.code { 3 } }
+        stub(Claude::Run).new(words, 'mars', 'home') { stub!.code { 3 } }
       end
 
       it 'returns the code of the run' do
@@ -214,7 +214,7 @@ module Eli
       let(:files) { Object.new }
 
       before do
-        stub(Claude).files(words) { files }
+        stub(Claude::Files).new(words) { files }
         stub(files).list { nil }
         stub(files).unrun { words }
       end

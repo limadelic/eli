@@ -2,8 +2,6 @@ require_relative '../terminal'
 
 module Eli
   module Claude
-    def self.run(...) = Run.new(...)
-
     class Run
       Stack = Settings::Stack
 
