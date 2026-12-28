@@ -23,7 +23,7 @@ module Eli
 
     def dispatch
       return Rulebook.new(@argv.drop(1)).code if rules?
-      return Local::Run.new(local_argv, @dir, @home).code if local?
+      return Local.run(local_argv, @dir, @home).code if local?
       return report if checks?
 
       pattern? ? pattern : run_files

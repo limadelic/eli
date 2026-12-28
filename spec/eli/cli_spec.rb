@@ -47,7 +47,7 @@ RSpec.describe Eli::CLI do
     let(:words) { %w[local CLAUDE.local.md] }
 
     before do
-      stub(Eli::Local::Run).new(%w[CLAUDE.local.md], 'mars', 'home') do
+      mock(Eli::Local).run(%w[CLAUDE.local.md], 'mars', 'home') do
         stub!.code { 3 }
       end
     end
@@ -200,7 +200,7 @@ RSpec.describe Eli::CLI do
       let(:words) { %w[CLAUDE.local.md notes.md] }
 
       before do
-        dont_allow(Eli::Local::Run).new
+        dont_allow(Eli::Local).run
       end
 
       it 'returns the code of the run' do

@@ -6,9 +6,9 @@ module Eli
 
     def code
       return 0 unless @name
-      raise Error, unknown unless Local::Lists.known?(@name)
+      raise Error, unknown unless Local.known?(@name)
 
-      Local::Lists.rules(@name).each { |line| Terminal.say(line) }
+      Local.rules(@name).each { |line| Terminal.say(line) }
       0
     end
 

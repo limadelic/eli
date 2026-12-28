@@ -3,6 +3,8 @@ require_relative '../terminal'
 
 module Eli
   module Local
+    def self.run(...) = Run.new(...)
+
     class Run
       MODES = %w[role gig].freeze
 
