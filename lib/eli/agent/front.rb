@@ -1,5 +1,7 @@
 module Eli
   module Agent
+    def self.front(...) = Front.new(...)
+
     class Front
       HEAD = /\A---\n([\s\S]*?)\n---(?=\n|\z)/
       OPEN = /\A---\n\s*["']?[\w.-]+["']?[ \t]*:/

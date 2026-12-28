@@ -4,7 +4,7 @@ module Eli
   module Pattern
     class Word
       def initialize(word, folders, dir, home)
-        @run = Claude::Run.new([], dir, home)
+        @run = Claude.run([], dir, home)
         @usage = Usage.new(word, folders)
         rows = Table.of(word, @run.patterns)
         klass = word == 'fork' ? Fork::Folder : Folder

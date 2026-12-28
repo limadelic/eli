@@ -28,9 +28,9 @@ module Eli
     end
 
     def run_files
-      files = Claude::Files.new(@argv)
+      files = Claude.files(@argv)
       list = files.list
-      return Claude::Run.new(list, @dir, @home).code if list && files.ruled?
+      return Claude.run(list, @dir, @home).code if list && files.ruled?
 
       unrun(files.unrun)
     end

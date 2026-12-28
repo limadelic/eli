@@ -19,23 +19,25 @@ RSpec.describe Eli::Claude::Skills do
   let(:sources) { %w[front link body] }
   let(:found) { skills.hits(kind, file).map { |hit| [hit.file, hit.fault] } }
   let(:expected) { sources.map { |source| [file, source] } }
+  let(:shape) { Object.new }
 
   before do
     stub(Eli::Utf8).read(file) { text }
     stub(stack).merged { config }
-    mock(Eli::Agent::Front).new(text, kind.to_s, file) { front }
+    mock(Eli::Agent).front(text, kind.to_s, file) { front }
     stub(front).faults { ['front'] }
     stub(front).doc { front_doc }
     mock(Eli::Md).document(text, '/proj/mars') { md }
     mock(Eli::Checks).links(md, nil, 'does not exist') { links }
     stub(links).faults { ['link'] }
-    mock(Eli::Template).new('skill', Eli::Agent::Shape, limit) { template }
-    mock(Eli::Agent::Body).new(text) { body }
+    stub(Eli::Agent).shape { shape }
+    mock(Eli::Template).new('skill', shape, limit) { template }
+    mock(Eli::Agent).body(text) { body }
     stub(body).faults(template) { ['body'] }
   end
 
   context 'with a skill' do
-    before { dont_allow(Eli::Agent::Refs).new }
+    before { dont_allow(Eli::Agent).refs }
 
     it('gives the faults in source order') { expect(found).to eq(expected) }
 
@@ -47,7 +49,7 @@ RSpec.describe Eli::Claude::Skills do
     let(:sources) { %w[front link body refs] }
 
     before do
-      stub(Eli::Agent::Refs).new(front_doc, file, '/home') { refs }
+      stub(Eli::Agent).refs(front_doc, file, '/home') { refs }
       stub(refs).faults { ['refs'] }
     end
 

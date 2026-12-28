@@ -186,10 +186,10 @@ RSpec.describe Eli::CLI do
     let(:files) { Object.new }
 
     before do
-      stub(Eli::Claude::Files).new(words) { files }
+      stub(Eli::Claude).files(words) { files }
       stub(files).list { words }
       stub(files).ruled? { true }
-      stub(Eli::Claude::Run).new(words, 'mars', 'home') { stub!.code { 3 } }
+      stub(Eli::Claude).run(words, 'mars', 'home') { stub!.code { 3 } }
     end
 
     it 'returns the code of the run' do
@@ -213,7 +213,7 @@ RSpec.describe Eli::CLI do
     let(:files) { Object.new }
 
     before do
-      stub(Eli::Claude::Files).new(words) { files }
+      stub(Eli::Claude).files(words) { files }
       stub(files).list { nil }
       stub(files).unrun { words }
     end
