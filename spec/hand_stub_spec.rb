@@ -35,12 +35,38 @@ RSpec.describe RuboCop::Cop::Eli::HandStub do
     'accepts a class with a call and no describe' => 'puts 1; class Mars; end',
     'accepts a block as the body of a let' => 'let(:x) { mars.each { 1 } }',
     'accepts a lambda in a block that is not a let' =>
-      'mars.each { -> { 1 } }'
+      'mars.each { -> { 1 } }',
+    'accepts a describe in a module' =>
+      'module Eli; RSpec.describe Blocks do; end; end',
+    'accepts a describe in nested modules' =>
+      'module Eli; module Reader; RSpec.describe Blocks do; end; end; end',
+    'accepts two describes in a module' =>
+      'module Eli; RSpec.describe A do; end; RSpec.describe B do; end; end'
   }.each do |name, source|
     it(name) { expect(found(source)).to eq([]) }
   end
 
   {
+    'finds a def in a module of describes' => [
+      'module Eli; def run; end; RSpec.describe Blocks do; end; end',
+      'module Eli'
+    ],
+    'finds an empty module next to a describe' =>
+      ['module Eli; end; RSpec.describe Blocks do; end', 'module Eli'],
+    'finds a constant in a module of describes' =>
+      ['module Eli; X = 1; RSpec.describe Blocks do; end; end', 'module Eli'],
+    'finds a module inside a describe' => [
+      'module Eli; RSpec.describe Blocks do; module Reader; end; end; end',
+      'module Reader'
+    ],
+    'finds Module.new in a module of describes' => [
+      'module Eli; RSpec.describe Blocks do; Module.new; end; end',
+      'Module.new'
+    ],
+    'finds Class.new in a module of describes' => [
+      'module Eli; RSpec.describe Blocks do; Class.new; end; end',
+      'Class.new'
+    ],
     'finds Class.new' => ['Class.new', 'Class.new'],
     'finds Class.new with a block once' =>
       ['Class.new { def x; end }', 'Class.new'],

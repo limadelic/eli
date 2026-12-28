@@ -40,7 +40,10 @@ module RuboCop
         end
 
         def on_module(node)
-          report(node, "module #{node.identifier.source}") if described?
+          return unless described?
+          return if specs?(node)
+
+          report(node, "module #{node.identifier.source}")
         end
 
         def on_sclass(node)
@@ -62,6 +65,23 @@ module RuboCop
           processed_source.ast.each_node(:send).any? do |node|
             node.method?(:describe)
           end
+        end
+
+        def specs?(node)
+          list = parts(node)
+          list.any? && list.all? { |part| spec_part?(part) }
+        end
+
+        def parts(node)
+          body = node.body
+          return [] unless body
+
+          body.begin_type? ? body.children : [body]
+        end
+
+        def spec_part?(part)
+          part.block_type? && part.send_node.method?(:describe) ||
+            part.module_type? && specs?(part)
         end
 
         def report(node, name)
