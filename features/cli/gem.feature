@@ -9,6 +9,7 @@ Feature: Gem
         README.md
         bin/eli
         cops/chain.rb
+        cops/colons.rb
         cops/example_length.rb
         cops/expect_to.rb
         cops/few_files.rb
