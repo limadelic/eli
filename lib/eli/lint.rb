@@ -73,7 +73,7 @@ module Eli
     end
 
     def checker(key)
-      Checks.const_get(key.to_s.capitalize)
+      Checks.check(key)
     end
   end
 end

@@ -71,6 +71,7 @@ Eli/Colons:
     - spec/eli/local/text_spec.rb
     - spec/eli/local/walk_spec.rb
     - spec/eli/cli_spec.rb
+    - spec/eli/lint_spec.rb
     - spec/eli/pr_spec.rb
     - spec/eli/template_spec.rb
     - spec/eli/utf8_spec.rb

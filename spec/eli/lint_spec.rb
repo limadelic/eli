@@ -15,6 +15,8 @@ module Eli
     let(:template) { Object.new }
     let(:document) { Object.new }
     let(:checker) { Object.new }
+    let(:lines_check) { Object.new }
+    let(:bullets_kind) { Object.new }
 
     before do
       stub(Template).new('moon') { first }
@@ -29,7 +31,9 @@ module Eli
       stub(Disk).readable?(path) { readable }
       stub(Utf8).read(path) { read }
       stub(Md).document(text, '/mars') { document }
-      stub(Eli::Checks::Lines).new(document, 2) { checker }
+      stub(Checks).check('lines') { lines_check }
+      stub(lines_check).whole? { true }
+      stub(lines_check).new(document, 2) { checker }
       stub(checker).faults { faults }
     end
 
@@ -81,7 +85,8 @@ module Eli
       let(:region) { Object.new }
 
       before do
-        stub(Eli::Checks::Bullets).whole? { false }
+        stub(Checks).check('bullets') { bullets_kind }
+        stub(bullets_kind).whole? { false }
         stub(document).regions { [region] }
         stub(region).name { 'Moon' }
         stub(template).limit('Moon', 'bullets', { 'max' => 2 }) do
@@ -96,7 +101,7 @@ module Eli
         let(:bullet_hits) { [Fault.new(3, 'Moon', 'bullets 3 > 1')] }
 
         before do
-          stub(Eli::Checks::Bullets).new(region, { 'max' => 1 }) { bullet }
+          stub(bullets_kind).new(region, { 'max' => 1 }) { bullet }
           stub(bullet).faults { bullet_hits }
         end
 
@@ -113,7 +118,7 @@ module Eli
         let(:faults) { [Fault.new(3, 'Moon', 'bullets 3 > 1')] }
 
         before do
-          stub(Eli::Checks::Bullets).new(region, { 'max' => 1 }) { checker }
+          stub(bullets_kind).new(region, { 'max' => 1 }) { checker }
         end
 
         it 'checks each region with its own limit' do
