@@ -31,6 +31,7 @@ Feature: Gem
         cops/ports/processes.rb
         cops/ports/random.rb
         cops/ports/terminal.rb
+        cops/reach.rb
         cops/real_object.rb
         cops/row.rb
         cops/spec_setup.rb

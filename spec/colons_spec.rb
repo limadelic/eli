@@ -20,6 +20,10 @@ module RuboCop
           inspect_source(source, file).map(&:message)
         end
 
+        def spec_in(body)
+          "module Eli; module Local; describe Rows do; #{body}; end; end; end"
+        end
+
         context 'finds each outermost path' do
           {
             'nested path, one offense' => [
@@ -53,6 +57,7 @@ module RuboCop
               ['Missing = Errno::ENOENT', 'no ::, Errno::ENOENT'],
             'self.class with two names' =>
               ['self.class::A::B', 'no ::, self.class::A::B'],
+            'self with two names' => ['self::A::B', 'no ::, self::A::B'],
             'other.class root' => ['other.class::ID', 'no ::, other.class::ID'],
             'klass root' => ['klass::ID', 'no ::, klass::ID'],
             'Ruby name outside adapter' =>
@@ -112,7 +117,8 @@ module RuboCop
             'string' => "'Dude::Job'",
             'symbol' => ':Dude',
             'comment' => '# Dude::Job',
-            'self.class root' => 'self.class::RULE'
+            'self.class root' => 'self.class::RULE',
+            'self root' => 'self::RULE'
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
         end
 
@@ -154,6 +160,82 @@ module RuboCop
             'adapter klass root' => ['klass::ID', 'no ::, klass::ID']
           }.each do |name, (source, *expected)|
             it(name) { expect(found(source)).to eq(expected) }
+          end
+        end
+
+        context 'in a spec of modules' do
+          let(:file) { 'spec/eli/local/rows_spec.rb' }
+
+          {
+            'other folder is free' =>
+              ['stub(Settings::SettingsFile).new(path)'],
+            'short name in reach' =>
+              ['Local::Rows', 'no ::, Local::Rows is in reach: Rows'],
+            'long name in reach' => [
+              'Eli::Settings::Stack',
+              'no ::, Eli::Settings::Stack is in reach: Settings::Stack'
+            ],
+            'full name in reach' => [
+              'Eli::Local::Rows',
+              'no ::, Eli::Local::Rows is in reach: Rows'
+            ],
+            'leading colons stay' => [
+              '::Local::Rows',
+              'no ::, include Local or alias it at the top: Rows = Local::Rows'
+            ],
+            'klass root stays' => ['klass::ID', 'no ::, klass::ID'],
+            'Outside name stays' => ['Errno::ENOENT', 'no ::, Errno::ENOENT']
+          }.each do |name, (body, *expected)|
+            it(name) { expect(found(spec_in(body))).to eq(expected) }
+          end
+        end
+
+        context 'in a spec of a folder module' do
+          let(:file) { 'spec/eli/local/rows_spec.rb' }
+
+          {
+            'module with two names' => [
+              'module Eli::Local; describe Rows do; Local::Rows; end; end',
+              'no ::, include Eli or alias it at the top: Local = Eli::Local',
+              'no ::, Local::Rows is in reach: Rows'
+            ],
+            'module with two names, long path' => [
+              'module Eli::Local; Eli::Settings::Stack; end',
+              'no ::, include Eli or alias it at the top: Local = Eli::Local',
+              'no ::, Eli::Settings::Stack is in reach: Settings::Stack'
+            ]
+          }.each do |name, (source, *expected)|
+            it(name) { expect(found(source)).to eq(expected) }
+          end
+        end
+
+        context 'in a spec with no module' do
+          let(:file) { 'spec/eli/rows_spec.rb' }
+
+          {
+            'own name reported' => [
+              'Dude::Job.new(path)',
+              'no ::, include Dude or alias it at the top: Job = Dude::Job'
+            ],
+            'class around is no module' => [
+              "class Rows\n  Dude::Job.new(path)\nend",
+              'no ::, include Dude or alias it at the top: Job = Dude::Job'
+            ]
+          }.each do |name, (source, *expected)|
+            it(name) { expect(found(source)).to eq(expected) }
+          end
+        end
+
+        context 'in a file that is not a spec' do
+          let(:file) { 'lib/eli/local/rows.rb' }
+
+          {
+            'own name reported' => [
+              'Dude::Job.new(path)',
+              'no ::, include Dude or alias it at the top: Job = Dude::Job'
+            ]
+          }.each do |name, (body, *expected)|
+            it(name) { expect(found(spec_in(body))).to eq(expected) }
           end
         end
 
