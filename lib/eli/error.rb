@@ -1,4 +1,4 @@
 module Eli
-  class Error < StandardError
-  end
+  Error = Class.new(StandardError)
+  Broken = Class.new(Error)
 end
