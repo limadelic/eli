@@ -1,7 +1,7 @@
 require_relative 'ports'
 require_relative 'test_use'
 require_relative 'taken'
-require_relative 'chain'
+require_relative 'row'
 
 module RuboCop
   module Cop
@@ -16,8 +16,9 @@ module RuboCop
         def on_send(node)
           return if own?(node)
 
+          key = key_of(node.receiver)
           table.each do |port, rules|
-            report(port, node, thing(node)) if hits?(rules, node)
+            report(port, node, thing(node)) if Row.hit?(rules, node, key)
           end
         end
 
@@ -25,7 +26,7 @@ module RuboCop
 
         def on_xstr(node)
           table.each do |port, rules|
-            report(port, node, 'backticks') if calls?(rules, :bare, :`)
+            report(port, node, 'backticks') if Row.calls?(rules, :bare, :`)
           end
         end
 
@@ -61,19 +62,6 @@ module RuboCop
           @own ||= processed_source.ast.each_node(:def).map(&:method_name)
         end
 
-        def hits?(rules, node)
-          key = key_of(node.receiver)
-          const_hit?(rules, key, node.method_name) ||
-            calls?(rules, key || :bare, node.method_name) ||
-            empty_hit?(rules, key, node) ||
-            Chain.hit?(rules, node)
-        end
-
-        def empty_hit?(rules, key, node)
-          node.arguments.empty? &&
-            Array(rules.fetch(:empty, {})[key]).include?(node.method_name.to_s)
-        end
-
         def taken(node)
           key = key_of(node)
           ports = Taken.ports(processed_source.ast, node, key) & table.keys
@@ -91,15 +79,6 @@ module RuboCop
           name = key_of(node)
           rules[:consts].key?(name) ||
             (rules[:values].include?(name) && Taken.bound(node))
-        end
-
-        def const_hit?(rules, key, method)
-          pure = rules[:consts][key]
-          pure && !pure.include?(method.to_s)
-        end
-
-        def calls?(rules, key, method)
-          Array(rules[:calls][key]).include?(method.to_s)
         end
 
         def thing(node)
