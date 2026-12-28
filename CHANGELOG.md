@@ -11,8 +11,8 @@
 - `Eli/Colons` finds each outermost `A::B` path, off by default, turned on per folder with `Enabled: true` and `Include`. An `Outside` name in an adapter of `Eli/Port` is free.
 - `Eli/OneClassPerFile` lets the file of a class open its own door, a one-line endless `def self.x` in the module around the class.
 - Specs may stand in the module or class of their subject: `Eli/HandStub` lets it be, `Eli/RealObject` finds a real object by its short name, `Metrics/ModuleLength` and `Metrics/ClassLength` leave the specs out.
-- `Eli/RealObject` lets the door of a listed value be.
-- `Eli/RealObject` lets a door that answers the class itself be.
+- `Eli/RealObject` lets the door of a class in `Values` be: `Claude.hit(...)` for `Eli::Claude::Hit`.
+- `Eli/RealObject` lets a door that answers the class itself be: `Row.index` with `def self.index = Index`; `Row.index.new` is still reported.
 
 ## 0.0.2
 

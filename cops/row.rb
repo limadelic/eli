@@ -12,7 +12,7 @@ module RuboCop
             Chain.hit?(rules, node)
         end
 
-        def self.every?(rules, key, method)
+        def self.unlisted?(rules, key, method)
           names = rules.fetch(:every, {})[key]
           !names.nil? && !names.include?(method.to_s)
         end
@@ -35,7 +35,7 @@ module RuboCop
 
         def self.calls?(rules, key, method)
           Array(rules[:calls][key || :bare]).include?(method.to_s) ||
-            every?(rules, key, method)
+            unlisted?(rules, key, method)
         end
 
         def self.empty_hit?(rules, key, node)
@@ -64,8 +64,9 @@ module RuboCop
         end
 
         def self.pathname?(node)
-          node&.call_type? && (node.method?(:Pathname) && node.receiver.nil? ||
-            node.method?(:new) && node.receiver&.source == 'Pathname')
+          node&.call_type? &&
+            ((node.method?(:Pathname) && node.receiver.nil?) ||
+              (node.method?(:new) && node.receiver&.source == 'Pathname'))
         end
 
         def self.tilde?(args)

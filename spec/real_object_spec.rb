@@ -218,6 +218,26 @@ module RuboCop
           end
         end
 
+        def self.two(body, of = 'Rows')
+          "module Eli; module Md; RSpec.describe Bullet do; end; end; " \
+            "module Local; RSpec.describe #{of} do; #{body}; end; end; end"
+        end
+
+        context 'with two describes in two modules' do
+          {
+            'real dep of the second describe' =>
+              [two('Walk.new(x)'), ['Eli::Local::Walk'], 'Eli::Local::Rows'],
+            'short name of the second describe' =>
+              [two('Lint.new(x)'), ['Eli::Local::Lint'], 'Eli::Local::Rows'],
+            'described class of the second describe' =>
+              [two('Walk.new(x)', 'Walk'), [], 'Eli::Local::Walk']
+          }.each do |name, (source, classes, subject)|
+            it(name) do
+              expect(found(source)).to eq(real_msgs(classes, subject))
+            end
+          end
+        end
+
         context 'with another namespace in the config' do
           let(:cop_config) { { 'Ours' => 'Dude' } }
 

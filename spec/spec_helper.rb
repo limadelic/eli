@@ -12,16 +12,6 @@ RSpec.configure do |config|
   config.include RuboCop::RSpec::ExpectOffense
 end
 
-module Capture
-  def swap(streams)
-    kept = [$stdout, $stderr]
-    $stdout, $stderr = streams
-    yield
-  ensure
-    $stdout, $stderr = kept
-  end
-end
-
 module Spots
   def spots(source, file = nil)
     inspect_source(source, file).map { |o| [o.line, o.column, o.column_length] }

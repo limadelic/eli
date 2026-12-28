@@ -35,6 +35,10 @@ module Eli
 
         context 'in gig mode of a core' do
           let(:mode) { 'gig' }
+          let(:slot) { CHECKS.index(Gig) }
+          let(:kinds) { { Swear => Object, Role => Object } }
+          let(:expected) { (CHECKS - [Gig]).map { |c| kinds.fetch(c, c) } }
+          let(:rest) { all.reject { |one| one == need }.map(&:class) }
 
           before do
             dont_allow(Gig).new
@@ -42,9 +46,8 @@ module Eli
             mock(Role).new(rules, 'core', nil) { check }
           end
 
-          it('swaps the gig check for a need and keeps the role') do
-            expect(all).to include(need, check)
-          end
+          it('swaps the gig slot') { expect(all.index(need)).to eq(slot) }
+          it('keeps the other checks in order') { expect(rest).to eq(expected) }
         end
 
         context 'in gig mode of a fork' do

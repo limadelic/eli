@@ -3,8 +3,6 @@ require_relative '../../spec_helper'
 module Eli
   module Pattern
     RSpec.describe Word do
-      include Capture
-
       subject(:checked) { described_class.new(name, folders, '/proj', '/home') }
 
       let(:name) { 'idol' }
@@ -20,20 +18,22 @@ module Eli
       let(:unknown) { false }
       let(:wide) { [] }
       let(:want) { [0, '', ''] }
-      let(:result) do
-        streams = Array.new(2) { StringIO.new }
-        code = swap(streams) { checked.code }
-        [code, *streams.map(&:string)]
-      end
+      let(:said) { [] }
+      let(:warned) { [] }
+      let(:result) { [checked.code, printed(said), printed(warned)] }
 
       before do
         stub(Usage).new(name, folders) { fake(lines: usage) }
         stub(Claude).run([], '/proj', '/home') { run_obj }
         stub(Table).of(name, patterns) { rows }
+        stub(Terminal).say { |text| said << text }
+        stub(Terminal).warn { |text| warned << text }
         folders.each do |path|
           stub(Folder).new(name, path, rows, '/home') { folder(path) }
         end
       end
+
+      def printed(lines) = lines.map { |line| "#{line}\n" }.join
 
       def fake(answers)
         obj = Object.new
@@ -48,7 +48,7 @@ module Eli
       def run_obj
         obj = fake(patterns:, wide:, 'halted?': halted, 'unknown?': unknown)
         stub(obj).hits(pairs) { hits }
-        stub(obj).warn_notes { notes.each { |note| warn note } }
+        stub(obj).warn_notes { warned.concat(notes) }
         obj
       end
 
@@ -65,13 +65,13 @@ module Eli
 
       context 'with a control character in a bad usage' do
         let(:usage) { ["usage: idol needs a\x07"] }
-        let(:want) { [1, '', "usage: idol needs a\\x07\n"] }
+        let(:want) { [1, '', "usage: idol needs a\x07\n"] }
 
-        it('escapes it') { expect(result).to eq(want) }
+        it('gives Terminal the raw usage line') { expect(result).to eq(want) }
       end
 
       context 'with a note' do
-        let(:notes) { ["note\n"] }
+        let(:notes) { ['note'] }
         let(:want) { [0, '', "note\n"] }
 
         it('warns the note') { expect(result).to eq(want) }
@@ -107,9 +107,9 @@ module Eli
 
       context 'with a control character in a line' do
         let(:found) { { 'moon' => { lines: ["moon has no file a\x07"] } } }
-        let(:want) { [1, "moon has no file a\\x07\n", ''] }
+        let(:want) { [1, "moon has no file a\x07\n", ''] }
 
-        it('escapes it') { expect(result).to eq(want) }
+        it('gives Terminal the raw line') { expect(result).to eq(want) }
       end
 
       context 'with a hit after the lines' do
@@ -177,9 +177,9 @@ module Eli
 
       context 'with a control character in a locked path' do
         let(:found) { { 'moon' => { locked: ["moon/a\x07.md"] } } }
-        let(:want) { [2, '', "moon/a\\x07.md cannot be read\n"] }
+        let(:want) { [2, '', "moon/a\x07.md cannot be read\n"] }
 
-        it('escapes it') { expect(result).to eq(want) }
+        it('gives Terminal the raw locked path') { expect(result).to eq(want) }
       end
 
       context 'with a wide file' do
