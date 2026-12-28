@@ -27,7 +27,7 @@ RSpec.describe Eli::Claude::Skills do
     stub(front).faults { ['front'] }
     stub(front).doc { front_doc }
     mock(Eli::Md).document(text, '/proj/mars') { md }
-    mock(Eli::Checks::Links).new(md, nil, 'does not exist') { links }
+    mock(Eli::Checks).links(md, nil, 'does not exist') { links }
     stub(links).faults { ['link'] }
     mock(Eli::Template).new('skill', Eli::Agent::Shape, limit) { template }
     mock(Eli::Agent::Body).new(text) { body }

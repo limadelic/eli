@@ -34,7 +34,7 @@ module Eli
       end
 
       def links
-        Checks::Links.new(scan, nil, 'does not exist', @disk).faults
+        Checks.links(scan, nil, 'does not exist', @disk).faults
       end
 
       def bullets
