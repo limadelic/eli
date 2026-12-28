@@ -126,7 +126,7 @@ module Eli
         let(:mode) { 'role' }
         let(:found) { [hit] }
 
-        it 'gives the hits of the checks it is given' do
+        it 'gives the hit of the need in role mode' do
           expect(scan.hits).to eq([hit])
         end
       end
@@ -136,7 +136,7 @@ module Eli
         let(:file) { 'CLAUDE.local.mars.md' }
         let(:kind) { 'fork' }
 
-        it 'gives the hits of the checks it is given' do
+        it 'gives no hit for a fork in gig mode' do
           expect(scan.hits).to eq([])
         end
       end

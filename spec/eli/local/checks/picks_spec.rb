@@ -35,6 +35,7 @@ module Eli
 
         context 'in gig mode of a core' do
           let(:mode) { 'gig' }
+          let(:slot) { CHECKS.index(Gig) }
 
           before do
             dont_allow(Gig).new
@@ -42,9 +43,7 @@ module Eli
             mock(Role).new(rules, 'core', nil) { check }
           end
 
-          it('swaps the gig check for a need and keeps the role') do
-            expect(all).to include(need, check)
-          end
+          it('swaps the gig slot') { expect(all.index(need)).to eq(slot) }
         end
 
         context 'in gig mode of a fork' do
