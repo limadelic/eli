@@ -48,6 +48,7 @@ RSpec.describe Eli::Claude::Run do
     stub(Eli::Claude::Lint).new(anything, template) { |file, _| checker(file) }
     stub(Eli::Local::Lint).new(anything, :local) { |file, _| checker(file) }
     stub(Eli::Local::Lint).new(anything, :fork) { |file, _| checker(file) }
+    stub(Eli::Local::Lint).new(anything, :plan) { |file, _| checker(file) }
   end
 
   def hit(file, line, text)
@@ -128,6 +129,14 @@ RSpec.describe Eli::Claude::Run do
     it('lints it with the local lint') { expect(result).to eq([1, out, '']) }
   end
 
+  context 'with a plan file' do
+    let(:files) { %w[plans/mars/cut.md] }
+    let(:kinds) { { files[0] => :plan } }
+    let(:found) { { files[0] => [one] } }
+
+    it('lints it with the local lint') { expect(result).to eq([1, out, '']) }
+  end
+
   context 'with a fork file' do
     let(:files) { %w[mars/CLAUDE.local.mars.md] }
     let(:kinds) { { files[0] => :fork } }
@@ -141,7 +150,9 @@ RSpec.describe Eli::Claude::Run do
     let(:kinds) { { files[0] => :agent } }
     let(:found) { { files[0] => [one] } }
 
-    it('is an agent') { no_skill; expect(result).to eq([1, out, '']) }
+    before { no_skill }
+
+    it('is an agent') { expect(result).to eq([1, out, '']) }
   end
 
   context 'with a skill and a claude file' do

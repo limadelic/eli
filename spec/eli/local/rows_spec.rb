@@ -242,6 +242,10 @@ RSpec.describe Eli::Local::Rows do
       "## Rules   \n", [[1, '## Rules', '## Rules', true]]
     ],
     'a heading in a fence is no row' => ["```\n## Lanes\n```\n", []],
+    'a dash in a fence is no row' => ["```\n- moon\n```\n", []],
+    'a checkbox row is a row' => [
+      "- [ ] moon\n", [[1, '- [ ] moon', nil, nil]]
+    ],
     'a wrapped row is at its first line' => [
       "- moon: /b.md\n  more\n",
       [[1, '- moon: /b.md', nil, nil]]

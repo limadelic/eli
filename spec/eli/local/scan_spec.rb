@@ -80,6 +80,41 @@ RSpec.describe Eli::Local::Scan do
     end
   end
 
+  context 'with a plan kind' do
+    let(:given) { 'plan' }
+    let(:kind) { 'plan' }
+    let(:plan) { Object.new }
+    let(:plan_hit) { Eli::Local::Hit.new(line: 3, id: 'plan/shape', text: 'x') }
+    let(:size) { Object.new }
+    let(:size_hit) { Eli::Local::Hit.new(line: 5, id: 'plan/size', text: 'x') }
+    let(:cap) { Object.new }
+    let(:linelen) { Object.new }
+    let(:steps) { Object.new }
+
+    let(:bullet) { Object.new }
+
+    before do
+      dont_allow(Eli::Local::Checks::Shape).new
+      stub(Eli::Local::Checks::Plan::Shape).new(rules, 'plan', nil) { plan }
+      stub(Eli::Local::Checks::Plan::Bullet).new(rules, 'plan', nil) { bullet }
+      stub(bullet).hits(anything) { [] }
+      stub(Eli::Local::Checks::Plan::Cap).new(rules, 'plan', nil) { cap }
+      stub(Eli::Local::Checks::Plan::Linelen)
+        .new(rules, 'plan', nil) { linelen }
+      stub(Eli::Local::Checks::Plan::Steps).new(rules, 'plan', nil) { steps }
+      stub(Eli::Local::Checks::Plan::Size).new(text) { size }
+      stub(plan).hits(anything) { [plan_hit] }
+      mock(size).hits(anything) { [size_hit] }
+      stub(cap).hits(anything) { [] }
+      stub(linelen).hits(anything) { [] }
+      stub(steps).hits(anything) { [] }
+    end
+
+    it 'gives the plan hit and the size hit' do
+      expect(scan.hits).to eq([plan_hit, size_hit])
+    end
+  end
+
   context 'with a text block under rules' do
     let(:swear) { Object.new }
     let(:nodate) { Object.new }
