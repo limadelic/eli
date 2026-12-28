@@ -9,10 +9,6 @@ module Eli
           RULE = '- Each ruling is one line: "- <key>: <clean words>".'
           QUOTE = /\A- ".+"\z/
 
-          def self.rule(_rules = nil) = RULE
-
-          def id = ID
-
           def wide? = true
 
           def flag?(row)

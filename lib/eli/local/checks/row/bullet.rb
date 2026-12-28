@@ -7,8 +7,6 @@ module Eli
         class Bullet < Check
           ID = 'bullet'.freeze
 
-          def id = ID
-
           def hits(rows)
             rows.filter_map do |row|
               limit = @rules.bulleted[row.owner]

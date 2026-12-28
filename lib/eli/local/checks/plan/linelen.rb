@@ -8,8 +8,6 @@ module Eli
         class Linelen < Row.linelen
           ID = 'plan/bullets'.freeze
 
-          def id = ID
-
           def initialize(_rules, kind = nil, file = nil)
             super(Outline.new('plan'), kind, file)
           end

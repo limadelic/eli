@@ -6,7 +6,6 @@ module Eli
       class Cap < Check
         ID = 'local/cap'.freeze
 
-        def id = ID
         WORDS = {
           '## Todo' => 'todos',
           '## Plans' => 'plans',

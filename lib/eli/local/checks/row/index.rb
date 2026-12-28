@@ -12,10 +12,6 @@ module Eli
           RULE = '- Each "## Locals" row is ' \
                  '"- <fork name>: <absolute path to an .md>".'
 
-          def self.rule(_rules = nil) = RULE
-
-          def id = ID
-
           def hits(rows)
             found = rows.select { |row| row.ruled? && row.owner == LOCALS }
             found.filter_map do |row|

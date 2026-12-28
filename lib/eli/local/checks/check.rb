@@ -17,6 +17,8 @@ module Eli
           /#{BEFORE}(?:#{words})#{AFTER}/
         end
 
+        def self.rule(_rules = nil) = self::RULE
+
         def self.locals = LOCALS
 
         def self.single?(text) = text == SINGLE
@@ -59,7 +61,7 @@ module Eli
         end
 
         def hit(row, text)
-          Hit.new(line: row.line, id:, text:)
+          Hit.new(line: row.line, id: self.class::ID, text:)
         end
       end
     end
