@@ -24,8 +24,8 @@ RSpec.describe Eli::Lint do
     stub(Eli::Template).new('moon', Eli::Checks, {}, '.eli.yml') { template }
     stub(template).file { '~/moon.md' }
     stub(template).checks { checks }
-    stub(File).file?(path) { exists }
-    stub(File).readable?(path) { readable }
+    stub(Eli::Disk).file?(path) { exists }
+    stub(Eli::Disk).readable?(path) { readable }
     stub(Eli::Utf8).read(path) { read }
     stub(Eli::Md::Document).new(text, '/mars') { document }
     stub(Eli::Checks::Lines).new(document, 2) { checker }

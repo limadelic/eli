@@ -1,3 +1,5 @@
+require_relative '../disk'
+
 module Eli
   module Local
     class Run
@@ -37,7 +39,7 @@ module Eli
       end
 
       def shown(name)
-        return name if bare? || !File.directory?(name)
+        return name if bare? || !Disk.directory?(name)
 
         "#{name.sub(%r{/+\z}, '')}/#{file_name}"
       end
@@ -90,7 +92,7 @@ module Eli
       def walked(name)
         @walked ||= {}
         @walked[name] ||= Walk.new.targets([name]).select do |path|
-          path == name || File.directory?(path) || path.match?(CLI::LOCAL)
+          path == name || Disk.directory?(path) || path.match?(CLI::LOCAL)
         end
       end
 
@@ -99,13 +101,13 @@ module Eli
       end
 
       def present?(name)
-        return walked(name).any? if !bare? && File.directory?(name)
+        return walked(name).any? if !bare? && Disk.directory?(name)
 
         exists?(name)
       end
 
       def exists?(name)
-        File.exist?(name) && !(bare? && File.directory?(name))
+        Disk.exist?(name) && !(bare? && Disk.directory?(name))
       end
 
       def names

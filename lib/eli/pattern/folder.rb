@@ -61,7 +61,7 @@ module Eli
 
       def stuck(path)
         Disk.ascend(path).select do |dir|
-          File.directory?(dir) && !File.executable?(dir)
+          Disk.directory?(dir) && !Disk.executable?(dir)
         end
       end
 

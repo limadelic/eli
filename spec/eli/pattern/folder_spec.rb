@@ -4,6 +4,8 @@ RSpec.describe Eli::Pattern::Folder do
   before do
     tree('full', have: %i[claude skill agent])
     tree('empty')
+    stat("empty/empty\0.md")
+    stat("empty/CLAUDE\0.md")
     tree('noskill', have: %i[claude agent])
     tree('locked', have: %i[claude], open: false, read: false)
     tree('shut/moon', 'moon', dir: false)
@@ -43,10 +45,10 @@ RSpec.describe Eli::Pattern::Folder do
   let(:stuck_unread) { ['unread/shut', 'unread/CLAUDE.md'] }
 
   def stat(path, dir: false, open: true, exist: dir, read: true)
-    stub(File).directory?(path) { dir }
-    stub(File).executable?(path) { open }
-    stub(File).exist?(path) { exist }
-    stub(File).readable?(path) { read }
+    stub(Eli::Disk).directory?(path) { dir }
+    stub(Eli::Disk).executable?(path) { open }
+    stub(Eli::Disk).exist?(path) { exist }
+    stub(Eli::Disk).readable?(path) { read }
   end
 
   def tree(name, real = name, have: [], dir: true, open: true, read: true)

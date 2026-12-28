@@ -34,8 +34,8 @@ RSpec.describe Eli::Fork::Folder do
   end
 
   def stat(path, dir: false, open: true, exist: false, real: path)
-    stub(File).directory?(path) { dir }
-    stub(File).executable?(path) { open }
+    stub(Eli::Disk).directory?(path) { dir }
+    stub(Eli::Disk).executable?(path) { open }
     stub(Eli::Disk).exist?(path) { exist }
     stub(Eli::Disk).readable?(path) { true }
     @real[path] = real
