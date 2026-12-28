@@ -4,8 +4,6 @@ require_relative '../terminal'
 
 module Eli
   module Settings
-    def self.stack(...) = Stack.new(...)
-
     class Stack
       FILE = '.eli.yml'
 

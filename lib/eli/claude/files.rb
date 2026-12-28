@@ -2,8 +2,6 @@ require 'pathname'
 
 module Eli
   module Claude
-    def self.files(...) = Files.new(...)
-
     class Files
       def initialize(argv)
         @argv = argv

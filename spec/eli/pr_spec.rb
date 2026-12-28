@@ -165,7 +165,7 @@ module Eli
 
         before do
           stub(Git).new('/moon') { git }
-          stub(Settings).config('/moon', '/home') { config }
+          stub(Settings::Config).new('/moon', '/home') { config }
           stub(Rules).new { rules }
         end
 

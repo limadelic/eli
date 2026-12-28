@@ -2,14 +2,14 @@ require_relative '../terminal'
 
 module Eli
   module Claude
-    def self.run(...) = Run.new(...)
-
     class Run
+      Stack = Settings::Stack
+
       attr_reader :wide
 
       def initialize(files, dir, home)
         @files = files
-        @stack = Settings.stack(dir, home)
+        @stack = Stack.new(dir, home)
         @template = Template.new('claude', Shape)
         @skills = Skills.new(@stack, home)
         @wide = []

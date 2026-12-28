@@ -6,6 +6,7 @@ module Eli
     def self.run(...) = Run.new(...)
 
     class Run
+      Stack = Settings::Stack
       MODES = %w[role gig].freeze
 
       def initialize(argv, dir, home)
@@ -23,7 +24,7 @@ module Eli
       end
 
       def check_config
-        Settings.stack(@dir, @home).check
+        Stack.new(@dir, @home).check
       end
 
       def report(found)

@@ -24,7 +24,7 @@ module Eli
 
       before do
         stub(Usage).new(name, folders) { fake(lines: usage) }
-        stub(Claude).run([], '/proj', '/home') { run_obj }
+        stub(Claude::Run).new([], '/proj', '/home') { run_obj }
         stub(Table).of(name, patterns) { rows }
         stub(Terminal).say { |text| said << text }
         stub(Terminal).warn { |text| warned << text }
@@ -52,7 +52,7 @@ module Eli
         obj
       end
 
-      def hit(file) = Claude.hit(file, Fault.new(1, nil, 'is wrong'))
+      def hit(file) = Claude::Hit.new(file, Fault.new(1, nil, 'is wrong'))
 
       it('gives 0 for clean folders') { expect(result).to eq(want) }
 

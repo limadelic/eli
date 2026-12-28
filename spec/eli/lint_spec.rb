@@ -21,7 +21,7 @@ module Eli
     before do
       stub(Template).new('moon') { first }
       stub(first).file { '~/moon.md' }
-      stub(Settings).config('/mars', '/mars', 'mars') { config }
+      stub(Settings::Config).new('/mars', '/mars', 'mars') { config }
       stub(config).section('moon') { {} }
       stub(config).label { '.eli.yml' }
       stub(Template).new('moon', Checks, {}, '.eli.yml') { template }

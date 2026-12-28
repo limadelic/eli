@@ -19,7 +19,8 @@ module RuboCop
         end
 
         def self.nested(body, of = 'Blocks')
-          "module Eli; module Reader; RSpec.describe #{of}; #{body}; end; end"
+          "module Eli; module Local; module Reader; RSpec.describe #{of}; " \
+          "#{body}; end; end; end"
         end
 
         def found(source)
@@ -30,7 +31,7 @@ module RuboCop
           format('Real %s in the spec of %s; mock it with rr.', name, subject)
         end
 
-        def real_msgs(classes, subject = 'Eli::Reader::Blocks')
+        def real_msgs(classes, subject = 'Eli::Local::Reader::Blocks')
           classes.map { |name| msg(name, subject) }
         end
 
@@ -84,11 +85,12 @@ module RuboCop
 
         context 'finds short names' do
           {
-            'short real dep' => [nested('Text.parse(x)'), 'Eli::Reader::Text'],
+            'short real dep' =>
+              [nested('Text.parse(x)'), 'Eli::Local::Reader::Text'],
             'short dep of a parent namespace' =>
               [nested('Settings.new(x)'), 'Eli::Settings'],
             'short dep as arg of described_class' =>
-              [nested('described_class.new(Text)'), 'Eli::Reader::Text'],
+              [nested('described_class.new(Text)'), 'Eli::Local::Reader::Text'],
             'short name of a call that is no value' =>
               [nested('Claude.run(1)'), 'Eli::Claude']
           }.each do |name, (source, *classes)|

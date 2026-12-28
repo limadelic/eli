@@ -3,6 +3,7 @@ require_relative 'disk'
 module Eli
   class Lint
     Document = Md::Document
+    Config = Settings::Config
 
     def initialize(name, home, cwd)
       @name = name
@@ -50,7 +51,7 @@ module Eli
 
     def config
       dir = File.dirname(expand(Template.new(@name).file))
-      Settings.config(dir, @home, @cwd)
+      Config.new(dir, @home, @cwd)
     end
 
     def path

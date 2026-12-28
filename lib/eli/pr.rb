@@ -1,10 +1,11 @@
 module Eli
   class Pr
+    Config = Settings::Config
     NOT_REPO = 'pr/repo is not a git repo'
     NO_MAIN = 'pr/main is missing'
 
     def self.check(dir, home)
-      new(Git.new(dir), Settings.config(dir, home)).lines
+      new(Git.new(dir), Config.new(dir, home)).lines
     end
 
     def initialize(git, config, rules = Rules.new)

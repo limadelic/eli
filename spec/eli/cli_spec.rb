@@ -7,7 +7,7 @@ module Eli
     end
 
     before do
-      stub(Settings).stack('mars', 'home') { stub!.patterns { {} } }
+      stub(Settings::Stack).new('mars', 'home') { stub!.patterns { {} } }
     end
 
     shared_examples 'a word that does not run' do
@@ -64,7 +64,7 @@ module Eli
       let(:fault) { 0 }
 
       before do
-        stub(Settings).stack('mars', 'home') { stub!.check { fault } }
+        stub(Settings::Stack).new('mars', 'home') { stub!.check { fault } }
         stub(Pr).check('mars', 'home') { lines }
       end
 
@@ -187,10 +187,10 @@ module Eli
       let(:files) { Object.new }
 
       before do
-        stub(Claude).files(words) { files }
+        stub(Claude::Files).new(words) { files }
         stub(files).list { words }
         stub(files).ruled? { true }
-        stub(Claude).run(words, 'mars', 'home') { stub!.code { 3 } }
+        stub(Claude::Run).new(words, 'mars', 'home') { stub!.code { 3 } }
       end
 
       it 'returns the code of the run' do
@@ -214,7 +214,7 @@ module Eli
       let(:files) { Object.new }
 
       before do
-        stub(Claude).files(words) { files }
+        stub(Claude::Files).new(words) { files }
         stub(files).list { nil }
         stub(files).unrun { words }
       end
