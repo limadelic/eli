@@ -5,6 +5,7 @@ require_relative '../cops/one_class_per_file'
 RSpec.describe RuboCop::Cop::Eli::OneClassPerFile do
   include RuboCop::RSpec::ExpectOffense
 
+  let(:ruby_version) { 3.3 }
   let(:config) { RuboCop::Config.new('Eli/OneClassPerFile' => {}) }
   let(:cop) { described_class.new(config) }
 
@@ -45,6 +46,31 @@ RSpec.describe RuboCop::Cop::Eli::OneClassPerFile do
         'flags a second class after a class with a method',
         "class Outer; def run; end; end\nclass Second; end",
         [6, 6]
+      ],
+      [
+        'flags a plain def beside a class',
+        'module Reader; def helper; end; class Text; end; end',
+        [38, 4]
+      ],
+      [
+        'flags an endless def with no self beside a class',
+        'module Reader; def lines(...) = Text.lines(...); class Text; end; end',
+        [55, 4]
+      ],
+      [
+        'flags two modules that hold only defs',
+        'module Util; def self.x = 1; end; module Tools; def self.y = 2; end',
+        [41, 5]
+      ],
+      [
+        'flags a second class beside a door',
+        'module Door; def self.x = 1; class Text; end; end; class Second; end',
+        [57, 6]
+      ],
+      [
+        'flags a multi-line endless def beside a class',
+        "module Reader; def self.x(...) =\n  Text.x(...); class Text; end; end",
+        [21, 4]
       ]
     ],
     accepts: [
@@ -60,6 +86,14 @@ RSpec.describe RuboCop::Cop::Eli::OneClassPerFile do
       [
         'accepts a module with only methods',
         'module Helpers; def self.run; end; def helper; end; end'
+      ],
+      [
+        'accepts a door of endless class methods beside a class',
+        'module Reader; def self.x(...) = Text.x(...); class Text; end; end'
+      ],
+      [
+        'accepts a door of two endless class methods beside a module',
+        'module Reader; def self.a = 1; def self.b = 2; module Text; end; end'
       ]
     ]
   }.each_value do |rows|
