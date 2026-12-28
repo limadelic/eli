@@ -12,7 +12,7 @@ RSpec.describe Eli::Agent::Chars do
   before do
     stub(body).steps { [step] }
     stub(step).line { 6 }
-    stub(Eli::Reader::Text).squeeze('mars  moon') { 'mars moon' }
+    stub(Eli::Reader).squeeze('mars  moon') { 'mars moon' }
   end
 
   context 'when the step is a table of mars and moon' do

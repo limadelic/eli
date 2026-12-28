@@ -1,9 +1,19 @@
 module Eli
   module Reader
+    def self.lines(...) = Text.lines(...)
+    def self.squeeze(...) = Text.squeeze(...)
+    def self.trim(...) = Text.trim(...)
+    def self.spaces(...) = Text.spaces(...)
+    def self.escape(...) = Text.escape(...)
+
     module Text
       SPACES = '\t\n\v\f\r \u00a0\u1680\u2000-\u200a' \
                '\u2028\u2029\u202f\u205f\u3000\ufeff'
       SPACE = /[#{SPACES}]/
+      ESCAPE = /\\([!-\/:-@\x5b-\x60{-~])/
+
+      def self.spaces = SPACES
+      def self.escape = ESCAPE
 
       def self.lines(text)
         Utf8.of(text).delete_prefix("\uFEFF")

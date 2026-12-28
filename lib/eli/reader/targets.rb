@@ -1,10 +1,15 @@
 module Eli
   module Reader
+    def self.title(...) = Targets.title(...)
+
     module Targets
       TITLE = /\s+(?:"[^"]*"|'[^']*'|\([^()]*\))/
       DEST = %r{<[^<>\n]*>|(?:\\.|[^\s()\\]|\([^\s()]*\))*}
       TEXT = /(?:\\.|`[^`]*`|[^\[\]\\`]|`|\[[^\[\]]*\])*/
       PATTERN = %r{\[(#{TEXT})\]\(\s*(#{DEST})(?:#{TITLE})?\s*\)}m
+
+      def self.title = TITLE
+      def self.pattern = PATTERN
 
       def self.of(tokens)
         tokens.flat_map { |kind, *rest| hit(kind, *rest) }

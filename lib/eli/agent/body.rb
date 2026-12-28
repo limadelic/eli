@@ -2,7 +2,7 @@ module Eli
   module Agent
     class Body
       def initialize(text)
-        @nodes = Reader::Blocks.new(lines(text)).nodes
+        @nodes = Reader.blocks(lines(text))
       end
 
       def faults(limits)
@@ -32,7 +32,7 @@ module Eli
       end
 
       def lines(text)
-        Reader::Text.lines(text).join("\n")
+        Reader.lines(text).join("\n")
           .sub(Front::HEAD) { |head| "\n" * head.count("\n") }
           .split("\n", -1)
       end

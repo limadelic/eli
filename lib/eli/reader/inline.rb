@@ -3,8 +3,10 @@ require 'strscan'
 
 module Eli
   module Reader
+    def self.plain(...) = Inline.plain(...)
+    def self.targets(...) = Inline.targets(...)
+
     class Inline
-      ESCAPE = /\\([!-\/:-@\x5b-\x60{-~])/
       BREAK = /\\\n/
       TICKS = /`+/
       HTML = %r{<!--.*?-->|</?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>}m
@@ -31,7 +33,7 @@ module Eli
       end
 
       def self.targets(text)
-        Targets.of(new(text, 0, Targets::PATTERN).tokens)
+        Targets.of(new(text, 0, Targets.pattern).tokens)
       end
 
       def self.spell(kind, value = nil, *)
@@ -68,7 +70,7 @@ module Eli
       end
 
       def escaped
-        [:text, @scan[1]] if @scan.scan(ESCAPE)
+        [:text, @scan[1]] if @scan.scan(Text.escape)
       end
 
       def entity
