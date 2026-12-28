@@ -24,6 +24,7 @@ Eli/Port:
   Adapters:
     commands:
       - lib/eli/pr/git.rb
+      - spec/eli/pr/git_spec.rb
     disk:
       - lib/eli/disk.rb
     terminal:
@@ -45,6 +46,12 @@ Eli/Colons:
     - Encoding
   Include:
     - lib/**/*.rb
+    - spec/eli/reader/**/*.rb
+    - spec/eli/md/**/*.rb
+    - spec/eli/settings/**/*.rb
+    - spec/eli/pattern/**/*.rb
+    - spec/eli/pr/**/*.rb
+    - spec/eli/checks/**/*.rb
 
 Eli/FewFiles:
   Skip:

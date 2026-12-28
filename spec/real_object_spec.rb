@@ -75,7 +75,9 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
       'short dep of a parent namespace' =>
         [nested('Settings.new(x)'), 'Eli::Settings'],
       'short dep as arg of described_class' =>
-        [nested('described_class.new(Text)'), 'Eli::Reader::Text']
+        [nested('described_class.new(Text)'), 'Eli::Reader::Text'],
+      'short name of a call that is no value' =>
+        [nested('Claude.run(1)'), 'Eli::Claude']
     }.each do |name, (source, *classes)|
       it(name) do
         expect(found(source)).to eq(real_msgs(classes, 'Eli::Reader::Blocks'))
@@ -164,6 +166,22 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
     end
   end
 
+  context 'with the describe in a class' do
+    def self.inside(body)
+      "module Eli; class Pr; RSpec.describe Git do; #{body}; end; end; end"
+    end
+
+    {
+      'accepts new of described class' => [inside('Git.new(x)'), []],
+      'finds a real dep by short name' =>
+        [inside('Done.new(x)'), ['Eli::Pr::Done']]
+    }.each do |name, (source, classes)|
+      it(name) do
+        expect(found(source)).to eq(real_msgs(classes, 'Eli::Pr::Git'))
+      end
+    end
+  end
+
   context 'with another namespace in the config' do
     let(:cop_config) { { 'Ours' => 'Dude' } }
 
@@ -216,5 +234,14 @@ RSpec.describe RuboCop::Cop::Eli::RealObject do
     }.each do |name, (source, *classes)|
       it(name) { expect(found(source)).to eq(real_msgs(classes, 'Eli::CLI')) }
     end
+  end
+
+  context 'with the door of a listed value' do
+    let(:cop_config) { { 'Ours' => 'Eli', 'Values' => ['Eli::Claude::Hit'] } }
+
+    {
+      'door by full name' => src('Eli::Claude.hit(1)'),
+      'door by short name' => nested('Claude.hit(1)')
+    }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
   end
 end
