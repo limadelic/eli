@@ -2,7 +2,7 @@ Feature: Idol
 
   Rule: an idol has a CLAUDE.md and an agent file
 
-    @local:idolmars
+    @local:pattern/idol/idolmars
     Scenario: an idol with no files is reported
       * > cat mars/notes.md
         """
@@ -16,7 +16,7 @@ Feature: Idol
 
   Rule: a pattern file is linted by the kind of its slot
 
-    @local:idolsol
+    @local:pattern/idol/idolsol
     Scenario: an agent at another path is linted as an agent
       * > cat mars/sol/mars.md
         """
@@ -32,7 +32,7 @@ Feature: Idol
 
   Rule: an idol of the config shows its agent path when the agent is missing
 
-    @local:idolpath
+    @local:pattern/idol/idolpath
     Scenario: a missing agent at a config path is shown with that path
       * > eli idol kent
         """

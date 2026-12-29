@@ -2,7 +2,7 @@ Feature: Solo
 
   Rule: a present file of a solo is linted by its kind
 
-    @local:solohit
+    @local:pattern/real/solohit
     Scenario: a hit comes after the missing files
       * > cat moon/CLAUDE.md
         """

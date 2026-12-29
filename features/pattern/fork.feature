@@ -2,7 +2,7 @@ Feature: Fork
 
   Rule: each fork in the locals index has its own local
 
-    @local:forkmissing
+    @local:pattern/fork/forkmissing
     Scenario: each missing fork local is reported in row order
       * > cat moon/CLAUDE.local.md
         """
@@ -21,7 +21,7 @@ Feature: Fork
 
   Rule: a fork row points to the fork local
 
-    @local:forkpath
+    @local:pattern/fork/forkpath
     Scenario: a wrong fork path is reported
       * > cat moon/CLAUDE.local.md
         """
@@ -43,7 +43,7 @@ Feature: Fork
 
   Rule: each fork local has a row
 
-    @local:forknorow
+    @local:pattern/fork/forknorow
     Scenario: a fork local with no row is reported
       * > cat moon/CLAUDE.local.md
         """
@@ -65,7 +65,7 @@ Feature: Fork
 
   Rule: the config gives the files of a fork
 
-    @local:vega
+    @local:pattern/fork/vega
     Scenario: the config gives the files of a fork
       * > cat .eli.yml
         """
@@ -91,7 +91,7 @@ Feature: Fork
 
   Rule: a local in the fork slot is a fork whatever its name
 
-    @local:forkcfg
+    @local:pattern/fork/forkcfg
     Scenario: a fork local from the config gets the fork rules
       * > eli fork moon
         """
@@ -99,7 +99,7 @@ Feature: Fork
         moon/L-nova.md:3 local/shape "## Locals" is not for a fork, use "## Riley", "## Todo", "## Plans", "## Cards" or "## Rules"
         """
 
-    @local:forkslot
+    @local:pattern/fork/forkslot
     Scenario: a fork slot file with no fork name gets the fork rules
       * > eli fork moon
         """
