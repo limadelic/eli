@@ -5,6 +5,8 @@ module Eli
     module Checks
       module Plan
         class Size < Check
+          Lines = Eli::Checks::Lines
+          Document = Eli::Md::Document
           ID = 'plan/size'.freeze
 
           def initialize(text)
@@ -13,14 +15,14 @@ module Eli
           end
 
           def hits(_rows)
-            found = Eli::Checks::Lines.new(document, @rules.lines).faults
+            found = Lines.new(document, @rules.lines).faults
             found.map { |fault| to_hit(fault) }
           end
 
           private
 
           def document
-            Eli::Md::Document.new(@text)
+            Document.new(@text)
           end
 
           def to_hit(fault)

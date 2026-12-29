@@ -1,10 +1,11 @@
 module Eli
   module Local
     class Rows
+      include Reader
       LOOSE = %i[para code quote html].freeze
 
       def initialize(text)
-        @lines = Reader::Text.lines(text)
+        @lines = Text.lines(text)
       end
 
       def to_a
@@ -28,11 +29,11 @@ module Eli
       private
 
       def top
-        @lines.index { |line| !Reader::Text.trim(line).empty? }.to_i + 1
+        @lines.index { |line| !Text.trim(line).empty? }.to_i + 1
       end
 
       def nodes
-        @nodes ||= Reader::Blocks.new(@lines).nodes
+        @nodes ||= Blocks.new(@lines).nodes
       end
 
       def row(node)
@@ -50,7 +51,7 @@ module Eli
       end
 
       def item(node)
-        plain = Reader::Text.squeeze(parts(node).first)
+        plain = Text.squeeze(parts(node).first)
         Row.new(
           line: node.line, text: node.text, owner: @owner,
           mark: node.mark, whole: "#{node.mark} #{plain}", size: plain.size

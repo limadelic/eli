@@ -1,12 +1,12 @@
 Gem::Specification.new do |spec|
   spec.name = 'elint'
-  spec.version = '0.0.2'
+  spec.version = '0.0.3'
   spec.summary = 'Lints CLAUDE files, skills, agents, patterns and PR branches'
   spec.authors = ['limadelic']
   spec.homepage = 'https://github.com/limadelic/eli'
   spec.files = Dir.glob('lib/**/*.{rb,yml}', base: __dir__) + ['bin/eli']
   spec.files += ['CHANGELOG.md', 'README.md', 'rubocop.yml']
-  spec.files += Dir.glob('cops/*.rb', base: __dir__)
+  spec.files += Dir.glob('cops/**/*.rb', base: __dir__)
   spec.bindir = 'bin'
   spec.executables = ['eli']
   spec.required_ruby_version = '>= 3.3'

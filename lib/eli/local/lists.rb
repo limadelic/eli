@@ -1,23 +1,27 @@
+require_relative 'checks'
+
 module Eli
   module Local
     module Lists
+      include Checks
+
       SHARED = [
-        Checks::Row::Keyed, Checks::Row::Keylen, Checks::Row::Linelen,
-        Checks::Nodate, Checks::Nohuman, Checks::Swear, Checks::Row::Dupkey,
-        Checks::Cap
+        Keyed, Keylen, Linelen,
+        Nodate, Nohuman, Swear, Dupkey,
+        Cap
       ].freeze
       LISTS = {
         'core' => [
-          *SHARED, Checks::Shape, Checks::Once, Checks::Row::Index,
-          Checks::Role, Checks::Gig
+          *SHARED, Shape, Once, Index,
+          Role, Gig
         ],
         'fork' => [
-          *SHARED, Checks::Fork, Checks::Plans, Checks::Once,
-          Checks::Role, Checks::Gig
+          *SHARED, Fork, Plans, Once,
+          Role, Gig
         ],
         'local' => [
-          *SHARED, Checks::Shape, Checks::Fork, Checks::Once,
-          Checks::Row::Index, Checks::Role, Checks::Gig
+          *SHARED, Shape, Fork, Once,
+          Index, Role, Gig
         ]
       }.freeze
 

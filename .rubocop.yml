@@ -20,6 +20,39 @@ Eli/RealObject:
     - Eli::Md::Region
     - Eli::Md::Bullet
 
+Eli/Port:
+  Adapters:
+    commands:
+      - lib/eli/pr/git.rb
+      - spec/eli/pr/git_spec.rb
+    disk:
+      - lib/eli/disk.rb
+      - spec/eli/disk_spec.rb
+    terminal:
+      - lib/eli/terminal.rb
+    home:
+      - lib/eli/cli.rb
+    yaml:
+      - lib/eli/yaml.rb
+      - lib/eli/settings/scanner.rb
+    text:
+      - lib/eli/utf8.rb
+    specs:
+      - spec/spec_helper.rb
+
+Eli/Colons:
+  Enabled: true
+  Outside:
+    - Errno
+    - Psych
+    - URI
+    - Encoding
+    - RR
+    - RuboCop
+  Include:
+    - lib/**/*.rb
+    - spec/**/*.rb
+
 Eli/FewFiles:
   Skip:
     - "lib"

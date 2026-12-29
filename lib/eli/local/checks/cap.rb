@@ -3,6 +3,7 @@ module Eli
     module Checks
       class Cap < Check
         ID = 'local/cap'.freeze
+
         WORDS = {
           '## Todo' => 'todos',
           '## Plans' => 'plans',

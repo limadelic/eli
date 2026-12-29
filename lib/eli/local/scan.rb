@@ -1,23 +1,9 @@
-require_relative 'checks/plan/shape'
-require_relative 'checks/plan/bullet'
-require_relative 'checks/plan/cap'
-require_relative 'checks/plan/linelen'
-require_relative 'checks/plan/steps'
-require_relative 'checks/plan/size'
+require_relative 'checks/picks'
 
 module Eli
   module Local
     class Scan
-      CHECKS = [
-        Checks::Row::Keyed, Checks::Row::Keylen, Checks::Row::Dupkey,
-        Checks::Nodate, Checks::Nohuman, Checks::Swear, Checks::Cap,
-        Checks::Row::Linelen, Checks::Row::Bullet, Checks::Row::Index,
-        Checks::Plans, Checks::Role, Checks::Gig, Checks::Shape
-      ].freeze
-      PLAN = [
-        Checks::Plan::Shape, Checks::Plan::Bullet, Checks::Plan::Cap,
-        Checks::Plan::Linelen, Checks::Plan::Steps, Checks::Plan::Size
-      ].freeze
+      Picks = Checks::Picks
       FORK = %r{(\A|/)CLAUDE\.local\.[^/]+\.md\z}
 
       def initialize(text, rules = Rules.new, file: nil, mode: nil, kind: nil)
@@ -29,7 +15,7 @@ module Eli
       end
 
       def hits
-        found = checks.flat_map { |check| built(check).hits(feed(check)) }
+        found = picks.flat_map { |check| check.hits(feed(check)) }
         ordered = found.each_with_index.sort_by do |hit, at|
           [hit.line, hit.id, at]
         end
@@ -38,25 +24,12 @@ module Eli
 
       private
 
-      def checks
-        @kind == 'plan' ? PLAN : CHECKS
-      end
-
-      def built(check)
-        return Checks::Need.new(@mode) if swapped?(check)
-        return Checks::Plan::Size.new(@text) if check == Checks::Plan::Size
-
-        check.new(@rules, @kind, @file)
+      def picks
+        Picks.new(@rules, @kind, @file, @text, @mode).all
       end
 
       def feed(check)
-        wide = check == Checks::Row::Keyed || swapped?(check)
-        wide ? [*@rows, *@loose] : @rows
-      end
-
-      def swapped?(check)
-        (check == Checks::Role && @mode == 'role') ||
-          (check == Checks::Gig && @mode == 'gig' && @kind == 'core')
+        check.wide? ? [*@rows, *@loose] : @rows
       end
     end
   end

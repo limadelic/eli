@@ -3,6 +3,8 @@ require 'pathname'
 module Eli
   module Claude
     class Files
+      Walk = Local::Walk
+
       def initialize(argv)
         @argv = argv
         @parts = argv.map { |arg| arg_files(arg) }
@@ -42,7 +44,7 @@ module Eli
       end
 
       def folder(dir)
-        Local::Walk.new.targets([dir]).select do |path|
+        Walk.new.targets([dir]).select do |path|
           Kind.of(path) || Disk.directory?(path)
         end
       end

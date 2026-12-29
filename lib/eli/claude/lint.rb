@@ -3,6 +3,9 @@ require_relative '../disk'
 module Eli
   module Claude
     class Lint
+      Document = Md::Document
+      Links = Checks::Links
+
       def initialize(file, template, disk = Disk)
         @file = file
         @template = template
@@ -34,7 +37,7 @@ module Eli
       end
 
       def links
-        Checks::Links.new(scan, nil, 'does not exist', @disk).faults
+        Links.new(scan, nil, 'does not exist', @disk).faults
       end
 
       def bullets
@@ -49,7 +52,7 @@ module Eli
 
       def size
         limit = @template.value('size')
-        count = Md::Document.new(text).size
+        count = Document.new(text).size
         return [] unless count > limit
 
         [Fault.new(limit + 1, nil, "size #{count} > #{limit}")]

@@ -1,6 +1,11 @@
 module Eli
   class CLI
-    LOCAL = %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}
+    include Claude
+    include Pattern
+    Stack = Settings::Stack
+    LocalRun = Local::Run
+    LOCAL = Local::Walk::LOCAL
+
     USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
             'PATH...'
 
@@ -13,7 +18,7 @@ module Eli
     def run
       help? ? help : dispatch
     rescue Error => e
-      warn Utf8.show(e.message)
+      Terminal.warn(e.message)
       2
     end
 
@@ -21,23 +26,23 @@ module Eli
 
     def dispatch
       return Rulebook.new(@argv.drop(1)).code if rules?
-      return Local::Run.new(local_argv, @dir).code if local?
+      return LocalRun.new(local_argv, @dir, @home).code if local?
       return report if checks?
 
       pattern? ? pattern : run_files
     end
 
     def run_files
-      files = Claude::Files.new(@argv)
+      files = Files.new(@argv)
       list = files.list
-      return Claude::Run.new(list).code if list && files.ruled?
+      return Run.new(list, @dir, @home).code if list && files.ruled?
 
       unrun(files.unrun)
     end
 
     def unrun(words)
-      warn(USAGE) if words.empty?
-      words.each { |word| warn(Utf8.show(%(eli does not run "#{word}"))) }
+      Terminal.warn(USAGE) if words.empty?
+      words.each { |word| Terminal.warn(%(eli does not run "#{word}")) }
       1
     end
 
@@ -46,7 +51,7 @@ module Eli
     end
 
     def help
-      puts USAGE
+      Terminal.say(USAGE)
       0
     end
 
@@ -71,15 +76,15 @@ module Eli
     end
 
     def pattern?
-      Pattern::Table.known?(@argv[0], names)
+      Table.known?(@argv[0], names)
     end
 
     def names
-      Settings::Stack.new(@dir, @home).patterns
+      Stack.new(@dir, @home).patterns
     end
 
     def pattern
-      Pattern::Word.new(@argv[0], @argv.drop(1), @dir, @home).code
+      Word.new(@argv[0], @argv.drop(1), @dir, @home).code
     end
 
     def report
@@ -90,21 +95,23 @@ module Eli
 
     def extra
       noun = @argv[0] == 'pr' ? 'word' : 'path'
-      warn "usage: #{@argv[0]} takes no #{noun}"
+      Terminal.warn("usage: #{@argv[0]} takes no #{noun}")
       1
     end
 
     def settings
-      @argv[0] == 'pr' ? Settings::Stack.new(@dir).check : 0
+      @argv[0] == 'pr' ? Stack.new(@dir, @home).check : 0
     end
 
     def show(lines)
-      lines.each { |line| puts Utf8.show(line) }
+      lines.each { |line| Terminal.say(line) }
       lines.empty? ? 0 : 1
     end
 
     def check
-      @argv[0] == 'pr' ? Pr.check(@dir) : Lint.new(@argv[0], @home).lines
+      return Pr.check(@dir, @home) if @argv[0] == 'pr'
+
+      Lint.new(@argv[0], @home, @dir).lines
     end
   end
 end

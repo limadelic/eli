@@ -1,6 +1,11 @@
+require_relative 'disk'
+
 module Eli
   class Lint
-    def initialize(name, home = Dir.home, cwd = Dir.pwd)
+    Document = Md::Document
+    Config = Settings::Config
+
+    def initialize(name, home, cwd)
       @name = name
       @home = Utf8.of(home)
       @cwd = cwd
@@ -8,10 +13,10 @@ module Eli
     end
 
     def lines
-      raise Error, "no #{@template.file}" unless File.file?(path)
+      raise Error, "no #{@template.file}" unless Disk.file?(path)
       raise Error, "#{@template.file} cannot be read" unless readable?
 
-      document = Md::Document.new(source, File.dirname(path))
+      document = Document.new(source, File.dirname(path))
       sorted(faults(document)).map { |fault| text(fault) }
     end
 
@@ -46,7 +51,7 @@ module Eli
 
     def config
       dir = File.dirname(expand(Template.new(@name).file))
-      Settings::Config.new(dir, @home, @cwd)
+      Config.new(dir, @home, @cwd)
     end
 
     def path
@@ -54,7 +59,7 @@ module Eli
     end
 
     def readable?
-      File.readable?(path)
+      Disk.readable?(path)
     end
 
     def expand(file)
@@ -71,7 +76,7 @@ module Eli
     end
 
     def checker(key)
-      Checks.const_get(key.to_s.capitalize)
+      Checks.check(key)
     end
   end
 end

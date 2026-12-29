@@ -25,7 +25,11 @@ module RuboCop
           rec = node.receiver
           return unless rec&.const_type? && real?(rec, node.method_name)
 
-          add_offense(node, message: format(MESSAGE, name_of(rec), subject))
+          add_offense(node, message: text(rec, node))
+        end
+
+        def text(const, node)
+          format(MESSAGE, name_of(const), subject(node))
         end
 
         def check_args(node)
@@ -33,7 +37,7 @@ module RuboCop
           return unless rec && target_ref?(rec)
 
           node.arguments.select { |arg| real_arg?(arg) }.each do |arg|
-            add_offense(arg, message: format(MESSAGE, name_of(arg), subject))
+            add_offense(arg, message: text(arg, node))
           end
         end
 
@@ -42,7 +46,7 @@ module RuboCop
         end
 
         def real?(const, method = nil)
-          ours?(const) && name_of(const) != subject &&
+          ours?(const) && name_of(const) != subject(const) &&
             !value?(const, method) && !listed?(const)
         end
 
@@ -82,16 +86,46 @@ module RuboCop
         end
 
         def name_of(node)
-          node.source.delete_prefix('::')
+          name = node.source.delete_prefix('::')
+          lexical(name, node).find { |full| lib?(full) } || name
         end
 
-        def subject
-          arg = described&.first_argument
+        def lexical(name, node)
+          outer = spaces(node)
+          outer.size.downto(0).map { |k| [*outer.first(k), name].join('::') }
+        end
+
+        def spaces(node)
+          return [] unless described(node)
+
+          mods = described(node).each_ancestor(:module, :class)
+          mods.map { |mod| mod.identifier.source }.reverse
+        end
+
+        def lib?(full)
+          path = path_of(full)
+          File.exist?("#{path}.rb") || File.directory?(path)
+        end
+
+        def path_of(full)
+          File.join(base, 'lib', *full.split('::').map { |part| snake(part) })
+        end
+
+        def snake(part)
+          part.gsub(/([a-z\d])([A-Z])/, '\1_\2').downcase
+        end
+
+        def base = File.dirname(config.loaded_path)
+
+        def subject(node)
+          arg = described(node)&.first_argument
           arg&.const_type? ? name_of(arg) : 'this file'
         end
 
-        def described
-          sends.find { |node| describe?(node) }
+        def described(node)
+          blocks = node.each_ancestor(:block).map(&:send_node)
+          blocks.select { |send| describe?(send) }.last ||
+            sends.find { |send| describe?(send) }
         end
 
         def describe?(node)

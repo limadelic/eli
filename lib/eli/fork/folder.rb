@@ -3,9 +3,12 @@ require_relative '../disk'
 module Eli
   module Fork
     class Folder < Pattern::Folder
-      def initialize(word, folder, rows, home = Dir.home)
+      Template = Pattern::Template
+      FILE = Index::FILE
+
+      def initialize(word, folder, rows, home)
         super
-        @index = Index.new(File.join(folder, Index::FILE))
+        @index = Index.new(File.join(folder, FILE))
       end
 
       def names
@@ -60,7 +63,7 @@ module Eli
 
       def skip
         @rows.reject { |kind, _| kind == :local }
-          .map { |_, rel| Pattern::Template.new(rel).regex }
+          .map { |_, rel| Template.new(rel).regex }
       end
 
       def template
@@ -71,7 +74,7 @@ module Eli
         return false unless path.start_with?('/')
         return Disk.expand(path) == want unless present?(path, want)
 
-        File.realpath(path) == File.realpath(want)
+        Disk.same?(path, want)
       end
 
       def present?(path, want)

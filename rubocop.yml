@@ -11,6 +11,8 @@ require:
   - ./cops/spec_setup.rb
   - ./cops/hand_stub.rb
   - ./cops/real_object.rb
+  - ./cops/port.rb
+  - ./cops/colons.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -27,9 +29,13 @@ Metrics/MethodLength:
 
 Metrics/ClassLength:
   Max: 100
+  Exclude:
+    - "spec/**/*"
 
 Metrics/ModuleLength:
   Max: 100
+  Exclude:
+    - "spec/**/*"
 
 Metrics/BlockLength:
   Enabled: false
@@ -95,6 +101,41 @@ Eli/RealObject:
   Severity: error
   Include:
     - spec/**/*.rb
+
+Eli/Port:
+  Enabled: true
+  Severity: error
+  Include:
+    - lib/**/*.rb
+
+Eli/Colons:
+  Enabled: false
+  Severity: error
+  Outside:
+    - Errno
+    - File
+    - Dir
+    - IO
+    - Process
+    - Encoding
+    - Float
+    - Etc
+    - Gem
+    - Psych
+    - YAML
+    - JSON
+    - Net
+    - URI
+    - OpenSSL
+    - Socket
+    - Timeout
+    - RbConfig
+    - Open3
+    - PTY
+    - RR
+    - RSpec
+    - RuboCop
+    - Cucumber
 
 Eli/FilesPerFolder:
   Enabled: true

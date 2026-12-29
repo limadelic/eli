@@ -15,15 +15,15 @@ module Eli
           /#{BEFORE}(?:#{words})#{AFTER}/
         end
 
-        def self.rule(_rules = nil)
-          self::RULE
-        end
+        def self.rule(_rules = nil) = self::RULE
 
         def initialize(rules, kind = nil, file = nil)
           @rules = rules
           @kind = kind
           @file = file
         end
+
+        def wide? = false
 
         def lines(rows, key)
           rows.select { |row| row.ruled? && row.text.match?(/\A- #{key}: \S/) }

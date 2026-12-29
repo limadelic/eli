@@ -29,7 +29,7 @@ module Eli
         Disk.file?(text) || (Disk.symlink?(text) && !Disk.exist?(text))
       end
 
-      def initialize(path, cwd, home = Dir.home)
+      def initialize(path, cwd, home)
         @path = path
         @cwd = cwd
         @home = home
@@ -62,7 +62,7 @@ module Eli
 
       def read
         body
-      rescue Psych::Exception
+      rescue Broken
         ["#{rel} does not parse"]
       rescue Wide
         ["#{rel} is not UTF-8"]

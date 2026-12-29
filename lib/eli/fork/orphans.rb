@@ -3,10 +3,13 @@ require_relative '../disk'
 module Eli
   module Fork
     class Orphans
+      Template = Pattern::Template
+      FILE = Index::FILE
+
       def initialize(folder, rel, skip)
         @folder = folder
         @rel = rel
-        @template = Pattern::Template.new(rel)
+        @template = Template.new(rel)
         @skip = skip
       end
 
@@ -26,7 +29,7 @@ module Eli
       def files
         return [] if home? || !listable?
 
-        Dir.children(scope).sort.select { |file| wanted?(file) }
+        Disk.children(scope).sort.select { |file| wanted?(file) }
       end
 
       def listable?
@@ -34,8 +37,8 @@ module Eli
       end
 
       def wanted?(file)
-        @template.match?(file) && file != Index::FILE &&
-          !skipped?(file) && File.file?(File.join(scope, file))
+        @template.match?(file) && file != FILE &&
+          !skipped?(file) && Disk.file?(File.join(scope, file))
       end
 
       def skipped?(file)

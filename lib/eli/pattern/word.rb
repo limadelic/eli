@@ -1,11 +1,16 @@
+require_relative '../terminal'
+
 module Eli
   module Pattern
     class Word
-      def initialize(word, folders, dir = Dir.pwd, home = Dir.home)
-        @run = Claude::Run.new([], dir, home)
+      Run = Claude::Run
+      ForkFolder = Fork::Folder
+
+      def initialize(word, folders, dir, home)
+        @run = Run.new([], dir, home)
         @usage = Usage.new(word, folders)
         rows = Table.of(word, @run.patterns)
-        klass = word == 'fork' ? Fork::Folder : Folder
+        klass = word == 'fork' ? ForkFolder : Folder
         @folders = folders.map { |folder| klass.new(word, folder, rows, home) }
       end
 
@@ -26,13 +31,13 @@ module Eli
       private
 
       def refuse(bad)
-        bad.each { |line| warn Utf8.show(line) }
+        bad.each { |line| Terminal.warn(line) }
         1
       end
 
       def report(found)
-        found.each { |line| puts Utf8.show(line) }
-        faults.each { |path, why| warn Utf8.show("#{path} #{why}") }
+        found.each { |line| Terminal.say(line) }
+        faults.each { |path, why| Terminal.warn("#{path} #{why}") }
         return 2 if faults.any? || @run.unknown?
 
         found.empty? ? 0 : 1

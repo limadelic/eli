@@ -1,5 +1,4 @@
 require 'date'
-require 'psych'
 
 module Eli
   module Agent
@@ -7,10 +6,10 @@ module Eli
       OPTIONS = { aliases: true, permitted_classes: [Date, Time] }.freeze
 
       def initialize(body)
-        @tree = Psych.parse(body)
+        @tree = Yaml.parse(body)
         @pairs = pairs(@tree)
         @data = data(body)
-      rescue Psych::Exception
+      rescue Broken
         @broken = true
       end
 
@@ -54,20 +53,20 @@ module Eli
       end
 
       def pairs(doc)
-        return [] unless doc && doc.root.is_a?(Psych::Nodes::Mapping)
+        return [] unless doc && Yaml.mapping?(doc.root)
 
         @anchors = anchors(doc.root)
         doc.root.children.each_slice(2).to_a
       end
 
       def anchors(root)
-        root.select { |node| node.anchor && !node.is_a?(Psych::Nodes::Alias) }
+        root.select { |node| node.anchor && !Yaml.alias?(node) }
           .to_h { |node| [node.anchor, node] }
       end
 
       def name(key)
-        key = @anchors.fetch(key.anchor, key) if key.is_a?(Psych::Nodes::Alias)
-        key.value if key.is_a?(Psych::Nodes::Scalar)
+        key = @anchors.fetch(key.anchor, key) if Yaml.alias?(key)
+        key.value if Yaml.scalar?(key)
       end
 
       def data(body)

@@ -38,7 +38,7 @@ module Eli
       end
 
       def exist?(file)
-        path = URI::DEFAULT_PARSER.unescape(file)
+        path = Utf8.unescape(file)
         @disk.exist?(Disk.join(@document.folder, path))
       end
 

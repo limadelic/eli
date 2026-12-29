@@ -29,7 +29,7 @@ module Eli
 
       def names
         value, node = @doc.field('skills')
-        return scalar_names(value, node) if node.is_a?(Psych::Nodes::Scalar)
+        return scalar_names(value, node) if Yaml.scalar?(node)
 
         list_names(value, node)
       end
@@ -41,7 +41,7 @@ module Eli
       end
 
       def list_names(value, node)
-        return [] unless node.is_a?(Psych::Nodes::Sequence)
+        return [] unless Yaml.list?(node)
 
         node.children.zip(value).filter_map do |child, item|
           [item, child.start_line + 2] if item.is_a?(String)

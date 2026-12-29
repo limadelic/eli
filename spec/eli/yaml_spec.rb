@@ -1,0 +1,24 @@
+require_relative '../spec_helper'
+
+module Eli
+  RSpec.describe Yaml do
+    yaml = described_class
+    root = ->(text) { yaml.parse(text).root }
+
+    {
+      'tells a scalar' => [root.call('a'), :scalar?],
+      'tells a mapping' => [root.call("a: 1\n"), :mapping?],
+      'tells a list' => [root.call("- a\n"), :list?],
+      'tells an alias' => [root.call("a: &m 1\nb: *m\n").children.last, :alias?]
+    }.each do |title, (node, kind)|
+      it(title) { expect(yaml.send(kind, node)).to be true }
+    end
+
+    {
+      'breaks on yaml that does not parse' => "a: [\n",
+      'breaks on a key written two times' => "a: 1\na: 2\n"
+    }.each do |title, text|
+      it(title) { expect { yaml.load(text) }.to raise_error(Broken) }
+    end
+  end
+end

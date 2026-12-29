@@ -1,64 +1,76 @@
-RSpec.describe Eli::Local::Rules do
-  let(:bullets) { { 'mark' => '-', 'max' => 10, 'chars' => 200 } }
+module Eli
+  module Local
+    RSpec.describe Rules do
+      let(:bullets) { { 'mark' => '-', 'max' => 10, 'chars' => 200 } }
 
-  context 'with the shipped template' do
-    subject(:rules) { described_class.new }
+      context 'with the shipped template' do
+        subject(:rules) { described_class.new }
 
-    let(:shipped) do
-      {
-        '## Todo' => bullets,
-        '## Plans' => bullets,
-        '## Cards' => bullets,
-        '## Rules' => bullets.merge('max' => 50)
-      }
-    end
-    let(:swears) do
-      %w[
-        fuck fucking fucked fuckin fucks fuckers motherfucker shit shitty
-        bullshit cojones cojonazos pinga pingas repinga puta putas mierda
-        mofo mofos sht wtf
-      ]
-    end
-    let(:titles) do
-      ['## Locals', '## Riley', '## Todo', '## Plans', '## Cards', '## Rules']
-    end
+        let(:shipped) do
+          {
+            '## Todo' => bullets,
+            '## Plans' => bullets,
+            '## Cards' => bullets,
+            '## Rules' => bullets.merge('max' => 50)
+          }
+        end
+        let(:swears) do
+          %w[
+            fuck fucking fucked fuckin fucks fuckers motherfucker shit shitty
+            bullshit cojones cojonazos pinga pingas repinga puta putas mierda
+            mofo mofos sht wtf
+          ]
+        end
+        let(:titles) do
+          [
+            '## Locals', '## Riley', '## Todo',
+            '## Plans', '## Cards', '## Rules'
+          ]
+        end
 
-    it('accepts the local template') { expect { rules }.not_to raise_error }
-    it('reads the bullets') { expect(rules.bulleted).to eq(shipped) }
-    it('reads the words of a key') { expect(rules.words).to eq(3) }
-    it('reads the swears') { expect(rules.swears.size).to eq(22) }
-    it('names the swears') { expect(rules.swears).to eq(swears) }
-    it('titles the sections') { expect(rules.sections).to eq(titles) }
-  end
-
-  context 'with a template' do
-    let(:template) { Object.new }
-
-    subject(:rules) { described_class.new(template) }
-
-    context 'with sections that have bullets and sections that do not' do
-      let(:sections) do
-        { 'Locals' => {}, 'Todo' => { 'bullets' => bullets }, 'Riley' => {} }
+        it('accepts the local template') { expect { rules }.not_to raise_error }
+        it('reads the bullets') { expect(rules.bulleted).to eq(shipped) }
+        it('reads the words of a key') { expect(rules.words).to eq(3) }
+        it('reads the swears') { expect(rules.swears.size).to eq(22) }
+        it('names the swears') { expect(rules.swears).to eq(swears) }
+        it('titles the sections') { expect(rules.sections).to eq(titles) }
       end
-      let(:want) { { '## Todo' => bullets } }
-      let(:titles) { ['## Locals', '## Todo', '## Riley'] }
 
-      before { stub(template).value('sections') { sections } }
+      context 'with a template' do
+        let(:template) { Object.new }
 
-      it('keeps the bulleted sections') { expect(rules.bulleted).to eq(want) }
-      it('titles the sections') { expect(rules.sections).to eq(titles) }
-    end
+        subject(:rules) { described_class.new(template) }
 
-    context 'with a words count' do
-      before { stub(template).value('key', 'words') { 2 } }
+        context 'with sections that have bullets and sections that do not' do
+          let(:sections) do
+            {
+              'Locals' => {}, 'Todo' => { 'bullets' => bullets },
+              'Riley' => {}
+            }
+          end
+          let(:want) { { '## Todo' => bullets } }
+          let(:titles) { ['## Locals', '## Todo', '## Riley'] }
 
-      it('passes the words of a key') { expect(rules.words).to eq(2) }
-    end
+          before { stub(template).value('sections') { sections } }
 
-    context 'with a swear list' do
-      before { stub(template).value('swears') { ['shit'] } }
+          it('keeps the bulleted sections') do
+            expect(rules.bulleted).to eq(want)
+          end
+          it('titles the sections') { expect(rules.sections).to eq(titles) }
+        end
 
-      it('passes the swears') { expect(rules.swears).to eq(%w[shit]) }
+        context 'with a words count' do
+          before { stub(template).value('key', 'words') { 2 } }
+
+          it('passes the words of a key') { expect(rules.words).to eq(2) }
+        end
+
+        context 'with a swear list' do
+          before { stub(template).value('swears') { ['shit'] } }
+
+          it('passes the swears') { expect(rules.swears).to eq(%w[shit]) }
+        end
+      end
     end
   end
 end

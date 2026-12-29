@@ -1,8 +1,10 @@
 module Eli
   module Agent
     class Body
+      include Local::Reader
+      HEAD = Front::HEAD
       def initialize(text)
-        @nodes = Local::Reader::Blocks.new(lines(text)).nodes
+        @nodes = Blocks.new(lines(text)).nodes
       end
 
       def faults(limits)
@@ -32,8 +34,8 @@ module Eli
       end
 
       def lines(text)
-        Local::Reader::Text.lines(text).join("\n")
-          .sub(Front::HEAD) { |head| "\n" * head.count("\n") }
+        Text.lines(text).join("\n")
+          .sub(HEAD) { |head| "\n" * head.count("\n") }
           .split("\n", -1)
       end
 

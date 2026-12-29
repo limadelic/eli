@@ -1,100 +1,108 @@
 require_relative '../../spec_helper'
 
-RSpec.describe Eli::Claude::Run do
-  include Capture
+module Eli
+  module Claude
+    RSpec.describe Run do
+      subject(:run) { described_class.new(['CLAUDE.md'], '/proj', '/home') }
 
-  subject(:run) { described_class.new(['CLAUDE.md'], '/proj', '/home') }
+      let(:stack) { Object.new }
+      let(:template) { Object.new }
+      let(:checker) { Object.new }
+      let(:found) { [] }
+      let(:notes) { [] }
+      let(:note) { '.eli.yml unknown rule foo' }
+      let(:halted) { false }
+      let(:unknown) { false }
+      let(:present) { true }
+      let(:readable) { true }
+      let(:wide) { false }
+      let(:fault) { Fault.new(1, nil, 'bullet * must be -') }
+      let(:bullet) { Hit.new('CLAUDE.md', fault) }
+      let(:said) { [] }
+      let(:warned) { [] }
+      let(:result) { [run.code, printed(said), printed(warned)] }
 
-  let(:stack) { Object.new }
-  let(:template) { Object.new }
-  let(:checker) { Object.new }
-  let(:found) { [] }
-  let(:notes) { [] }
-  let(:note) { '.eli.yml unknown rule foo' }
-  let(:halted) { false }
-  let(:unknown) { false }
-  let(:present) { true }
-  let(:readable) { true }
-  let(:wide) { false }
-  let(:fault) { Eli::Fault.new(1, nil, 'bullet * must be -') }
-  let(:bullet) { Eli::Claude::Hit.new('CLAUDE.md', fault) }
-  let(:result) do
-    streams = Array.new(2) { StringIO.new }
-    code = swap(streams) { run.code }
-    [code, *streams.map(&:string)]
-  end
+      before do
+        stub(Settings::Stack).new('/proj', '/home') { stack }
+        stub(Skills).new(stack, '/home') { Object.new }
+        stub(Template).new('claude', anything) { template }
+        stub(Kind).of('CLAUDE.md') { :claude }
+        stub(Local::Walk).present?('CLAUDE.md') { present }
+        stub(Local::Walk).open?('CLAUDE.md') { readable }
+        stub(Local::Order).memo { Hash.new { |_, text| text } }
+        stub(Lint).new('CLAUDE.md', template) { checker }
+        stub(checker).hits { wide ? raise(Wide) : found }
+        stub(stack).notes { notes }
+        stub(stack).halted? { halted }
+        stub(stack).unknown? { unknown }
+        stub(Terminal).say { |text| said << text }
+        stub(Terminal).warn { |text| warned << text }
+      end
 
-  before do
-    stub(Eli::Settings::Stack).new('/proj', '/home') { stack }
-    stub(Eli::Claude::Skills).new(stack, '/home') { Object.new }
-    stub(Eli::Template).new('claude', anything) { template }
-    stub(Eli::Kind).of('CLAUDE.md') { :claude }
-    stub(Eli::Local::Walk).present?('CLAUDE.md') { present }
-    stub(Eli::Local::Walk).open?('CLAUDE.md') { readable }
-    stub(Eli::Local::Order).memo { Hash.new { |_, text| text } }
-    stub(Eli::Claude::Lint).new('CLAUDE.md', template) { checker }
-    stub(checker).hits { wide ? raise(Eli::Wide) : found }
-    stub(stack).notes { notes }
-    stub(stack).halted? { halted }
-    stub(stack).unknown? { unknown }
-  end
+      def printed(lines) = lines.map { |line| row(line) }.join
 
-  def row(text) = "#{text}\n"
+      def row(text) = "#{text}\n"
 
-  it('gives 0 for a clean CLAUDE.md') { expect(result).to eq([0, '', '']) }
+      it('gives 0 for a clean CLAUDE.md') { expect(result).to eq([0, '', '']) }
 
-  context 'with a bullet and an unknown key' do
-    let(:found) { [bullet] }
-    let(:unknown) { true }
-    let(:notes) { [note] }
-    let(:want) { [2, row(bullet), row(note)] }
+      context 'with a bullet and an unknown key' do
+        let(:found) { [bullet] }
+        let(:unknown) { true }
+        let(:notes) { [note] }
+        let(:want) { [2, row(bullet), row(note)] }
 
-    it('exits 2 and shows the bullet') { expect(result).to eq(want) }
+        it('exits 2 and shows the bullet') { expect(result).to eq(want) }
 
-    it('names the key on stderr') { expect(result.last).to eq(row(note)) }
-  end
+        it('names the key on stderr') { expect(result.last).to eq(row(note)) }
+      end
 
-  context 'with an invalid value' do
-    let(:found) { [bullet] }
-    let(:halted) { true }
-    let(:notes) { ['.eli.yml bullet: invalid value "x"'] }
-    let(:want) { [2, '', row(notes[0])] }
+      context 'with an invalid value' do
+        let(:found) { [bullet] }
+        let(:halted) { true }
+        let(:notes) { ['.eli.yml bullet: invalid value "x"'] }
+        let(:want) { [2, '', row(notes[0])] }
 
-    it('halts and does not lint') { expect(result).to eq(want) }
-  end
+        it('halts and does not lint') { expect(result).to eq(want) }
+      end
 
-  context 'with bullet and sections in the config' do
-    before { dont_allow(stack).merged }
+      context 'with bullet and sections in the config' do
+        before { dont_allow(stack).merged }
 
-    it('does not apply it to a CLAUDE.md') { expect(result).to eq([0, '', '']) }
-  end
+        it 'does not apply it to a CLAUDE.md' do
+          expect(result).to eq([0, '', ''])
+        end
+      end
 
-  context 'with patterns in the config' do
-    let(:found) { [bullet] }
-    before { dont_allow(stack).patterns }
+      context 'with patterns in the config' do
+        let(:found) { [bullet] }
+        before { dont_allow(stack).patterns }
 
-    it('keeps the template mark') { expect(result).to eq([1, row(bullet), '']) }
-  end
+        it 'keeps the template mark' do
+          expect(result).to eq([1, row(bullet), ''])
+        end
+      end
 
-  context 'with a missing CLAUDE.md' do
-    let(:present) { false }
-    let(:want) { [2, '', row('no file CLAUDE.md')] }
+      context 'with a missing CLAUDE.md' do
+        let(:present) { false }
+        let(:want) { [2, '', row('no file CLAUDE.md')] }
 
-    it('names the file and lints none') { expect(result).to eq(want) }
-  end
+        it('names the file and lints none') { expect(result).to eq(want) }
+      end
 
-  context 'with an unreadable CLAUDE.md' do
-    let(:found) { [bullet] }
-    let(:readable) { false }
-    let(:want) { [2, '', row('CLAUDE.md cannot be read')] }
+      context 'with an unreadable CLAUDE.md' do
+        let(:found) { [bullet] }
+        let(:readable) { false }
+        let(:want) { [2, '', row('CLAUDE.md cannot be read')] }
 
-    it('gives 2 and names the file') { expect(result).to eq(want) }
-  end
+        it('gives 2 and names the file') { expect(result).to eq(want) }
+      end
 
-  context 'with a file that is not UTF-8' do
-    let(:wide) { true }
-    let(:want) { [2, '', row('CLAUDE.md is not UTF-8')] }
+      context 'with a file that is not UTF-8' do
+        let(:wide) { true }
+        let(:want) { [2, '', row('CLAUDE.md is not UTF-8')] }
 
-    it('gives 2 and names the file') { expect(result).to eq(want) }
+        it('gives 2 and names the file') { expect(result).to eq(want) }
+      end
+    end
   end
 end

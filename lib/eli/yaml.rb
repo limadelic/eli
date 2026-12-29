@@ -1,27 +1,60 @@
 require 'psych'
+require_relative 'broken'
 require_relative 'settings/scanner'
 
 module Eli
   module Yaml
+    Scanner = Settings::Scanner
+
     def self.load(text, **options)
-      check(Psych.parse(text))
-      Psych.safe_load(text, **options)
+      guard do
+        check(Psych.parse(text))
+        Psych.safe_load(text, **options)
+      end
+    end
+
+    def self.parse(text)
+      guard { Psych.parse(text) }
     end
 
     def self.settings(text)
-      tree = Psych.parse(text)
-      check(tree)
-      revive(tree) if tree
+      guard do
+        tree = Psych.parse(text)
+        check(tree)
+        revive(tree) if tree
+      end
+    end
+
+    def self.scalar?(node)
+      node.is_a?(Psych::Nodes::Scalar)
+    end
+
+    def self.mapping?(node)
+      node.is_a?(Psych::Nodes::Mapping)
+    end
+
+    def self.alias?(node)
+      node.is_a?(Psych::Nodes::Alias)
+    end
+
+    def self.list?(node)
+      node.is_a?(Psych::Nodes::Sequence)
+    end
+
+    def self.guard
+      yield
+    rescue Psych::Exception => error
+      raise Broken, error.message
     end
 
     def self.revive(tree)
       loader = Psych::ClassLoader::Restricted.new([], [])
-      scanner = Settings::Scanner.new(loader)
+      scanner = Scanner.new(loader)
       Psych::Visitors::ToRuby.new(scanner, loader).accept(tree)
     end
 
     def self.tags(text)
-      tagged(Psych.parse(text)).map { |node| written(node.tag) }
+      guard { tagged(Psych.parse(text)).map { |node| written(node.tag) } }
     end
 
     def self.tagged(node)

@@ -1,6 +1,7 @@
 module Eli
   module Md
     class LinkScan
+      HEADING = Document::HEADING
       CODE = /(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)/
       TEXT = /(?:[^\[\]]|\[[^\[\]]*\])*/
       DEST = /<([^<>]*)>|((?:[^()\s]|\([^()\s]*\))+)/
@@ -26,7 +27,7 @@ module Eli
       private
 
       def heading(row)
-        Document::HEADING.match(row)&.[](1)
+        HEADING.match(row)&.[](1)
       end
 
       def targets(row)

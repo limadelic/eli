@@ -1,12 +1,13 @@
 require 'pathname'
 require_relative '../disk'
+require_relative '../terminal'
 
 module Eli
   module Settings
     class Stack
       FILE = '.eli.yml'
 
-      def initialize(cwd, home = Dir.home)
+      def initialize(cwd, home)
         @cwd = Pathname.new(cwd).expand_path
         @home = Pathname.new(home)
         @layers = sources(@home).map { |path| Layer.new(path, @cwd, @home) }
@@ -19,7 +20,7 @@ module Eli
       def check
         raise Error, notes.join("\n") if halted?
 
-        notes.each { |note| warn Utf8.show(note) }
+        notes.each { |note| Terminal.warn(note) }
         unknown? ? 2 : 0
       end
 

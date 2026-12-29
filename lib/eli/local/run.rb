@@ -1,49 +1,49 @@
+require_relative '../disk'
+require_relative '../terminal'
+
 module Eli
   module Local
     class Run
+      Stack = Settings::Stack
+      LOCAL = Walk::LOCAL
       MODES = %w[role gig].freeze
 
-      def initialize(argv, dir = Dir.pwd, out: $stdout, err: $stderr)
+      def initialize(argv, dir, home)
         @argv = argv
         @dir = dir
-        @out = out
-        @err = err
+        @home = home
         @wide = []
       end
 
       def code
-        config = check_config
+        config = Stack.new(@dir, @home).check
         return absent if bare? && missing.any?
 
         [config, clean(report(hits)), absent].max
       end
 
-      def check_config
-        Settings::Stack.new(@dir).check
-      end
-
       def report(found)
-        found.each { |hit| @out.puts(Utf8.show(line(*hit))) }
-        unread.each { |path| @err.puts(Utf8.show("#{path} cannot be read")) }
-        @wide.each { |path| @err.puts(Utf8.show("#{path} is not UTF-8")) }
+        found.each { |hit| Terminal.say(line(*hit)) }
+        unread.each { |path| Terminal.warn("#{path} cannot be read") }
+        @wide.each { |path| Terminal.warn("#{path} is not UTF-8") }
         status(found)
       end
 
       private
 
       def absent
-        missing.each { |name| @err.puts(Utf8.show("no file #{shown(name)}")) }
+        missing.each { |name| Terminal.warn("no file #{shown(name)}") }
         missing.any? ? 2 : 0
       end
 
       def shown(name)
-        return name if bare? || !File.directory?(name)
+        return name if bare? || !Disk.directory?(name)
 
         "#{name.sub(%r{/+\z}, '')}/#{file_name}"
       end
 
       def clean(code)
-        @out.puts(Utf8.show("#{names.first} is clean")) if bare? && code.zero?
+        Terminal.say("#{names.first} is clean") if bare? && code.zero?
         code
       end
 
@@ -90,7 +90,7 @@ module Eli
       def walked(name)
         @walked ||= {}
         @walked[name] ||= Walk.new.targets([name]).select do |path|
-          path == name || File.directory?(path) || path.match?(CLI::LOCAL)
+          path == name || Disk.directory?(path) || path.match?(LOCAL)
         end
       end
 
@@ -99,13 +99,13 @@ module Eli
       end
 
       def present?(name)
-        return walked(name).any? if !bare? && File.directory?(name)
+        return walked(name).any? if !bare? && Disk.directory?(name)
 
         exists?(name)
       end
 
       def exists?(name)
-        File.exist?(name) && !(bare? && File.directory?(name))
+        Disk.exist?(name) && !(bare? && Disk.directory?(name))
       end
 
       def names

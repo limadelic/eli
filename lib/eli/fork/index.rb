@@ -1,9 +1,12 @@
+require_relative '../disk'
+
 module Eli
   module Fork
     class Index
+      LOCALS = Local::Checks::Check::LOCALS
+      Rows = Local::Rows
       FILE = 'CLAUDE.local.md'.freeze
       ROW = /\A- ([^:\s]+): (.+)\z/
-      LOCALS = Local::Checks::Check::LOCALS
       attr_reader :file
 
       def initialize(file)
@@ -23,18 +26,18 @@ module Eli
       end
 
       def unread?
-        File.file?(@file) && !File.readable?(@file)
+        Disk.file?(@file) && !Disk.readable?(@file)
       end
 
       private
 
       def rows
-        Local::Rows.new(text).to_a.select { |row| row.owner == LOCALS }
+        Rows.new(text).to_a.select { |row| row.owner == LOCALS }
           .filter_map { |row| ROW.match(row.text)&.captures }
       end
 
       def text
-        File.file?(@file) && File.readable?(@file) ? Utf8.read(@file) : ''
+        Disk.file?(@file) && Disk.readable?(@file) ? Utf8.read(@file) : ''
       end
     end
   end

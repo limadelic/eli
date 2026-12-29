@@ -5,6 +5,7 @@ module Eli
   module Local
     module Reader
       class Inline
+        PATTERN = Targets::PATTERN
         ESCAPE = /\\([!-\/:-@\x5b-\x60{-~])/
         BREAK = /\\\n/
         TICKS = /`+/
@@ -31,9 +32,7 @@ module Eli
           new(text).tokens.map { |kind, value| top(kind, value) }.join
         end
 
-        def self.targets(text)
-          Targets.of(new(text, 0, Targets::PATTERN).tokens)
-        end
+        def self.targets(text) = Targets.of(new(text, 0, PATTERN).tokens)
 
         def self.spell(kind, value = nil, *)
           return value.map { |part| spell(*part) }.join if WRAPS.include?(kind)

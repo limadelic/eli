@@ -1,38 +1,52 @@
-RSpec.describe Eli::Local::Checks::Plan::Outline do
-  subject(:bulleted) { described_class.new('moon').bulleted }
+module Eli
+  module Local
+    module Checks
+      module Plan
+        RSpec.describe Outline do
+          subject(:bulleted) { described_class.new('moon').bulleted }
 
-  let(:bullets) { { 'max' => 3, 'chars' => 200 } }
+          let(:bullets) { { 'max' => 3, 'chars' => 200 } }
 
-  before { mock(Eli::Template).data('moon') { data } }
+          before { mock(Template).data('moon') { data } }
 
-  context 'with bullets in a section' do
-    let(:data) { { 'sections' => { 'Mars' => { 'bullets' => bullets } } } }
-    let(:want) { { '## Mars' => bullets } }
+          context 'with bullets in a section' do
+            let(:data) do
+              { 'sections' => { 'Mars' => { 'bullets' => bullets } } }
+            end
+            let(:want) { { '## Mars' => bullets } }
 
-    it('gives the bullets by owner') { expect(bulleted).to eq(want) }
-  end
+            it('gives the bullets by owner') { expect(bulleted).to eq(want) }
+          end
 
-  context 'with a section and no bullets' do
-    let(:data) { { 'sections' => { 'Sol' => nil } } }
+          context 'with a section and no bullets' do
+            let(:data) { { 'sections' => { 'Sol' => nil } } }
 
-    it('gives no bullets') { expect(bulleted).to eq({}) }
-  end
+            it('gives no bullets') { expect(bulleted).to eq({}) }
+          end
 
-  context 'with a section that has checkboxes' do
-    subject(:boxed) { described_class.new('moon').boxed }
+          context 'with a section that has checkboxes' do
+            subject(:boxed) { described_class.new('moon').boxed }
 
-    let(:data) do
-      { 'sections' => { 'Mars' => { 'checkbox' => true }, 'Sol' => nil } }
+            let(:data) do
+              {
+                'sections' => { 'Mars' => { 'checkbox' => true }, 'Sol' => nil }
+              }
+            end
+
+            it('gives the checkbox sections') do
+              expect(boxed).to eq(['## Mars'])
+            end
+          end
+
+          context 'with a line limit' do
+            subject(:lines) { described_class.new('moon').lines }
+
+            let(:data) { { 'lines' => 100 } }
+
+            it('gives the lines') { expect(lines).to eq(100) }
+          end
+        end
+      end
     end
-
-    it('gives the checkbox sections') { expect(boxed).to eq(['## Mars']) }
-  end
-
-  context 'with a line limit' do
-    subject(:lines) { described_class.new('moon').lines }
-
-    let(:data) { { 'lines' => 100 } }
-
-    it('gives the lines') { expect(lines).to eq(100) }
   end
 end
