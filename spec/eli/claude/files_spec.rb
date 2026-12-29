@@ -115,7 +115,7 @@ module Eli
         it('is unrun') { expect(files.unrun).to eq(['notes.txt']) }
       end
 
-      context 'with an arg that is not there beside a kind' do
+      context 'with an arg that is not there beside a file' do
         let(:argv) { ['CLAUDE.md', 'notes.txt'] }
         let(:disk) { { 'CLAUDE.md' => :file } }
         let(:claude) { ['CLAUDE.md'] }
@@ -123,7 +123,7 @@ module Eli
         it('is unrun') { expect(files.unrun).to eq(['notes.txt']) }
       end
 
-      context 'with a md file that is no kind' do
+      context 'with a md file that is no file' do
         let(:argv) { ['notes.md'] }
         let(:disk) { { 'notes.md' => :file } }
 
@@ -131,7 +131,7 @@ module Eli
         it('is unrun') { expect(files.unrun).to eq(['notes.md']) }
       end
 
-      context 'with a md file that is no kind beside a kind' do
+      context 'with a md file that is no file beside a file' do
         let(:argv) { ['CLAUDE.md', 'notes.md'] }
         let(:disk) { { 'CLAUDE.md' => :file, 'notes.md' => :file } }
         let(:claude) { ['CLAUDE.md'] }
@@ -139,17 +139,17 @@ module Eli
         it('is not unrun') { expect(files.unrun).to eq([]) }
       end
 
-      context 'with a md file that is no kind before a kind' do
+      context 'with a md file that is no file before a file' do
         let(:argv) { ['notes.md', 'CLAUDE.md'] }
         let(:disk) { { 'notes.md' => :file, 'CLAUDE.md' => :file } }
         let(:claude) { ['CLAUDE.md'] }
 
         it('is not unrun') { expect(files.unrun).to eq([]) }
         it('is ruled') { expect(files.ruled?).to eq(true) }
-        it('lists only the kind') { expect(list).to eq(['CLAUDE.md']) }
+        it('lists only the file') { expect(list).to eq(['CLAUDE.md']) }
       end
 
-      context 'with a md file that is no kind beside a folder with no kind' do
+      context 'with a md file that is no file beside a folder with no file' do
         let(:argv) { ['notes.md', 'mars'] }
         let(:disk) { { 'notes.md' => :file, 'mars' => :dir } }
         let(:walked) { { ['mars'] => [] } }

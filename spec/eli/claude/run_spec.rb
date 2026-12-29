@@ -271,7 +271,7 @@ module Eli
           mock(locals).new(paths[2], :plan) { checker(paths[2]) }
         end
 
-        it('gives each to the locals by kind') { expect(run.code).to eq(0) }
+        it('gives each to the locals by file') { expect(run.code).to eq(0) }
       end
 
       context 'with a memo that ignores case' do

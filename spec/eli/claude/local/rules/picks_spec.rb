@@ -4,27 +4,27 @@ module Eli
       module Rules
         RSpec.describe Picks do
           subject(:all) do
-            described_class.new(texts, kind, file, text, mode).all
+            described_class.new(texts, file, path, text, mode).all
           end
 
           let(:texts) { Object.new }
           let(:text) { '## Rules' }
-          let(:file) { nil }
-          let(:kind) { 'core' }
+          let(:path) { nil }
+          let(:file) { 'core' }
           let(:mode) { nil }
           let(:check) { Object.new }
           let(:need) { Object.new }
           let(:plan) { Object.new }
 
-          before { stub(Swear).new(texts, kind, file) { check } }
+          before { stub(Swear).new(texts, file, path) { check } }
 
           it('includes shape') { expect(all.map(&:class)).to include(Shape) }
 
-          context 'with a fork kind' do
-            let(:file) { 'CLAUDE.local.mars.md' }
-            let(:kind) { 'fork' }
+          context 'with a fork file' do
+            let(:path) { 'CLAUDE.local.mars.md' }
+            let(:file) { 'fork' }
 
-            it('gives swear the fork kind') { expect(all).to include(check) }
+            it('gives swear the fork file') { expect(all).to include(check) }
           end
 
           context 'in role mode' do
@@ -67,19 +67,19 @@ module Eli
           end
 
           context 'in gig mode of a fork' do
-            let(:file) { 'CLAUDE.local.mars.md' }
-            let(:kind) { 'fork' }
+            let(:path) { 'CLAUDE.local.mars.md' }
+            let(:file) { 'fork' }
             let(:mode) { 'gig' }
 
-            before { mock(Gig).new(texts, 'fork', file) { check } }
+            before { mock(Gig).new(texts, 'fork', path) { check } }
 
             it('keeps the gig check for a fork') do
               expect(all).to include(check)
             end
           end
 
-          context 'with a plan kind' do
-            let(:kind) { 'plan' }
+          context 'with a plan file' do
+            let(:file) { 'plan' }
 
             before do
               dont_allow(Shape).new

@@ -8,7 +8,7 @@ module Eli
         let(:picks) { Object.new }
         let(:check) { Object.new }
         let(:path) { nil }
-        let(:kind) { 'core' }
+        let(:file) { 'core' }
         let(:given) { nil }
         let(:mode) { nil }
         let(:scan) do
@@ -20,23 +20,23 @@ module Eli
         before do
           stub(Rows).new(text) { rows }
           stub(rows).both { [[:row], [:block]] }
-          mock(Rules::Picks).new(texts, kind, path, text, mode) { picks }
+          mock(Rules::Picks).new(texts, file, path, text, mode) { picks }
           stub(picks).all { [check] }
           stub(check).findings(anything) { found }
           stub(check).wide? { false }
         end
 
         context 'with a file that is no fork path' do
-          it 'gives the checks the core kind' do
+          it 'gives the checks the core file' do
             expect(scan.findings).to eq([])
           end
         end
 
         context 'with a fork path' do
           let(:path) { 'CLAUDE.local.mars.md' }
-          let(:kind) { 'fork' }
+          let(:file) { 'fork' }
 
-          it 'gives the checks the fork kind' do
+          it 'gives the checks the fork file' do
             expect(scan.findings).to eq([])
           end
         end
@@ -44,7 +44,7 @@ module Eli
         context 'with a file that is a core path' do
           let(:path) { 'CLAUDE.local.md' }
 
-          it 'gives the checks the core kind' do
+          it 'gives the checks the core file' do
             expect(scan.findings).to eq([])
           end
         end
@@ -57,18 +57,18 @@ module Eli
           end
         end
 
-        context 'with a kind that is given' do
+        context 'with a file that is given' do
           let(:given) { 'fork' }
-          let(:kind) { 'fork' }
+          let(:file) { 'fork' }
 
-          it 'keeps the kind it is given' do
+          it 'keeps the file it is given' do
             expect(scan.findings).to eq([])
           end
         end
 
-        context 'with a plan kind' do
+        context 'with a plan file' do
           let(:given) { 'plan' }
-          let(:kind) { 'plan' }
+          let(:file) { 'plan' }
           let(:plan) { Object.new }
           let(:size) { Object.new }
           let(:plan_found) { Finding.new(line: 3, id: 'plan/shape', text: 'x') }
@@ -138,7 +138,7 @@ module Eli
         context 'in gig mode of a fork' do
           let(:mode) { 'gig' }
           let(:path) { 'CLAUDE.local.mars.md' }
-          let(:kind) { 'fork' }
+          let(:file) { 'fork' }
 
           it 'gives no finding for a fork in gig mode' do
             expect(scan.findings).to eq([])

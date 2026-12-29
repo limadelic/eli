@@ -33,7 +33,7 @@ module Eli
       end
 
       def code
-        missing = @files.reject { |file| Walk.present?(file) }
+        missing = @files.reject { |path| Walk.present?(path) }
         return absent(missing) if missing.any?
 
         warn_notes
@@ -93,17 +93,17 @@ module Eli
       end
 
       def unreadable
-        @files.reject { |file| Walk.open?(file) }
+        @files.reject { |path| Walk.open?(path) }
       end
 
       def locked
-        unreadable.each { |file| Terminal.warn("#{file} cannot be read") }
-        wide.each { |file| Terminal.warn("#{file} is not UTF-8") }
+        unreadable.each { |path| Terminal.warn("#{path} cannot be read") }
+        wide.each { |path| Terminal.warn("#{path} is not UTF-8") }
         2
       end
 
       def absent(files)
-        files.each { |file| Terminal.warn("no file #{file}") }
+        files.each { |path| Terminal.warn("no file #{path}") }
         2
       end
     end

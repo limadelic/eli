@@ -25,7 +25,7 @@ module Eli
 
         def locked(**input) = orphan(**input).locked
 
-        def no_row(folder, file) = "#{folder} fork/local #{file} has no row"
+        def no_row(folder, path) = "#{folder} fork/local #{path} has no row"
 
         def folder(path, *names, dirs: [], readable: true)
           dir(path, readable:)

@@ -14,7 +14,7 @@ module Eli
           @texts, @text = texts, text
           @path = path
           @mode = mode
-          @kind = file || (FORK.match?(path.to_s) ? 'fork' : 'core')
+          @file = file || (FORK.match?(path.to_s) ? 'fork' : 'core')
         end
 
         def findings
@@ -28,7 +28,7 @@ module Eli
         private
 
         def picks
-          Picks.new(@texts, @kind, @path, @text, @mode).all
+          Picks.new(@texts, @file, @path, @text, @mode).all
         end
 
         def feed(check)

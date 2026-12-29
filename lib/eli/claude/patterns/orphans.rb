@@ -44,8 +44,8 @@ module Eli
             !skipped?(path) && Disk.file?(File.join(scope, path))
         end
 
-        def skipped?(file)
-          @skip.any? { |re| re.match?(file) }
+        def skipped?(path)
+          @skip.any? { |re| re.match?(path) }
         end
 
         def home?

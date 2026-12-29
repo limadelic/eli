@@ -19,7 +19,7 @@ module Eli
 
             before { mock(Scan).new('text', path:, file: name) { scan } }
 
-            it('scans it with its kind') { expect(lint.findings).to eq([]) }
+            it('scans it with its file') { expect(lint.findings).to eq([]) }
           end
         end
       end
