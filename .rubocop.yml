@@ -67,7 +67,6 @@ Eli/FilesPerFolder:
   Skip:
     - "lib/eli"
     - "cops"
-    - "spec/eli"
     - "spec"
     - "lib/eli/local/checks"
     - "features/support/fixtures*"

@@ -217,8 +217,8 @@ module RuboCop
         end
 
         def self.inside(body)
-          "module Eli; class Pr; RSpec.describe Ports::Git do; #{body}; end; " \
-            'end; end'
+          "module Eli; module Kinds; class Pr; " \
+            "RSpec.describe Ports::Git do; #{body}; end; end; end; end"
         end
 
         context 'with the describe in a class' do
@@ -228,7 +228,7 @@ module RuboCop
             'accepts new of described class' =>
               [inside('Ports::Git.new(x)'), []],
             'finds a real dep by short name' =>
-              [inside('Done.new(x)'), ['Eli::Pr::Done']]
+              [inside('Done.new(x)'), ['Eli::Kinds::Pr::Done']]
           }.each do |name, (source, classes)|
             it(name) do
               expect(found(source)).to eq(real_msgs(classes, git))

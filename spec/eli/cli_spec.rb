@@ -65,7 +65,7 @@ module Eli
 
       before do
         stub(Settings::Stack).new('mars', 'home') { stub!.check { fault } }
-        stub(Pr).check('mars', 'home') { lines }
+        stub(Kinds::Pr).check('mars', 'home') { lines }
       end
 
       context 'with lines' do
@@ -111,7 +111,7 @@ module Eli
       let(:words) { %w[pr main] }
 
       before do
-        dont_allow(Pr).check
+        dont_allow(Kinds::Pr).check
       end
 
       it 'returns 1' do
