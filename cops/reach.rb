@@ -120,7 +120,7 @@ module RuboCop
 
         def self.fits?(head, word, mods)
           found = deepest(word, mods)
-          found.nil? || found == "#{head}::#{word}"
+          found.nil? || found.split('::').size <= head.split('::').size + 1
         end
 
         def self.message(path, mods)

@@ -335,8 +335,13 @@ module RuboCop
           let(:file) { 'spec/eli/local/rows_spec.rb' }
 
           {
-            'the shortest name of a repeated module is free' => [
+            'an outer module does not shadow a nearer one' => [
               'module Eli; module Local; module Claude; module Local; ' \
+              'Local::Claude::Rows; end; end; end; end',
+              'no ::, Local::Claude::Rows is in reach: Claude::Rows'
+            ],
+            'the shortest name past a real shadow is free' => [
+              'module Eli; module Local; module Md; module Claude; ' \
               'Local::Claude::Rows; end; end; end; end'
             ]
           }.each do |name, (source, *expected)|
