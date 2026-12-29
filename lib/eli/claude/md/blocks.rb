@@ -1,3 +1,6 @@
+require_relative 'blocks/interrupts'
+require_relative 'blocks/containers'
+require_relative 'blocks/marks'
 module Eli
   module Claude
     module Md

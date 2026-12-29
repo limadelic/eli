@@ -1,3 +1,4 @@
+require_relative '../../claude/md/document'
 require_relative '../../config/disk'
 require_relative '../../config/utf8'
 require_relative '../../schema/checks'

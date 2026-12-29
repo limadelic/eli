@@ -1,3 +1,5 @@
+require_relative '../check'
+require_relative '../../../md/document'
 require_relative 'outline'
 require_relative '../../../../schema/checks'
 

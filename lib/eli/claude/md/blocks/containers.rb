@@ -1,3 +1,4 @@
+require_relative 'marks'
 module Eli
   module Claude
     module Md

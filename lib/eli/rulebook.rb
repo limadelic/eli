@@ -1,3 +1,4 @@
+require_relative 'claude/local/lists'
 require_relative 'output/terminal'
 require_relative 'output/error'
 

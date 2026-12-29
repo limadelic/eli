@@ -1,3 +1,4 @@
+require_relative '../check'
 require_relative '../../../../config/disk'
 
 module Eli

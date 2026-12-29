@@ -1,3 +1,4 @@
+require_relative '../../../claude/md/text'
 require_relative '../../../output/finding'
 
 module Eli

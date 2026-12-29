@@ -1,3 +1,4 @@
+require_relative 'document'
 module Eli
   module Claude
     module Md

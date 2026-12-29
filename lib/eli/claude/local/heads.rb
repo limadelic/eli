@@ -1,3 +1,4 @@
+require_relative 'rules/check'
 module Eli
   module Claude
     module Local

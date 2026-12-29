@@ -1,3 +1,5 @@
+require_relative '../../claude/md/inline'
+require_relative '../../claude/md/document'
 module Eli
   module Kinds
     module Claude

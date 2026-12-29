@@ -1,3 +1,4 @@
+require_relative '../check'
 require_relative '../../../../schema/template'
 
 module Eli

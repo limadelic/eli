@@ -1,3 +1,4 @@
+require_relative '../md/document'
 module Eli
   module Claude
     module Local

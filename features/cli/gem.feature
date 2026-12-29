@@ -42,3 +42,8 @@ Feature: Gem
         cops/step_list.rb
         rubocop.yml
         """
+
+  Rule: each file of the gem requires what it uses
+
+    Scenario: each file of the gem loads alone
+      * > gem contents elint | grep 'lib/.*rb$' | xargs -n1 ruby -e 'require ARGV[0]'

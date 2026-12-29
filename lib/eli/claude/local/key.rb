@@ -1,3 +1,5 @@
+require_relative '../md/text'
+require_relative 'rules/nodate'
 module Eli
   module Claude
     module Local
