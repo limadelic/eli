@@ -1,4 +1,7 @@
 require_relative '../md/document'
+require_relative '../md/text'
+require_relative '../md/blocks'
+require_relative 'row'
 module Eli
   module Claude
     module Local

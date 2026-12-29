@@ -1,4 +1,5 @@
 require_relative 'marks'
+require_relative 'html'
 module Eli
   module Claude
     module Md

@@ -2,6 +2,7 @@ require_relative '../check'
 require_relative '../../../md/document'
 require_relative 'outline'
 require_relative '../../../md/limits/lines'
+require_relative '../../finding'
 
 module Eli
   module Claude

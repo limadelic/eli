@@ -1,5 +1,7 @@
 require_relative '../../config/utf8'
 require_relative '../../output/finding'
+require_relative 'doc'
+require_relative 'field'
 
 module Eli
   module Claude

@@ -1,5 +1,6 @@
 require_relative '../../config/utf8'
 require_relative '../../output/finding'
+require_relative 'scan'
 
 module Eli
   module Claude

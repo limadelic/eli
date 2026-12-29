@@ -1,4 +1,7 @@
 require_relative '../md/inline'
+require_relative '../md/blocks'
+require_relative '../md/text'
+require_relative '../md/link'
 module Eli
   module Claude
     module Project

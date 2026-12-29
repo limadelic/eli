@@ -1,4 +1,6 @@
 require_relative 'rules/picks'
+require_relative 'texts'
+require_relative 'rows'
 
 module Eli
   module Claude

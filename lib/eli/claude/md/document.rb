@@ -1,5 +1,7 @@
 require_relative 'link_scan'
 require_relative 'region'
+require_relative 'visible'
+require_relative 'bullet'
 module Eli
   module Claude
     module Md

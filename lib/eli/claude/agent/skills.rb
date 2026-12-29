@@ -3,6 +3,11 @@ require_relative '../md/document'
 require_relative '../../config/utf8'
 require_relative '../md/limits/links'
 require_relative '../../config/template'
+require_relative '../skill/front'
+require_relative '../skill/skill_name'
+require_relative '../skill/refs'
+require_relative '../skill/body'
+require_relative 'naming'
 
 module Eli
   module Claude

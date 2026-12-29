@@ -3,6 +3,7 @@ require 'pathname'
 require_relative 'disk'
 require_relative 'utf8'
 require_relative '../output/error'
+require_relative 'layer'
 
 module Eli
   module Config

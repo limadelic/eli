@@ -2,6 +2,8 @@ require 'pathname'
 require_relative 'disk'
 require_relative '../output/terminal'
 require_relative '../output/error'
+require_relative 'layer'
+require_relative 'keys'
 
 module Eli
   module Config

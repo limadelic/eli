@@ -1,4 +1,5 @@
 require_relative '../key'
+require_relative '../finding'
 module Eli
   module Claude
     module Local

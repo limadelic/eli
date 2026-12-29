@@ -1,5 +1,12 @@
 require_relative 'git'
 require_relative '../config/values'
+require_relative 'rules'
+require_relative 'branch'
+require_relative 'branches'
+require_relative 'refs'
+require_relative 'wip'
+require_relative 'done'
+require_relative 'size'
 
 module Eli
   module Pr

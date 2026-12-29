@@ -1,6 +1,10 @@
 require_relative '../check'
 require_relative 'outline'
 require_relative '../../../../config/template'
+require_relative '../../finding'
+require_relative '../../heads'
+require_relative '../order'
+require_relative '../once'
 
 module Eli
   module Claude

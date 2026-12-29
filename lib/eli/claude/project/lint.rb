@@ -3,6 +3,7 @@ require_relative '../../config/disk'
 require_relative '../../config/utf8'
 require_relative '../md/limits/links'
 require_relative '../../output/finding'
+require_relative 'scan'
 
 module Eli
   module Claude

@@ -1,5 +1,6 @@
 require_relative '../check'
 require_relative '../../../../config/disk'
+require_relative '../../finding'
 
 module Eli
   module Claude

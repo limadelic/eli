@@ -4,6 +4,7 @@ require_relative '../../output/terminal'
 require_relative '../../config/utf8'
 require_relative '../../output/order'
 require_relative '../../claude/md/walk'
+require_relative 'scan'
 
 module Eli
   module Claude

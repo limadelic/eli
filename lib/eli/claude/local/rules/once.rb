@@ -1,3 +1,4 @@
+require_relative '../heads'
 module Eli
   module Claude
     module Local

@@ -1,6 +1,9 @@
 require_relative 'blocks/interrupts'
 require_relative 'blocks/containers'
 require_relative 'blocks/marks'
+require_relative 'blocks/block'
+require_relative 'blocks/html'
+require_relative 'text'
 module Eli
   module Claude
     module Md

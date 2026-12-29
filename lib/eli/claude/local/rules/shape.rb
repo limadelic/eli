@@ -1,4 +1,9 @@
 require_relative 'check'
+require_relative '../finding'
+require_relative '../heads'
+require_relative 'order'
+require_relative 'once'
+require_relative 'fork'
 module Eli
   module Claude
     module Local

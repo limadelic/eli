@@ -1,3 +1,4 @@
+require_relative 'rules'
 module Eli
   module Pr
     class Wip

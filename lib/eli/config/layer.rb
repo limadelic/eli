@@ -6,6 +6,7 @@ require_relative 'disk'
 require_relative 'utf8'
 require_relative 'yaml'
 require_relative 'broken'
+require_relative 'keys'
 
 module Eli
   module Config

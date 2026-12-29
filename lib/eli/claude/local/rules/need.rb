@@ -1,4 +1,5 @@
 require_relative 'check'
+require_relative '../finding'
 module Eli
   module Claude
     module Local

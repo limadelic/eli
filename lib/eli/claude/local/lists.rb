@@ -1,4 +1,5 @@
 require_relative 'rules'
+require_relative 'texts'
 
 module Eli
   module Claude

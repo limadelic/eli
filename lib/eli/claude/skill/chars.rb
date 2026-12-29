@@ -1,5 +1,6 @@
 require_relative '../md/text'
 require_relative '../../output/finding'
+require_relative 'table'
 
 module Eli
   module Claude

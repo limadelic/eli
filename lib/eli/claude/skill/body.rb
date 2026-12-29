@@ -1,5 +1,11 @@
 require_relative 'front'
 require_relative '../md/document'
+require_relative '../md/blocks'
+require_relative 'sections'
+require_relative 'steps'
+require_relative 'chars'
+require_relative 'mark'
+require_relative '../md/text'
 module Eli
   module Claude
     module Skill
