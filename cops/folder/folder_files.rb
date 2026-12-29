@@ -88,6 +88,14 @@ module RuboCop
           Array(cop_config['Skip'])
         end
 
+        def fine?(count)
+          count <= max
+        end
+
+        def max
+          cop_config['Max']
+        end
+
         def noun(count, word = 'file')
           count == 1 ? word : "#{word}s"
         end
