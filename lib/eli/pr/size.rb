@@ -1,0 +1,17 @@
+module Eli
+  module Pr
+    class Size
+      def initialize(text)
+        @rows = text.split("\n").map { |row| row.split("\t") }
+      end
+
+      def files
+        @rows.size
+      end
+
+      def added
+        @rows.sum { |row| row[0].to_i }
+      end
+    end
+  end
+end

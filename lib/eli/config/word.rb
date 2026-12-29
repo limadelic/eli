@@ -1,3 +1,5 @@
+require_relative 'words'
+
 module Eli
   module Config
     class Word

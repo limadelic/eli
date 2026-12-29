@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
 
 module Eli
-  module Kinds
+  module Claude
     RSpec.describe Kind do
       subject(:kind) { described_class.of(path) }
 

@@ -24,7 +24,7 @@ module Eli
 
       before do
         stub(Usage).new(name, folders) { fake(lines: usage) }
-        stub(Kinds::Claude::Run)
+        stub(Claude::Run)
           .new([], '/proj', '/home', Kinds::Local::Lint) do
           run_obj
         end

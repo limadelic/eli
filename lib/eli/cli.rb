@@ -1,16 +1,18 @@
 require_relative 'output/terminal'
 require_relative 'config/utf8'
-require_relative 'kinds/walk'
+require_relative 'claude/md/walk'
 
 module Eli
   class CLI
     include Config
     include Kinds
-    include Kinds::Claude
+    include Claude
     include Pattern
     include Output
     LocalRun = Local::Run
     LocalLint = Local::Lint
+    PrRun = Pr::Run
+    Walk = Claude::Md::Walk
     LOCAL = Walk::LOCAL
 
     USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
@@ -116,7 +118,7 @@ module Eli
     end
 
     def check
-      return Pr.check(@dir, @home) if @argv[0] == 'pr'
+      return PrRun.check(@dir, @home) if @argv[0] == 'pr'
 
       Lint.new(@argv[0], @home, @dir).lines
     end

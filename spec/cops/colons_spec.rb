@@ -313,13 +313,13 @@ module RuboCop
         end
 
         context 'in a spec of three modules' do
-          let(:file) { 'spec/eli/kinds/claude/run_spec.rb' }
+          let(:file) { 'spec/eli/claude/run_spec.rb' }
 
           {
             'folder of the nest is in reach' => [
-              'module Eli; module Kinds; module Claude; ' \
-                'RSpec.describe Run do; Kinds::Claude::Run; end; end; end; end',
-              'no ::, Kinds::Claude::Run is in reach: Run'
+              'module Eli; module Claude; ' \
+                'RSpec.describe Run do; Claude::Run; end; end; end',
+              'no ::, Claude::Run is in reach: Run'
             ],
             'module of the nest is in reach' => [
               'module Eli; module Claude; module Md; RSpec.describe Text do; ' \

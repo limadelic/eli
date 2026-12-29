@@ -1,5 +1,5 @@
 require_relative '../output/terminal'
-require_relative '../kinds/claude/run'
+require_relative '../claude/run'
 require_relative '../kinds/local/lint'
 require_relative 'folder'
 require_relative 'forks'
@@ -10,7 +10,7 @@ module Eli
   module Pattern
     class Word
       Terminal = Output::Terminal
-      Run = Kinds::Claude::Run
+      Run = Claude::Run
       LocalLint = Kinds::Local::Lint
 
       def initialize(word, folders, dir, home)

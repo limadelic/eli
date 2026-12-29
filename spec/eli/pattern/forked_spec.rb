@@ -149,7 +149,7 @@ module Eli
         )
         stub(obj).findings(pairs) { findings }
         stub(obj).warn_notes { warned << note if note }
-        stub(Kinds::Claude::Run).new([], dir, '/h', Kinds::Local::Lint) { obj }
+        stub(Claude::Run).new([], dir, '/h', Kinds::Local::Lint) { obj }
       end
 
       def folder(name, word: 'fork', rows: local, **answers)

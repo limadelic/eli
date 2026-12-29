@@ -229,18 +229,18 @@ module RuboCop
         end
 
         def self.inside(body)
-          "module Eli; module Kinds; class Pr; " \
+          "module Eli; module Pr; class Run; " \
             "RSpec.describe Git do; #{body}; end; end; end; end"
         end
 
         context 'with the describe in a class' do
-          let(:git) { 'Eli::Kinds::Pr::Git' }
+          let(:git) { 'Eli::Pr::Git' }
 
           {
             'accepts new of described class' =>
               [inside('Git.new(x)'), []],
             'finds a real dep by short name' =>
-              [inside('Done.new(x)'), ['Eli::Kinds::Pr::Done']]
+              [inside('Done.new(x)'), ['Eli::Pr::Done']]
           }.each do |name, (source, classes)|
             it(name) do
               expect(found(source)).to eq(real_msgs(classes, git))
@@ -259,8 +259,8 @@ module RuboCop
           {
             'real dep of the second describe' =>
               [
-                two('Kinds::Walk.new(x)'),
-                ['Eli::Kinds::Walk'],
+                two('Eli::Claude::Md::Walk.new(x)'),
+                ['Eli::Claude::Md::Walk'],
                 'Eli::Kinds::Local::Rows'
               ],
             'short name of the second describe' =>
@@ -269,7 +269,10 @@ module RuboCop
                 'Eli::Kinds::Local::Rows'
               ],
             'described class of the second describe' =>
-              [two('Kinds::Walk.new(x)', 'Kinds::Walk'), [], 'Eli::Kinds::Walk']
+              [
+                two('Eli::Claude::Md::Walk.new(x)', 'Eli::Claude::Md::Walk'),
+                [], 'Eli::Claude::Md::Walk'
+              ]
           }.each do |name, (source, classes, subject)|
             it(name) do
               expect(found(source)).to eq(real_msgs(classes, subject))

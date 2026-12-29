@@ -3,7 +3,7 @@ require_relative '../../config/disk'
 require_relative '../../output/terminal'
 require_relative '../../config/utf8'
 require_relative '../../output/order'
-require_relative '../walk'
+require_relative '../../claude/md/walk'
 
 module Eli
   module Kinds
@@ -11,6 +11,7 @@ module Eli
       class Run
         include Config
         include Output
+        Walk = Eli::Claude::Md::Walk
         LOCAL = Walk::LOCAL
         MODES = %w[role gig].freeze
 

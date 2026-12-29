@@ -1,9 +1,9 @@
-require_relative 'pr/git'
+require_relative 'git'
 require_relative '../config/values'
 
 module Eli
-  module Kinds
-    class Pr
+  module Pr
+    class Run
       Values = Config::Values
       NOT_REPO = 'pr/repo is not a git repo'
       NO_MAIN = 'pr/main is missing'

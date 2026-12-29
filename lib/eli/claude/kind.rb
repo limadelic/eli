@@ -1,5 +1,5 @@
 module Eli
-  module Kinds
+  module Claude
     module Kind
       ROWS = {
         skill: %r{(\A|/)SKILL\.md\z},

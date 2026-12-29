@@ -65,7 +65,7 @@ module Eli
 
       before do
         stub(Config::Stack).new('mars', 'home') { stub!.check { fault } }
-        stub(Kinds::Pr).check('mars', 'home') { lines }
+        stub(Pr::Run).check('mars', 'home') { lines }
       end
 
       context 'with lines' do
@@ -111,7 +111,7 @@ module Eli
       let(:words) { %w[pr main] }
 
       before do
-        dont_allow(Kinds::Pr).check
+        dont_allow(Pr::Run).check
       end
 
       it 'returns 1' do
@@ -187,10 +187,10 @@ module Eli
       let(:files) { Object.new }
 
       before do
-        stub(Kinds::Claude::Files).new(words) { files }
+        stub(Claude::Files).new(words) { files }
         stub(files).list { words }
         stub(files).ruled? { true }
-        stub(Kinds::Claude::Run)
+        stub(Claude::Run)
           .new(words, 'mars', 'home', Kinds::Local::Lint) do
           stub!.code { 3 }
         end
@@ -217,7 +217,7 @@ module Eli
       let(:files) { Object.new }
 
       before do
-        stub(Kinds::Claude::Files).new(words) { files }
+        stub(Claude::Files).new(words) { files }
         stub(files).list { nil }
         stub(files).unrun { words }
       end
