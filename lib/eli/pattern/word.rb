@@ -5,7 +5,7 @@ module Eli
     class Word
       Terminal = Ports::Terminal
       Run = Claude::Run
-      LocalLint = Local::Lint
+      LocalLint = Kinds::Local::Lint
       ForkFolder = Fork::Folder
 
       def initialize(word, folders, dir, home)

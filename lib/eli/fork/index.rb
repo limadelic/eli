@@ -5,8 +5,8 @@ module Eli
   module Fork
     class Index
       include Ports
-      LOCALS = Local::Checks::Check::LOCALS
-      Rows = Local::Rows
+      LOCALS = Kinds::Local::Checks::Check::LOCALS
+      Rows = Kinds::Local::Rows
       FILE = 'CLAUDE.local.md'.freeze
       ROW = /\A- ([^:\s]+): (.+)\z/
       attr_reader :file

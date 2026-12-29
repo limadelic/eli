@@ -13,8 +13,8 @@ Eli/RealObject:
   Ours: Eli
   Values:
     - Eli::Schema::Fault
-    - Eli::Local::Hit
-    - Eli::Local::Row
+    - Eli::Kinds::Local::Hit
+    - Eli::Kinds::Local::Row
     - Eli::Kinds::Hit
     - Eli::Md::Link
     - Eli::Md::Region
@@ -68,7 +68,7 @@ Eli/FilesPerFolder:
     - "lib/eli"
     - "cops"
     - "spec"
-    - "lib/eli/local/checks"
+    - "lib/eli/kinds/local/checks"
     - "features/support/fixtures*"
 
 Eli/FoldersPerFolder:

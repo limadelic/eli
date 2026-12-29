@@ -230,24 +230,26 @@ module RuboCop
         end
 
         context 'in a spec of modules' do
-          let(:file) { 'spec/eli/local/rows_spec.rb' }
+          let(:file) { 'spec/eli/kinds/local/rows_spec.rb' }
 
           {
             'other folder is free' =>
               ['stub(Settings::SettingsFile).new(path)'],
-            'short name in reach' =>
-              ['Local::Rows', 'no ::, Local::Rows is in reach: Rows'],
+            'short name in reach' => [
+              'Local::Rows', 'no ::, Local::Rows is in reach: Rows'
+            ],
             'long name in reach' => [
               'Eli::Settings::Stack',
               'no ::, Eli::Settings::Stack is in reach: Settings::Stack'
             ],
             'full name in reach' => [
-              'Eli::Local::Rows',
-              'no ::, Eli::Local::Rows is in reach: Rows'
+              'Eli::Kinds::Local::Rows',
+              'no ::, Eli::Kinds::Local::Rows is in reach: Kinds::Local::Rows'
             ],
             'leading colons stay' => [
               '::Local::Rows',
-              'no ::, include Local or alias it at the top: Rows = Local::Rows'
+              'no ::, include Local or alias it at the top: ' \
+                'Rows = Local::Rows'
             ],
             'parent in reach stays' => [
               'class Rows < Local::Rows; end',
@@ -261,17 +263,18 @@ module RuboCop
         end
 
         context 'in a spec of a folder module' do
-          let(:file) { 'spec/eli/local/rows_spec.rb' }
+          let(:file) { 'spec/eli/kinds/local/rows_spec.rb' }
 
           {
             'module with two names' => [
-              'module Eli::Local; describe Rows do; Local::Rows; end; end',
-              'no ::, include Eli or alias it at the top: Local = Eli::Local',
+              'module Eli::Kinds::Local; describe Rows do; ' \
+                'Local::Rows; end; end',
+              'no ::, alias it at the top: Local = Eli::Kinds::Local',
               'no ::, Local::Rows is in reach: Rows'
             ],
             'module with two names, long path' => [
-              'module Eli::Local; Eli::Settings::Stack; end',
-              'no ::, include Eli or alias it at the top: Local = Eli::Local',
+              'module Eli::Kinds::Local; Eli::Settings::Stack; end',
+              'no ::, alias it at the top: Local = Eli::Kinds::Local',
               'no ::, Eli::Settings::Stack is in reach: Settings::Stack'
             ]
           }.each do |name, (source, *expected)|
@@ -291,7 +294,7 @@ module RuboCop
         end
 
         context 'in a spec with described_class' do
-          let(:file) { 'spec/eli/local/lists_spec.rb' }
+          let(:file) { 'spec/eli/kinds/local/lists_spec.rb' }
 
           {
             'described_class name is free' =>
@@ -306,7 +309,7 @@ module RuboCop
         end
 
         context 'in a file that is not a spec' do
-          let(:file) { 'lib/eli/local/rows.rb' }
+          let(:file) { 'lib/eli/kinds/local/rows.rb' }
 
           {
             'own name reported' => [

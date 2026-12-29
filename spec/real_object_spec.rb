@@ -24,7 +24,8 @@ module RuboCop
         end
 
         def self.local(body)
-          "module Eli; module Local; RSpec.describe Rows; #{body}; end; end"
+          "module Eli; module Kinds; module Local; RSpec.describe Rows; " \
+          "#{body}; end; end; end"
         end
 
         def found(source)
@@ -56,7 +57,7 @@ module RuboCop
             'const outside Ours' => src('RuboCop::Cop::Eli::StepList.new'),
             'nested caps .map is a value' => src('Eli::Lint::LIMITS.map'),
             'nested caps - is a value' =>
-              src('Eli::Local::Scan::CHECKS - listed'),
+              src('Eli::Kinds::Local::Scan::CHECKS - listed'),
             'nested caps .first is a value' => src('Eli::Lint::NAMES.first'),
             'nested const not ours' => src('IO.seek(x, IO::SEEK_SET)'),
             'File::NULL, not ours' => src('File::NULL.size'),
@@ -128,14 +129,18 @@ module RuboCop
         end
 
         context 'finds by name in the module' do
-          let(:owner) { 'Eli::Local::Rows' }
+          let(:owner) { 'Eli::Kinds::Local::Rows' }
 
           {
-            'short name' => [local('Row.new(x)'), 'Eli::Local::Row'],
-            'plain path' =>
-              [local('Eli::Local::Row.new(x)'), 'Eli::Local::Row'],
-            'one-line alias' =>
-              [local('Row = Local::Row; Row.new(x)'), 'Eli::Local::Row']
+            'short name' => [local('Row.new(x)'), 'Eli::Kinds::Local::Row'],
+            'plain path' => [
+              local('Eli::Kinds::Local::Row.new(x)'),
+              'Eli::Kinds::Local::Row'
+            ],
+            'one-line alias' => [
+              local('Row = Kinds::Local::Row; Row.new(x)'),
+              'Eli::Kinds::Local::Row'
+            ]
           }.each do |name, (source, *classes)|
             it(name) do
               expect(found(source)).to eq(real_msgs(classes, owner))
@@ -238,7 +243,8 @@ module RuboCop
 
         def self.two(body, of = 'Rows')
           "module Eli; module Md; RSpec.describe Bullet do; end; end; " \
-            "module Local; RSpec.describe #{of} do; #{body}; end; end; end"
+            "module Kinds; module Local; RSpec.describe #{of} do; #{body}; " \
+            'end; end; end; end'
         end
 
         context 'with two describes in two modules' do
@@ -247,10 +253,13 @@ module RuboCop
               [
                 two('Kinds::Walk.new(x)'),
                 ['Eli::Kinds::Walk'],
-                'Eli::Local::Rows'
+                'Eli::Kinds::Local::Rows'
               ],
             'short name of the second describe' =>
-              [two('Lint.new(x)'), ['Eli::Local::Lint'], 'Eli::Local::Rows'],
+              [
+                two('Lint.new(x)'), ['Eli::Kinds::Local::Lint'],
+                'Eli::Kinds::Local::Rows'
+              ],
             'described class of the second describe' =>
               [two('Kinds::Walk.new(x)', 'Kinds::Walk'), [], 'Eli::Kinds::Walk']
           }.each do |name, (source, classes, subject)|
@@ -300,7 +309,7 @@ module RuboCop
             {
               'Ours' => 'Eli',
               'Values' => [
-                'Eli::Schema::Fault', 'Eli::Local::Hit', 'Eli::VERSION'
+                'Eli::Schema::Fault', 'Eli::Kinds::Local::Hit', 'Eli::VERSION'
               ]
             }
           end
@@ -308,11 +317,14 @@ module RuboCop
           {
             'listed const .new' => src('Eli::Schema::Fault.new(x)'),
             'listed const .split' => src('Eli::VERSION.split'),
-            'listed, leading colons' => src('::Eli::Local::Hit.new(x)')
+            'listed, leading colons' => src('::Eli::Kinds::Local::Hit.new(x)')
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
 
           {
-            'not listed' => [src('Eli::Local::Hits.new(x)'), 'Eli::Local::Hits']
+            'not listed' => [
+              src('Eli::Kinds::Local::Hits.new(x)'),
+              'Eli::Kinds::Local::Hits'
+            ]
           }.each do |name, (source, *classes)|
             it(name) do
               expect(found(source)).to eq(real_msgs(classes, 'Eli::CLI'))

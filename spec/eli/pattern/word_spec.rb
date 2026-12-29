@@ -24,7 +24,9 @@ module Eli
 
       before do
         stub(Usage).new(name, folders) { fake(lines: usage) }
-        stub(Claude::Run).new([], '/proj', '/home', Local::Lint) { run_obj }
+        stub(Claude::Run).new([], '/proj', '/home', Kinds::Local::Lint) do
+          run_obj
+        end
         stub(Table).of(name, patterns) { rows }
         stub(described_class::Terminal).say { |text| said << text }
         stub(described_class::Terminal).warn { |text| warned << text }

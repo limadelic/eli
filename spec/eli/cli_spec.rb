@@ -48,7 +48,7 @@ module Eli
       let(:words) { %w[local CLAUDE.local.md] }
 
       before do
-        mock(Local::Run).new(%w[CLAUDE.local.md], 'mars', 'home') do
+        mock(Kinds::Local::Run).new(%w[CLAUDE.local.md], 'mars', 'home') do
           stub!.code { 3 }
         end
       end
@@ -190,7 +190,7 @@ module Eli
         stub(Claude::Files).new(words) { files }
         stub(files).list { words }
         stub(files).ruled? { true }
-        stub(Claude::Run).new(words, 'mars', 'home', Local::Lint) do
+        stub(Claude::Run).new(words, 'mars', 'home', Kinds::Local::Lint) do
           stub!.code { 3 }
         end
       end
@@ -203,7 +203,7 @@ module Eli
         let(:words) { %w[CLAUDE.local.md notes.md] }
 
         before do
-          dont_allow(Local::Run).new
+          dont_allow(Kinds::Local::Run).new
         end
 
         it 'returns the code of the run' do
