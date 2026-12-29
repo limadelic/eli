@@ -283,7 +283,7 @@ module RuboCop
         end
 
         context 'in a spec of a sibling module' do
-          let(:file) { 'spec/eli/claude/skill/chars_spec.rb' }
+          let(:file) { 'spec/eli/local/claude/chars_spec.rb' }
 
           {
             'a full name that a nearer module shadows is free' => [

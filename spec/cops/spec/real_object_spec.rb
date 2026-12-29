@@ -28,8 +28,8 @@ module RuboCop
           "#{body}; end; end; end"
         end
 
-        def self.kinds(body, of = 'Eli::Claude::Md::Blocks')
-          "module Eli; module Kinds; RSpec.describe #{of}; #{body}; end; end"
+        def self.project(body, of = 'Eli::Claude::Md::Blocks')
+          "module Eli; module Project; RSpec.describe #{of}; #{body}; end; end"
         end
 
         def found(source)
@@ -104,7 +104,7 @@ module RuboCop
                 'Eli::Claude::Md::Text'
               ],
             'short name of a call that is no value' =>
-              [kinds('Claude.run(1)'), 'Eli::Kinds::Claude']
+              [project('Claude.run(1)'), 'Eli::Claude']
           }.each do |name, (source, *classes)|
             it(name) { expect(found(source)).to eq(real_msgs(classes)) }
           end

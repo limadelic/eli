@@ -1,8 +1,8 @@
 require_relative '../../../spec_helper'
 
 module Eli
-  module Kinds
-    module Claude
+  module Claude
+    module Project
       RSpec.describe Scan do
         def links(text)
           described_class.new(text, '.').links

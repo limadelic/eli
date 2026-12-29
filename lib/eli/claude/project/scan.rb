@@ -1,8 +1,7 @@
-require_relative '../../claude/md/inline'
-require_relative '../../claude/md/document'
+require_relative '../md/inline'
 module Eli
-  module Kinds
-    module Claude
+  module Claude
+    module Project
       class Scan
         include Eli::Claude::Md
         ESCAPE = Inline::ESCAPE

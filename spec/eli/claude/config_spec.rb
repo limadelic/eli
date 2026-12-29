@@ -33,7 +33,7 @@ module Eli
         stub(Md::Walk).present?('CLAUDE.md') { present }
         stub(Md::Walk).open?('CLAUDE.md') { readable }
         stub(Output::Order).memo { Hash.new { |_, text| text } }
-        stub(Kinds::Claude::Lint).new('CLAUDE.md', template) { checker }
+        stub(Project::Lint).new('CLAUDE.md', template) { checker }
         stub(checker).findings { wide ? raise(Config::Wide) : found }
         stub(stack).notes { notes }
         stub(stack).halted? { halted }

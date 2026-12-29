@@ -45,7 +45,7 @@ module Eli
         stub(stack).patterns { patterns }
         stub(skills).findings(:skill, anything) { |_, file| answer(file) }
         stub(skills).findings(:agent, anything) { |_, file| answer(file) }
-        stub(Kinds::Claude::Lint).new(anything, template) { |f, _| checker(f) }
+        stub(Project::Lint).new(anything, template) { |f, _| checker(f) }
         stub(locals).new(anything, :local) { |file, _| checker(file) }
         stub(locals).new(anything, :fork) { |file, _| checker(file) }
         stub(locals).new(anything, :plan) { |file, _| checker(file) }

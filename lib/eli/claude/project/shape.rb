@@ -1,6 +1,6 @@
 module Eli
-  module Kinds
-    module Claude
+  module Claude
+    module Project
       class Shape
         def self.keys(_data)
           {

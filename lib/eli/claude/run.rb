@@ -4,8 +4,8 @@ require_relative '../schema/template'
 require_relative 'kind'
 require_relative '../output/order'
 require_relative 'md/walk'
-require_relative '../kinds/claude/lint'
-require_relative '../kinds/claude/shape'
+require_relative 'project/lint'
+require_relative 'project/shape'
 require_relative 'agent/skills'
 
 module Eli
@@ -13,12 +13,12 @@ module Eli
     class Run
       Template = Schema::Template
       include Output
-      include Kinds::Claude
       include Config
-      Lint = Kinds::Claude::Lint
+      Lint = Project::Lint
+      Shape = Project::Shape
       Skills = Agent::Skills
       Walk = Md::Walk
-      PATH = File.expand_path('../schema/templates/claude.yml', __dir__)
+      PATH = File.expand_path('project/claude.yml', __dir__)
 
       def initialize(files, dir, home, locals)
         @files = files

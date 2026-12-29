@@ -2,7 +2,7 @@ require_relative 'claude/patterns/word'
 require_relative 'claude/local/run'
 require_relative 'claude/local/lint'
 require_relative 'pr/run'
-require_relative 'kinds/claude/shape'
+require_relative 'claude/project/shape'
 require_relative 'output/terminal'
 require_relative 'config/utf8'
 require_relative 'claude/md/walk'
@@ -10,7 +10,6 @@ require_relative 'claude/md/walk'
 module Eli
   class CLI
     include Config
-    include Kinds
     include Claude
     include Claude::Patterns
     Word = Claude::Patterns::Word

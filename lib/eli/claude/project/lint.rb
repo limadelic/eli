@@ -1,12 +1,12 @@
-require_relative '../../claude/md/document'
+require_relative '../md/document'
 require_relative '../../config/disk'
 require_relative '../../config/utf8'
 require_relative '../../schema/checks'
 require_relative '../../output/finding'
 
 module Eli
-  module Kinds
-    module Claude
+  module Claude
+    module Project
       class Lint
         include Config
         include Schema
