@@ -1,5 +1,4 @@
 require_relative '../md/limits/lines'
-require_relative '../md/limits/bullets'
 require_relative 'regions'
 require_relative '../md/limits/links'
 
@@ -8,21 +7,18 @@ module Eli
     module Global
       module Rules
         include Md::Limits
+        PER_REGION = Regions::CHECKS
         CHECKS = {
-          'lines' => Lines, 'bullets' => Bullets,
+          'lines' => Lines, **PER_REGION,
           'regions' => Regions, 'links' => Links
         }.freeze
 
         def self.check(id) = CHECKS.fetch(id)
+        def self.per_region = Regions.per_region
 
         def self.keys(data)
           shapes = CHECKS.to_h { |name, kind| [name, kind.keys(data[name])] }
           shapes.merge('file' => :text)
-        end
-
-        def self.per_region
-          singles = CHECKS.reject { |_, kind| kind.whole? }
-          singles.transform_values { |kind| kind.keys(nil) }
         end
       end
     end

@@ -1,10 +1,8 @@
+require_relative 'word'
+
 module Eli
   module Config
     module Words
-      KINDS = %w[agent claude local skill].freeze
-      WORDS = %w[global help local pr rules skill].freeze
-      HINT = 'use agent, claude, local or skill'.freeze
-
       def self.faults(block, entry = Word)
         return [] if block.nil?
         return ['patterns: is not a map'] unless block.is_a?(Hash)

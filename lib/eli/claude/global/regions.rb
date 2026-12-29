@@ -1,19 +1,27 @@
 require_relative '../../output/finding'
+require_relative '../md/limits/bullets'
 
 module Eli
   module Claude
     module Global
       class Regions
+        Bullets = Md::Limits::Bullets
         Finding = Output::Finding
+        CHECKS = { 'bullets' => Bullets }.freeze
+
         def self.whole?
           true
         end
 
         def self.keys(value)
-          rule = { 'required' => :bool }.merge(Rules.per_region)
+          rule = { 'required' => :bool }.merge(per_region)
           return {} unless value.is_a?(Hash)
 
           value.to_h { |name, _| [name, rule] }
+        end
+
+        def self.per_region
+          CHECKS.transform_values { |kind| kind.keys(nil) }
         end
 
         def initialize(document, rules)

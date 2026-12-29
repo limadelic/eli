@@ -1,9 +1,9 @@
-require_relative 'words'
-
 module Eli
   module Config
     class Word
-      include Words
+      KINDS = %w[agent claude local skill].freeze
+      WORDS = %w[global help local pr rules skill].freeze
+      HINT = 'use agent, claude, local or skill'.freeze
 
       def initialize(name, entry)
         @name = name
