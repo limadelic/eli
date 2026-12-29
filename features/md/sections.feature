@@ -43,7 +43,7 @@ Feature: Sections
         """
       * > eli deep
 
-  Rule: a section count at the limit is no fault
+  Rule: a section count at the limit is no finding
 
     @local:md/sections/limitsections
     Scenario: exactly the limit of sections gives no sections line

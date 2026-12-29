@@ -11,26 +11,32 @@ module Eli
         before do
           stub(Settings::Stack).new(stack, '/home') { stub!.check { check } }
           stub(Walk).new { walk }
-          lay('notes.md', hit(2, 'local/keyed', 'x'))
-          lay('/sol/a.md', hit(2, 'local/keyed', 'x'))
-          lay('CLAUDE.local.md', hit(3, 'bullet', 'x'))
-          lay('short/SKILL.md', hit(2, 'local/keyed', 'x'))
-          lay('/moon/notes.md', hit(2, 'local/keyed', 'x'))
-          lay('lines.md', hit(5, 'bullet', 'y'), hit(2, 'local/keyed', 'x'))
-          lay('B.md', hit(2, 'local/keyed', 'x'))
-          lay('a.md', hit(2, 'local/keyed', 'x'))
-          lay('pair.md', hit(3, 'local/shape', 'x'), hit(3, 'local/keyed', 'x'))
-          lay('nul.md', hit(4, 'local/nul', "a\0b"))
+          lay('notes.md', finding(2, 'local/keyed', 'x'))
+          lay('/sol/a.md', finding(2, 'local/keyed', 'x'))
+          lay('CLAUDE.local.md', finding(3, 'bullet', 'x'))
+          lay('short/SKILL.md', finding(2, 'local/keyed', 'x'))
+          lay('/moon/notes.md', finding(2, 'local/keyed', 'x'))
+          lay(
+            'lines.md',
+            finding(5, 'bullet', 'y'), finding(2, 'local/keyed', 'x')
+          )
+          lay('B.md', finding(2, 'local/keyed', 'x'))
+          lay('a.md', finding(2, 'local/keyed', 'x'))
+          lay(
+            'pair.md',
+            finding(3, 'local/shape', 'x'), finding(3, 'local/keyed', 'x')
+          )
+          lay('nul.md', finding(4, 'local/nul', "a\0b"))
           lay('/moon/CLAUDE.local.md', modes: [nil, 'role', 'gig'])
-          role = hit(1, 'local/role', 'needs role')
-          gig = hit(1, 'local/gig', 'needs gig')
+          role = finding(1, 'local/role', 'needs role')
+          gig = finding(1, 'local/gig', 'needs gig')
           lay('/r/CLAUDE.local.md', role, modes: ['role'])
           lay('/g/CLAUDE.local.md', gig, modes: ['gig'])
-          lay('/moon/CLAUDE.local.mars.md', hit(5, 'local/nohuman', 'x'))
+          lay('/moon/CLAUDE.local.mars.md', finding(5, 'local/nohuman', 'x'))
           lay('silent/CLAUDE.local.mars.md')
-          lay('beside/CLAUDE.local.md', hit(2, 'local/keyed', 'x'))
-          lay('sun/CLAUDE.local.md', hit(2, 'bullet', 'x'))
-          lay('locked.md', hit(1, 'local/keyed', 'x'), open: false)
+          lay('beside/CLAUDE.local.md', finding(2, 'local/keyed', 'x'))
+          lay('sun/CLAUDE.local.md', finding(2, 'bullet', 'x'))
+          lay('locked.md', finding(1, 'local/keyed', 'x'), open: false)
           ask('wide.md', open: true)
           stub(described_class::Utf8).read('wide.md') { raise Wide }
           gone('nope.md')
@@ -50,7 +56,7 @@ module Eli
           folder('vault', 'vault/CLAUDE.local.md', 'vault/cell')
           stub(described_class::Disk).directory?('vault/cell') { true }
           stub(Walk).open?('vault/cell') { false }
-          lay('vault/CLAUDE.local.md', hit(2, 'local/keyed', 'x'))
+          lay('vault/CLAUDE.local.md', finding(2, 'local/keyed', 'x'))
         end
 
         def run(*argv, dir: nil)
@@ -63,11 +69,11 @@ module Eli
 
         def joined(lines) = lines.map { |line| "#{line}\n" }.join
 
-        def hit(line, id, text) = Hit.new(line:, id:, text:)
+        def finding(line, id, text) = Finding.new(line:, id:, text:)
 
-        def lay(path, *hits, modes: [nil], open: true)
+        def lay(path, *findings, modes: [nil], open: true)
           ask(path, open:)
-          scan_text(path, hits, modes)
+          scan_text(path, findings, modes)
         end
 
         def ask(path, open:)
@@ -77,11 +83,11 @@ module Eli
           stub(walk).targets([path]) { [path] }
         end
 
-        def scan_text(path, hits, modes)
+        def scan_text(path, found, modes)
           src = "text of #{path}"
           stub(described_class::Utf8).read(path) { src }
           modes.each do |mode|
-            stub(Scan).new(src, file: path, mode:) { stub!.hits { hits } }
+            stub(Scan).new(src, file: path, mode:) { stub!.findings { found } }
           end
         end
 
@@ -113,11 +119,11 @@ module Eli
             [%w[short/SKILL.md], 1, "short/SKILL.md:2 local/keyed x\n", ''],
           'a path in a folder' =>
             [%w[/moon/notes.md], 1, "/moon/notes.md:2 local/keyed x\n", ''],
-          'hits in line order' => [
+          'findings in line order' => [
             %w[lines.md], 1,
             "lines.md:2 local/keyed x\nlines.md:5 bullet y\n", ''
           ],
-          'hits sorted by file order' => [
+          'findings sorted by file order' => [
             %w[B.md a.md], 1,
             "a.md:2 local/keyed x\nB.md:2 local/keyed x\n", ''
           ],
@@ -140,11 +146,11 @@ module Eli
             %w[gig], 1, "/g/CLAUDE.local.md:1 local/gig needs gig\n", '',
             '/g'
           ],
-          'a hit and a missing path' => [
+          'a finding and a missing path' => [
             %w[nope.md CLAUDE.local.md], 2,
             "CLAUDE.local.md:3 bullet x\n", "no file nope.md\n"
           ],
-          'a hit beside an empty folder' => [
+          'a finding beside an empty folder' => [
             %w[dry sun], 2,
             "sun/CLAUDE.local.md:2 bullet x\n", "no file dry/CLAUDE.local.md\n"
           ],

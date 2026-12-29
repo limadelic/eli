@@ -7,10 +7,10 @@ module Eli
           RULE = '- An idol or core local has a gig line, ' \
                  'a solo may, a fork never (eli local gig needs one).'
 
-          def hits(rows)
+          def findings(rows)
             return [] unless @kind == 'fork'
 
-            lines(rows, 'gig').map { |row| hit(row, 'a fork has no gig') }
+            lines(rows, 'gig').map { |row| finding(row, 'a fork has no gig') }
           end
         end
       end

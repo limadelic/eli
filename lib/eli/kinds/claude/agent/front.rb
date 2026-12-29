@@ -1,5 +1,5 @@
 require_relative '../../../ports/utf8'
-require_relative '../../../output/fault'
+require_relative '../../../output/finding'
 require_relative '../../../schema/template'
 
 module Eli
@@ -9,7 +9,7 @@ module Eli
         class Front
           include Schema
           Utf8 = Ports::Utf8
-          Fault = Output::Fault
+          Finding = Output::Finding
           HEAD = /\A---\n([\s\S]*?)\n---(?=\n|\z)/
           OPEN = /\A---\n\s*["']?[\w.-]+["']?[ \t]*:/
           FIELDS = %w[name description].freeze
@@ -20,10 +20,10 @@ module Eli
             @file = file
           end
 
-          def faults
-            return [fault('frontmatter does not parse')] if doc.broken?
+          def findings
+            return [finding('frontmatter does not parse')] if doc.broken?
             return tagged if doc.tagged?
-            return [fault('frontmatter has no closing "---"')] if open?
+            return [finding('frontmatter has no closing "---"')] if open?
 
             sorted(fields + names)
           end
@@ -38,14 +38,14 @@ module Eli
             @text.match?(OPEN) && !@text.match?(HEAD)
           end
 
-          def fault(text)
-            Fault.new(1, nil, text)
+          def finding(text)
+            Finding.new(1, nil, text)
           end
 
           def tagged
             doc.tags.map do |line, tag|
               text = "frontmatter has a tag #{tag}, eli takes no tags"
-              Fault.new(line, nil, text)
+              Finding.new(line, nil, text)
             end
           end
 
@@ -55,24 +55,26 @@ module Eli
 
           def fields
             FIELDS.flat_map do |id|
-              Field.new(doc, id, limits.value('frontmatter', id)).faults
+              Field.new(doc, id, limits.value('frontmatter', id)).findings
             end
           end
 
           def names
             case @kind
-            when 'agent' then Naming.new(doc).faults
-            when 'skill' then SkillName.new(doc, @file).faults
+            when 'agent' then Naming.new(doc).findings
+            when 'skill' then SkillName.new(doc, @file).findings
             else []
             end
           end
 
-          def sorted(faults)
-            faults.sort_by.with_index { |fault, i| [fault.line, id(fault), i] }
+          def sorted(findings)
+            findings.sort_by.with_index do |finding, i|
+              [finding.line, id(finding), i]
+            end
           end
 
-          def id(fault)
-            fault.text.split(' ', 2).first
+          def id(finding)
+            finding.text.split(' ', 2).first
           end
         end
       end

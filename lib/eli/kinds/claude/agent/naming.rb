@@ -1,21 +1,21 @@
-require_relative '../../../output/fault'
+require_relative '../../../output/finding'
 
 module Eli
   module Kinds
     module Claude
       module Agent
         class Naming
-          Fault = Output::Fault
+          Finding = Output::Finding
 
           def initialize(doc)
             @doc = doc
           end
 
-          def faults
+          def findings
             return [] if name.empty?
 
             notes.map do |note|
-              Fault.new(@doc.line('name'), nil, "name #{note}")
+              Finding.new(@doc.line('name'), nil, "name #{note}")
             end
           end
 

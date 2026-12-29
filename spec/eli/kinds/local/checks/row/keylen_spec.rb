@@ -26,7 +26,7 @@ module Eli
         end
 
         def found(*rows)
-          check.hits(rows).map { |hit| [hit.line, hit.id, hit.text] }
+          check.findings(rows).map(&:to_a)
         end
 
         it('leaves a key of three words') { expect(found(three)).to eq(want) }

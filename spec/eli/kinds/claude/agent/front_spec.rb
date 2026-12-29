@@ -23,9 +23,11 @@ module Eli
           let(:desc_field) { Object.new }
           let(:naming) { Object.new }
           let(:skill_name) { Object.new }
-          let(:lines) { front.faults.map { |fault| [fault.line, fault.text] } }
+          let(:lines) do
+            front.findings.map { |found| [found.line, found.text] }
+          end
 
-          def fault(line, text) = Output::Fault.new(line, nil, text)
+          def finding(line, text) = Output::Finding.new(line, nil, text)
 
           def tag(line, name)
             [line, "frontmatter has a tag #{name}, eli takes no tags"]
@@ -41,12 +43,12 @@ module Eli
             stub(template).value('frontmatter', 'description') { 1024 }
             stub(Field).new(doc, 'name', 256) { name_field }
             stub(Field).new(doc, 'description', 1024) { desc_field }
-            stub(name_field).faults { name_faults }
-            stub(desc_field).faults { desc_faults }
+            stub(name_field).findings { name_faults }
+            stub(desc_field).findings { desc_faults }
             stub(Naming).new(doc) { naming }
-            stub(naming).faults { names }
+            stub(naming).findings { names }
             stub(SkillName).new(doc, file) { skill_name }
-            stub(skill_name).faults { names }
+            stub(skill_name).findings { names }
           end
 
           context 'with a document that does not parse' do
@@ -72,7 +74,7 @@ module Eli
             let(:tagged) { true }
             let(:tags) { [[3, '!!float']] }
 
-            it 'reports the tag and no other fault' do
+            it 'reports the tag and no other finding' do
               expect(lines).to eq([tag(3, '!!float')])
             end
           end
@@ -101,8 +103,8 @@ module Eli
             context "with #{title}" do
               let(:text) { source }
               let(:body) { content }
-              let(:name_faults) { [fault(1, 'name missing')] }
-              let(:desc_faults) { [fault(1, 'description missing')] }
+              let(:name_faults) { [finding(1, 'name missing')] }
+              let(:desc_faults) { [finding(1, 'description missing')] }
               let(:missing) do
                 [[1, 'description missing'], [1, 'name missing']]
               end
@@ -113,10 +115,10 @@ module Eli
             end
           end
 
-          context 'with a field fault and name faults' do
-            let(:name_faults) { [fault(3, 'name 257 > 256')] }
-            let(:desc_faults) { [fault(2, 'description missing')] }
-            let(:names) { [fault(3, 'name mars:sol has a colon')] }
+          context 'with a field finding and name findings' do
+            let(:name_faults) { [finding(3, 'name 257 > 256')] }
+            let(:desc_faults) { [finding(2, 'description missing')] }
+            let(:names) { [finding(3, 'name mars:sol has a colon')] }
             let(:sorted) do
               [
                 [2, 'description missing'],
@@ -131,9 +133,9 @@ module Eli
           end
 
           context 'with an agent' do
-            let(:names) { [fault(2, 'name mars:sol has a colon')] }
+            let(:names) { [finding(2, 'name mars:sol has a colon')] }
 
-            it 'takes the name faults of an agent' do
+            it 'takes the name findings of an agent' do
               expect(lines).to eq([[2, 'name mars:sol has a colon']])
             end
           end
@@ -141,18 +143,18 @@ module Eli
           context 'with a skill' do
             let(:kind) { 'skill' }
             let(:file) { 'wide/SKILL.md' }
-            let(:names) { [fault(2, 'name pluto is not its folder wide')] }
+            let(:names) { [finding(2, 'name pluto is not its folder wide')] }
 
-            it 'takes the name faults of a skill' do
+            it 'takes the name findings of a skill' do
               expect(lines).to eq([[2, 'name pluto is not its folder wide']])
             end
           end
 
           context 'with another kind' do
             let(:kind) { 'mars' }
-            let(:names) { [fault(2, 'name mars:sol has a colon')] }
+            let(:names) { [finding(2, 'name mars:sol has a colon')] }
 
-            it 'takes no name faults' do
+            it 'takes no name findings' do
               expect(lines).to eq([])
             end
           end
@@ -181,7 +183,7 @@ module Eli
           context 'with a byte order mark and no description' do
             let(:text) { "\uFEFF---\nname: sun\n---\n" }
             let(:body) { 'name: sun' }
-            let(:desc_faults) { [fault(1, 'description missing')] }
+            let(:desc_faults) { [finding(1, 'description missing')] }
 
             it 'reports the missing description' do
               expect(lines).to eq([[1, 'description missing']])

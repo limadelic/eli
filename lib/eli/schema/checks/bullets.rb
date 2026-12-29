@@ -1,10 +1,10 @@
-require_relative '../../output/fault'
+require_relative '../../output/finding'
 
 module Eli
   module Schema
     module Checks
       class Bullets
-        Fault = Output::Fault
+        Finding = Output::Finding
         def self.whole?
           false
         end
@@ -18,7 +18,7 @@ module Eli
           @rules = rules
         end
 
-        def faults
+        def findings
           mark_faults + max_faults + chars_faults
         end
 
@@ -34,7 +34,7 @@ module Eli
           @region.bullets.filter_map do |bullet|
             next if bullet.mark == want
 
-            fault(bullet.line, "mark #{bullet.mark} is not #{want}")
+            finding(bullet.line, "mark #{bullet.mark} is not #{want}")
           end
         end
 
@@ -47,7 +47,7 @@ module Eli
         def over(bullets, want)
           return [] unless bullets.size > want
 
-          [fault(bullets[want].line, "bullets #{bullets.size} > #{want}")]
+          [finding(bullets[want].line, "bullets #{bullets.size} > #{want}")]
         end
 
         def chars_faults
@@ -60,7 +60,7 @@ module Eli
           want = @rules['chars']
           return unless bullet.text.size > want
 
-          fault(bullet.line, "chars #{bullet.text.size} > #{want}")
+          finding(bullet.line, "chars #{bullet.text.size} > #{want}")
         end
 
         def top
@@ -68,8 +68,8 @@ module Eli
           @region.bullets.select { |bullet| bullet.depth == depth }
         end
 
-        def fault(line, text)
-          Fault.new(line, @region.name, text)
+        def finding(line, text)
+          Finding.new(line, @region.name, text)
         end
       end
     end

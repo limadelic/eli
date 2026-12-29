@@ -17,22 +17,22 @@ module Eli
           end
 
           def regions
-            described_class.new(body, 2).faults.map(&:region)
+            described_class.new(body, 2).findings.map(&:region)
           end
 
-          def faults(max)
-            described_class.new(body, max).faults
-              .map { |fault| [fault.line, fault.text] }
+          def findings(max)
+            described_class.new(body, max).findings
+              .map { |finding| [finding.line, finding.text] }
           end
 
           let(:past) { [[10, 'steps 3 > 2, cut 1 or split the section']] }
 
           it 'reports the first step past the limit of a section' do
-            expect(faults(2)).to eq(past)
+            expect(findings(2)).to eq(past)
           end
 
-          it 'gives no fault at the limit of a section' do
-            expect(faults(3)).to eq([])
+          it 'gives no finding at the limit of a section' do
+            expect(findings(3)).to eq([])
           end
 
           context 'with five steps of a section' do
@@ -40,7 +40,7 @@ module Eli
             let(:fourth) { [[11, 'steps 5 > 3, cut 2 or split the section']] }
 
             it 'reports the fourth of five steps past a limit of 3' do
-              expect(faults(3)).to eq(fourth)
+              expect(findings(3)).to eq(fourth)
             end
           end
 
@@ -51,11 +51,11 @@ module Eli
             end
 
             it 'reports the first step past the limit of each section' do
-              expect(faults(2)).to eq([[10, advice], [18, advice]])
+              expect(findings(2)).to eq([[10, advice], [18, advice]])
             end
           end
 
-          it 'gives no region for a step fault' do
+          it 'gives no region for a step finding' do
             expect(regions).to eq([nil])
           end
         end

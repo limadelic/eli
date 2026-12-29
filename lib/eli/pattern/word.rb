@@ -32,7 +32,7 @@ module Eli
       end
 
       def lines
-        missing + hits
+        missing + findings
       end
 
       private
@@ -59,10 +59,12 @@ module Eli
         @folders.flat_map(&:lines)
       end
 
-      def hits
+      def findings
         pairs = @folders.flat_map(&:files)
         names = pairs.to_h { |_, disk, label| [disk, label] }
-        @run.hits(pairs).map { |hit| hit.labeled(names.fetch(hit.file)).to_s }
+        @run.findings(pairs).map do |found|
+          found.at(names.fetch(found.file)).to_s
+        end
       end
 
       def locked

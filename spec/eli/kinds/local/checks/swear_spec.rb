@@ -36,7 +36,7 @@ module Eli
 
           def found(*wholes)
             rows = wholes.map.with_index(2) { |whole, line| row(whole, line) }
-            check.hits(rows).map { |hit| [hit.line, hit.id, hit.text] }
+            check.findings(rows).map(&:to_a)
           end
 
           it('gives its rule') { expect(described_class.rule).to eq(rule) }
@@ -82,7 +82,7 @@ module Eli
           it('leaves a row with no swear') { expect(found(clean)).to eq([]) }
 
           it('leaves a star item with a swear') do
-            expect(check.hits(pair)).to eq([])
+            expect(check.findings(pair)).to eq([])
           end
 
           context 'with no swears in the rules' do

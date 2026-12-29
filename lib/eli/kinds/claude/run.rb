@@ -32,11 +32,11 @@ module Eli
           @stack.halted? ? 2 : report_lines(lint)
         end
 
-        def hits(pairs)
+        def findings(pairs)
           readable = pairs.select { |_, file| Walk.open?(file) }
           memo = Order.memo
           found = readable.flat_map { |kind, file| safe(kind, file) }
-          found.sort_by { |hit| hit.key(memo) }
+          found.sort_by { |finding| finding.key(memo) }
         end
 
         def safe(kind, file)
@@ -65,14 +65,14 @@ module Eli
         private
 
         def lint
-          hits(@files.map { |file| [Kind.of(file), file] }).map(&:to_s)
+          findings(@files.map { |file| [Kind.of(file), file] }).map(&:to_s)
         end
 
         def hits_of(kind, file)
           case kind
-          when :skill, :agent then @skills.hits(kind, file)
-          when :claude then Lint.new(file, @template).hits
-          when :local, :fork, :plan then @locals.new(file, kind).hits
+          when :skill, :agent then @skills.findings(kind, file)
+          when :claude then Lint.new(file, @template).findings
+          when :local, :fork, :plan then @locals.new(file, kind).findings
           end
         end
 

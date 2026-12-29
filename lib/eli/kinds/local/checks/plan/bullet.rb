@@ -15,7 +15,7 @@ module Eli
 
             private
 
-            def hit(row, text)
+            def finding(row, text)
               super(row, "bullet #{text}")
             end
           end

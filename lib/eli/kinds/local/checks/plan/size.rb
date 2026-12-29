@@ -16,9 +16,9 @@ module Eli
               @text = text
             end
 
-            def hits(_rows)
-              found = Lines.new(document, @rules.lines).faults
-              found.map { |fault| to_hit(fault) }
+            def findings(_rows)
+              found = Lines.new(document, @rules.lines).findings
+              found.map { |finding| to_hit(finding) }
             end
 
             private
@@ -27,8 +27,8 @@ module Eli
               Document.new(@text)
             end
 
-            def to_hit(fault)
-              Hit.new(line: fault.line, id: ID, text: fault.text)
+            def to_hit(finding)
+              Finding.new(line: finding.line, id: ID, text: finding.text)
             end
           end
         end

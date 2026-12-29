@@ -13,7 +13,9 @@ module Eli
           let(:nested) { false }
           let(:value) { 'mars' }
           let(:line) { 2 }
-          let(:lines) { field.faults.map { |fault| [fault.line, fault.text] } }
+          let(:lines) do
+            field.findings.map { |found| [found.line, found.text] }
+          end
 
           before do
             stub(doc).nested?(id) { nested }

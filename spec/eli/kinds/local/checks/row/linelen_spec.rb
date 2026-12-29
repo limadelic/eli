@@ -31,7 +31,7 @@ module Eli
             end
 
             def found(*rows)
-              check.hits(rows).map { |hit| [hit.line, hit.id, hit.text] }
+              check.findings(rows).map(&:to_a)
             end
 
             def flag(line, cut)

@@ -44,7 +44,7 @@ Feature: Claude config
   Rule: a config does not change a CLAUDE.md
 
     @local:cli/config/claude/claudeapply
-    Scenario: bullet, sections, steps and patterns do not change the faults
+    Scenario: bullet, sections, steps and patterns do not change the findings
       * > cat .eli.yml
         """
         sections: 1
@@ -75,7 +75,7 @@ Feature: Claude config
   Rule: the patterns of a config are read by a pattern command
 
     @local:cli/config/claude/claudeapply
-    Scenario: a pattern from the config names its path, and the CLAUDE.md keeps its own fault
+    Scenario: a pattern from the config names its path, and the CLAUDE.md keeps its own finding
       * > mkdir -p moon
       * > eli duo moon
         """

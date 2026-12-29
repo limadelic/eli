@@ -1,21 +1,21 @@
-require_relative '../../../output/fault'
+require_relative '../../../output/finding'
 
 module Eli
   module Kinds
     module Claude
       module Agent
         class Chars
-          Fault = Output::Fault
+          Finding = Output::Finding
           Text = Md::Reader::Text
           def initialize(body, max)
             @body = body
             @max = max
           end
 
-          def faults
+          def findings
             @body.steps.filter_map do |step|
               count = size(step)
-              fault(step, count) if count > @max
+              finding(step, count) if count > @max
             end
           end
 
@@ -25,8 +25,8 @@ module Eli
             Text.squeeze(Table.plain(step)).size
           end
 
-          def fault(step, count)
-            Fault.new(step.line, nil, advice(count))
+          def finding(step, count)
+            Finding.new(step.line, nil, advice(count))
           end
 
           def advice(count)

@@ -1,4 +1,4 @@
-Feature: Front matter faults at their lines
+Feature: Front matter findings at their lines
 
   Rule: a value that is not a string, or too long, is reported at its line
 
@@ -30,7 +30,7 @@ Feature: Front matter faults at their lines
         """
 
     @local:skill/frontpin/agentmerge
-    Scenario: a merge key gives its fields and no fault
+    Scenario: a merge key gives its fields and no finding
       * > eli agents
 
   Rule: a line end, a byte order mark and a tag keep the line and hide no field

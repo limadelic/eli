@@ -1,10 +1,10 @@
-require_relative '../../output/fault'
+require_relative '../../output/finding'
 
 module Eli
   module Schema
     module Checks
       class Lines
-        Fault = Output::Fault
+        Finding = Output::Finding
         def self.whole?
           true
         end
@@ -18,10 +18,10 @@ module Eli
           @max = max
         end
 
-        def faults
+        def findings
           return [] if @document.size <= @max
 
-          [Fault.new(@max + 1, nil, "lines #{@document.size} > #{@max}")]
+          [Finding.new(@max + 1, nil, "lines #{@document.size} > #{@max}")]
         end
       end
     end

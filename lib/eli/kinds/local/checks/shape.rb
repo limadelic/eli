@@ -7,11 +7,11 @@ module Eli
           RULE = '- A core starts with "## Locals" when it has forks. ' \
                  'Then "## Riley", "## Todo" and "## Rules", in that order.'
 
-          def hits(rows)
+          def findings(rows)
             heads = rows.select(&:heading?)
             found = [*oddities(heads), *order(heads), *strays(heads, rows)]
             [*found, *forks(heads)].map do |line, text|
-              Hit.new(line:, id: ID, text:)
+              Finding.new(line:, id: ID, text:)
             end
           end
 

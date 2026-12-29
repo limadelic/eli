@@ -1,14 +1,12 @@
 require_relative '../../ports/utf8'
-require_relative '../../output/fault'
-require_relative '../../output/hit'
+require_relative '../../output/finding'
 
 module Eli
   module Kinds
     module Local
       class Lint
-        include Output
         Utf8 = Ports::Utf8
-        FileHit = Output::Hit
+        FileFinding = Output::Finding
         KINDS = { fork: 'fork', plan: 'plan' }.freeze
 
         def initialize(file, kind = nil)
@@ -16,10 +14,11 @@ module Eli
           @kind = KINDS[kind]
         end
 
-        def hits
-          Scan.new(Utf8.read(@file), file: @file, kind: @kind).hits.map do |hit|
-            fault = Fault.new(hit.line, nil, "#{hit.id} #{hit.text}")
-            FileHit.new(@file, fault)
+        def findings
+          found = Scan.new(Utf8.read(@file), file: @file, kind: @kind).findings
+          found.map do |finding|
+            text = "#{finding.id} #{finding.text}"
+            FileFinding.new(finding.line, nil, text).at(@file)
           end
         end
       end

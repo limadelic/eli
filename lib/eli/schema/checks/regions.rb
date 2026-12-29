@@ -1,10 +1,10 @@
-require_relative '../../output/fault'
+require_relative '../../output/finding'
 
 module Eli
   module Schema
     module Checks
       class Regions
-        Fault = Output::Fault
+        Finding = Output::Finding
         def self.whole?
           true
         end
@@ -21,7 +21,7 @@ module Eli
           @rules = rules
         end
 
-        def faults
+        def findings
           strays + missing
         end
 
@@ -29,14 +29,14 @@ module Eli
 
         def strays
           named.reject { |region| known?(region.name) }.map do |region|
-            Fault.new(region.line, nil, "#{region.name} is not a region")
+            Finding.new(region.line, nil, "#{region.name} is not a region")
           end
         end
 
         def missing
           @rules.select { |_, rule| rule && rule['required'] }
             .select { |name, _| absent?(name) }
-            .map { |name, _| Fault.new(1, nil, "#{name} is missing") }
+            .map { |name, _| Finding.new(1, nil, "#{name} is missing") }
         end
 
         def named

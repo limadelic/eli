@@ -1,11 +1,11 @@
-require_relative '../../../output/fault'
+require_relative '../../../output/finding'
 
 module Eli
   module Kinds
     module Claude
       module Agent
         class Field
-          Fault = Output::Fault
+          Finding = Output::Finding
 
           def initialize(doc, id, max)
             @doc = doc
@@ -13,7 +13,7 @@ module Eli
             @max = max
           end
 
-          def faults
+          def findings
             return [wrong] if @doc.nested?(@id)
             return [missing] if value.empty?
             return [long] if value.size > @max
@@ -28,15 +28,15 @@ module Eli
           end
 
           def wrong
-            Fault.new(@doc.line(@id), nil, "#{@id} is not a string")
+            Finding.new(@doc.line(@id), nil, "#{@id} is not a string")
           end
 
           def missing
-            Fault.new(1, nil, "#{@id} missing")
+            Finding.new(1, nil, "#{@id} missing")
           end
 
           def long
-            Fault.new(@doc.line(@id), nil, "#{@id} #{value.size} > #{@max}")
+            Finding.new(@doc.line(@id), nil, "#{@id} #{value.size} > #{@max}")
           end
         end
       end

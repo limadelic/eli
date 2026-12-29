@@ -20,8 +20,8 @@ module Eli
         let(:present) { true }
         let(:readable) { true }
         let(:wide) { false }
-        let(:fault) { Output::Fault.new(1, nil, 'bullet * must be -') }
-        let(:bullet) { Output::Hit.new('CLAUDE.md', fault) }
+        let(:finding) { Output::Finding.new(1, nil, 'bullet * must be -') }
+        let(:bullet) { finding.at('CLAUDE.md') }
         let(:said) { [] }
         let(:warned) { [] }
         let(:result) { [run.code, printed(said), printed(warned)] }
@@ -35,7 +35,7 @@ module Eli
           stub(Walk).open?('CLAUDE.md') { readable }
           stub(Output::Order).memo { Hash.new { |_, text| text } }
           stub(Lint).new('CLAUDE.md', template) { checker }
-          stub(checker).hits { wide ? raise(Wide) : found }
+          stub(checker).findings { wide ? raise(Wide) : found }
           stub(stack).notes { notes }
           stub(stack).halted? { halted }
           stub(stack).unknown? { unknown }

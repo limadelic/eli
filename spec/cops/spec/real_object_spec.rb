@@ -313,21 +313,23 @@ module RuboCop
             {
               'Ours' => 'Eli',
               'Values' => [
-                'Eli::Output::Fault', 'Eli::Kinds::Local::Hit', 'Eli::VERSION'
+                'Eli::Output::Finding', 'Eli::Kinds::Local::Finding',
+                'Eli::VERSION'
               ]
             }
           end
 
           {
-            'listed const .new' => src('Eli::Output::Fault.new(x)'),
+            'listed const .new' => src('Eli::Output::Finding.new(x)'),
             'listed const .split' => src('Eli::VERSION.split'),
-            'listed, leading colons' => src('::Eli::Kinds::Local::Hit.new(x)')
+            'listed, leading colons' =>
+              src('::Eli::Kinds::Local::Finding.new(x)')
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
 
           {
             'not listed' => [
-              src('Eli::Kinds::Local::Hits.new(x)'),
-              'Eli::Kinds::Local::Hits'
+              src('Eli::Kinds::Local::Findings.new(x)'),
+              'Eli::Kinds::Local::Findings'
             ]
           }.each do |name, (source, *classes)|
             it(name) do

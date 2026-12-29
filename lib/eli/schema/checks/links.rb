@@ -1,13 +1,13 @@
 require 'uri'
 require_relative '../../ports/disk'
 require_relative '../../ports/utf8'
-require_relative '../../output/fault'
+require_relative '../../output/finding'
 
 module Eli
   module Schema
     module Checks
       class Links
-        Fault = Output::Fault
+        Finding = Output::Finding
         include Ports
         SKIP = %r{\A\z|\A[a-z][a-z0-9+.-]*:|\A[/~]}i
 
@@ -25,10 +25,10 @@ module Eli
           @disk = disk
         end
 
-        def faults
+        def findings
           @document.links.filter_map do |link|
             file = bare(link.target)
-            fault(link, file) if checked?(file) && !exist?(file)
+            finding(link, file) if checked?(file) && !exist?(file)
           end
         end
 
@@ -47,8 +47,8 @@ module Eli
           @disk.exist?(Disk.join(@document.folder, path))
         end
 
-        def fault(link, file)
-          Fault.new(link.line, link.region, "link #{file} #{@miss}")
+        def finding(link, file)
+          Finding.new(link.line, link.region, "link #{file} #{@miss}")
         end
       end
     end

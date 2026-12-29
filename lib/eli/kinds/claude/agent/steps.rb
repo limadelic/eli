@@ -1,26 +1,26 @@
-require_relative '../../../output/fault'
+require_relative '../../../output/finding'
 
 module Eli
   module Kinds
     module Claude
       module Agent
         class Steps
-          Fault = Output::Fault
+          Finding = Output::Finding
 
           def initialize(body, max)
             @body = body
             @max = max
           end
 
-          def faults
+          def findings
             @body.groups.select { |steps| steps.size > @max }
-              .map { |steps| fault(steps) }
+              .map { |steps| finding(steps) }
           end
 
           private
 
-          def fault(steps)
-            Fault.new(steps[@max].line, nil, advice(steps.size))
+          def finding(steps)
+            Finding.new(steps[@max].line, nil, advice(steps.size))
           end
 
           def advice(count)

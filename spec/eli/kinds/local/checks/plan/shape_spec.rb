@@ -13,9 +13,9 @@ module Eli
                 .sections('plan') { ['Why', 'Steps', 'Done'] }
             end
 
-            def hits(texts)
-              found = described_class.new(nil).hits(rows(*texts))
-              found.map { |hit| [hit.line, hit.id, hit.text] }
+            def findings(texts)
+              found = described_class.new(nil).findings(rows(*texts))
+              found.map(&:to_a)
             end
 
             unknown = '"## Mars" is not a section, ' \
@@ -64,7 +64,7 @@ module Eli
                 [[3, 'plan/shape', '"## Steps" is empty']]
               ]
             }.each do |title, (texts, found)|
-              it(title) { expect(hits(texts)).to eq(found) }
+              it(title) { expect(findings(texts)).to eq(found) }
             end
           end
         end

@@ -54,7 +54,7 @@ Feature: Global regions
       * > eli global
 
     @global:global/regions/regiontext
-    Scenario: bullets before the first heading are no region fault
+    Scenario: bullets before the first heading are no region finding
       * > cat ../.eli.yml
         """
         global:
@@ -70,7 +70,7 @@ Feature: Global regions
       * > eli global
 
     @global:global/regions/regionnames
-    Scenario: headings named 1 and true are no region fault
+    Scenario: headings named 1 and true are no region finding
       * > cat ../.eli.yml
         """
         global:

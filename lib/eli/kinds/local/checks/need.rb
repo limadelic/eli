@@ -10,10 +10,10 @@ module Eli
 
           def wide? = true
 
-          def hits(rows)
+          def findings(rows)
             return [] if lines(rows, @key).any? || heading_only?(rows)
 
-            [Hit.new(line: 1, id: "local/#{@key}", text: advice)]
+            [Finding.new(line: 1, id: "local/#{@key}", text: advice)]
           end
 
           private

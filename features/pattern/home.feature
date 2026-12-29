@@ -1,6 +1,6 @@
 Feature: Home
 
-  Rule: a hit in a home agent shows its home path
+  Rule: a finding in a home agent shows its home path
 
     @local:pattern/home/homeagent @global:pattern/home/homeglobal
     Scenario: a home agent with no description shows its home path

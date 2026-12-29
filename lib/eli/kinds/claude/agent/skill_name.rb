@@ -1,11 +1,11 @@
-require_relative '../../../output/fault'
+require_relative '../../../output/finding'
 
 module Eli
   module Kinds
     module Claude
       module Agent
         class SkillName
-          Fault = Output::Fault
+          Finding = Output::Finding
 
           OUTSIDE = /[^a-z0-9-]/
           WORDS = 'has a character other than a-z, 0-9 and dash'.freeze
@@ -15,11 +15,11 @@ module Eli
             @folder = File.basename(File.dirname(File.expand_path(file)))
           end
 
-          def faults
+          def findings
             return [] if name.empty?
 
             notes.map do |note|
-              Fault.new(@doc.line('name'), nil, "name #{note}")
+              Finding.new(@doc.line('name'), nil, "name #{note}")
             end
           end
 

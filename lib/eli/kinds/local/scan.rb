@@ -15,10 +15,10 @@ module Eli
           @kind = kind || (FORK.match?(file.to_s) ? 'fork' : 'core')
         end
 
-        def hits
-          found = picks.flat_map { |check| check.hits(feed(check)) }
-          ordered = found.each_with_index.sort_by do |hit, at|
-            [hit.line, hit.id, at]
+        def findings
+          found = picks.flat_map { |check| check.findings(feed(check)) }
+          ordered = found.each_with_index.sort_by do |finding, at|
+            [finding.line, finding.id, at]
           end
           ordered.map(&:first)
         end

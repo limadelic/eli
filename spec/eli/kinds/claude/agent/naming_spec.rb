@@ -9,7 +9,7 @@ module Eli
 
           let(:doc) { Object.new }
           let(:value) { 'mars' }
-          let(:lines) { naming.faults.map { |fault| [fault.line, fault.text] } }
+          let(:lines) { naming.findings.map { |item| [item.line, item.text] } }
 
           before do
             stub(doc).value('name') { value }

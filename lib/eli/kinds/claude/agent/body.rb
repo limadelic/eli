@@ -9,11 +9,11 @@ module Eli
             @nodes = Blocks.new(lines(text)).nodes
           end
 
-          def faults(limits)
-            Sections.new(self, limits.value('sections')).faults +
-              Steps.new(self, limits.value('steps')).faults +
-              Chars.new(self, limits.value('step')).faults +
-              Mark.new(self, limits.value('bullet')).faults
+          def findings(limits)
+            Sections.new(self, limits.value('sections')).findings +
+              Steps.new(self, limits.value('steps')).findings +
+              Chars.new(self, limits.value('step')).findings +
+              Mark.new(self, limits.value('bullet')).findings
           end
 
           def headings

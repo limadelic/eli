@@ -24,7 +24,7 @@ module Eli
       raise Error, "#{@template.file} cannot be read" unless readable?
 
       document = Document.new(source, File.dirname(path))
-      sorted(faults(document)).map { |fault| text(fault) }
+      sorted(findings(document)).map { |finding| text(finding) }
     end
 
     private
@@ -35,17 +35,17 @@ module Eli
       raise Error, "#{@template.file} is not UTF-8"
     end
 
-    def faults(document)
+    def findings(document)
       @template.checks.flat_map { |key, value| check(document, key, value) }
     end
 
-    def sorted(faults)
-      faults.sort_by.with_index { |fault, index| [fault.line, index] }
+    def sorted(findings)
+      findings.sort_by.with_index { |finding, index| [finding.line, index] }
     end
 
-    def text(fault)
-      place = "#{@template.file}:#{fault.line}"
-      "#{place} #{[fault.region, fault.text].compact.join(' ')}"
+    def text(finding)
+      place = "#{@template.file}:#{finding.line}"
+      "#{place} #{[finding.region, finding.text].compact.join(' ')}"
     end
 
     def section
@@ -75,10 +75,10 @@ module Eli
 
     def check(document, key, value)
       kind = checker(key)
-      return kind.new(document, value).faults if kind.whole?
+      return kind.new(document, value).findings if kind.whole?
 
       document.regions.flat_map do |region|
-        kind.new(region, @template.limit(region.name, key, value)).faults
+        kind.new(region, @template.limit(region.name, key, value)).findings
       end
     end
 

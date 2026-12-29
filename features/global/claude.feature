@@ -16,7 +16,7 @@ Feature: Claude
         moon/CLAUDE.md:3 link pluto.md does not exist
         """
 
-    Scenario: a CLAUDE.md of 200 lines gives no size fault
+    Scenario: a CLAUDE.md of 200 lines gives no size finding
       * > yes x | head -n 200 > CLAUDE.md
       * > eli CLAUDE.md
 

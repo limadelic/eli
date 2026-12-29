@@ -22,20 +22,20 @@ module Eli
             end
           end
 
-          def faults
-            described_class.new(body, wanted).faults
-              .map { |fault| [fault.line, fault.text] }
+          def findings
+            described_class.new(body, wanted).findings
+              .map { |finding| [finding.line, finding.text] }
           end
 
           def regions
-            described_class.new(body, wanted).faults.map(&:region)
+            described_class.new(body, wanted).findings.map(&:region)
           end
 
           it 'reports a step with the wrong marker' do
-            expect(faults).to eq(want)
+            expect(findings).to eq(want)
           end
 
-          it 'gives no region to a bullet fault' do
+          it 'gives no region to a bullet finding' do
             expect(regions).to eq([nil])
           end
 
@@ -43,7 +43,7 @@ module Eli
             let(:steps) { [step(6, '*')] }
             let(:want) { [[6, 'bullet * must be +']] }
 
-            it('reports a star step') { expect(faults).to eq(want) }
+            it('reports a star step') { expect(findings).to eq(want) }
           end
 
           context 'with a plus step under a star mark' do
@@ -51,7 +51,7 @@ module Eli
             let(:wanted) { '*' }
             let(:want) { [[6, 'bullet + must be *']] }
 
-            it('reports a plus step') { expect(faults).to eq(want) }
+            it('reports a plus step') { expect(findings).to eq(want) }
           end
 
           context 'with a star step and a dash step under a star mark' do
@@ -59,7 +59,7 @@ module Eli
             let(:wanted) { '*' }
             let(:want) { [[7, 'bullet - must be *']] }
 
-            it('reports only the dash step') { expect(faults).to eq(want) }
+            it('reports only the dash step') { expect(findings).to eq(want) }
           end
 
           context 'with a numbered step and a star step under a plus mark' do
@@ -69,7 +69,7 @@ module Eli
             end
 
             it 'reports each step with a wrong mark' do
-              expect(faults).to eq(want)
+              expect(findings).to eq(want)
             end
           end
 
@@ -77,7 +77,7 @@ module Eli
             let(:steps) { [step(6, nil, :para)] }
             let(:want) { [] }
 
-            it('ignores a paragraph step') { expect(faults).to eq(want) }
+            it('ignores a paragraph step') { expect(findings).to eq(want) }
           end
 
           context 'with a dash step under a dash mark' do
@@ -85,7 +85,7 @@ module Eli
             let(:wanted) { '-' }
             let(:want) { [] }
 
-            it('gives no fault for a dash step') { expect(faults).to eq(want) }
+            it('gives no finding for a dash') { expect(findings).to eq(want) }
           end
         end
       end

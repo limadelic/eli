@@ -44,8 +44,8 @@ module Eli
           end
 
           def check(yaml, file: agent, **flags)
-            described_class.new(doc(yaml, **flags), file, '/h').faults
-              .map { |fault| "#{fault.line} #{fault.text}" }
+            described_class.new(doc(yaml, **flags), file, '/h').findings
+              .map { |finding| "#{finding.line} #{finding.text}" }
           end
 
           {
@@ -71,7 +71,7 @@ module Eli
             'does not check a skills list that is an alias' => [
               "list: &s\n  - pluto\nskills: *s", []
             ],
-            'gives a fault for a skill name with a null byte' => [
+            'gives a finding for a skill name with a null byte' => [
               'skills: "pluto\0sol"', ["4 skills pluto\0sol does not exist"]
             ]
           }.each do |title, (yaml, lines)|

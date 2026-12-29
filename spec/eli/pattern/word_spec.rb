@@ -12,7 +12,7 @@ module Eli
       let(:usage) { [] }
       let(:found) { {} }
       let(:pairs) { folders.flat_map { |path| found.dig(path, :files) || [] } }
-      let(:hits) { [] }
+      let(:findings) { [] }
       let(:notes) { [] }
       let(:halted) { false }
       let(:unknown) { false }
@@ -50,13 +50,13 @@ module Eli
 
       def run_obj
         obj = fake(patterns:, wide:, 'halted?': halted, 'unknown?': unknown)
-        stub(obj).hits(pairs) { hits }
+        stub(obj).findings(pairs) { findings }
         stub(obj).warn_notes { warned.concat(notes) }
         obj
       end
 
-      def hit(file)
-        Output::Hit.new(file, Output::Fault.new(1, nil, 'is wrong'))
+      def finding(file)
+        Output::Finding.new(1, nil, 'is wrong').at(file)
       end
 
       it('gives 0 for clean folders') { expect(result).to eq(want) }
@@ -117,7 +117,7 @@ module Eli
         it('gives Terminal the raw line') { expect(result).to eq(want) }
       end
 
-      context 'with a hit after the lines' do
+      context 'with a finding after the lines' do
         let(:found) do
           {
             'moon' => {
@@ -126,15 +126,15 @@ module Eli
             }
           }
         end
-        let(:hits) { [hit('disk/x')] }
+        let(:findings) { [finding('disk/x')] }
         let(:want) do
           [1, "moon has no file a\nmoon/CLAUDE.md:1 is wrong\n", '']
         end
 
-        it('gives the hit after the lines') { expect(result).to eq(want) }
+        it('gives the finding after the lines') { expect(result).to eq(want) }
       end
 
-      context 'with the hits of two folders' do
+      context 'with the findings of two folders' do
         let(:found) do
           {
             'moon' => {
@@ -147,7 +147,7 @@ module Eli
             }
           }
         end
-        let(:hits) { [hit('disk/a'), hit('disk/b')] }
+        let(:findings) { [finding('disk/a'), finding('disk/b')] }
         let(:want) do
           [
             1,
@@ -157,20 +157,20 @@ module Eli
           ]
         end
 
-        it('gives the hits after the lines of both') do
+        it('gives the findings after the lines of both') do
           expect(result).to eq(want)
         end
       end
 
-      context 'with a hit in a folder as typed' do
+      context 'with a finding in a folder as typed' do
         let(:folders) { %w[./moon] }
         let(:found) do
           { './moon' => { files: [[:claude, 'disk/x', './moon/CLAUDE.md']] } }
         end
-        let(:hits) { [hit('disk/x')] }
+        let(:findings) { [finding('disk/x')] }
         let(:want) { [1, "./moon/CLAUDE.md:1 is wrong\n", ''] }
 
-        it('labels the hit as typed') { expect(result).to eq(want) }
+        it('labels the finding as typed') { expect(result).to eq(want) }
       end
 
       context 'with a locked path' do

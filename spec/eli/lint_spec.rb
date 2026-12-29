@@ -9,7 +9,7 @@ module Eli
     let(:exists) { true }
     let(:readable) { true }
     let(:read) { text }
-    let(:faults) { [] }
+    let(:findings) { [] }
     let(:checks) { { 'lines' => 2 } }
     let(:first) { Object.new }
     let(:config) { Object.new }
@@ -36,7 +36,7 @@ module Eli
       stub(described_class::Checks).check('lines') { lines_check }
       stub(lines_check).whole? { true }
       stub(lines_check).new(document, 2) { checker }
-      stub(checker).faults { faults }
+      stub(checker).findings { findings }
     end
 
     it 'gives no lines when the file is clean' do
@@ -67,16 +67,16 @@ module Eli
       end
     end
 
-    context 'with a fault' do
-      let(:faults) { [Output::Fault.new(3, nil, 'lines 3 > 2')] }
+    context 'with a finding' do
+      let(:findings) { [Output::Finding.new(3, nil, 'lines 3 > 2')] }
 
-      it 'gives the fault with its file and line' do
+      it 'gives the finding with its file and line' do
         expect(lines).to eq(['~/moon.md:3 lines 3 > 2'])
       end
     end
 
-    context 'with a fault in a region' do
-      let(:faults) { [Output::Fault.new(3, 'Moon', 'bullets 3 > 2')] }
+    context 'with a finding in a region' do
+      let(:findings) { [Output::Finding.new(3, 'Moon', 'bullets 3 > 2')] }
 
       it 'gives the region before the text' do
         expect(lines).to eq(['~/moon.md:3 Moon bullets 3 > 2'])
@@ -98,29 +98,29 @@ module Eli
 
       context 'with two checks at once' do
         let(:checks) { { 'lines' => 2, 'bullets' => { 'max' => 2 } } }
-        let(:faults) { [Output::Fault.new(5, nil, 'lines 5 > 2')] }
+        let(:findings) { [Output::Finding.new(5, nil, 'lines 5 > 2')] }
         let(:bullet) { Object.new }
         let(:bullet_hits) do
-          [Output::Fault.new(3, 'Moon', 'bullets 3 > 1')]
+          [Output::Finding.new(3, 'Moon', 'bullets 3 > 1')]
         end
 
         before do
           stub(bullets_kind).new(region, { 'max' => 1 }) { bullet }
-          stub(bullet).faults { bullet_hits }
+          stub(bullet).findings { bullet_hits }
         end
 
         let(:wanted) do
           ['~/moon.md:3 Moon bullets 3 > 1', '~/moon.md:5 lines 5 > 2']
         end
-        it 'sorts the faults of both checks by line' do
+        it 'sorts the findings of both checks by line' do
           expect(lines).to eq(wanted)
         end
       end
 
       context 'with a check that runs per region' do
         let(:checks) { { 'bullets' => { 'max' => 2 } } }
-        let(:faults) do
-          [Output::Fault.new(3, 'Moon', 'bullets 3 > 1')]
+        let(:findings) do
+          [Output::Finding.new(3, 'Moon', 'bullets 3 > 1')]
         end
 
         before do
@@ -133,11 +133,11 @@ module Eli
       end
     end
 
-    context 'with two faults on one line' do
-      let(:faults) do
+    context 'with two findings on one line' do
+      let(:findings) do
         [
-          Output::Fault.new(3, nil, 'first'),
-          Output::Fault.new(3, nil, 'second')
+          Output::Finding.new(3, nil, 'first'),
+          Output::Finding.new(3, nil, 'second')
         ]
       end
 

@@ -2,11 +2,11 @@ module Eli
   module Schema
     module Checks
       RSpec.describe Bullets do
-        subject(:faults) do
+        subject(:findings) do
           found = regions.flat_map do |region|
-            described_class.new(region, rules).faults
+            described_class.new(region, rules).findings
           end
-          found.map { |fault| [fault.line, fault.region, fault.text] }
+          found.map { |finding| [finding.line, finding.region, finding.text] }
         end
 
         let(:regions) { [region('Mars', bullets)] }
@@ -29,7 +29,7 @@ module Eli
         context 'with no keys' do
           let(:bullets) { [bullet(2, '*')] }
 
-          it('gives no faults') { expect(faults).to eq(want) }
+          it('gives no findings') { expect(findings).to eq(want) }
         end
 
         context 'with bullets of other marks' do
@@ -41,21 +41,21 @@ module Eli
             [[3, 'Mars', 'mark * is not -'], [4, 'Mars', 'mark + is not -']]
           end
 
-          it('gives a fault for each mark') { expect(faults).to eq(want) }
+          it('gives a finding for each mark') { expect(findings).to eq(want) }
         end
 
         context 'without a mark key' do
           let(:rules) { { 'max' => 7 } }
           let(:bullets) { [bullet(2, '*')] }
 
-          it('gives no fault') { expect(faults).to eq(want) }
+          it('gives no finding') { expect(findings).to eq(want) }
         end
 
         context 'with bullets at the max' do
           let(:rules) { { 'max' => 7 } }
           let(:bullets) { dashes(7) }
 
-          it('gives no fault') { expect(faults).to eq(want) }
+          it('gives no finding') { expect(findings).to eq(want) }
         end
 
         context 'with a bullet over the max' do
@@ -63,7 +63,7 @@ module Eli
           let(:bullets) { dashes(8) }
           let(:want) { [[9, 'Mars', 'bullets 8 > 7']] }
 
-          it('gives one fault') { expect(faults).to eq(want) }
+          it('gives one finding') { expect(findings).to eq(want) }
         end
 
         context 'with a wrong mark and a bullet too many' do
@@ -73,7 +73,7 @@ module Eli
             [[3, 'Io', 'mark * is not -'], [3, 'Io', 'bullets 2 > 1']]
           end
 
-          it('gives the mark before the max') { expect(faults).to eq(want) }
+          it('gives the mark before the max') { expect(findings).to eq(want) }
         end
 
         context 'with two regions at the max' do
@@ -82,14 +82,14 @@ module Eli
             [region('Mars', dashes(7)), region('Moon', dashes(7, 10))]
           end
 
-          it('counts each region on its own') { expect(faults).to eq(want) }
+          it('counts each region on its own') { expect(findings).to eq(want) }
         end
 
         context 'with bullets nested under the top ones' do
           let(:rules) { { 'max' => 7 } }
           let(:bullets) { [bullet(2), *dashes(10, 3, 2)] }
 
-          it('counts only the top depth') { expect(faults).to eq(want) }
+          it('counts only the top depth') { expect(findings).to eq(want) }
         end
 
         context 'with no region name' do
@@ -97,7 +97,7 @@ module Eli
           let(:regions) { [region(nil, dashes(8, 1))] }
           let(:want) { [[8, nil, 'bullets 8 > 7']] }
 
-          it('leaves the name out') { expect(faults).to eq(want) }
+          it('leaves the name out') { expect(findings).to eq(want) }
         end
 
         context 'with a bullet over the chars' do
@@ -105,21 +105,21 @@ module Eli
           let(:bullets) { [bullet(2, '-', 0, 'a' * 256)] }
           let(:want) { [[2, 'Mars', 'chars 256 > 255']] }
 
-          it('gives a fault') { expect(faults).to eq(want) }
+          it('gives a finding') { expect(findings).to eq(want) }
         end
 
         context 'with a bullet at the chars' do
           let(:rules) { { 'chars' => 255 } }
           let(:bullets) { [bullet(2, '-', 0, 'a' * 255)] }
 
-          it('counts the chars without the mark') { expect(faults).to eq(want) }
+          it('counts chars without the mark') { expect(findings).to eq(want) }
         end
 
         context 'with a bullet at the chars and the mark' do
           let(:rules) { { 'mark' => '-', 'chars' => 255 } }
           let(:bullets) { [bullet(2), bullet(3, '-', 0, 'a' * 255)] }
 
-          it('gives no fault') { expect(faults).to eq(want) }
+          it('gives no finding') { expect(findings).to eq(want) }
         end
       end
     end

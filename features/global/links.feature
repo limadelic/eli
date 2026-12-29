@@ -16,11 +16,11 @@ Feature: Global links
         """
 
     @global:global/links/linkfiles
-    Scenario: links to real files, folders, paths and fenced code give no fault
+    Scenario: links to real files, folders, paths and fenced code give no finding
       * > eli global
 
     @global:global/links/linkmissing
-    Scenario: links to missing files and folders give a fault on their line
+    Scenario: links to missing files and folders give a finding on their line
       * > eli global
         """
         ~/.claude/CLAUDE.md:3 Pro link notes.md/ is not there

@@ -15,12 +15,13 @@ module Eli
             PLAN = /\A- ([a-z]+): (\S.*)/
             USING = [RILEY, TODO].freeze
 
-            def hits(rows)
+            def findings(rows)
               return [] unless @kind == 'fork'
 
               plans = plan_rows(rows)
               found = [*marks(rows, plans), *plans.filter_map { |p| judge(p) }]
-              found.map { |row, text| hit(row, text) } + orphans(rows, plans)
+              hits = found.map { |row, text| finding(row, text) }
+              hits + orphans(rows, plans)
             end
 
             private
@@ -86,7 +87,7 @@ module Eli
 
             def orphan(line, name)
               text = "plans/#{fork}/#{name} has no Plans row"
-              Hit.new(line:, id: ID, text:)
+              Finding.new(line:, id: ID, text:)
             end
 
             def unlisted(dir, listed)

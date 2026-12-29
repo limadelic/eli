@@ -11,7 +11,7 @@ module Eli
           let(:row) { Object.new }
           let(:msg) { 'a role line needs eli local role' }
           let(:found) do
-            role.hits([row]).map { |hit| [hit.line, hit.id, hit.text] }
+            role.findings([row]).map(&:to_a)
           end
 
           before do

@@ -1,14 +1,14 @@
 require 'pathname'
 require_relative '../../../ports/disk'
 require_relative '../../../ports/yaml'
-require_relative '../../../output/fault'
+require_relative '../../../output/finding'
 
 module Eli
   module Kinds
     module Claude
       module Agent
         class Refs
-          Fault = Output::Fault
+          Finding = Output::Finding
           Disk = Ports::Disk
           Yaml = Ports::Yaml
           AGENT = %r{(\A|/)\.claude/agents/[^/]+\z}
@@ -19,12 +19,12 @@ module Eli
             @home = home
           end
 
-          def faults
+          def findings
             return [] unless @file.match?(AGENT)
             return [] if @doc.broken? || @doc.tagged?
 
             missing.map do |name, line|
-              Fault.new(line, nil, "skills #{name} does not exist")
+              Finding.new(line, nil, "skills #{name} does not exist")
             end
           end
 

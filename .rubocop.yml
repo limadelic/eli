@@ -12,10 +12,9 @@ Eli/MethodName:
 Eli/RealObject:
   Ours: Eli
   Values:
-    - Eli::Output::Fault
-    - Eli::Kinds::Local::Hit
+    - Eli::Output::Finding
+    - Eli::Kinds::Local::Finding
     - Eli::Kinds::Local::Row
-    - Eli::Output::Hit
     - Eli::Md::Link
     - Eli::Md::Region
     - Eli::Md::Bullet

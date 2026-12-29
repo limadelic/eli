@@ -20,17 +20,17 @@ module Eli
         end
 
         def found
-          check.faults.map { |fault| [fault.line, fault.region, fault.text] }
+          check.findings.map { |found| [found.line, found.region, found.text] }
         end
 
-        it 'gives no fault without links' do
+        it 'gives no finding without links' do
           expect(found).to eq([])
         end
 
         context 'with a link to a missing file' do
           let(:links) { [link('moon.md', 2, 'Pro')] }
 
-          it 'gives a fault on its line and region' do
+          it 'gives a finding on its line and region' do
             expect(found).to eq([[2, 'Pro', 'link moon.md is not there']])
           end
         end
@@ -38,7 +38,7 @@ module Eli
         context 'with a link before any heading' do
           let(:links) { [link('moon.md')] }
 
-          it 'gives a fault with no region' do
+          it 'gives a finding with no region' do
             expect(found).to eq([[1, nil, 'link moon.md is not there']])
           end
         end
@@ -47,7 +47,7 @@ module Eli
           let(:links) { [link('moon.md')] }
           let(:disk) { ['/notes/moon.md'] }
 
-          it 'gives no fault' do
+          it 'gives no finding' do
             expect(found).to eq([])
           end
         end
@@ -56,7 +56,7 @@ module Eli
           let(:links) { [link('sol/notes.md'), link('sol/')] }
           let(:disk) { ['/notes/sol/notes.md', '/notes/sol/'] }
 
-          it 'gives no fault' do
+          it 'gives no finding' do
             expect(found).to eq([])
           end
         end
@@ -65,7 +65,7 @@ module Eli
           let(:links) { [link('../')] }
           let(:disk) { ['/notes/../'] }
 
-          it 'gives no fault' do
+          it 'gives no finding' do
             expect(found).to eq([])
           end
         end
@@ -74,7 +74,7 @@ module Eli
           let(:links) { [link('notes.md/')] }
           let(:disk) { ['/notes/notes.md'] }
 
-          it 'gives a fault' do
+          it 'gives a finding' do
             expect(found).to eq([[1, nil, 'link notes.md/ is not there']])
           end
         end
@@ -82,7 +82,7 @@ module Eli
         context 'with a link to a folder that is not there' do
           let(:links) { [link('sol/')] }
 
-          it 'gives a fault' do
+          it 'gives a finding' do
             expect(found).to eq([[1, nil, 'link sol/ is not there']])
           end
         end
@@ -91,7 +91,7 @@ module Eli
           let(:links) { [link('moon.md#part')] }
           let(:disk) { ['/notes/moon.md'] }
 
-          it 'gives no fault' do
+          it 'gives no finding' do
             expect(found).to eq([])
           end
         end
@@ -99,7 +99,7 @@ module Eli
         context 'with a query on a link to a missing file' do
           let(:links) { [link('moon.md?x=1')] }
 
-          it 'gives a fault on the file only' do
+          it 'gives a finding on the file only' do
             expect(found).to eq([[1, nil, 'link moon.md is not there']])
           end
         end
@@ -107,7 +107,7 @@ module Eli
         context 'with an anchor only' do
           let(:links) { [link('#part')] }
 
-          it 'gives no fault' do
+          it 'gives no finding' do
             expect(found).to eq([])
           end
         end
@@ -115,7 +115,7 @@ module Eli
         context 'with a web link and a mail link' do
           let(:links) { [link('https://example.com/x'), link('mailto:a@b.c')] }
 
-          it 'gives no fault' do
+          it 'gives no finding' do
             expect(found).to eq([])
           end
         end
@@ -123,7 +123,7 @@ module Eli
         context 'with an absolute path and a home path' do
           let(:links) { [link('/etc/nothing'), link('~/nothing.md')] }
 
-          it 'gives no fault' do
+          it 'gives no finding' do
             expect(found).to eq([])
           end
         end
@@ -132,7 +132,7 @@ module Eli
           let(:links) { [link('x.md'), link('y.md')] }
           let(:missing) { ['link x.md is not there', 'link y.md is not there'] }
 
-          it 'gives a fault for each link' do
+          it 'gives a finding for each link' do
             expect(found).to eq(missing.map { |text| [1, nil, text] })
           end
         end
@@ -141,7 +141,7 @@ module Eli
           let(:links) { [link('my%20notes.md')] }
           let(:disk) { ['/notes/my notes.md'] }
 
-          it 'gives no fault' do
+          it 'gives no finding' do
             expect(found).to eq([])
           end
         end
@@ -149,7 +149,7 @@ module Eli
         context 'with a percent escaped null byte in the target' do
           let(:links) { [link('a%00b.md')] }
 
-          it 'gives a fault' do
+          it 'gives a finding' do
             expect(found).to eq([[1, nil, 'link a%00b.md is not there']])
           end
         end
@@ -157,7 +157,7 @@ module Eli
         context 'with a link to a missing file in a footnote' do
           let(:links) { [link('moon.md', 3)] }
 
-          it 'gives a fault on its line' do
+          it 'gives a finding on its line' do
             expect(found).to eq([[3, nil, 'link moon.md is not there']])
           end
         end
@@ -165,7 +165,7 @@ module Eli
         context 'with a target in angle brackets with a space' do
           let(:links) { [link('my file.md')] }
 
-          it 'gives a fault with the space in the name' do
+          it 'gives a finding with the space in the name' do
             expect(found).to eq([[1, nil, 'link my file.md is not there']])
           end
         end
@@ -173,7 +173,7 @@ module Eli
         context 'with a badge image inside a web link' do
           let(:links) { [link('https://example.com')] }
 
-          it 'gives no fault' do
+          it 'gives no finding' do
             expect(found).to eq([])
           end
         end

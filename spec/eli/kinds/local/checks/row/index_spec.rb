@@ -9,7 +9,7 @@ module Eli
             let(:text) { '- mars: moon' }
             let(:rows) { [row('## Locals', 1), item(2)] }
             let(:found) do
-              index.hits(rows).map { |hit| [hit.line, hit.id, hit.text] }
+              index.findings(rows).map(&:to_a)
             end
             let(:path) { 'must be the full path of an .md file' }
             let(:form) { 'row must be "- <fork name>: <abs path>"' }

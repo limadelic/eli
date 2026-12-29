@@ -84,9 +84,9 @@ Feature: Run
         agents/x.md:1 name missing
         """
 
-  Rule: a CLAUDE.md with one fault and no .eli.yml gives only that line
+  Rule: a CLAUDE.md with one finding and no .eli.yml gives only that line
 
-    Scenario: a CLAUDE.md with one fault and no .eli.yml gives only that line
+    Scenario: a CLAUDE.md with one finding and no .eli.yml gives only that line
       * > printf -- '* one\n' > CLAUDE.md
       * > eli CLAUDE.md
         """

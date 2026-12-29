@@ -11,7 +11,7 @@ module Eli
           let(:row) { Object.new }
           let(:msg) { 'a fork has no gig' }
           let(:found) do
-            gig.hits([row]).map { |hit| [hit.line, hit.id, hit.text] }
+            gig.findings([row]).map(&:to_a)
           end
 
           before do

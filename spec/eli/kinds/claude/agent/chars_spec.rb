@@ -3,9 +3,9 @@ module Eli
     module Claude
       module Agent
         RSpec.describe Chars do
-          subject(:faults) do
-            described_class.new(body, max).faults.map do |fault|
-              [fault.line, fault.region, fault.text]
+          subject(:findings) do
+            described_class.new(body, max).findings.map do |finding|
+              [finding.line, finding.region, finding.text]
             end
           end
 
@@ -24,15 +24,15 @@ module Eli
               stub(Table).plain(step) { 'mars  moon' }
             end
 
-            it 'gives no fault for a step within the limit' do
-              expect(faults).to eq([])
+            it 'gives no finding for a step within the limit' do
+              expect(findings).to eq([])
             end
 
             context 'when the step is over the limit' do
               let(:max) { 8 }
 
               it 'gives the line, region and count of the step' do
-                expect(faults).to eq([[6, nil, 'step 9 > 8, cut 1']])
+                expect(findings).to eq([[6, nil, 'step 9 > 8, cut 1']])
               end
             end
           end
@@ -45,7 +45,7 @@ module Eli
             end
 
             it 'reads it once' do
-              faults
+              findings
             end
           end
         end

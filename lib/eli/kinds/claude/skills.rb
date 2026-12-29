@@ -1,7 +1,6 @@
 require_relative '../../ports/utf8'
 require_relative '../../schema/checks'
 require_relative '../../schema/template'
-require_relative '../../output/hit'
 
 module Eli
   module Kinds
@@ -12,7 +11,6 @@ module Eli
         include Schema
         Document = Md::Document
         Links = Schema::Checks::Links
-        Hit = Output::Hit
         AgentShape = Agent::Shape
         LIMITS = %w[sections steps step bullet].freeze
 
@@ -21,12 +19,12 @@ module Eli
           @home = home
         end
 
-        def hits(kind, file)
+        def findings(kind, file)
           text = Utf8.read(file)
           front = Front.new(text, kind.to_s, file)
-          found = front.faults + links(text, file) + body(text) +
+          found = front.findings + links(text, file) + body(text) +
             refs(kind, front, file)
-          found.map { |fault| Hit.new(file, fault) }
+          found.map { |finding| finding.at(file) }
         end
 
         private
@@ -34,11 +32,11 @@ module Eli
         def refs(kind, front, file)
           return [] unless kind == :agent
 
-          Refs.new(front.doc, file, @home).faults
+          Refs.new(front.doc, file, @home).findings
         end
 
         def body(text)
-          Body.new(text).faults(limits)
+          Body.new(text).findings(limits)
         end
 
         def limits
@@ -51,7 +49,7 @@ module Eli
 
         def links(text, file)
           doc = Document.new(text, File.dirname(file))
-          Links.new(doc, nil, 'does not exist').faults
+          Links.new(doc, nil, 'does not exist').findings
         end
       end
     end

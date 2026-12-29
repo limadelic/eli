@@ -21,29 +21,33 @@ module Eli
         let(:refs) { Object.new }
         let(:sources) { %w[front link body] }
         let(:found) do
-          skills.hits(kind, file).map { |hit| [hit.file, hit.fault] }
+          skills.findings(kind, file).map do |finding|
+            [finding.file, finding.text]
+          end
         end
+
+        def finding(text) = Output::Finding.new(1, nil, text)
         let(:expected) { sources.map { |source| [file, source] } }
 
         before do
           stub(described_class::Utf8).read(file) { text }
           stub(stack).merged { config }
           mock(Agent::Front).new(text, kind.to_s, file) { front }
-          stub(front).faults { ['front'] }
+          stub(front).findings { [finding('front')] }
           stub(front).doc { front_doc }
           mock(Md::Document).new(text, '/proj/mars') { md }
           mock(described_class::Links).new(md, nil, 'does not exist') { links }
-          stub(links).faults { ['link'] }
+          stub(links).findings { [finding('link')] }
           mock(described_class::Template)
             .new('skill', Agent::Shape, limit) { template }
           mock(Agent::Body).new(text) { body }
-          stub(body).faults(template) { ['body'] }
+          stub(body).findings(template) { [finding('body')] }
         end
 
         context 'with a skill' do
           before { dont_allow(Agent::Refs).new }
 
-          it 'gives the faults in source order' do
+          it 'gives the findings in source order' do
             expect(found).to eq(expected)
           end
 
@@ -56,10 +60,10 @@ module Eli
 
           before do
             stub(Agent::Refs).new(front_doc, file, '/home') { refs }
-            stub(refs).faults { ['refs'] }
+            stub(refs).findings { [finding('refs')] }
           end
 
-          it('adds the refs faults') { expect(found).to eq(expected) }
+          it('adds the refs findings') { expect(found).to eq(expected) }
         end
       end
     end

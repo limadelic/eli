@@ -11,7 +11,7 @@ module Eli
           let(:file) { 'mars/SKILL.md' }
           let(:value) { 'mars' }
           let(:lines) do
-            skill_name.faults.map { |fault| [fault.line, fault.text] }
+            skill_name.findings.map { |finding| [finding.line, finding.text] }
           end
           let(:outside) { 'has a character other than a-z, 0-9 and dash' }
 

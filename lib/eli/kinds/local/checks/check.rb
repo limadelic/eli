@@ -41,9 +41,9 @@ module Eli
             %("#{head.shown}" is not a section, use #{use})
           end
 
-          def hits(rows)
+          def findings(rows)
             rulings(rows).filter_map do |row|
-              hit(row, message(row)) if flag?(row)
+              finding(row, message(row)) if flag?(row)
             end
           end
 
@@ -57,8 +57,8 @@ module Eli
             row.whole.downcase(:ascii)
           end
 
-          def hit(row, text)
-            Hit.new(line: row.line, id: self.class::ID, text:)
+          def finding(row, text)
+            Finding.new(line: row.line, id: self.class::ID, text:)
           end
         end
       end

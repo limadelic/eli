@@ -20,8 +20,8 @@ module Eli
 
         def lint(text)
           stub(disk).bytes(file) { text }
-          described_class.new(file, template, disk).hits.map do |hit|
-            hit.to_s.delete_prefix("#{file}:")
+          described_class.new(file, template, disk).findings.map do |finding|
+            finding.to_s.delete_prefix("#{file}:")
           end
         end
 
@@ -41,11 +41,11 @@ module Eli
           expect(lint("[a](nope.md)\n")).to eq(dead)
         end
 
-        it 'gives no fault for a link to a file that is there' do
+        it 'gives no finding for a link to a file that is there' do
           expect(lint("[a](here.md)\n")).to eq([])
         end
 
-        it 'sorts the faults by line' do
+        it 'sorts the findings by line' do
           expect(lint("[a](nope.md)\n* one\n")).to eq(want)
         end
 
@@ -53,7 +53,7 @@ module Eli
           expect(lint("x\n" * 201)).to eq(['201 size 201 > 200'])
         end
 
-        it 'gives no size fault at 200' do
+        it 'gives no size finding at 200' do
           expect(lint("x\n" * 200)).to eq([])
         end
 
@@ -68,7 +68,7 @@ module Eli
         context 'with an unreadable file' do
           let(:readable) { false }
 
-          it 'gives no fault' do
+          it 'gives no finding' do
             expect(lint("* one\n")).to eq([])
           end
         end

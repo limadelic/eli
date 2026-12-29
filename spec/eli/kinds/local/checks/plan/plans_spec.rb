@@ -5,8 +5,8 @@ module Eli
         module Plan
           RSpec.describe Plans do
             subject(:found) do
-              described_class.new(nil, kind, file).hits(rows)
-                .map { |hit| [hit.line, hit.text] }
+              described_class.new(nil, kind, file).findings(rows)
+                .map { |finding| [finding.line, finding.text] }
             end
 
             let(:texts) { found.map(&:last) }
@@ -49,7 +49,7 @@ module Eli
             context 'when the file is not a fork' do
               let(:kind) { 'core' }
 
-              it 'gives no fault outside a fork' do
+              it 'gives no finding outside a fork' do
                 expect(texts).to eq([])
               end
             end
@@ -119,7 +119,7 @@ module Eli
 
               before { stub(described_class::Disk).file?(raw) { true } }
 
-              it 'gives the exact fault' do
+              it 'gives the exact finding' do
                 expect(texts).to eq(want)
               end
             end
@@ -161,7 +161,7 @@ module Eli
                 ]
               end
 
-              it 'gives the line and the text of each fault' do
+              it 'gives the line and the text of each finding' do
                 expect(found).to eq(pairs)
               end
             end
@@ -222,7 +222,7 @@ module Eli
               context 'when the folder is not there' do
                 let(:dir_there) { false }
 
-                it 'gives no fault and no crash' do
+                it 'gives no finding and no crash' do
                   expect(found).to eq([])
                 end
               end
@@ -230,7 +230,7 @@ module Eli
               context 'when the folder cannot be read' do
                 let(:readable) { false }
 
-                it 'gives no fault and no crash' do
+                it 'gives no finding and no crash' do
                   expect(found).to eq([])
                 end
               end
@@ -238,7 +238,7 @@ module Eli
               context 'when a name is not a file' do
                 before { stub(described_class::Disk).file?(old) { false } }
 
-                it 'gives no fault for a folder named like a plan' do
+                it 'gives no finding for a folder named like a plan' do
                   expect(found).to eq([])
                 end
               end
@@ -321,7 +321,7 @@ module Eli
                 full: '/mars/plans/moon/gone.md', there: false,
                 want: ['cut has no file plans/moon/gone.md']
               },
-              'gives a fault for a null byte' => {
+              'gives a finding for a null byte' => {
                 raw: "plans/moon/a\0b.md", full: "/mars/plans/moon/a\0b.md",
                 there: false, want: ["cut has no file plans/moon/a\0b.md"]
               }
@@ -331,7 +331,7 @@ module Eli
               context name do
                 row.each { |key, value| let(key) { value } }
 
-                it 'gives the exact fault or none' do
+                it 'gives the exact finding or none' do
                   expect(texts).to eq(want)
                 end
               end

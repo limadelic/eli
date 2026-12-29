@@ -20,11 +20,11 @@ module Eli
             "- #{sentences.join(' ')}"
           end
 
-          def hits(rows)
+          def findings(rows)
             @rules.bulleted.filter_map do |owner, bullets|
               max = bullets['max']
               row = max && rows.select { |r| r.owner == owner && r.ruled? }[max]
-              hit(row, "over #{max} #{word(owner)}") if row
+              finding(row, "over #{max} #{word(owner)}") if row
             end
           end
 

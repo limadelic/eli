@@ -32,11 +32,11 @@ Feature: Global bullets
   Rule: the global CLAUDE.md bullets count per region and per chars
 
     @global:global/bullets/bulletmax
-    Scenario: bullets at the max, per region and nested under one top give no fault
+    Scenario: bullets at the max, per region and nested under one top give no finding
       * > eli global
 
     @global:global/bullets/bulletnohead
-    Scenario: bullets with no heading give a fault with no region name
+    Scenario: bullets with no heading give a finding with no region name
       * > eli global
         """
         ~/.claude/CLAUDE.md:8 bullets 8 > 7

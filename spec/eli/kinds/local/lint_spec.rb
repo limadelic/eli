@@ -7,7 +7,7 @@ module Eli
 
         before do
           stub(described_class::Utf8).read(file) { 'text' }
-          stub(scan).hits { [] }
+          stub(scan).findings { [] }
         end
 
         {
@@ -19,7 +19,7 @@ module Eli
 
             before { mock(Scan).new('text', file:, kind: name) { scan } }
 
-            it('scans it with its kind') { expect(lint.hits).to eq([]) }
+            it('scans it with its kind') { expect(lint.findings).to eq([]) }
           end
         end
       end

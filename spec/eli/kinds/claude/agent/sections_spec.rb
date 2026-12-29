@@ -17,19 +17,19 @@ module Eli
             Object.new.tap { |node| stub(node).line { line } }
           end
 
-          def faults(max)
-            described_class.new(body, max).faults
-              .map { |fault| [fault.line, fault.text] }
+          def findings(max)
+            described_class.new(body, max).findings
+              .map { |finding| [finding.line, finding.text] }
           end
 
           it 'reports the third of three headings' do
-            expect(faults(2)).to eq(want)
+            expect(findings(2)).to eq(want)
           end
 
           context 'with two headings at a limit of 2' do
             let(:heads) { [head(1), head(2)] }
 
-            it('gives no fault at the limit') { expect(faults(2)).to eq([]) }
+            it('gives no finding at limit') { expect(findings(2)).to eq([]) }
           end
 
           context 'with one heading at a limit of 0' do
@@ -37,7 +37,7 @@ module Eli
             let(:want) { [[1, 'sections 1 > 0']] }
 
             it 'reports the one heading past 0' do
-              expect(faults(0)).to eq(want)
+              expect(findings(0)).to eq(want)
             end
           end
         end

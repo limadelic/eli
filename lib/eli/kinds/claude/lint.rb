@@ -1,8 +1,7 @@
 require_relative '../../ports/disk'
 require_relative '../../ports/utf8'
 require_relative '../../schema/checks'
-require_relative '../../output/fault'
-require_relative '../../output/hit'
+require_relative '../../output/finding'
 
 module Eli
   module Kinds
@@ -10,9 +9,9 @@ module Eli
       class Lint
         include Ports
         include Schema
-        include Output
         Document = Md::Document
         Links = Schema::Checks::Links
+        Finding = Output::Finding
 
         def initialize(file, template, disk = Disk)
           @file = file
@@ -20,10 +19,10 @@ module Eli
           @disk = disk
         end
 
-        def hits
+        def findings
           return [] unless @disk.readable?(@file)
 
-          sorted(faults).map { |fault| Hit.new(@file, fault) }
+          sorted(found).map { |finding| finding.at(@file) }
         end
 
         private
@@ -36,21 +35,21 @@ module Eli
           @text ||= Utf8.read(@file, @disk)
         end
 
-        def sorted(faults)
-          faults.sort_by.with_index { |fault, i| [fault.line, i] }
+        def sorted(list)
+          list.sort_by.with_index { |finding, i| [finding.line, i] }
         end
 
-        def faults
+        def found
           bullets + links + size
         end
 
         def links
-          Links.new(scan, nil, 'does not exist', @disk).faults
+          Links.new(scan, nil, 'does not exist', @disk).findings
         end
 
         def bullets
           scan.items.reject { |item| item.mark == want }.map do |item|
-            Fault.new(item.line, nil, "bullet #{item.mark} must be #{want}")
+            Finding.new(item.line, nil, "bullet #{item.mark} must be #{want}")
           end
         end
 
@@ -63,7 +62,7 @@ module Eli
           count = Document.new(text).size
           return [] unless count > limit
 
-          [Fault.new(limit + 1, nil, "size #{count} > #{limit}")]
+          [Finding.new(limit + 1, nil, "size #{count} > #{limit}")]
         end
       end
     end

@@ -9,7 +9,7 @@ module Eli
         let(:files) { %w[mars/SKILL.md moon/SKILL.md] }
         let(:kinds) { files.to_h { |file| [file, :skill] } }
         let(:pairs) { files.map { |file| [:skill, file] } }
-        let(:got) { run.hits(pairs).map(&:to_s) }
+        let(:got) { run.findings(pairs).map(&:to_s) }
         let(:result) { [run.code, printed(said), printed(warned)] }
         let(:said) { [] }
         let(:warned) { [] }
@@ -26,8 +26,8 @@ module Eli
         let(:skills) { Object.new }
         let(:locals) { Object.new }
         let(:template) { Object.new }
-        let(:one) { hit(files[0], 1, 'bullet') }
-        let(:two) { hit(files[1], 1, 'bullet') }
+        let(:one) { finding(files[0], 1, 'bullet') }
+        let(:two) { finding(files[1], 1, 'bullet') }
         let(:out) { shown(one.to_s) }
 
         before do
@@ -44,16 +44,16 @@ module Eli
           stub(stack).halted? { halted }
           stub(stack).unknown? { unknown }
           stub(stack).patterns { patterns }
-          stub(skills).hits(:skill, anything) { |_, file| answer(file) }
-          stub(skills).hits(:agent, anything) { |_, file| answer(file) }
+          stub(skills).findings(:skill, anything) { |_, file| answer(file) }
+          stub(skills).findings(:agent, anything) { |_, file| answer(file) }
           stub(Lint).new(anything, template) { |file, _| checker(file) }
           stub(locals).new(anything, :local) { |file, _| checker(file) }
           stub(locals).new(anything, :fork) { |file, _| checker(file) }
           stub(locals).new(anything, :plan) { |file, _| checker(file) }
         end
 
-        def hit(file, line, text)
-          Output::Hit.new(file, Output::Fault.new(line, nil, text))
+        def finding(file, line, text)
+          Output::Finding.new(line, nil, text).at(file)
         end
 
         def answer(file)
@@ -63,10 +63,10 @@ module Eli
         end
 
         def checker(file)
-          Object.new.tap { |lint| stub(lint).hits { answer(file) } }
+          Object.new.tap { |lint| stub(lint).findings { answer(file) } }
         end
 
-        def no_skill = dont_allow(skills).hits(:skill, anything)
+        def no_skill = dont_allow(skills).findings(:skill, anything)
 
         def printed(lines) = lines.map { |line| "#{line}\n" }.join
 
@@ -88,28 +88,28 @@ module Eli
 
         it('tells if a key is unknown') { expect(run.unknown?).to eq(unknown) }
 
-        context 'with a hit' do
+        context 'with a finding' do
           let(:found) { { files[0] => [one] } }
 
-          it('gives 1 and the hit') { expect(result).to eq([1, out, '']) }
+          it('gives 1 and the finding') { expect(result).to eq([1, out, '']) }
         end
 
-        context 'with hits out of order' do
+        context 'with findings out of order' do
           let(:files) { %w[moon/SKILL.md mars/SKILL.md] }
-          let(:moon) { hit('moon/SKILL.md', 1, 'x') }
-          let(:mars) { hit('mars/SKILL.md', 2, 'x') }
+          let(:moon) { finding('moon/SKILL.md', 1, 'x') }
+          let(:mars) { finding('mars/SKILL.md', 2, 'x') }
           let(:found) { { files[0] => [moon], files[1] => [mars] } }
           let(:want) { [mars, moon].map(&:to_s) }
 
-          it('sorts the hits by file first') { expect(got).to eq(want) }
+          it('sorts the findings by file first') { expect(got).to eq(want) }
         end
 
         context 'with two rules on one line' do
-          let(:link) { hit(files[0], 1, 'link') }
+          let(:link) { finding(files[0], 1, 'link') }
           let(:found) { { files[0] => [link, one] } }
           let(:want) { [one, link].map(&:to_s) }
 
-          it('sorts the hits by rule') { expect(got).to eq(want) }
+          it('sorts the findings by rule') { expect(got).to eq(want) }
         end
 
         context 'with a file given twice' do
@@ -117,7 +117,7 @@ module Eli
           let(:found) { { files[0] => [one] } }
           let(:out) { shown(one.to_s) * 2 }
 
-          it('gives the hit twice') { expect(result).to eq([1, out, '']) }
+          it('gives the finding twice') { expect(result).to eq([1, out, '']) }
         end
 
         context 'with a claude file' do
@@ -176,7 +176,7 @@ module Eli
           let(:found) { { files[0] => [one], files[1] => [two] } }
           let(:out) { shown(two.to_s) + shown(one.to_s) }
 
-          it 'gives both hits in path order' do
+          it 'gives both findings in path order' do
             expect(result).to eq([1, out, ''])
           end
         end
@@ -207,7 +207,7 @@ module Eli
           let(:out) { shown(two.to_s) }
           let(:err) { shown("#{files[0]} cannot be read") }
 
-          it('gives 2, hit and name') { expect(result).to eq([2, out, err]) }
+          it('gives 2, finding, name') { expect(result).to eq([2, out, err]) }
         end
 
         context 'with a file that is not UTF-8' do
@@ -216,7 +216,7 @@ module Eli
           let(:out) { shown(two.to_s) }
           let(:err) { shown("#{files[0]} is not UTF-8") }
 
-          it('gives 2, hit and name') { expect(result).to eq([2, out, err]) }
+          it('gives 2, finding, name') { expect(result).to eq([2, out, err]) }
         end
 
         context 'with a note' do
@@ -232,7 +232,7 @@ module Eli
           let(:found) { { files[0] => [one] } }
           let(:err) { shown(notes[0]) }
 
-          it 'gives 2, the note and no hit' do
+          it 'gives 2, the note and no finding' do
             expect(result).to eq([2, '', err])
           end
         end
@@ -243,11 +243,11 @@ module Eli
           it('gives 2 and no output') { expect(result).to eq([2, '', '']) }
         end
 
-        context 'with an unknown key and a hit' do
+        context 'with an unknown key and a finding' do
           let(:unknown) { true }
           let(:found) { { files[0] => [one] } }
 
-          it('gives 2 and the hit') { expect(result).to eq([2, out, '']) }
+          it('gives 2 and the finding') { expect(result).to eq([2, out, '']) }
         end
 
         context 'with an unknown key and an unreadable file' do

@@ -35,7 +35,9 @@ module Eli
             [:fork, 'disk/x', 'shown/a.md'],
             [:fork, 'disk/y', 'shown/b.md']
     ],
-          hits: [hit('disk/x', 'shown/a.md'), hit('disk/y', 'shown/b.md')]
+          findings: [
+            finding('disk/x', 'shown/a.md'), finding('disk/y', 'shown/b.md')
+          ]
         )
         state('halt', run: { halted?: true }, lines: ['halt has no file a'])
         state(
@@ -69,7 +71,7 @@ module Eli
             "fog/CLAUDE.local.md cannot be read\n"
           ]
         ],
-        'prints the hits of two folders after all the missing lines' => [
+        'prints the findings of two folders after all the missing lines' => [
           %w[hits more],
           [
             1, "hits has no file a\n" \
@@ -141,11 +143,11 @@ module Eli
         run("/#{name}", pairs: answers.fetch(:files, []), **run)
       end
 
-      def run(dir, pairs: [], hits: [], note: nil, **answers)
+      def run(dir, pairs: [], findings: [], note: nil, **answers)
         obj = fake(
           patterns: [:pat], wide: [], halted?: false, unknown?: false, **answers
         )
-        stub(obj).hits(pairs) { hits }
+        stub(obj).findings(pairs) { findings }
         stub(obj).warn_notes { warned << note if note }
         stub(Kinds::Claude::Run).new([], dir, '/h', Kinds::Local::Lint) { obj }
       end
@@ -156,10 +158,10 @@ module Eli
         stub(Folder).new(word, name, rows, '/h') { obj }
       end
 
-      def hit(disk, label)
+      def finding(disk, label)
         text = fake(to_s: "#{label}:1 is wrong")
         obj = fake(file: disk)
-        stub(obj).labeled(label) { text }
+        stub(obj).at(label) { text }
         obj
       end
     end
