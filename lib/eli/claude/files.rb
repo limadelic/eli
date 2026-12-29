@@ -1,4 +1,5 @@
 require 'pathname'
+require_relative '../ports/disk'
 
 module Eli
   module Claude

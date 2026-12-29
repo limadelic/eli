@@ -1,3 +1,5 @@
+require_relative 'ports/git'
+
 module Eli
   class Pr
     Config = Settings::Config

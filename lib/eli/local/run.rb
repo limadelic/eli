@@ -1,5 +1,6 @@
 require_relative '../ports/disk'
 require_relative '../ports/terminal'
+require_relative '../ports/utf8'
 
 module Eli
   module Local

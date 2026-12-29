@@ -1,5 +1,6 @@
 require 'pathname'
 require_relative '../ports/disk'
+require_relative '../ports/yaml'
 
 module Eli
   module Agent

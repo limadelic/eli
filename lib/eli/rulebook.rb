@@ -1,3 +1,5 @@
+require_relative 'ports/terminal'
+
 module Eli
   class Rulebook
     Terminal = Ports::Terminal

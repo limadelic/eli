@@ -1,3 +1,6 @@
+require_relative 'ports/terminal'
+require_relative 'ports/utf8'
+
 module Eli
   class CLI
     include Ports

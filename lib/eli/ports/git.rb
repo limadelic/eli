@@ -1,4 +1,6 @@
 require 'open3'
+require_relative 'utf8'
+require_relative '../error'
 
 module Eli
   module Ports

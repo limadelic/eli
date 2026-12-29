@@ -1,3 +1,5 @@
+require_relative '../ports/utf8'
+
 module Eli
   module Agent
     class Front

@@ -1,4 +1,6 @@
 require 'date'
+require_relative '../ports/yaml'
+require_relative '../ports/broken'
 
 module Eli
   module Agent
