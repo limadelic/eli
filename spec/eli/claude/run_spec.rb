@@ -3,7 +3,7 @@ require_relative '../../spec_helper'
 module Eli
   module Claude
     RSpec.describe Run do
-      subject(:run) { described_class.new(files, '/proj', '/home') }
+      subject(:run) { described_class.new(files, '/proj', '/home', locals) }
 
       let(:files) { %w[mars/SKILL.md moon/SKILL.md] }
       let(:kinds) { files.to_h { |file| [file, :skill] } }
@@ -23,6 +23,7 @@ module Eli
       let(:patterns) { { 'duo' => 5 } }
       let(:stack) { Object.new }
       let(:skills) { Object.new }
+      let(:locals) { Object.new }
       let(:template) { Object.new }
       let(:one) { hit(files[0], 1, 'bullet') }
       let(:two) { hit(files[1], 1, 'bullet') }
@@ -34,7 +35,7 @@ module Eli
         stub(described_class::Template).new('claude', anything) { template }
         stub(described_class::Walk).present? { |file| !absent.include?(file) }
         stub(described_class::Walk).open? { |file| !unreadable.include?(file) }
-        stub(Local::Order).memo { memo }
+        stub(described_class::Order).memo { memo }
         stub(described_class::Kind).of { |file| kinds[file] }
         stub(described_class::Terminal).say { |text| said << text }
         stub(described_class::Terminal).warn { |text| warned << text }
@@ -45,9 +46,9 @@ module Eli
         stub(skills).hits(:skill, anything) { |_, file| answer(file) }
         stub(skills).hits(:agent, anything) { |_, file| answer(file) }
         stub(Lint).new(anything, template) { |file, _| checker(file) }
-        stub(Local::Lint).new(anything, :local) { |file, _| checker(file) }
-        stub(Local::Lint).new(anything, :fork) { |file, _| checker(file) }
-        stub(Local::Lint).new(anything, :plan) { |file, _| checker(file) }
+        stub(locals).new(anything, :local) { |file, _| checker(file) }
+        stub(locals).new(anything, :fork) { |file, _| checker(file) }
+        stub(locals).new(anything, :plan) { |file, _| checker(file) }
       end
 
       def hit(file, line, text)
@@ -248,6 +249,21 @@ module Eli
         let(:err) { shown("#{files[0]} cannot be read") }
 
         it('gives 2 and names the file') { expect(result).to eq([2, '', err]) }
+      end
+
+      context 'with a local, a fork and a plan' do
+        let(:files) { %w[mars/CLAUDE.local.md mars/fork.md plans/cut.md] }
+        let(:kinds) do
+          { files[0] => :local, files[1] => :fork, files[2] => :plan }
+        end
+
+        before do
+          mock(locals).new(files[0], :local) { checker(files[0]) }
+          mock(locals).new(files[1], :fork) { checker(files[1]) }
+          mock(locals).new(files[2], :plan) { checker(files[2]) }
+        end
+
+        it('gives each to the locals by kind') { expect(run.code).to eq(0) }
       end
 
       context 'with a memo that ignores case' do

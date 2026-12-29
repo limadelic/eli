@@ -190,7 +190,9 @@ module Eli
         stub(Claude::Files).new(words) { files }
         stub(files).list { words }
         stub(files).ruled? { true }
-        stub(Claude::Run).new(words, 'mars', 'home') { stub!.code { 3 } }
+        stub(Claude::Run).new(words, 'mars', 'home', Local::Lint) do
+          stub!.code { 3 }
+        end
       end
 
       it 'returns the code of the run' do

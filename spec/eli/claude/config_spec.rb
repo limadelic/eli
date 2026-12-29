@@ -3,10 +3,13 @@ require_relative '../../spec_helper'
 module Eli
   module Claude
     RSpec.describe Run do
-      subject(:run) { described_class.new(['CLAUDE.md'], '/proj', '/home') }
+      subject(:run) do
+        described_class.new(['CLAUDE.md'], '/proj', '/home', locals)
+      end
 
       let(:stack) { Object.new }
       let(:template) { Object.new }
+      let(:locals) { Object.new }
       let(:checker) { Object.new }
       let(:found) { [] }
       let(:notes) { [] }
@@ -29,7 +32,7 @@ module Eli
         stub(described_class::Kind).of('CLAUDE.md') { :claude }
         stub(described_class::Walk).present?('CLAUDE.md') { present }
         stub(described_class::Walk).open?('CLAUDE.md') { readable }
-        stub(Local::Order).memo { Hash.new { |_, text| text } }
+        stub(described_class::Order).memo { Hash.new { |_, text| text } }
         stub(Lint).new('CLAUDE.md', template) { checker }
         stub(checker).hits { wide ? raise(Wide) : found }
         stub(stack).notes { notes }

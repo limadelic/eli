@@ -1,6 +1,7 @@
 require_relative '../ports/terminal'
 require_relative '../schema/template'
 require_relative '../kinds/kind'
+require_relative '../kinds/order'
 require_relative '../kinds/walk'
 
 module Eli
@@ -8,19 +9,19 @@ module Eli
     class Run
       Template = Schema::Template
       Terminal = Ports::Terminal
-      include Local
       include Kinds
       Stack = Settings::Stack
-      LocalLint = Local::Lint
 
-      attr_reader :wide
-
-      def initialize(files, dir, home)
+      def initialize(files, dir, home, locals)
         @files = files
         @stack = Stack.new(dir, home)
         @template = Template.new('claude', Shape)
         @skills = Skills.new(@stack, home)
-        @wide = []
+        @locals = locals
+      end
+
+      def wide
+        @wide ||= []
       end
 
       def code
@@ -41,7 +42,7 @@ module Eli
       def safe(kind, file)
         hits_of(kind, file)
       rescue Wide
-        @wide << file
+        wide << file
         []
       end
 
@@ -71,7 +72,7 @@ module Eli
         case kind
         when :skill, :agent then @skills.hits(kind, file)
         when :claude then Lint.new(file, @template).hits
-        when :local, :fork, :plan then LocalLint.new(file, kind).hits
+        when :local, :fork, :plan then @locals.new(file, kind).hits
         end
       end
 

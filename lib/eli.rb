@@ -73,7 +73,7 @@ module Eli
   require_relative 'eli/local/lists'
   require_relative 'eli/local/scan'
   require_relative 'eli/local/lint'
-  require_relative 'eli/local/order'
+  require_relative 'eli/kinds/order'
   require_relative 'eli/local/run'
   require_relative 'eli/claude/files'
   require_relative 'eli/claude/run'

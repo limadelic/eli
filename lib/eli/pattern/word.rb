@@ -5,10 +5,11 @@ module Eli
     class Word
       Terminal = Ports::Terminal
       Run = Claude::Run
+      LocalLint = Local::Lint
       ForkFolder = Fork::Folder
 
       def initialize(word, folders, dir, home)
-        @run = Run.new([], dir, home)
+        @run = Run.new([], dir, home, LocalLint)
         @usage = Usage.new(word, folders)
         rows = Table.of(word, @run.patterns)
         klass = word == 'fork' ? ForkFolder : Folder

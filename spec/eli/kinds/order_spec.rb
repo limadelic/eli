@@ -1,5 +1,5 @@
 module Eli
-  module Local
+  module Kinds
     RSpec.describe Order do
       let(:memo) { described_class.memo }
 
