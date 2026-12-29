@@ -187,10 +187,11 @@ module Eli
       let(:files) { Object.new }
 
       before do
-        stub(Claude::Files).new(words) { files }
+        stub(Kinds::Claude::Files).new(words) { files }
         stub(files).list { words }
         stub(files).ruled? { true }
-        stub(Claude::Run).new(words, 'mars', 'home', Kinds::Local::Lint) do
+        stub(Kinds::Claude::Run)
+          .new(words, 'mars', 'home', Kinds::Local::Lint) do
           stub!.code { 3 }
         end
       end
@@ -216,7 +217,7 @@ module Eli
       let(:files) { Object.new }
 
       before do
-        stub(Claude::Files).new(words) { files }
+        stub(Kinds::Claude::Files).new(words) { files }
         stub(files).list { nil }
         stub(files).unrun { words }
       end

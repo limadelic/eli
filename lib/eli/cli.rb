@@ -5,8 +5,8 @@ require_relative 'kinds/walk'
 module Eli
   class CLI
     include Ports
-    include Claude
     include Kinds
+    include Claude
     include Pattern
     Stack = Settings::Stack
     LocalRun = Local::Run

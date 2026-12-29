@@ -4,7 +4,7 @@ module Eli
   module Pattern
     class Word
       Terminal = Ports::Terminal
-      Run = Claude::Run
+      Run = Kinds::Claude::Run
       LocalLint = Kinds::Local::Lint
       ForkFolder = Fork::Folder
 

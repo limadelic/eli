@@ -28,6 +28,10 @@ module RuboCop
           "#{body}; end; end; end"
         end
 
+        def self.kinds(body, of = 'Eli::Md::Reader::Blocks')
+          "module Eli; module Kinds; RSpec.describe #{of}; #{body}; end; end"
+        end
+
         def found(source)
           inspect_source(source).map(&:message)
         end
@@ -97,7 +101,7 @@ module RuboCop
             'short dep as arg of described_class' =>
               [nested('described_class.new(Text)'), 'Eli::Md::Reader::Text'],
             'short name of a call that is no value' =>
-              [nested('Claude.run(1)'), 'Eli::Claude']
+              [kinds('Claude.run(1)'), 'Eli::Kinds::Claude']
           }.each do |name, (source, *classes)|
             it(name) { expect(found(source)).to eq(real_msgs(classes)) }
           end

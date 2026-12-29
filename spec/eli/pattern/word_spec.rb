@@ -24,7 +24,8 @@ module Eli
 
       before do
         stub(Usage).new(name, folders) { fake(lines: usage) }
-        stub(Claude::Run).new([], '/proj', '/home', Kinds::Local::Lint) do
+        stub(Kinds::Claude::Run)
+          .new([], '/proj', '/home', Kinds::Local::Lint) do
           run_obj
         end
         stub(Table).of(name, patterns) { rows }
