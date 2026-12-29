@@ -2,7 +2,7 @@ Feature: Global config
 
   Rule: a fault of a config above the folder names its file
 
-    @global:globalyml
+    @global:global/config/globalyml
     Scenario: a global config that does not parse is named by its path
       * > cat ../.eli.yml
         """
@@ -13,7 +13,7 @@ Feature: Global config
         ~/.claude/.eli.yml does not parse
         """
 
-    @global:taggedhome
+    @global:global/config/taggedhome
     Scenario: a tag in a global config is named by its path
       * > cat ../.eli.yml
         """
@@ -26,7 +26,7 @@ Feature: Global config
         ~/.claude/.eli.yml has a tag !!binary, eli takes no tags
         """
 
-    @global:badkey
+    @global:global/config/badkey
     Scenario: a bad key in the global section is named by its path
       * > eli global
         """

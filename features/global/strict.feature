@@ -2,7 +2,7 @@ Feature: Global strict
 
   Rule: a region in the .eli.yml can set its own bullet max
 
-    @global:regionmax
+    @global:global/regions/regionmax
     Scenario: a region over its own max is reported
       * > cat ../.eli.yml
         """
