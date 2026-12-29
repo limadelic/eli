@@ -1,7 +1,7 @@
 require 'psych'
 
 module Eli
-  module Settings
+  module Ports
     class Scanner < Psych::ScalarScanner
       TEXT = /\A(?:yes|no|on|off|\d{4}-\d{1,2}-\d{1,2}.*)\z/i
 

@@ -5,6 +5,7 @@ module Eli
   module Agent
     class Refs
       Disk = Ports::Disk
+      Yaml = Ports::Yaml
       AGENT = %r{(\A|/)\.claude/agents/[^/]+\z}
 
       def initialize(doc, file, home)

@@ -33,8 +33,8 @@ Eli/Port:
     home:
       - lib/eli/cli.rb
     yaml:
-      - lib/eli/yaml.rb
-      - lib/eli/settings/scanner.rb
+      - lib/eli/ports/yaml.rb
+      - lib/eli/ports/scanner.rb
     text:
       - lib/eli/ports/utf8.rb
     specs:

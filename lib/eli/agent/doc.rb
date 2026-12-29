@@ -3,6 +3,7 @@ require 'date'
 module Eli
   module Agent
     class Doc
+      include Ports
       OPTIONS = { aliases: true, permitted_classes: [Date, Time] }.freeze
 
       def initialize(body)
