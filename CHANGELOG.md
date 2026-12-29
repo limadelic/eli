@@ -3,6 +3,18 @@
 ## 0.1.1
 
 - `Eli/FilesPerFolder` and `Eli/FoldersPerFolder` do not count `spec` by default, it follows the shape of `lib`
+- An unknown key of `.eli.yml` says `unknown key`, and an unknown file in `patterns:` says `unknown file`
+- `eli global` with no `~/.claude/CLAUDE.md` says where to write it
+- `Eli/Colons` finds a shorter name that an outer module does not hide, and leaves a path free when it is already the shortest
+- `Eli::Schema::Template` is now `Eli::Config::Template`, `require 'eli/config/template'`, and `sections` takes a path, not a name
+- `Eli::Pattern::Index` is now `Eli::Claude::Patterns::Index`, `require 'eli/claude/patterns/index'`
+- `Eli::Pattern::Orphans` is now `Eli::Claude::Patterns::Orphans`, `require 'eli/claude/patterns/orphans'`
+- `Eli::Pattern::Forks` is now `Eli::Claude::Patterns::Forks`, `require 'eli/claude/patterns/forks'`
+- `Eli::Kinds::Local` is now `Eli::Claude::Local`, `require 'eli/claude/local/lint'`
+- `Eli::Kinds::Claude` is now `Eli::Claude`
+- `Eli::Kinds::Claude::Agent` is now `Eli::Claude::Agent`, `require 'eli/claude/agent/naming'`
+- `Eli::Kinds::Claude::Run` is now `Eli::Claude::Run`, `require 'eli/claude/run'`
+- `Eli::Kinds::Pr` is now `Eli::Pr::Run`, `require 'eli/pr/run'`
 
 ## 0.1.0
 
