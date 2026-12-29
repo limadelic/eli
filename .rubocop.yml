@@ -57,3 +57,18 @@ Eli/FewFiles:
   Skip:
     - "lib"
     - "features/support/fixtures*"
+
+Eli/FilesPerFolder:
+  Roots:
+    - lib
+    - spec
+    - features
+    - cops
+  Skip:
+    - "lib/eli"
+    - "cops"
+    - "spec/eli"
+    - "spec"
+    - "lib/eli/local/checks"
+    - "spec/eli/local"
+    - "features/support/fixtures*"

@@ -31,8 +31,8 @@ module RuboCop
           inspect_source('x = 1').map(&:message)
         end
 
-        def most(folder, count)
-          "#{folder} has #{count} files, 15 is the most"
+        def most(folder, files, subs = 0)
+          "#{folder} has #{files} files and #{subs} folders, 15 is the most"
         end
 
         def checksum
@@ -45,6 +45,10 @@ module RuboCop
 
         def files(folder, count, ext = '.rb')
           Array.new(count) { |i| [folder, "f#{i}#{ext}"].compact.join('/') }
+        end
+
+        def subs(folder, count)
+          (0...count).flat_map { |i| files("#{folder}/d#{i}", 1) }
         end
 
         def entries(paths)
@@ -76,7 +80,7 @@ module RuboCop
           let(:lib) { files('a', 16) }
 
           it 'flags it' do
-            expect(offenses).to eq(['lib/a has 16 files, 15 is the most'])
+            expect(offenses).to eq([most('lib/a', 16)])
           end
 
           {
@@ -90,7 +94,7 @@ module RuboCop
           let(:lib) { files('mars', 16, '.md') }
 
           it 'flags it' do
-            expect(offenses).to eq(['lib/mars has 16 files, 15 is the most'])
+            expect(offenses).to eq([most('lib/mars', 16)])
           end
         end
 
@@ -103,11 +107,20 @@ module RuboCop
           end
         end
 
-        context 'with 15 files and a subfolder of 3' do
+        context 'with 15 files and a subfolder' do
           let(:lib) { files('a', 15) + files('a/b', 3) }
+          let(:want) { ['lib/a has 15 files and 1 folder, 15 is the most'] }
 
-          it 'does not count the subfolder' do
-            expect(offenses).to eq([])
+          it 'counts the subfolder as one entry' do
+            expect(offenses).to eq(want)
+          end
+        end
+
+        context 'with 10 files and 6 folders in lib/a' do
+          let(:lib) { files('a', 10) + subs('a', 6) }
+
+          it 'flags it by the sum of both' do
+            expect(offenses).to eq([most('lib/a', 10, 6)])
           end
         end
 
@@ -115,7 +128,7 @@ module RuboCop
           let(:spec) { files(nil, 16) }
 
           it 'flags the root' do
-            expect(offenses).to eq(['spec has 16 files, 15 is the most'])
+            expect(offenses).to eq([most('spec', 16)])
           end
         end
 
@@ -138,6 +151,30 @@ module RuboCop
         context 'with no Roots and no Skip' do
           let(:cop_config) { { 'Max' => 15 } }
           let(:lib) { files('a', 16) }
+
+          it 'accepts and raises no error' do
+            expect(offenses).to eq([])
+          end
+        end
+
+        context 'with a skipped folder and 16 files below it' do
+          let(:cop_config) do
+            { 'Roots' => %w[lib], 'Skip' => ['lib/a'], 'Max' => 15 }
+          end
+          let(:lib) { files('a', 16) + files('a/b', 16) }
+
+          it 'passes the skipped folder and flags the folder below it' do
+            expect(offenses).to eq([most('lib/a/b', 16)])
+          end
+        end
+
+        context 'with a root that does not exist' do
+          let(:cop_config) { { 'Roots' => %w[nowhere], 'Max' => 15 } }
+
+          before do
+            stub(Dir).glob('**/*', base: './nowhere') { [] }
+            stub(Dir).glob('**/*/', base: './nowhere') { [] }
+          end
 
           it 'accepts and raises no error' do
             expect(offenses).to eq([])

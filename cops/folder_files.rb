@@ -42,6 +42,10 @@ module RuboCop
           end
         end
 
+        def subs(folder)
+          subfolders.count { |path| File.dirname(path) == folder }
+        end
+
         def subfolders
           @subfolders ||= roots.flat_map do |root|
             Dir.glob('**/*/', base: full(root)).map do |path|
@@ -74,8 +78,8 @@ module RuboCop
           Array(cop_config['Skip'])
         end
 
-        def noun(count)
-          count == 1 ? 'file' : 'files'
+        def noun(count, word = 'file')
+          count == 1 ? word : "#{word}s"
         end
       end
     end

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.4
+
+- `Eli/FilesPerFolder` counts the files and the folders directly in a folder together, 15 is the most. Its message says both, `cops has 22 files and 1 folder, 15 is the most`. `Roots` and `Skip` come from the config, a skipped folder is not checked but the folders below it are, and a root that does not exist is no offense.
+
 ## 0.0.3
 
 - `eli plans/NAME/FILE.md` checks a plan file: `## Why`, `## Steps` and `## Done`, each one time, in that order, each with at least one row, and no other `##` heading.
