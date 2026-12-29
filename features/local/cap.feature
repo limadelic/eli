@@ -2,7 +2,7 @@ Feature: Cap
 
   Rule: a local has at most 10 todos
 
-    @local:lines/manytodos
+    @local:local/lines/manytodos
     Scenario: more than 10 todos is reported
       * > cat CLAUDE.local.md
         """
@@ -35,7 +35,7 @@ Feature: Cap
 
   Rule: a local has at most 10 plans and 10 cards
 
-    @local:lines/manyplanscards
+    @local:local/lines/manyplanscards
     Scenario: more than 10 plans and cards is reported
       * > cat CLAUDE.local.md
         """
@@ -84,7 +84,7 @@ Feature: Cap
 
   Rule: a local has at most 50 rules, and a nested item is no rule
 
-    @local:lines/fiftyrules
+    @local:local/lines/fiftyrules
     Scenario: fifty rules with a nested item are not over the cap
       * > cat CLAUDE.local.md
         """
@@ -149,7 +149,7 @@ Feature: Cap
 
   Rule: a local has at most 10 todos, and a fence or a star row is no todo
 
-    @local:lines/tentodos
+    @local:local/lines/tentodos
     Scenario: ten todos with a fence and a star row are not over the cap
       * > cat CLAUDE.local.md
         """
@@ -194,7 +194,7 @@ Feature: Cap
 
   Rule: a bare dash row is a todo, and a 51st rule is over the cap
 
-    @local:lines/overrules
+    @local:local/lines/overrules
     Scenario: a bare dash todo and the 51st rule are reported
       * > cat CLAUDE.local.md
         """

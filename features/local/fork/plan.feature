@@ -2,7 +2,7 @@ Feature: Fork plan
 
   Rule: a plan file is linted with the plan kind
 
-    @local:plan
+    @local:local/fork/plan
     Scenario: a clean plan prints nothing
       * > cat plans/mars/clean.md
         """
@@ -21,7 +21,7 @@ Feature: Fork plan
 
   Rule: a plan has the sections of plan.yml, each one time, in order
 
-    @local:plan
+    @local:local/fork/plan
     Scenario: a plan with no steps is reported
       * > cat plans/mars/missing.md
         """
@@ -38,7 +38,7 @@ Feature: Fork plan
         plans/mars/missing.md:1 plan/shape a plan has no "## Steps"
         """
 
-    @local:plan
+    @local:local/fork/plan
     Scenario: a section that is not in plan.yml is reported
       * > cat plans/mars/unknown.md
         """
@@ -61,7 +61,7 @@ Feature: Fork plan
         plans/mars/unknown.md:6 plan/shape "## Mars" is not a section, use "## Why", "## Steps" or "## Done"
         """
 
-    @local:plan
+    @local:local/fork/plan
     Scenario: steps before why is reported
       * > cat plans/mars/order.md
         """
@@ -81,7 +81,7 @@ Feature: Fork plan
         plans/mars/order.md:6 plan/shape "## Why" must be before "## Steps"
         """
 
-    @local:plan
+    @local:local/fork/plan
     Scenario: a why used two times is reported
       * > cat plans/mars/twice.md
         """
@@ -104,7 +104,7 @@ Feature: Fork plan
         plans/mars/twice.md:9 plan/shape "## Why" is already at line 3
         """
 
-    @local:plan
+    @local:local/fork/plan
     Scenario: a section with no rows is reported
       * > cat plans/mars/empty.md
         """
@@ -125,7 +125,7 @@ Feature: Fork plan
 
   Rule: a plan has at most the bullets of plan.yml, each 200 characters or fewer
 
-    @local:plan
+    @local:local/fork/plan
     Scenario: a fourth bullet in why is reported
       * > cat plans/mars/bullets.md
         """
@@ -148,7 +148,7 @@ Feature: Fork plan
         plans/mars/bullets.md:7 plan/bullets over 3 bullets
         """
 
-    @local:plan
+    @local:local/fork/plan
     Scenario: a why row of 201 characters is reported
       * > cat plans/mars/chars.md
         """
@@ -168,7 +168,7 @@ Feature: Fork plan
         plans/mars/chars.md:4 plan/bullets over 200 characters, cut 1
         """
 
-    @local:plan
+    @local:local/fork/plan
     Scenario: a star bullet in why and done is reported
       * > cat plans/mars/mark.md
         """
@@ -191,7 +191,7 @@ Feature: Fork plan
 
   Rule: a step is a checkbox, `- [ ] ` or `- [x] ` and then text
 
-    @local:plan
+    @local:local/fork/plan
     Scenario: a step with no checkbox is reported
       * > cat plans/mars/box.md
         """
@@ -213,7 +213,7 @@ Feature: Fork plan
 
   Rule: a plan has 100 lines or fewer
 
-    @local:plan
+    @local:local/fork/plan
     Scenario: a plan of 101 lines is reported
       * > eli plans/mars/long.md
         """
@@ -222,7 +222,7 @@ Feature: Fork plan
 
   Rule: a plan file in the plans of its fork has a Plans row
 
-    @local:orphan
+    @local:local/fork/orphan
     Scenario: a plan file with no row is reported on the local
       * > cat CLAUDE.local.mars.md
         """

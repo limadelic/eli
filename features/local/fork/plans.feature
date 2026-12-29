@@ -2,7 +2,7 @@ Feature: Fork plans
 
   Rule: Plans comes right after Riley
 
-    @local:lateplans
+    @local:local/fork/plans/lateplans
     Scenario: plans that are not right after the riley are reported
       * > cat plans/mars/cut.md
         """
@@ -26,7 +26,7 @@ Feature: Fork plans
 
   Rule: each plan mark has a plan, and each plan has a file
 
-    @local:plans
+    @local:local/fork/plans/plans
     Scenario: a mark with no plan and a plan with no file are reported
       * > cat plans/mars/cut.md
         """
@@ -53,7 +53,7 @@ Feature: Fork plans
 
   Rule: a plan path is read from the folder of the local
 
-    @local:farplans
+    @local:local/fork/plans/farplans
     Scenario: a plan beside the local is found from another folder
       * > cat mars/plans/moon/cut.md
         """
@@ -74,7 +74,7 @@ Feature: Fork plans
 
   Rule: a plan row may say what the plan is before its path
 
-    @local:commaplans
+    @local:local/fork/plans/commaplans
     Scenario: the path is read after the last comma of a plan row
       * > cat plans/mars/cut.md
         """
@@ -99,7 +99,7 @@ Feature: Fork plans
 
   Rule: a plan name too long for the file system is reported
 
-    @local:lengthy
+    @local:local/fork/plans/lengthy
     Scenario: a plan with a name too long is reported
       * > cat CLAUDE.local.mars.md
         """
