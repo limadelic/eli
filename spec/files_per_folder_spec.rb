@@ -52,7 +52,7 @@ module RuboCop
         end
 
         def entries(paths)
-          paths + dirs(paths)
+          (paths.map { |path| path.delete_suffix('/') } + dirs(paths)).uniq
         end
 
         def folders(paths)
@@ -60,12 +60,15 @@ module RuboCop
         end
 
         def dirs(paths)
-          paths.flat_map { |path| parents(path) }.uniq
+          paths.flat_map { |path| chain(folder_of(path)) }.uniq
         end
 
-        def parents(path)
-          dir = File.dirname(path)
-          dir == '.' ? [] : [dir, *parents(dir)]
+        def folder_of(path)
+          path.end_with?('/') ? path.delete_suffix('/') : File.dirname(path)
+        end
+
+        def chain(dir)
+          dir == '.' ? [] : [dir, *chain(File.dirname(dir))]
         end
 
         context 'with 15 files in lib/a' do
@@ -112,6 +115,23 @@ module RuboCop
           let(:want) { ['lib/a has 15 files and 1 folder, 15 is the most'] }
 
           it 'counts the subfolder as one entry' do
+            expect(offenses).to eq(want)
+          end
+        end
+
+        context 'with 15 files and an empty folder' do
+          let(:lib) { files('a', 15) + ['a/d/'] }
+
+          it 'does not count the empty folder' do
+            expect(offenses).to eq([])
+          end
+        end
+
+        context 'with 15 files and a folder of only a folder with a file' do
+          let(:lib) { files('a', 15) + files('a/d/e', 1) }
+          let(:want) { ['lib/a has 15 files and 1 folder, 15 is the most'] }
+
+          it 'counts the folder' do
             expect(offenses).to eq(want)
           end
         end

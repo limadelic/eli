@@ -29,7 +29,7 @@ module RuboCop
         end
 
         def folders
-          (roots + subfolders).reject { |folder| skipped?(folder) }
+          (roots + populated).reject { |folder| skipped?(folder) }
         end
 
         def skipped?(folder)
@@ -43,7 +43,17 @@ module RuboCop
         end
 
         def subs(folder)
-          subfolders.count { |path| File.dirname(path) == folder }
+          populated.count { |path| File.dirname(path) == folder }
+        end
+
+        def populated
+          @populated ||= subfolders.select do |dir|
+            leaves.any? { |path| path.start_with?("#{dir}/") }
+          end
+        end
+
+        def leaves
+          @leaves ||= entries - subfolders
         end
 
         def subfolders

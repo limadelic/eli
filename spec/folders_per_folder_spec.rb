@@ -40,7 +40,7 @@ module RuboCop
         end
 
         def entries(paths)
-          paths + dirs(paths)
+          (paths.map { |path| path.delete_suffix('/') } + dirs(paths)).uniq
         end
 
         def folders(paths)
@@ -48,12 +48,15 @@ module RuboCop
         end
 
         def dirs(paths)
-          paths.flat_map { |path| parents(path) }.uniq
+          paths.flat_map { |path| chain(folder_of(path)) }.uniq
         end
 
-        def parents(path)
-          dir = File.dirname(path)
-          dir == '.' ? [] : [dir, *parents(dir)]
+        def folder_of(path)
+          path.end_with?('/') ? path.delete_suffix('/') : File.dirname(path)
+        end
+
+        def chain(dir)
+          dir == '.' ? [] : [dir, *chain(File.dirname(dir))]
         end
 
         context 'with 7 folders in lib/a' do
@@ -61,6 +64,22 @@ module RuboCop
 
           it 'accepts it' do
             expect(offenses).to eq([])
+          end
+        end
+
+        context 'with 7 folders and an empty folder in lib/a' do
+          let(:lib) { subs('a', 7) + ['a/d7/'] }
+
+          it 'does not count the empty folder' do
+            expect(offenses).to eq([])
+          end
+        end
+
+        context 'with 7 folders and a folder of only a folder with a file' do
+          let(:lib) { subs('a', 7) + files('a/d7/e', 1) }
+
+          it 'counts the folder' do
+            expect(offenses).to eq(['lib/a has 8 folders, 7 is the most'])
           end
         end
 
