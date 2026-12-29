@@ -8,7 +8,7 @@ module Eli
 
       before do
         stub(Settings::Stack).new(stack, '/home') { stub!.check { check } }
-        stub(Walk).new { walk }
+        stub(described_class::Walk).new { walk }
         lay('notes.md', hit(2, 'local/keyed', 'x'))
         lay('/sol/a.md', hit(2, 'local/keyed', 'x'))
         lay('CLAUDE.local.md', hit(3, 'bullet', 'x'))
@@ -47,7 +47,7 @@ module Eli
         folder('sun', 'sun/CLAUDE.local.md')
         folder('vault', 'vault/CLAUDE.local.md', 'vault/cell')
         stub(described_class::Disk).directory?('vault/cell') { true }
-        stub(Walk).open?('vault/cell') { false }
+        stub(described_class::Walk).open?('vault/cell') { false }
         lay('vault/CLAUDE.local.md', hit(2, 'local/keyed', 'x'))
       end
 
@@ -70,7 +70,7 @@ module Eli
       def ask(path, open:)
         stub(described_class::Disk).directory?(path) { false }
         stub(described_class::Disk).exist?(path) { true }
-        stub(Walk).open?(path) { open }
+        stub(described_class::Walk).open?(path) { open }
         stub(walk).targets([path]) { [path] }
       end
 

@@ -32,10 +32,10 @@ module Eli
         stub(Settings::Stack).new('/proj', '/home') { stack }
         stub(Skills).new(stack, '/home') { skills }
         stub(described_class::Template).new('claude', anything) { template }
-        stub(Local::Walk).present? { |file| !absent.include?(file) }
-        stub(Local::Walk).open? { |file| !unreadable.include?(file) }
+        stub(described_class::Walk).present? { |file| !absent.include?(file) }
+        stub(described_class::Walk).open? { |file| !unreadable.include?(file) }
         stub(Local::Order).memo { memo }
-        stub(Kind).of { |file| kinds[file] }
+        stub(described_class::Kind).of { |file| kinds[file] }
         stub(described_class::Terminal).say { |text| said << text }
         stub(described_class::Terminal).warn { |text| warned << text }
         stub(stack).notes { notes }
@@ -51,7 +51,7 @@ module Eli
       end
 
       def hit(file, line, text)
-        Hit.new(file, Schema::Fault.new(line, nil, text))
+        Kinds::Hit.new(file, Schema::Fault.new(line, nil, text))
       end
 
       def answer(file)

@@ -17,7 +17,7 @@ module Eli
       let(:readable) { true }
       let(:wide) { false }
       let(:fault) { Schema::Fault.new(1, nil, 'bullet * must be -') }
-      let(:bullet) { Hit.new('CLAUDE.md', fault) }
+      let(:bullet) { Kinds::Hit.new('CLAUDE.md', fault) }
       let(:said) { [] }
       let(:warned) { [] }
       let(:result) { [run.code, printed(said), printed(warned)] }
@@ -26,9 +26,9 @@ module Eli
         stub(Settings::Stack).new('/proj', '/home') { stack }
         stub(Skills).new(stack, '/home') { Object.new }
         stub(described_class::Template).new('claude', anything) { template }
-        stub(Kind).of('CLAUDE.md') { :claude }
-        stub(Local::Walk).present?('CLAUDE.md') { present }
-        stub(Local::Walk).open?('CLAUDE.md') { readable }
+        stub(described_class::Kind).of('CLAUDE.md') { :claude }
+        stub(described_class::Walk).present?('CLAUDE.md') { present }
+        stub(described_class::Walk).open?('CLAUDE.md') { readable }
         stub(Local::Order).memo { Hash.new { |_, text| text } }
         stub(Lint).new('CLAUDE.md', template) { checker }
         stub(checker).hits { wide ? raise(Wide) : found }

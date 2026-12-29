@@ -16,8 +16,8 @@ module Eli
         stub(described_class::Disk).directory? { |path| disk[path] == :dir }
         stub(described_class::Disk).file? { |path| disk[path] == :file }
         stub(described_class::Disk).exist? { |path| disk.key?(path) }
-        stub(Kind).of { |path| :claude if kinds.include?(path) }
-        stub(Local::Walk).new { walk }
+        stub(described_class::Kind).of { |x| :claude if kinds.include?(x) }
+        stub(described_class::Walk).new { walk }
         stub(walk).targets { |args| walked.fetch(args) }
       end
 

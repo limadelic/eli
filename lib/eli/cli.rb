@@ -1,14 +1,16 @@
 require_relative 'ports/terminal'
 require_relative 'ports/utf8'
+require_relative 'kinds/walk'
 
 module Eli
   class CLI
     include Ports
     include Claude
+    include Kinds
     include Pattern
     Stack = Settings::Stack
     LocalRun = Local::Run
-    LOCAL = Local::Walk::LOCAL
+    LOCAL = Walk::LOCAL
 
     USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
             'PATH...'

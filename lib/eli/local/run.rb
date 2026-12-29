@@ -1,11 +1,13 @@
 require_relative '../ports/disk'
 require_relative '../ports/terminal'
 require_relative '../ports/utf8'
+require_relative '../kinds/walk'
 
 module Eli
   module Local
     class Run
       include Ports
+      include Kinds
       Stack = Settings::Stack
       LOCAL = Walk::LOCAL
       MODES = %w[role gig].freeze

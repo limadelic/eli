@@ -1,5 +1,5 @@
 module Eli
-  module Claude
+  module Kinds
     class Hit
       attr_reader :file, :fault
 

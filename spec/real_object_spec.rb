@@ -244,11 +244,15 @@ module RuboCop
         context 'with two describes in two modules' do
           {
             'real dep of the second describe' =>
-              [two('Walk.new(x)'), ['Eli::Local::Walk'], 'Eli::Local::Rows'],
+              [
+                two('Kinds::Walk.new(x)'),
+                ['Eli::Kinds::Walk'],
+                'Eli::Local::Rows'
+              ],
             'short name of the second describe' =>
               [two('Lint.new(x)'), ['Eli::Local::Lint'], 'Eli::Local::Rows'],
             'described class of the second describe' =>
-              [two('Walk.new(x)', 'Walk'), [], 'Eli::Local::Walk']
+              [two('Kinds::Walk.new(x)', 'Kinds::Walk'), [], 'Eli::Kinds::Walk']
           }.each do |name, (source, classes, subject)|
             it(name) do
               expect(found(source)).to eq(real_msgs(classes, subject))

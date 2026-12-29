@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
 
 module Eli
-  module Local
+  module Kinds
     RSpec.describe Walk do
       subject(:walk) { described_class.new }
 

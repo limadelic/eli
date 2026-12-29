@@ -1,5 +1,7 @@
 require_relative '../ports/terminal'
 require_relative '../schema/template'
+require_relative '../kinds/kind'
+require_relative '../kinds/walk'
 
 module Eli
   module Claude
@@ -7,6 +9,7 @@ module Eli
       Template = Schema::Template
       Terminal = Ports::Terminal
       include Local
+      include Kinds
       Stack = Settings::Stack
       LocalLint = Local::Lint
 

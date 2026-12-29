@@ -1,11 +1,13 @@
 require 'pathname'
 require_relative '../ports/disk'
+require_relative '../kinds/kind'
+require_relative '../kinds/walk'
 
 module Eli
   module Claude
     class Files
+      include Kinds
       Disk = Ports::Disk
-      Walk = Local::Walk
 
       def initialize(argv)
         @argv = argv

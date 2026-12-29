@@ -2,6 +2,7 @@ require_relative '../ports/disk'
 require_relative '../ports/utf8'
 require_relative '../schema/checks'
 require_relative '../schema/fault'
+require_relative '../kinds/hit'
 
 module Eli
   module Claude
@@ -10,6 +11,7 @@ module Eli
       include Schema
       Document = Md::Document
       Links = Schema::Checks::Links
+      Hit = Kinds::Hit
 
       def initialize(file, template, disk = Disk)
         @file = file

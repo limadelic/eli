@@ -15,7 +15,7 @@ Eli/RealObject:
     - Eli::Schema::Fault
     - Eli::Local::Hit
     - Eli::Local::Row
-    - Eli::Claude::Hit
+    - Eli::Kinds::Hit
     - Eli::Md::Link
     - Eli::Md::Region
     - Eli::Md::Bullet
