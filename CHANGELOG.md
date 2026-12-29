@@ -6,7 +6,7 @@
 - An unknown key of `.eli.yml` says `unknown key`, and an unknown file in `patterns:` says `unknown file`
 - `eli global` with no `~/.claude/CLAUDE.md` says where to write it
 - `Eli/Colons` finds a shorter name that an outer module does not hide, and leaves a path free when it is already the shortest
-- `Eli::Schema::Template` is now `Eli::Config::Template`, `require 'eli/config/template'`, and `sections` takes a path, not a name
+- `Eli::Schema::Template` is now `Eli::Config::Template`, `require 'eli/config/template'`, `new` takes `path, rules`, and `sections` takes a path, not a name
 - `Eli::Pattern::Index` is now `Eli::Claude::Patterns::Index`, `require 'eli/claude/patterns/index'`
 - `Eli::Pattern::Orphans` is now `Eli::Claude::Patterns::Orphans`, `require 'eli/claude/patterns/orphans'`
 - `Eli::Pattern::Forks` is now `Eli::Claude::Patterns::Forks`, `require 'eli/claude/patterns/forks'`
