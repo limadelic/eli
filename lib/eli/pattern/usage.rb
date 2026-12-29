@@ -1,8 +1,9 @@
-require_relative '../disk'
+require_relative '../ports/disk'
 
 module Eli
   module Pattern
     class Usage
+      Disk = Ports::Disk
       def initialize(word, folders, disk = Disk)
         @word = word
         @folders = folders

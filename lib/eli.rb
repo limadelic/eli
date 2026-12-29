@@ -1,6 +1,6 @@
 module Eli
   require_relative 'eli/error'
-  require_relative 'eli/utf8'
+  require_relative 'eli/ports/utf8'
   require_relative 'eli/yaml'
   require_relative 'eli/settings/config'
   require_relative 'eli/pr/git'

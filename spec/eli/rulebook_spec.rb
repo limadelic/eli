@@ -8,7 +8,7 @@ module Eli
     let(:text) { code.then { out.map { |line| "#{line}\n" }.join } }
     let(:shape) { [code, text.lines.size] }
 
-    before { stub(Terminal).say { |line| out << line } }
+    before { stub(described_class::Terminal).say { |line| out << line } }
 
     context 'with core' do
       let(:argv) { %w[core] }

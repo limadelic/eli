@@ -1,9 +1,10 @@
-require_relative '../disk'
-require_relative '../terminal'
+require_relative '../ports/disk'
+require_relative '../ports/terminal'
 
 module Eli
   module Local
     class Run
+      include Ports
       Stack = Settings::Stack
       LOCAL = Walk::LOCAL
       MODES = %w[role gig].freeze

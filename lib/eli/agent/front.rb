@@ -1,6 +1,7 @@
 module Eli
   module Agent
     class Front
+      Utf8 = Ports::Utf8
       HEAD = /\A---\n([\s\S]*?)\n---(?=\n|\z)/
       OPEN = /\A---\n\s*["']?[\w.-]+["']?[ \t]*:/
       FIELDS = %w[name description].freeze

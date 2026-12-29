@@ -2,11 +2,12 @@ require 'pathname'
 require 'yaml'
 require_relative 'patterns'
 require_relative 'pattern_entry'
-require_relative '../disk'
+require_relative '../ports/disk'
 
 module Eli
   module Settings
     class Layer
+      include Ports
       attr_reader :map, :notes
 
       def self.label(path, cwd, home)

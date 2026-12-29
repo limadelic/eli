@@ -1,8 +1,9 @@
-require_relative '../disk'
+require_relative '../ports/disk'
 
 module Eli
   module Claude
     class Lint
+      include Ports
       Document = Md::Document
       Links = Checks::Links
 

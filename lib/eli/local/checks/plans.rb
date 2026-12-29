@@ -1,9 +1,10 @@
-require_relative '../../disk'
+require_relative '../../ports/disk'
 
 module Eli
   module Local
     module Checks
       class Plans < Check
+        Disk = Ports::Disk
         ID = 'local/plans'.freeze
         RULE = "- Each [key] in the riley or todo needs a Plans row, " \
                "and each row's file is under plans/<fork>/."

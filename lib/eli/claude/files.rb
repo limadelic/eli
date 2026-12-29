@@ -3,6 +3,7 @@ require 'pathname'
 module Eli
   module Claude
     class Files
+      Disk = Ports::Disk
       Walk = Local::Walk
 
       def initialize(argv)

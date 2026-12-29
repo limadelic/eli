@@ -14,14 +14,18 @@ module Eli
       let(:got) { walk.targets(args) }
 
       before do
-        stub(Disk).exist? { |path| %i[file dir pipe].include?(kind(path)) }
-        stub(Disk).file? { |path| kind(path) == :file }
-        stub(Disk).directory? { |path| kind(path) == :dir }
-        stub(Disk).symlink? { |path| links.key?(path) }
-        stub(Disk).readable? { |path| !denied.include?(path) }
-        stub(Disk).executable? { |path| !locked.include?(path) }
-        stub(Disk).real { |path| resolve(path) }
-        stub(Disk).children { |path| children(path) }
+        stub(described_class::Disk).exist? do |path|
+          %i[file dir pipe].include?(kind(path))
+        end
+        stub(described_class::Disk).file? { |path| kind(path) == :file }
+        stub(described_class::Disk).directory? { |path| kind(path) == :dir }
+        stub(described_class::Disk).symlink? { |path| links.key?(path) }
+        stub(described_class::Disk).readable? { |path| !denied.include?(path) }
+        stub(described_class::Disk).executable? do |path|
+          !locked.include?(path)
+        end
+        stub(described_class::Disk).real { |path| resolve(path) }
+        stub(described_class::Disk).children { |path| children(path) }
       end
 
       def kind(path) = tree[resolve(path)]

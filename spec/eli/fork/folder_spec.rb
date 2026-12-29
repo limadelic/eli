@@ -5,7 +5,7 @@ module Eli
     RSpec.describe Folder do
       before do
         @real = {}
-        stub(Disk).same?(anything, anything) do |path, want|
+        stub(described_class::Disk).same?(anything, anything) do |path, want|
           real(path) == real(want)
         end
         ['/', '/h', '/mond', '/far'].each { |path| stat(path, dir: true) }
@@ -36,10 +36,10 @@ module Eli
       end
 
       def stat(path, dir: false, open: true, exist: false, real: path)
-        stub(Disk).directory?(path) { dir }
-        stub(Disk).executable?(path) { open }
-        stub(Disk).exist?(path) { exist }
-        stub(Disk).readable?(path) { true }
+        stub(described_class::Disk).directory?(path) { dir }
+        stub(described_class::Disk).executable?(path) { open }
+        stub(described_class::Disk).exist?(path) { exist }
+        stub(described_class::Disk).readable?(path) { true }
         @real[path] = real
       end
 

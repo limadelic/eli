@@ -7,7 +7,7 @@ module Eli
 
           let(:bullets) { { 'max' => 3, 'chars' => 200 } }
 
-          before { mock(Template).data('moon') { data } }
+          before { mock(TemplateFile).data('moon') { data } }
 
           context 'with bullets in a section' do
             let(:data) do

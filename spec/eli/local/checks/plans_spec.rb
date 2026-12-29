@@ -30,18 +30,18 @@ module Eli
         let(:readable) { true }
 
         before do
-          stub(Disk).readable?(dir) { readable }
+          stub(described_class::Disk).readable?(dir) { readable }
           stub(riley).owner { owner }
           stub(riley).text { riley_text }
           stub(riley).line { 2 }
           stub(plans).owner { '## Plans' }
           stub(plans).text { plan }
           stub(plans).line { 4 }
-          stub(Disk).expand('~') { '/home' }
-          stub(Disk).clean(raw) { clean_to }
-          stub(Disk).file?(full) { there }
-          stub(Disk).directory?(dir) { dir_there }
-          stub(Disk).children(dir) { names }
+          stub(described_class::Disk).expand('~') { '/home' }
+          stub(described_class::Disk).clean(raw) { clean_to }
+          stub(described_class::Disk).file?(full) { there }
+          stub(described_class::Disk).directory?(dir) { dir_there }
+          stub(described_class::Disk).children(dir) { names }
         end
 
         context 'when the file is not a fork' do
@@ -115,7 +115,7 @@ module Eli
           let(:there) { false }
           let(:want) { ['cut has no file plans/moon/cut.md'] }
 
-          before { stub(Disk).file?(raw) { true } }
+          before { stub(described_class::Disk).file?(raw) { true } }
 
           it 'gives the exact fault' do
             expect(texts).to eq(want)
@@ -176,7 +176,7 @@ module Eli
           end
 
           context 'when the file is in the folder' do
-            before { stub(Disk).file?(old) { true } }
+            before { stub(described_class::Disk).file?(old) { true } }
 
             it 'gives the file at the line of Plans' do
               expect(found).to eq([[3, 'plans/moon/old.md has no Plans row']])
@@ -197,7 +197,7 @@ module Eli
               let(:old_text) { 'plans/moon/old.md has no Plans row' }
               let(:zed_text) { 'plans/moon/zed.md has no Plans row' }
 
-              before { stub(Disk).file?(zed) { true } }
+              before { stub(described_class::Disk).file?(zed) { true } }
 
               it 'gives the files sorted by name' do
                 expect(texts).to eq([old_text, zed_text])
@@ -230,7 +230,7 @@ module Eli
           end
 
           context 'when a name is not a file' do
-            before { stub(Disk).file?(old) { false } }
+            before { stub(described_class::Disk).file?(old) { false } }
 
             it 'gives no fault for a folder named like a plan' do
               expect(found).to eq([])

@@ -1,9 +1,10 @@
 require 'uri'
-require_relative '../disk'
+require_relative '../ports/disk'
 
 module Eli
   module Checks
     class Links
+      include Ports
       SKIP = %r{\A\z|\A[a-z][a-z0-9+.-]*:|\A[/~]}i
 
       def self.whole?

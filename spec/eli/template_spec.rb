@@ -38,7 +38,7 @@ module Eli
     end
 
     before do
-      stub(Utf8).read { text }
+      stub(TemplateFile::Utf8).read { text }
       stub(Checks).keys { shape }
     end
 
@@ -356,9 +356,7 @@ module Eli
         "regions:\n  Mars:\n    required: x\n" =>
           'moon.yml regions.Mars.required: wants true or false',
         "branches: main\n" => 'moon.yml branches: wants a list',
-        "regions:\n  \"\": 3\n" => 'moon.yml regions."": unknown key',
-        "- a\n" => 'moon.yml: wants a map',
-        "" => 'moon.yml: wants a map'
+        "regions:\n  \"\": 3\n" => 'moon.yml regions."": unknown key'
       }.each do |yaml, message|
         context message do
           let(:text) { yaml }

@@ -30,7 +30,7 @@ module Eli
         lay('sun/CLAUDE.local.md', hit(2, 'bullet', 'x'))
         lay('locked.md', hit(1, 'local/keyed', 'x'), open: false)
         ask('wide.md', open: true)
-        stub(Utf8).read('wide.md') { raise Wide }
+        stub(described_class::Utf8).read('wide.md') { raise Wide }
         gone('nope.md')
         gone('CLAUDE.local.md/')
         gone('/moon/CLAUDE.local.nope.md')
@@ -43,18 +43,18 @@ module Eli
         shelf('skill', 'skill/SKILL.md')
         folder('silent', 'silent/CLAUDE.local.mars.md')
         folder('beside', 'beside/CLAUDE.local.md', 'beside/SKILL.md')
-        stub(Disk).directory?('beside/SKILL.md') { false }
+        stub(described_class::Disk).directory?('beside/SKILL.md') { false }
         folder('sun', 'sun/CLAUDE.local.md')
         folder('vault', 'vault/CLAUDE.local.md', 'vault/cell')
-        stub(Disk).directory?('vault/cell') { true }
+        stub(described_class::Disk).directory?('vault/cell') { true }
         stub(Walk).open?('vault/cell') { false }
         lay('vault/CLAUDE.local.md', hit(2, 'local/keyed', 'x'))
       end
 
       def run(*argv, dir: '/moon')
         out, err = [], []
-        stub(Terminal).say { |line| out << line }
-        stub(Terminal).warn { |line| err << line }
+        stub(described_class::Terminal).say { |line| out << line }
+        stub(described_class::Terminal).warn { |line| err << line }
         [described_class.new(argv, dir, '/home').code, joined(out), joined(err)]
       end
 
@@ -68,34 +68,36 @@ module Eli
       end
 
       def ask(path, open:)
-        stub(Disk).directory?(path) { false }
-        stub(Disk).exist?(path) { true }
+        stub(described_class::Disk).directory?(path) { false }
+        stub(described_class::Disk).exist?(path) { true }
         stub(Walk).open?(path) { open }
         stub(walk).targets([path]) { [path] }
       end
 
       def scan_text(path, hits, modes)
         src = "text of #{path}"
-        stub(Utf8).read(path) { src }
+        stub(described_class::Utf8).read(path) { src }
         modes.each do |mode|
           stub(Scan).new(src, file: path, mode:) { stub!.hits { hits } }
         end
       end
 
       def folder(path, *found)
-        stub(Disk).directory?(path) { true }
-        stub(Disk).exist?(path) { true }
+        stub(described_class::Disk).directory?(path) { true }
+        stub(described_class::Disk).exist?(path) { true }
         stub(walk).targets([path]) { found }
       end
 
       def shelf(path, *found)
         folder(path, *found)
-        found.each { |file| stub(Disk).directory?(file) { false } }
+        found.each do |file|
+          stub(described_class::Disk).directory?(file) { false }
+        end
       end
 
       def gone(path)
-        stub(Disk).directory?(path) { false }
-        stub(Disk).exist?(path) { false }
+        stub(described_class::Disk).directory?(path) { false }
+        stub(described_class::Disk).exist?(path) { false }
       end
 
       {

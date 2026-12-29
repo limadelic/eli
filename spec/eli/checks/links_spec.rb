@@ -11,7 +11,7 @@ module Eli
       before do
         stub(document).folder { folder }
         stub(document).links { links }
-        stub(Disk).exist? { |path| disk.include?(path) }
+        stub(described_class::Disk).exist? { |path| disk.include?(path) }
       end
 
       def link(target, line = 1, region = nil)

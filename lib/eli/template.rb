@@ -1,20 +1,14 @@
-require 'yaml'
 require_relative 'error'
-require_relative 'utf8'
+require_relative 'template_file'
 
 module Eli
   class Template
-    DIR = File.expand_path('templates', __dir__)
     NESTED = %w[regions sections].freeze
     WORDS = {
       number: 'a number', text: 'a text', bool: 'true or false', list: 'a list'
     }
 
-    def self.path(name) = File.join(DIR, "#{name}.yml")
-
-    def self.data(name) = YAML.safe_load(Utf8.read(path(name)))
-
-    def self.sections(name) = table(data(name)).keys
+    def self.sections(name) = table(TemplateFile.data(name)).keys
 
     def self.table(data) = Hash.try_convert(data['sections']).to_h
 
@@ -50,9 +44,7 @@ module Eli
     private
 
     def read(name)
-      data = YAML.safe_load(Utf8.read(self.class.path(name)))
-      raise Error, "#{name}.yml: wants a map" unless data.is_a?(Hash)
-
+      data = TemplateFile.data(name)
       @open = data.delete('open') == true
       fill(data)
     end

@@ -1,5 +1,6 @@
 module Eli
   class CLI
+    include Ports
     include Claude
     include Pattern
     Stack = Settings::Stack

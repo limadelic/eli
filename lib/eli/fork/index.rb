@@ -1,8 +1,9 @@
-require_relative '../disk'
+require_relative '../ports/disk'
 
 module Eli
   module Fork
     class Index
+      include Ports
       LOCALS = Local::Checks::Check::LOCALS
       Rows = Local::Rows
       FILE = 'CLAUDE.local.md'.freeze

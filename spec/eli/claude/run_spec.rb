@@ -36,8 +36,8 @@ module Eli
         stub(Local::Walk).open? { |file| !unreadable.include?(file) }
         stub(Local::Order).memo { memo }
         stub(Kind).of { |file| kinds[file] }
-        stub(Terminal).say { |text| said << text }
-        stub(Terminal).warn { |text| warned << text }
+        stub(described_class::Terminal).say { |text| said << text }
+        stub(described_class::Terminal).warn { |text| warned << text }
         stub(stack).notes { notes }
         stub(stack).halted? { halted }
         stub(stack).unknown? { unknown }

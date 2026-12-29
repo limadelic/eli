@@ -1,6 +1,7 @@
 module Eli
   module Local
     class Lint
+      Utf8 = Ports::Utf8
       ClaudeHit = Claude::Hit
       KINDS = { fork: 'fork', plan: 'plan' }.freeze
 

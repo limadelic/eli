@@ -1,7 +1,8 @@
-require_relative 'disk'
+require_relative 'ports/disk'
 
 module Eli
   class Lint
+    include Ports
     Document = Md::Document
     Config = Settings::Config
 

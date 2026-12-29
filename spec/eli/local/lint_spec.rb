@@ -5,7 +5,7 @@ module Eli
       let(:scan) { Object.new }
 
       before do
-        stub(Utf8).read(file) { 'text' }
+        stub(described_class::Utf8).read(file) { 'text' }
         stub(scan).hits { [] }
       end
 

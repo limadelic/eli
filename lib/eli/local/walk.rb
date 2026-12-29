@@ -1,6 +1,7 @@
 module Eli
   module Local
     class Walk
+      include Ports
       LOCAL = %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}
       LINTABLE = [
         %r{(\A|/)SKILL\.md\z}, %r{(\A|/)agents/[^/]+\.md\z},

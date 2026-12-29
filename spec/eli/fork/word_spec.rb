@@ -8,8 +8,8 @@ module Eli
       let(:warned) { [] }
 
       before do
-        stub(Terminal).say { |text| said << text }
-        stub(Terminal).warn { |text| warned << text }
+        stub(described_class::Terminal).say { |text| said << text }
+        stub(described_class::Terminal).warn { |text| warned << text }
         stub(Table).of('fork', [:pat]) { local }
         stub(Table).of('solo', [:pat]) { [[:claude, 'CLAUDE.md']] }
         bad([], ['usage: fork needs a folder'])

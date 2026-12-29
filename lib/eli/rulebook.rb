@@ -1,5 +1,6 @@
 module Eli
   class Rulebook
+    Terminal = Ports::Terminal
     Lists = Local::Lists
 
     def initialize(argv)

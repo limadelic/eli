@@ -1,8 +1,9 @@
-require_relative '../disk'
+require_relative '../ports/disk'
 
 module Eli
   module Fork
     class Folder < Pattern::Folder
+      Disk = Ports::Disk
       Template = Pattern::Template
       FILE = Index::FILE
 

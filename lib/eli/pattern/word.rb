@@ -1,8 +1,9 @@
-require_relative '../terminal'
+require_relative '../ports/terminal'
 
 module Eli
   module Pattern
     class Word
+      Terminal = Ports::Terminal
       Run = Claude::Run
       ForkFolder = Fork::Folder
 

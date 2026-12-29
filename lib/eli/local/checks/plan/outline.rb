@@ -4,7 +4,7 @@ module Eli
       module Plan
         class Outline
           def initialize(name)
-            @data = Template.data(name)
+            @data = TemplateFile.data(name)
           end
 
           def bulleted

@@ -55,16 +55,18 @@ module Eli
         files.each do |dir, (there, open)|
           file("#{dir}/CLAUDE.local.md", there, open)
         end
-        stub(Utf8).read('/moon/CLAUDE.local.md') { 'moon text' }
-        dont_allow(Utf8).read('/sun/CLAUDE.local.md')
-        dont_allow(Utf8).read('/mars/CLAUDE.local.md')
-        dont_allow(Utf8).read('/ghost/CLAUDE.local.md')
+        stub(described_class::Utf8).read('/moon/CLAUDE.local.md') do
+          'moon text'
+        end
+        dont_allow(described_class::Utf8).read('/sun/CLAUDE.local.md')
+        dont_allow(described_class::Utf8).read('/mars/CLAUDE.local.md')
+        dont_allow(described_class::Utf8).read('/ghost/CLAUDE.local.md')
         listed('', [])
       end
 
       def file(path, there, open)
-        stub(Disk).file?(path) { there }
-        stub(Disk).readable?(path) { open }
+        stub(described_class::Disk).file?(path) { there }
+        stub(described_class::Disk).readable?(path) { open }
       end
 
       def listed(text, rows)

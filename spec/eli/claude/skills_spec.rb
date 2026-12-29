@@ -25,7 +25,7 @@ module Eli
       let(:expected) { sources.map { |source| [file, source] } }
 
       before do
-        stub(Utf8).read(file) { text }
+        stub(described_class::Utf8).read(file) { text }
         stub(stack).merged { config }
         mock(Agent::Front).new(text, kind.to_s, file) { front }
         stub(front).faults { ['front'] }

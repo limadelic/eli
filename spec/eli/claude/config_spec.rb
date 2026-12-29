@@ -35,8 +35,8 @@ module Eli
         stub(stack).notes { notes }
         stub(stack).halted? { halted }
         stub(stack).unknown? { unknown }
-        stub(Terminal).say { |text| said << text }
-        stub(Terminal).warn { |text| warned << text }
+        stub(described_class::Terminal).say { |text| said << text }
+        stub(described_class::Terminal).warn { |text| warned << text }
       end
 
       def printed(lines) = lines.map { |line| row(line) }.join

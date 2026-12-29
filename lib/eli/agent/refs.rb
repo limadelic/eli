@@ -1,9 +1,10 @@
 require 'pathname'
-require_relative '../disk'
+require_relative '../ports/disk'
 
 module Eli
   module Agent
     class Refs
+      Disk = Ports::Disk
       AGENT = %r{(\A|/)\.claude/agents/[^/]+\z}
 
       def initialize(doc, file, home)

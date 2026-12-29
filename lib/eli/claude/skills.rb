@@ -1,6 +1,7 @@
 module Eli
   module Claude
     class Skills
+      Utf8 = Ports::Utf8
       include Agent
       Document = Md::Document
       Links = Checks::Links

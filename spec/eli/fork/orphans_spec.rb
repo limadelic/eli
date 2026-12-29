@@ -26,20 +26,22 @@ module Eli
 
       def folder(path, *names, dirs: [], readable: true)
         dir(path, readable:)
-        stub(Disk).children(path) { names }
+        stub(described_class::Disk).children(path) { names }
         names.each do |name|
           stub_file(File.join(path, name), !dirs.include?(name))
         end
       end
 
       def dir(path, readable: true)
-        stub(Disk).directory?(path) { true }
-        stub(Disk).readable?(path) { readable }
+        stub(described_class::Disk).directory?(path) { true }
+        stub(described_class::Disk).readable?(path) { readable }
       end
 
-      def stub_file(path, file) = stub(Disk).file?(path) { file }
+      def stub_file(path, file)
+        stub(described_class::Disk).file?(path) { file }
+      end
 
-      def gone(path) = stub(Disk).directory?(path) { false }
+      def gone(path) = stub(described_class::Disk).directory?(path) { false }
 
       before do
         folder('moon/sol/.', 'CLAUDE.local.sol.md')

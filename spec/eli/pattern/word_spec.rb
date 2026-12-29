@@ -26,8 +26,8 @@ module Eli
         stub(Usage).new(name, folders) { fake(lines: usage) }
         stub(Claude::Run).new([], '/proj', '/home') { run_obj }
         stub(Table).of(name, patterns) { rows }
-        stub(Terminal).say { |text| said << text }
-        stub(Terminal).warn { |text| warned << text }
+        stub(described_class::Terminal).say { |text| said << text }
+        stub(described_class::Terminal).warn { |text| warned << text }
         folders.each do |path|
           stub(Folder).new(name, path, rows, '/home') { folder(path) }
         end

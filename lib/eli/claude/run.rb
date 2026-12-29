@@ -1,8 +1,9 @@
-require_relative '../terminal'
+require_relative '../ports/terminal'
 
 module Eli
   module Claude
     class Run
+      Terminal = Ports::Terminal
       include Local
       Stack = Settings::Stack
       LocalLint = Local::Lint

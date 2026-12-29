@@ -13,9 +13,9 @@ module Eli
       let(:list) { files.list }
 
       before do
-        stub(Disk).directory? { |path| disk[path] == :dir }
-        stub(Disk).file? { |path| disk[path] == :file }
-        stub(Disk).exist? { |path| disk.key?(path) }
+        stub(described_class::Disk).directory? { |path| disk[path] == :dir }
+        stub(described_class::Disk).file? { |path| disk[path] == :file }
+        stub(described_class::Disk).exist? { |path| disk.key?(path) }
         stub(Kind).of { |path| :claude if kinds.include?(path) }
         stub(Local::Walk).new { walk }
         stub(walk).targets { |args| walked.fetch(args) }
