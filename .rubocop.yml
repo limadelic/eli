@@ -70,7 +70,6 @@ Eli/FilesPerFolder:
     - "spec/eli"
     - "spec"
     - "lib/eli/local/checks"
-    - "spec/eli/local"
     - "features/support/fixtures*"
 
 Eli/FoldersPerFolder:

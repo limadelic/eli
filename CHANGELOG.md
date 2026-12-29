@@ -6,6 +6,7 @@
 - `Eli/FoldersPerFolder` counts the folders directly in a folder, 7 is the most. Its message says `lib/eli has 10 folders, 7 is the most`. `Roots` and `Skip` work as in `Eli/FilesPerFolder`.
 - An empty folder is no folder for `Eli/FilesPerFolder` and `Eli/FoldersPerFolder`: a folder counts only if a file sits somewhere below it.
 - `Eli::Ports` holds disk, terminal, utf8, yaml, broken, scanner and git
+- `Eli::Md::Reader` is the markdown reader, it was `Eli::Local::Reader`
 
 ## 0.0.3
 

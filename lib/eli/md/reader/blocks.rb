@@ -1,5 +1,5 @@
 module Eli
-  module Local
+  module Md
     module Reader
       class Blocks
         include Marks

@@ -1,5 +1,5 @@
 module Eli
-  module Local
+  module Md
     module Reader
       class Block < Struct.new(
         :kind, :line, :text, :depth, :mark, :shown,

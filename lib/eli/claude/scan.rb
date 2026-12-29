@@ -1,10 +1,10 @@
 module Eli
   module Claude
     class Scan
-      include Local::Reader
+      include Md::Reader
       ESCAPE = Inline::ESCAPE
       Link = Md::Link
-      TITLE = Local::Reader::Targets::TITLE
+      TITLE = Md::Reader::Targets::TITLE
       LABEL = /\A {0,3}\[(?!\^)[^\]\n]+\]:\s*/
       TAIL = /(<[^<>\n]*>|\S+)(?:#{TITLE})?[ \t]*(?:\n|\z)/
       DEFINITION = /#{LABEL}#{TAIL}/

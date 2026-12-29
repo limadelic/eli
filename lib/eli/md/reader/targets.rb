@@ -1,5 +1,5 @@
 module Eli
-  module Local
+  module Md
     module Reader
       module Targets
         TITLE = /\s+(?:"[^"]*"|'[^']*'|\([^()]*\))/

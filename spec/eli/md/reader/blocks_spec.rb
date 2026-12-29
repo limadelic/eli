@@ -1,5 +1,5 @@
 module Eli
-  module Local
+  module Md
     RSpec.describe Reader::Blocks do
       def data(node)
         {

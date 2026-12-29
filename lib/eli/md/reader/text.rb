@@ -1,7 +1,7 @@
 require_relative '../../ports/utf8'
 
 module Eli
-  module Local
+  module Md
     module Reader
       module Text
         Utf8 = Ports::Utf8

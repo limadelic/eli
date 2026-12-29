@@ -1,5 +1,5 @@
 module Eli
-  module Local
+  module Md
     RSpec.describe Reader::Text do
       let(:line) { "say\u2028it on 12 dec" }
 

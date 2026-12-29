@@ -2,7 +2,8 @@ module Eli
   module Local
     module Key
       DATED = Checks::Nodate::DATED
-      S = Reader::Text::SPACES
+      Text = Md::Reader::Text
+      S = Text::SPACES
       PATTERN = /\A- ([^#{S}:"][^#{S}:]*(?: [^#{S}:]+)*): [^#{S}]/
       TIMED = /\A- ([^#{S}:]+(?:(?: |:(?=[^#{S}]))[^#{S}:]+)*): [^#{S}]/
 

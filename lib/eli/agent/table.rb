@@ -1,7 +1,7 @@
 module Eli
   module Agent
     class Table
-      Inline = Local::Reader::Inline
+      Inline = Md::Reader::Inline
       DELIM = /\A\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*\z/
       PIPE = /(?<!\\)\|/
       END_PIPE = /(?<!\\)\|\s*\z/

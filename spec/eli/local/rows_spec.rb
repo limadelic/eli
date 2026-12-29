@@ -2,7 +2,7 @@ module Eli
   module Local
     RSpec.describe Rows do
       subject(:rows) do
-        stub(Reader::Blocks).new(lines) { blocks }
+        stub(Md::Reader::Blocks).new(lines) { blocks }
         described_class.new(text)
       end
 
@@ -212,7 +212,7 @@ module Eli
       context 'with both lists' do
         subject(:rows) { described_class.new(text) }
 
-        before { mock(Reader::Blocks).new(lines) { blocks }.once }
+        before { mock(Md::Reader::Blocks).new(lines) { blocks }.once }
 
         it 'parses the lines one time for both lists' do
           rows.both

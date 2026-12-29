@@ -2,7 +2,7 @@ require 'cgi/escape'
 require 'strscan'
 
 module Eli
-  module Local
+  module Md
     module Reader
       class Inline
         PATTERN = Targets::PATTERN

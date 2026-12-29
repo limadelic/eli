@@ -1,7 +1,7 @@
 module Eli
   module Agent
     class Chars
-      Text = Local::Reader::Text
+      Text = Md::Reader::Text
       def initialize(body, max)
         @body = body
         @max = max

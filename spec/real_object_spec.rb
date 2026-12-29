@@ -19,8 +19,12 @@ module RuboCop
         end
 
         def self.nested(body, of = 'Blocks')
-          "module Eli; module Local; module Reader; RSpec.describe #{of}; " \
+          "module Eli; module Md; module Reader; RSpec.describe #{of}; " \
           "#{body}; end; end; end"
+        end
+
+        def self.local(body)
+          "module Eli; module Local; RSpec.describe Rows; #{body}; end; end"
         end
 
         def found(source)
@@ -31,7 +35,7 @@ module RuboCop
           format('Real %s in the spec of %s; mock it with rr.', name, subject)
         end
 
-        def real_msgs(classes, subject = 'Eli::Local::Reader::Blocks')
+        def real_msgs(classes, subject = 'Eli::Md::Reader::Blocks')
           classes.map { |name| msg(name, subject) }
         end
 
@@ -86,11 +90,11 @@ module RuboCop
         context 'finds short names' do
           {
             'short real dep' =>
-              [nested('Text.parse(x)'), 'Eli::Local::Reader::Text'],
+              [nested('Text.parse(x)'), 'Eli::Md::Reader::Text'],
             'short dep of a parent namespace' =>
               [nested('Settings.new(x)'), 'Eli::Settings'],
             'short dep as arg of described_class' =>
-              [nested('described_class.new(Text)'), 'Eli::Local::Reader::Text'],
+              [nested('described_class.new(Text)'), 'Eli::Md::Reader::Text'],
             'short name of a call that is no value' =>
               [nested('Claude.run(1)'), 'Eli::Claude']
           }.each do |name, (source, *classes)|
@@ -124,15 +128,17 @@ module RuboCop
         end
 
         context 'finds by name in the module' do
+          let(:owner) { 'Eli::Local::Rows' }
+
           {
-            'short name' => [nested('Row.new(x)'), 'Eli::Local::Row'],
+            'short name' => [local('Row.new(x)'), 'Eli::Local::Row'],
             'plain path' =>
-              [nested('Eli::Local::Row.new(x)'), 'Eli::Local::Row'],
+              [local('Eli::Local::Row.new(x)'), 'Eli::Local::Row'],
             'one-line alias' =>
-              [nested('Row = Local::Row; Row.new(x)'), 'Eli::Local::Row']
+              [local('Row = Local::Row; Row.new(x)'), 'Eli::Local::Row']
           }.each do |name, (source, *classes)|
             it(name) do
-              expect(found(source)).to eq(real_msgs(classes))
+              expect(found(source)).to eq(real_msgs(classes, owner))
             end
           end
         end
