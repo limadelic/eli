@@ -25,21 +25,18 @@ module Names
     unresolved(found).map { |line, name, _| "#{file}:#{line} #{name}" }
   end
 
+  PATH = /\A(::)?[A-Z]\w*(::[A-Z]\w*)*\z/
+
   def walk(node, nest, out)
     return unless node
 
-    out << [node.location.start_line, name_of(node), nest] if named?(node)
+    return out << [node.location.start_line, node.slice, nest] if path?(node)
+
     kids(node, nest).each { |kid, inner| walk(kid, inner, out) }
   end
 
-  def named?(node)
-    return true if node.type == :constant_read_node
-
-    node.type == :constant_path_node && node.parent.nil?
-  end
-
-  def name_of(node)
-    node.type == :constant_read_node ? node.name.to_s : node.child.name.to_s
+  def path?(node)
+    node.slice.match?(PATH)
   end
 
   def kids(node, nest)
@@ -61,7 +58,7 @@ module Names
   end
 
   def unresolved(found)
-    found.reject { |_, name, nest| resolves?(name, scopes(nest)) }
+    found.reject { |_, path, nest| resolves?(path, scopes(nest)) }
   end
 
   def scopes(nest)
@@ -73,11 +70,24 @@ module Names
     parts.inject(parent) { |scope, part| scope.const_get(part, false) }
   end
 
-  def resolves?(name, objs)
-    return true if Object.const_defined?(name)
+  def resolves?(path, objs)
+    !constant(path, objs).nil?
+  end
 
-    mods = objs.reverse + (objs.last || Object).ancestors
-    mods.any? { |mod| mod.const_defined?(name, false) }
+  def constant(path, objs)
+    head, *rest = path.delete_prefix('::').split('::')
+    scope = path.start_with?('::') ? [] : objs
+    rest.inject(owner(head, scope)) { |mod, name| mod && inside(mod, name) }
+  end
+
+  def owner(name, objs)
+    mods = objs.reverse + (objs.last || Object).ancestors + [Object]
+    mod = mods.find { |m| m.const_defined?(name, false) }
+    mod&.const_get(name, false)
+  end
+
+  def inside(mod, name)
+    mod.const_get(name) if mod.is_a?(Module) && mod.const_defined?(name)
   end
 end
 
