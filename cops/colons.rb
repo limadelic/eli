@@ -55,7 +55,7 @@ module RuboCop
         end
 
         def inside?(path, mods)
-          mods.include?(names(path).first)
+          !Reach.short(path, mods).nil?
         end
 
         def modules(node)

@@ -282,6 +282,36 @@ module RuboCop
           end
         end
 
+        context 'in a spec of a sibling module' do
+          let(:file) { 'spec/eli/kinds/claude/agent/chars_spec.rb' }
+
+          {
+            'full name of a module outside the nest is free' => [
+              "module Eli; module Kinds; module Claude; module Agent\n" \
+              '  RSpec.describe Chars do; ' \
+              "Text = Eli::Claude::Md::Reader::Text; end\n" \
+              'end; end; end; end'
+            ]
+          }.each do |name, (source, *expected)|
+            it(name) { expect(found(source)).to eq(expected) }
+          end
+        end
+
+        context 'in a spec of the module of a full name' do
+          let(:file) { 'spec/eli/claude/md/reader/text_spec.rb' }
+
+          {
+            'full name in its own module' => [
+              'module Eli; module Claude; RSpec.describe Md do; ' \
+              'Eli::Claude::Md::Reader::Text; end; end; end',
+              'no ::, Eli::Claude::Md::Reader::Text is in reach: ' \
+              'Md::Reader::Text'
+            ]
+          }.each do |name, (source, *expected)|
+            it(name) { expect(found(source)).to eq(expected) }
+          end
+        end
+
         context 'in a spec with no module' do
           let(:file) { 'spec/eli/rows_spec.rb' }
 

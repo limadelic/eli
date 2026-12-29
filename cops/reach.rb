@@ -35,9 +35,15 @@ module RuboCop
           return [] unless spec?(file)
           return [] if node.source.start_with?('::')
 
-          ancestors = node.each_ancestor(:module)
-          outer = ancestors.reject { |mod| mod.identifier.equal?(node) }
-          outer.flat_map { |mod| mod.identifier.source.split('::') }
+          words = outer_words(node)
+          (1..words.size).map { |size| words.take(size).join('::') }
+        end
+
+        def self.outer_words(node)
+          outer = node.each_ancestor(:module).reject do |mod|
+            mod.identifier.equal?(node)
+          end
+          outer.reverse.flat_map { |mod| mod.identifier.source.split('::') }
         end
 
         def self.mixin?(node)
@@ -85,10 +91,34 @@ module RuboCop
             %i[include extend module_function].include?(line.method_name)
         end
 
-        def self.message(path, mods)
+        def self.short(path, mods)
           parts = path.delete_prefix('::').split('::')
-          parts.shift while parts.size > 1 && mods.include?(parts.first)
-          format(MESSAGE, path, parts.join('::'))
+          sizes = (parts.size - 1).downto(1)
+          cuts = sizes.map { |size| cut(parts, size, mods) }
+          cuts.compact.first
+        end
+
+        def self.cut(parts, size, mods)
+          head, rest = parts.take(size), parts.drop(size)
+          rest.join('::') if fits?(head.join('::'), rest.first, mods)
+        end
+
+        def self.fits?(head, word, mods)
+          mods.any? { |mod| named?(mod, head) } && !shadowed?(word, head, mods)
+        end
+
+        def self.named?(mod, head)
+          mod == head || mod.split('::').last == head
+        end
+
+        def self.shadowed?(word, head, mods)
+          full = "#{head}::#{word}"
+          mods.any? { |mod| mod.split('::').last == word && mod != full }
+        end
+
+        def self.message(path, mods)
+          rest = short(path, mods)
+          format(MESSAGE, path, rest) if rest
         end
       end
     end
