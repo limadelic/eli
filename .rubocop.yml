@@ -76,6 +76,5 @@ Eli/FoldersPerFolder:
     - features
     - cops
   Skip:
-    - "lib/eli"
     - "features"
     - "features/support/fixtures*"
