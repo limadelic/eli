@@ -64,15 +64,9 @@ Eli/FilesPerFolder:
     - lib
     - features
     - cops
-  Skip:
-    - "features/support/fixtures"
-    - "features/support/fixtures/*"
 
 Eli/FoldersPerFolder:
   Roots:
     - lib
     - features
     - cops
-  Skip:
-    - "features/support/fixtures"
-    - "features/support/fixtures/*"
