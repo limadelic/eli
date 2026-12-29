@@ -2,7 +2,7 @@ Feature: Frontmatter
 
   Rule: frontmatter is checked on every file
 
-    @local:badfront
+    @local:md/badfront
     Scenario: frontmatter that does not parse is reported, and the next file is still checked
       * > cat mars/SKILL.md
         """

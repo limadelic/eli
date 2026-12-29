@@ -2,7 +2,7 @@ Feature: Steps
 
   Rule: the config sets the most steps in a section
 
-    @local:steps
+    @local:md/steps
     Scenario: too many steps is reported
       * > cat .eli.yml
         """

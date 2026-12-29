@@ -2,7 +2,7 @@ Feature: Link
 
   Rule: a link goes to a file that is there
 
-    @local:link
+    @local:md/link
     Scenario: a link to a missing file is reported
       * > cat link/notes.md
         """
