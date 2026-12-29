@@ -270,7 +270,7 @@ module RuboCop
               ],
             'described class of the second describe' =>
               [
-                two('Eli::Claude::Md::Walk.new(x)', 'Eli::Claude::Md::Walk'),
+                two('Claude::Md::Walk.new(x)', 'Eli::Claude::Md::Walk'),
                 [], 'Eli::Claude::Md::Walk'
               ]
           }.each do |name, (source, classes, subject)|

@@ -10,7 +10,7 @@ module Eli
 
             BOX = /\A- \[[ x]\] \S/
 
-            def initialize(_rules, kind = nil, file = nil)
+            def initialize(_texts, kind = nil, file = nil)
               super(Outline.new('plan'), kind, file)
             end
 

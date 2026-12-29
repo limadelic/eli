@@ -3,9 +3,9 @@ module Eli
     module Local
       module Rules
         RSpec.describe Nodate do
-          subject(:check) { described_class.new(rules) }
+          subject(:check) { described_class.new(texts) }
 
-          let(:rules) { Object.new }
+          let(:texts) { Object.new }
           let(:rule) { '- A ruling has no date.' }
           let(:dated) { 'has a date, cut it' }
           let(:keyed) { 'key has a date, use "- <key>: <words>"' }

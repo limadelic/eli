@@ -4,12 +4,12 @@ module Eli
       module Rules
         module Row
           RSpec.describe Bullet do
-            let(:rules) { Object.new }
+            let(:texts) { Object.new }
             let(:row) { Object.new }
-            let(:findings) { described_class.new(rules).findings([row]) }
+            let(:findings) { described_class.new(texts).findings([row]) }
 
             before do
-              stub(rules).bulleted { { '## Todo' => { 'mark' => '-' } } }
+              stub(texts).bulleted { { '## Todo' => { 'mark' => '-' } } }
               stub(row).owner { '## Todo' }
               stub(row).line { 2 }
             end

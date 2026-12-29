@@ -2,9 +2,9 @@ module Eli
   module Kinds
     module Local
       RSpec.describe Rules::Row::Keylen do
-        subject(:check) { described_class.new(rules) }
+        subject(:check) { described_class.new(texts) }
 
-        let(:rules) { Object.new }
+        let(:texts) { Object.new }
         let(:limit) { 3 }
         let(:want) { [] }
         let(:two) do
@@ -19,7 +19,7 @@ module Eli
         let(:long) { row(3, '- error exit code now and then: a') }
         let(:split) { row(2, '- error exit') }
 
-        before { stub(rules).words { limit } }
+        before { stub(texts).words { limit } }
 
         def row(line, text)
           Row.new(line:, text:, owner: '## Rules')

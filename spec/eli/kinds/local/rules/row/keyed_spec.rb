@@ -4,9 +4,9 @@ module Eli
       module Rules
         module Row
           RSpec.describe Keyed do
-            subject(:checker) { described_class.new(rules, kind) }
+            subject(:checker) { described_class.new(texts, kind) }
 
-            let(:rules) { Object.new }
+            let(:texts) { Object.new }
             let(:kind) { nil }
             let(:line) { 3 }
             let(:owner) { '## Rules' }

@@ -11,7 +11,7 @@ module Eli
           core = %("## Locals", #{fork})
           single = '"# Locals" is not a section, use "## Locals"'
 
-          let(:rules) do
+          let(:texts) do
             Object.new.tap { |found| stub(found).sections { sections } }
           end
 
@@ -38,7 +38,7 @@ module Eli
           end
 
           def findings(kind, list)
-            described_class.new(rules, kind).findings(list)
+            described_class.new(texts, kind).findings(list)
               .map(&:to_a)
           end
 

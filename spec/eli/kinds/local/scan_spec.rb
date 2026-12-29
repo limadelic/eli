@@ -3,7 +3,7 @@ module Eli
     module Local
       RSpec.describe Scan do
         let(:text) { '## Rules' }
-        let(:rules) { Object.new }
+        let(:texts) { Object.new }
         let(:rows) { Object.new }
         let(:picks) { Object.new }
         let(:check) { Object.new }
@@ -12,7 +12,7 @@ module Eli
         let(:given) { nil }
         let(:mode) { nil }
         let(:scan) do
-          described_class.new(text, rules, file:, mode:, kind: given)
+          described_class.new(text, texts, file:, mode:, kind: given)
         end
         let(:finding) { Finding.new(line: 1, id: 'local/role', text: 'x') }
         let(:found) { [] }
@@ -20,7 +20,7 @@ module Eli
         before do
           stub(Rows).new(text) { rows }
           stub(rows).both { [[:row], [:block]] }
-          mock(Rules::Picks).new(rules, kind, file, text, mode) { picks }
+          mock(Rules::Picks).new(texts, kind, file, text, mode) { picks }
           stub(picks).all { [check] }
           stub(check).findings(anything) { found }
           stub(check).wide? { false }

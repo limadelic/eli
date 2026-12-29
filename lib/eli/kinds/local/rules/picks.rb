@@ -9,8 +9,8 @@ module Eli
         class Picks
           PlanPicks = Plan::Picks
 
-          def initialize(rules, kind, file, text, mode)
-            @rules = rules
+          def initialize(texts, kind, file, text, mode)
+            @texts = texts
             @kind = kind
             @file = file
             @text = text
@@ -19,7 +19,7 @@ module Eli
 
           def all
             if @kind == 'plan'
-              return PlanPicks.new(@rules, @kind, @file, @text).all
+              return PlanPicks.new(@texts, @kind, @file, @text).all
             end
 
             CHECKS.map { |check| built(check) }
@@ -30,7 +30,7 @@ module Eli
           def built(check)
             return Need.new(@mode) if swapped?(check)
 
-            check.new(@rules, @kind, @file)
+            check.new(@texts, @kind, @file)
           end
 
           def swapped?(check)

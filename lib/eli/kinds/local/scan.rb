@@ -7,9 +7,9 @@ module Eli
         Picks = Rules::Picks
         FORK = %r{(\A|/)CLAUDE\.local\.[^/]+\.md\z}
 
-        def initialize(text, rules = Texts.new, file: nil, mode: nil, kind: nil)
+        def initialize(text, texts = Texts.new, file: nil, mode: nil, kind: nil)
           @rows, @loose = Rows.new(text).both
-          @rules, @text = rules, text
+          @texts, @text = texts, text
           @file = file
           @mode = mode
           @kind = kind || (FORK.match?(file.to_s) ? 'fork' : 'core')
@@ -26,7 +26,7 @@ module Eli
         private
 
         def picks
-          Picks.new(@rules, @kind, @file, @text, @mode).all
+          Picks.new(@texts, @kind, @file, @text, @mode).all
         end
 
         def feed(check)

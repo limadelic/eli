@@ -5,7 +5,7 @@ module Eli
         class Once
           RULE = '- Each section is used one time.'
 
-          def self.rule(_rules = nil)
+          def self.rule(_texts = nil)
             RULE
           end
 

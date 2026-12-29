@@ -55,20 +55,20 @@ module Eli
         end
 
         context 'with a rules object' do
-          let(:rules) { Object.new }
+          let(:texts) { Object.new }
           let(:expected) do
-            lists.fetch('fork').map { |check| check.rule(rules) }
+            lists.fetch('fork').map { |check| check.rule(texts) }
           end
 
           before do
-            stub(rules).words { 3 }
-            stub(rules).bulleted do
+            stub(texts).words { 3 }
+            stub(texts).bulleted do
               { '## Todo' => { 'chars' => 200, 'max' => 10 } }
             end
           end
 
           it 'gives the rule of each check of a list' do
-            expect(described_class.rules('fork', rules)).to eq(expected)
+            expect(described_class.rules('fork', texts)).to eq(expected)
           end
         end
       end

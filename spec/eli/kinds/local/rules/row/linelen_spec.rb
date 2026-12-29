@@ -4,9 +4,9 @@ module Eli
       module Rules
         module Row
           RSpec.describe Linelen do
-            subject(:check) { described_class.new(rules) }
+            subject(:check) { described_class.new(texts) }
 
-            let(:rules) { Object.new }
+            let(:texts) { Object.new }
             let(:bulleted) do
               {
                 '## Todo' => { 'chars' => 200 },
@@ -21,7 +21,7 @@ module Eli
             end
             let(:item) { row('## Rules', 200) }
 
-            before { stub(rules).bulleted { bulleted } }
+            before { stub(texts).bulleted { bulleted } }
 
             def row(owner, size, line: 2)
               found = Object.new
@@ -39,7 +39,7 @@ module Eli
             end
 
             it('gives its rule') do
-              expect(described_class.rule(rules)).to eq(rule)
+              expect(described_class.rule(texts)).to eq(rule)
             end
 
             context 'with a rules row of 200 characters' do
@@ -106,7 +106,7 @@ module Eli
               end
 
               it('states each limit') do
-                expect(described_class.rule(rules)).to eq(rule)
+                expect(described_class.rule(texts)).to eq(rule)
               end
             end
           end

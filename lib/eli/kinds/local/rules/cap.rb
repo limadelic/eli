@@ -12,8 +12,8 @@ module Eli
             '## Rules' => 'rules'
           }.freeze
 
-          def self.rule(rules)
-            sentences = rules.bulleted.map do |owner, bullets|
+          def self.rule(texts)
+            sentences = texts.bulleted.map do |owner, bullets|
               name = owner.delete_prefix('## ')
               "#{name} has #{bullets['max']} rows or fewer."
             end

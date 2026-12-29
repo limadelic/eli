@@ -4,10 +4,10 @@ module Eli
       module Rules
         RSpec.describe Picks do
           subject(:all) do
-            described_class.new(rules, kind, file, text, mode).all
+            described_class.new(texts, kind, file, text, mode).all
           end
 
-          let(:rules) { Object.new }
+          let(:texts) { Object.new }
           let(:text) { '## Rules' }
           let(:file) { nil }
           let(:kind) { 'core' }
@@ -16,7 +16,7 @@ module Eli
           let(:need) { Object.new }
           let(:plan) { Object.new }
 
-          before { stub(Swear).new(rules, kind, file) { check } }
+          before { stub(Swear).new(texts, kind, file) { check } }
 
           it('includes shape') { expect(all.map(&:class)).to include(Shape) }
 
@@ -57,7 +57,7 @@ module Eli
             before do
               dont_allow(Gig).new
               mock(Need).new('gig') { need }
-              mock(Role).new(rules, 'core', nil) { check }
+              mock(Role).new(texts, 'core', nil) { check }
             end
 
             it('swaps the gig slot') { expect(all.index(need)).to eq(slot) }
@@ -71,7 +71,7 @@ module Eli
             let(:kind) { 'fork' }
             let(:mode) { 'gig' }
 
-            before { mock(Gig).new(rules, 'fork', file) { check } }
+            before { mock(Gig).new(texts, 'fork', file) { check } }
 
             it('keeps the gig check for a fork') do
               expect(all).to include(check)
@@ -83,7 +83,7 @@ module Eli
 
             before do
               dont_allow(Shape).new
-              mock(Plan::Picks).new(rules, 'plan', nil, text) { plan }
+              mock(Plan::Picks).new(texts, 'plan', nil, text) { plan }
               stub(plan).all { [check] }
             end
 

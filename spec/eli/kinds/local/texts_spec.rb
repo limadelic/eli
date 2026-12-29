@@ -5,7 +5,7 @@ module Eli
         let(:bullets) { { 'mark' => '-', 'max' => 10, 'chars' => 200 } }
 
         context 'with the shipped template' do
-          subject(:rules) { described_class.new }
+          subject(:texts) { described_class.new }
 
           let(:shipped) do
             {
@@ -30,19 +30,19 @@ module Eli
           end
 
           it('accepts the local template') do
-            expect { rules }.not_to raise_error
+            expect { texts }.not_to raise_error
           end
-          it('reads the bullets') { expect(rules.bulleted).to eq(shipped) }
-          it('reads the words of a key') { expect(rules.words).to eq(3) }
-          it('reads the swears') { expect(rules.swears.size).to eq(22) }
-          it('names the swears') { expect(rules.swears).to eq(swears) }
-          it('titles the sections') { expect(rules.sections).to eq(titles) }
+          it('reads the bullets') { expect(texts.bulleted).to eq(shipped) }
+          it('reads the words of a key') { expect(texts.words).to eq(3) }
+          it('reads the swears') { expect(texts.swears.size).to eq(22) }
+          it('names the swears') { expect(texts.swears).to eq(swears) }
+          it('titles the sections') { expect(texts.sections).to eq(titles) }
         end
 
         context 'with a template' do
           let(:template) { Object.new }
 
-          subject(:rules) { described_class.new(template) }
+          subject(:texts) { described_class.new(template) }
 
           context 'with sections that have bullets and sections that do not' do
             let(:sections) do
@@ -57,21 +57,21 @@ module Eli
             before { stub(template).value('sections') { sections } }
 
             it('keeps the bulleted sections') do
-              expect(rules.bulleted).to eq(want)
+              expect(texts.bulleted).to eq(want)
             end
-            it('titles the sections') { expect(rules.sections).to eq(titles) }
+            it('titles the sections') { expect(texts.sections).to eq(titles) }
           end
 
           context 'with a words count' do
             before { stub(template).value('key', 'words') { 2 } }
 
-            it('passes the words of a key') { expect(rules.words).to eq(2) }
+            it('passes the words of a key') { expect(texts.words).to eq(2) }
           end
 
           context 'with a swear list' do
             before { stub(template).value('swears') { ['shit'] } }
 
-            it('passes the swears') { expect(rules.swears).to eq(%w[shit]) }
+            it('passes the swears') { expect(texts.swears).to eq(%w[shit]) }
           end
         end
       end

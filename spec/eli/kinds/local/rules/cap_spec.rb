@@ -3,9 +3,9 @@ module Eli
     module Local
       module Rules
         RSpec.describe Cap do
-          subject(:check) { described_class.new(rules) }
+          subject(:check) { described_class.new(texts) }
 
-          let(:rules) { Object.new }
+          let(:texts) { Object.new }
           let(:sections) do
             { '## Todo' => { 'max' => 10 }, '## Rules' => { 'max' => 50 } }
           end
@@ -19,7 +19,7 @@ module Eli
           let(:star) { todos + [row(12, owner: '## Todo', ruled: false)] }
           let(:bare) { todos + [row(12, owner: '## Todo')] }
 
-          before { stub(rules).bulleted { sections } }
+          before { stub(texts).bulleted { sections } }
 
           def row(line, owner:, ruled: true)
             object = Object.new

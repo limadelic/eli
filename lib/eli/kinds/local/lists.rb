@@ -30,8 +30,8 @@ module Eli
           LISTS.key?(name)
         end
 
-        def self.rules(name, rules = Texts.new)
-          LISTS.fetch(name).map { |check| check.rule(rules) }
+        def self.rules(name, texts = Texts.new)
+          LISTS.fetch(name).map { |check| check.rule(texts) }
         end
       end
     end

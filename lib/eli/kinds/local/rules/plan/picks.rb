@@ -11,8 +11,8 @@ module Eli
       module Rules
         module Plan
           class Picks
-            def initialize(rules, kind, file, text)
-              @rules = rules
+            def initialize(texts, kind, file, text)
+              @texts = texts
               @kind = kind
               @file = file
               @text = text
@@ -26,7 +26,7 @@ module Eli
 
             def built
               [Shape, Bullet, Cap, Linelen, Steps].map do |check|
-                check.new(@rules, @kind, @file)
+                check.new(@texts, @kind, @file)
               end
             end
           end

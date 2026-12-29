@@ -16,7 +16,7 @@ module Eli
             /#{BEFORE}(?:#{words})#{AFTER}/
           end
 
-          def self.rule(_rules = nil) = self::RULE
+          def self.rule(_texts = nil) = self::RULE
 
           def initialize(rules, kind = nil, file = nil)
             @rules = rules

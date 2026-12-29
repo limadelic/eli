@@ -6,9 +6,9 @@ module Eli
           ID = 'local/swear'.freeze
           RULE = '- A ruling has no swearing.'
 
-          def initialize(rules, *)
+          def initialize(texts, *)
             super
-            names = rules.swears.map { |name| name.downcase(:ascii) }
+            names = texts.swears.map { |name| name.downcase(:ascii) }
             names = names.map { |name| Regexp.escape(name) }
             @pattern = self.class.word(names.join('|')) if names.any?
           end

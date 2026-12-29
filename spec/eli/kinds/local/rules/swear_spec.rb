@@ -3,9 +3,9 @@ module Eli
     module Local
       module Rules
         RSpec.describe Swear do
-          subject(:check) { described_class.new(rules) }
+          subject(:check) { described_class.new(texts) }
 
-          let(:rules) { Object.new }
+          let(:texts) { Object.new }
           let(:rule) { '- A ruling has no swearing.' }
           let(:flag) { [2, 'local/swear', 'has a swear word, cut it'] }
           let(:swears) do
@@ -25,7 +25,7 @@ module Eli
           let(:pair) { [main, star] }
           let(:clean) { '- mars: main lane' }
 
-          before { stub(rules).swears { swears } }
+          before { stub(texts).swears { swears } }
 
           def row(whole, line, ruled: true)
             found = Object.new

@@ -6,8 +6,8 @@ module Eli
           class Keylen < Check
             ID = 'local/keylen'.freeze
 
-            def self.rule(rules)
-              "- A key is 1 to #{rules.words} words."
+            def self.rule(texts)
+              "- A key is 1 to #{texts.words} words."
             end
 
             def flag?(row)

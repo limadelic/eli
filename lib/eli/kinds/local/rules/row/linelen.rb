@@ -6,8 +6,8 @@ module Eli
           class Linelen < Check
             ID = 'local/linelen'.freeze
 
-            def self.rule(rules)
-              groups = rules.bulleted.group_by { |_, body| body['chars'] }
+            def self.rule(texts)
+              groups = texts.bulleted.group_by { |_, body| body['chars'] }
               text = groups.map { |chars, pairs| sentence(chars, pairs) }
               "- #{text.join(' ')}"
             end
