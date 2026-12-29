@@ -65,7 +65,8 @@ module RuboCop
               src('described_class.new(File)'),
             'const in stub.proxy()' => src('stub.proxy(Eli::Git).new'),
             'let value is stubbed' => src('let(:sut) { x.new }; stub(sut).run'),
-            'stubbed const call is not real' => src('stub(Eli::Disk).read(x)'),
+            'stubbed const call is not real' =>
+              src('stub(Eli::Ports::Disk).read(x)'),
             'mocked const .new is not real' =>
               src('mock(Eli::Agent::Front).new(x)'),
             'const in dont_allow()' => src('dont_allow(Eli::X)'),
@@ -210,17 +211,21 @@ module RuboCop
         end
 
         def self.inside(body)
-          "module Eli; class Pr; RSpec.describe Git do; #{body}; end; end; end"
+          "module Eli; class Pr; RSpec.describe Ports::Git do; #{body}; end; " \
+            'end; end'
         end
 
         context 'with the describe in a class' do
+          let(:git) { 'Eli::Ports::Git' }
+
           {
-            'accepts new of described class' => [inside('Git.new(x)'), []],
+            'accepts new of described class' =>
+              [inside('Ports::Git.new(x)'), []],
             'finds a real dep by short name' =>
               [inside('Done.new(x)'), ['Eli::Pr::Done']]
           }.each do |name, (source, classes)|
             it(name) do
-              expect(found(source)).to eq(real_msgs(classes, 'Git'))
+              expect(found(source)).to eq(real_msgs(classes, git))
             end
           end
         end

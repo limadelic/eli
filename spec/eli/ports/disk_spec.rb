@@ -43,13 +43,17 @@ module Eli
         context 'with a path that exists' do
           let(:path) { '/moon/a.md' }
 
-          it('gives realpath') { expect(real).to eq(Pathname('/sun/a.md')) }
+          it 'gives the realpath' do
+            expect(real).to eq(Pathname('/sun/a.md'))
+          end
         end
 
         context 'with a path that does not exist' do
           let(:path) { '/moon/b.md' }
 
-          it('keeps path') { expect(real).to eq(Pathname('/moon/b.md')) }
+          it 'gives the path as it is' do
+            expect(real).to eq(Pathname('/moon/b.md'))
+          end
         end
 
         it 'gives a path with a NUL as it is' do
@@ -74,9 +78,13 @@ module Eli
           expect(described_class.same?('moon/a.md', 'moon/c.md')).to eq(false)
         end
 
-        let(:same) { described_class.same?('b', 'a') }
+        context 'with a path that does not exist' do
+          let(:same) { described_class.same?('b', 'a') }
 
-        it('raises') { expect { same }.to raise_error(Errno::ENOENT) }
+          it 'raises' do
+            expect { same }.to raise_error(Errno::ENOENT)
+          end
+        end
       end
 
       describe 'on a stubbed disk' do
