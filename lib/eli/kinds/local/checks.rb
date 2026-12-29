@@ -14,12 +14,13 @@ require_relative 'checks/once'
 require_relative 'checks/role'
 require_relative 'checks/gig'
 require_relative 'checks/fork'
-require_relative 'checks/plans'
+require_relative 'checks/plan/plans'
 
 module Eli
   module Kinds
     module Local
       module Checks
+        Plans = Plan::Plans
         include Row
 
         CHECKS = [

@@ -68,7 +68,7 @@ module Eli
   require_relative 'eli/kinds/local/checks/order'
   require_relative 'eli/kinds/local/checks/once'
   require_relative 'eli/kinds/local/checks/fork'
-  require_relative 'eli/kinds/local/checks/plans'
+  require_relative 'eli/kinds/local/checks/plan/plans'
   require_relative 'eli/kinds/local/checks/shape'
   require_relative 'eli/kinds/local/lists'
   require_relative 'eli/kinds/local/scan'
