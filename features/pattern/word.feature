@@ -14,7 +14,7 @@ Feature: Pattern word
         moon solo/agent has no file .claude/agents/moon.md
         """
 
-  Rule: a local in another word's slot takes its file from its name
+  Rule: a local in another word's slot takes its rules from its name
 
     @local:pattern/word/duoslot
     Scenario: a fork named local in another word's slot gets the fork rules

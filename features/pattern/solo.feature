@@ -1,6 +1,6 @@
 Feature: Solo
 
-  Rule: a present file of a solo is linted by its file
+  Rule: a present file of a solo is linted by its rules
 
     @local:pattern/real/solohit
     Scenario: a finding comes after the missing files
