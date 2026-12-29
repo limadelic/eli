@@ -249,7 +249,8 @@ module RuboCop
         end
 
         def self.two(body, of = 'Rows')
-          "module Eli; module Md; RSpec.describe Bullet do; end; end; " \
+          "module Eli; module Claude; module Md; RSpec.describe Bullet do; " \
+            'end; end; end; ' \
             "module Kinds; module Local; RSpec.describe #{of} do; #{body}; " \
             'end; end; end; end'
         end

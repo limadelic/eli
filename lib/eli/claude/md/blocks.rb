@@ -80,8 +80,8 @@ module Eli
           return unless mark
 
           text = Text.trim(mark[2].sub(CLOSING, ''))
-          opts = { depth: mark[1].size, text:, shown: Text.shown(@lines[at]) }
-          [made(:heading, at, **opts), at + 1]
+          fields = { depth: mark[1].size, text:, shown: Text.shown(@lines[at]) }
+          [made(:heading, at, **fields), at + 1]
         end
 
         def rule(at)

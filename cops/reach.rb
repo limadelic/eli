@@ -92,28 +92,35 @@ module RuboCop
         end
 
         def self.short(path, mods)
-          parts = path.delete_prefix('::').split('::')
-          sizes = (parts.size - 1).downto(1)
-          cuts = sizes.map { |size| cut(parts, size, mods) }
+          full = expand(path.delete_prefix('::').split('::'), mods)
+          return unless full
+
+          sizes = (full.size - 1).downto(1)
+          cuts = sizes.map { |size| cut(full, size, mods) }
           cuts.compact.first
         end
 
-        def self.cut(parts, size, mods)
-          head, rest = parts.take(size), parts.drop(size)
-          rest.join('::') if fits?(head.join('::'), rest.first, mods)
+        def self.expand(parts, mods)
+          mod = deepest(parts.first, mods)
+          mod && mod.split('::') + parts.drop(1)
+        end
+
+        def self.deepest(word, mods)
+          named = mods.select { |mod| mod.split('::').last == word }
+          named.max_by { |mod| mod.split('::').size }
+        end
+
+        def self.cut(full, size, mods)
+          head, rest = full.take(size), full.drop(size)
+          name = head.join('::')
+          return unless mods.include?(name) && fits?(name, rest.first, mods)
+
+          rest.join('::')
         end
 
         def self.fits?(head, word, mods)
-          mods.any? { |mod| named?(mod, head) } && !shadowed?(word, head, mods)
-        end
-
-        def self.named?(mod, head)
-          mod == head || mod.split('::').last == head
-        end
-
-        def self.shadowed?(word, head, mods)
-          full = "#{head}::#{word}"
-          mods.any? { |mod| mod.split('::').last == word && mod != full }
+          found = deepest(word, mods)
+          found.nil? || found == "#{head}::#{word}"
         end
 
         def self.message(path, mods)
