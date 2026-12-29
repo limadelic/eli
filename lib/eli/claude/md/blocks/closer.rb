@@ -1,7 +1,7 @@
 module Eli
   module Claude
     module Md
-      module Reader
+      class Blocks
         class Closer
           def initialize(text, scan)
             @text = text

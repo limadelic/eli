@@ -3,7 +3,7 @@ require_relative '../../../ports/utf8'
 module Eli
   module Claude
     module Md
-      module Reader
+      class Blocks
         module Text
           Utf8 = Ports::Utf8
           SPACES = '\t\n\v\f\r \u00a0\u1680\u2000-\u200a' \

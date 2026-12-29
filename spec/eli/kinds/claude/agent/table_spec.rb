@@ -3,7 +3,7 @@ module Eli
     module Claude
       module Agent
         RSpec.describe Table do
-          Inline = Eli::Claude::Md::Reader::Inline
+          Inline = Eli::Claude::Md::Blocks::Inline
 
           subject(:plain) { described_class.plain(block) }
 

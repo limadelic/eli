@@ -51,12 +51,12 @@ module RuboCop
             ],
             [
               'flags a plain def beside a class',
-              'module Reader; def helper; end; class Text; end; end',
+              'module Holder; def helper; end; class Text; end; end',
               [38, 4]
             ],
             [
               'flags an endless def with no self beside a class',
-              'module Reader; def lines(...) = Text.lines(...); ' \
+              'module Holder; def lines(...) = Text.lines(...); ' \
                 'class Text; end; end',
               [55, 4]
             ],
@@ -68,7 +68,7 @@ module RuboCop
             ],
             [
               'flags a multi-line endless def beside a class',
-              "module Reader; def self.x(...) =\n" \
+              "module Holder; def self.x(...) =\n" \
                 "  Text.x(...); class Text; end; end",
               [21, 4]
             ]

@@ -1,7 +1,7 @@
 module Eli
   module Claude
     module Md
-      RSpec.describe Reader::Blocks do
+      RSpec.describe Blocks do
         def data(node)
           {
             kind: node.kind, line: node.line, text: node.text,

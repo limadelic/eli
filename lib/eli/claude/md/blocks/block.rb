@@ -1,7 +1,7 @@
 module Eli
   module Claude
     module Md
-      module Reader
+      class Blocks
         class Block < Struct.new(
           :kind, :line, :text, :depth, :mark, :shown,
           :children, keyword_init: true

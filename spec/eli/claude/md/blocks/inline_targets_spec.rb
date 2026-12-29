@@ -3,7 +3,7 @@ require_relative '../../../../spec_helper'
 module Eli
   module Claude
     module Md
-      RSpec.describe Reader::Inline do
+      RSpec.describe Blocks::Inline do
         let(:got) { described_class.targets('mars [moon](sol)') }
 
         it 'gives the target and its offset' do

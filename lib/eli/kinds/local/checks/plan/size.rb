@@ -18,7 +18,7 @@ module Eli
 
             def findings(_rows)
               found = Lines.new(document, @rules.lines).findings
-              found.map { |item| finding(item) }
+              found.map { |item| sized(item) }
             end
 
             private
@@ -27,7 +27,7 @@ module Eli
               Document.new(@text)
             end
 
-            def finding(item)
+            def sized(item)
               Finding.new(line: item.line, id: ID, text: item.text)
             end
           end

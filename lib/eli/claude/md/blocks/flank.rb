@@ -1,7 +1,7 @@
 module Eli
   module Claude
     module Md
-      module Reader
+      class Blocks
         class Flank
           SPACE = /[[:space:]]/
           PUNCT = /[\p{P}\p{S}]/

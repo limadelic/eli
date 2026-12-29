@@ -6,7 +6,7 @@ module Eli
       module Agent
         class Chars
           Finding = Output::Finding
-          Text = Eli::Claude::Md::Reader::Text
+          Text = Eli::Claude::Md::Blocks::Text
           def initialize(body, max)
             @body = body
             @max = max

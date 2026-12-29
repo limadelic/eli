@@ -289,7 +289,7 @@ module RuboCop
             'full name of a module outside the nest is free' => [
               "module Eli; module Kinds; module Claude; module Agent\n" \
               '  RSpec.describe Chars do; ' \
-              "Text = Eli::Claude::Md::Reader::Text; end\n" \
+              "Text = Eli::Claude::Md::Blocks::Text; end\n" \
               'end; end; end; end'
             ]
           }.each do |name, (source, *expected)|
@@ -298,14 +298,14 @@ module RuboCop
         end
 
         context 'in a spec of the module of a full name' do
-          let(:file) { 'spec/eli/claude/md/reader/text_spec.rb' }
+          let(:file) { 'spec/eli/claude/md/blocks/text_spec.rb' }
 
           {
             'full name in its own module' => [
               'module Eli; module Claude; RSpec.describe Md do; ' \
-              'Eli::Claude::Md::Reader::Text; end; end; end',
-              'no ::, Eli::Claude::Md::Reader::Text is in reach: ' \
-              'Md::Reader::Text'
+              'Eli::Claude::Md::Blocks::Text; end; end; end',
+              'no ::, Eli::Claude::Md::Blocks::Text is in reach: ' \
+              'Md::Blocks::Text'
             ]
           }.each do |name, (source, *expected)|
             it(name) { expect(found(source)).to eq(expected) }

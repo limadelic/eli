@@ -1,7 +1,7 @@
 module Eli
   module Claude
     module Md
-      module Reader
+      class Blocks
         module Html
           BLOCK = %w[
             address article aside base basefont blockquote body caption

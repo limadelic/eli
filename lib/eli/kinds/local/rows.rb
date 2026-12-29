@@ -2,7 +2,8 @@ module Eli
   module Kinds
     module Local
       class Rows
-        include Eli::Claude::Md::Reader
+        Blocks = Eli::Claude::Md::Blocks
+        Text = Eli::Claude::Md::Blocks::Text
         LOOSE = %i[para code quote html].freeze
 
         def initialize(text)

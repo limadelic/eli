@@ -1,7 +1,7 @@
 module Eli
   module Claude
     module Md
-      RSpec.describe Reader::Inline do
+      RSpec.describe Blocks::Inline do
         def plain(text) = described_class.plain(text)
 
         def words(text) = described_class.words(text)

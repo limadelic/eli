@@ -1,7 +1,7 @@
 module Eli
   module Claude
     module Md
-      module Reader
+      class Blocks
         module Targets
           TITLE = /\s+(?:"[^"]*"|'[^']*'|\([^()]*\))/
           DEST = %r{<[^<>\n]*>|(?:\\.|[^\s()\\]|\([^\s()]*\))*}

@@ -4,7 +4,7 @@ require 'strscan'
 module Eli
   module Claude
     module Md
-      module Reader
+      class Blocks
         class Inline
           PATTERN = Targets::PATTERN
           ESCAPE = /\\([!-\/:-@\x5b-\x60{-~])/

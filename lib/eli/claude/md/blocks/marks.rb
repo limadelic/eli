@@ -1,7 +1,7 @@
 module Eli
   module Claude
     module Md
-      module Reader
+      class Blocks
         module Marks
           BLANK = /\A[ \t]*\z/
           INDENT = /\A {4}/
