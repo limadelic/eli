@@ -1,6 +1,6 @@
 Feature: Fork plan
 
-  Rule: a plan file is linted with the plan kind
+  Rule: a plan file is linted with the plan file
 
     @local:local/fork/plan
     Scenario: a clean plan prints nothing

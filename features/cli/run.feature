@@ -52,7 +52,7 @@ Feature: Run
 
   Rule: a SKILL.md and a CLAUDE.md given as two words are both checked
 
-    @local:cli/run/kinds/pairkinds
+    @local:cli/run/files/pairfiles
     Scenario: a SKILL.md and a CLAUDE.md given as two words are both checked
       * > eli mars/SKILL.md mars/CLAUDE.md
         """
@@ -69,10 +69,10 @@ Feature: Run
         agents/pluto.md:2 name mars:sol has a colon
         """
 
-  Rule: a folder of three clean kinds is silent
+  Rule: a folder of three clean files is silent
 
-    @local:cli/run/kinds/cleankinds
-    Scenario: a folder of three clean kinds is silent
+    @local:cli/run/files/cleanfiles
+    Scenario: a folder of three clean files is silent
       * > eli mars
 
   Rule: eli . checks an agent md file and skips the other md files
@@ -100,10 +100,10 @@ Feature: Run
       * > printf -- '---\nname: moon\ndescription: x\nskills:\n  - pluto\n---\n' > moon/SKILL.md
       * > eli moon/SKILL.md
 
-  Rule: a folder of three faulty kinds halts on a bad .eli.yml
+  Rule: a folder of three faulty files halts on a bad .eli.yml
 
-    @local:cli/run/kinds/allkinds
-    Scenario: a folder of three faulty kinds halts on a bad .eli.yml
+    @local:cli/run/files/allfiles
+    Scenario: a folder of three faulty files halts on a bad .eli.yml
       * > printf -- 'a: [unclosed\n' > .eli.yml
       * > eli mars
         """

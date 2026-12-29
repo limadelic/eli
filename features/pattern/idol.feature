@@ -14,7 +14,7 @@ Feature: Idol
         mars idol/agent has no file .claude/agents/mars.md
         """
 
-  Rule: a pattern file is linted by the kind of its slot
+  Rule: a pattern file is linted by the file of its slot
 
     @local:pattern/idol/idolsol
     Scenario: an agent at another path is linted as an agent
