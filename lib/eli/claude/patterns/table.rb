@@ -24,7 +24,7 @@ module Eli
         def self.of(word, names = {})
           return WORDS.fetch(word) unless names.key?(word)
 
-          names[word].map { |kind, path| [kind.to_sym, path] }
+          names[word].map { |file, path| [file.to_sym, path] }
         end
       end
     end

@@ -27,8 +27,8 @@ module Eli
         end
 
         def files
-          super.filter_map do |kind, disk, shown|
-            [:fork, disk, shown] if kind == :local
+          super.filter_map do |file, disk, shown|
+            [:fork, disk, shown] if file == :local
           end
         end
 

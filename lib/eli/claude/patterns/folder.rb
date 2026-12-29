@@ -31,14 +31,14 @@ module Eli
         private
 
         def name_lines(name)
-          reachable(name).reject { |_, rel| exist?(rel) }.map do |kind, rel|
-            "#{@folder} #{@word}/#{kind} has no file #{rel}"
+          reachable(name).reject { |_, rel| exist?(rel) }.map do |file, rel|
+            "#{@folder} #{@word}/#{file} has no file #{rel}"
           end
         end
 
         def name_files(name)
-          reachable(name).select { |_, rel| exist?(rel) }.map do |kind, rel|
-            [kind, disk(rel), shown(rel)]
+          reachable(name).select { |_, rel| exist?(rel) }.map do |file, rel|
+            [file, disk(rel), shown(rel)]
           end
         end
 
@@ -87,7 +87,7 @@ module Eli
         end
 
         def paths(name)
-          @rows.map { |kind, rel| [kind, rel.gsub('{name}') { name }] }
+          @rows.map { |file, rel| [file, rel.gsub('{name}') { name }] }
         end
       end
     end
