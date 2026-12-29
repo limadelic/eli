@@ -4,7 +4,7 @@ module Eli
       let(:error) { Output::Error }
       let(:text) { '' }
 
-      before { stub(described_class::Utf8).read { text } }
+      before { stub(Utf8).read { text } }
 
       describe '.data' do
         subject(:data) { described_class.data('moon.yml') }
@@ -19,7 +19,7 @@ module Eli
           let(:text) { "file: ~/moon.md\n" }
 
           before do
-            mock(described_class::Yaml).load(text) { { 'file' => 'x' } }
+            mock(Yaml).load(text) { { 'file' => 'x' } }
           end
 
           it('gives the port data') { expect(data).to eq('file' => 'x') }

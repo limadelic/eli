@@ -6,7 +6,6 @@ module Eli
   module Config
     class TemplateFile
       Error = Output::Error
-      include Config
 
       def self.data(path)
         data = Yaml.load(Utf8.read(path))

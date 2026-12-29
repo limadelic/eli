@@ -44,7 +44,7 @@ module Eli
       end
 
       before do
-        stub(TemplateFile::Utf8).read { text }
+        stub(Utf8).read { text }
         stub(Claude::Global::Rules).keys { shape }
       end
 
