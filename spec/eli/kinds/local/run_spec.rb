@@ -38,7 +38,7 @@ module Eli
           lay('sun/CLAUDE.local.md', finding(2, 'bullet', 'x'))
           lay('locked.md', finding(1, 'local/keyed', 'x'), open: false)
           ask('wide.md', open: true)
-          stub(described_class::Utf8).read('wide.md') { raise Wide }
+          stub(described_class::Utf8).read('wide.md') { raise Config::Wide }
           gone('nope.md')
           gone('CLAUDE.local.md/')
           gone('/moon/CLAUDE.local.nope.md')

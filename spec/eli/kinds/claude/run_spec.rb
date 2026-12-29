@@ -57,7 +57,7 @@ module Eli
         end
 
         def answer(file)
-          raise Wide if wide.include?(file)
+          raise Config::Wide if wide.include?(file)
 
           found.fetch(file, [])
         end

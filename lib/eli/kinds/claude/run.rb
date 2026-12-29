@@ -12,6 +12,7 @@ module Eli
         Template = Schema::Template
         include Output
         Stack = Config::Stack
+        Wide = Config::Wide
 
         def initialize(files, dir, home, locals)
           @files = files

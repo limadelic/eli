@@ -20,7 +20,7 @@ module Eli
         @schema = schema
         @data = read(name)
         check("#{name}.yml", @data, schema.keys(@data))
-        strict(user, schema, label)
+        strict(user, label)
       end
 
       def file
@@ -52,11 +52,11 @@ module Eli
         fill(data)
       end
 
-      def strict(user, schema, label)
+      def strict(user, label)
         raise Error, "#{label} #{@name}: wants a map" unless user.is_a?(Hash)
 
         data = fill(user)
-        check(label, data, schema.keys(data).except('file'), @name)
+        check(label, data, @schema.keys(data).except('file'), @name)
         @open &&= user == {}
         @data = deep(user == {} ? @data : @data.except('regions'), data)
       end

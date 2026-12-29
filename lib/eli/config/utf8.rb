@@ -1,6 +1,6 @@
 require 'uri'
 require_relative 'disk'
-require_relative '../wide'
+require_relative 'wide'
 
 module Eli
   module Config
