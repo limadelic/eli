@@ -9,9 +9,9 @@ module Eli
         subject(:skills) { described_class.new(stack, '/home') }
 
         let(:stack) { Object.new }
-        let(:kind) { :skill }
+        let(:file) { :skill }
         let(:yml) { described_class::SKILL }
-        let(:file) { '/proj/mars/SKILL.md' }
+        let(:path) { '/proj/mars/SKILL.md' }
         let(:text) { 'skill text' }
         let(:config) { { 'sections' => 7, 'other' => 1 } }
         let(:limit) { { 'sections' => 7 } }
@@ -27,16 +27,16 @@ module Eli
         let(:refs) { Object.new }
         let(:sources) { %w[front link body] }
         let(:found) do
-          skills.findings(kind, file).map do |finding|
+          skills.findings(file, path).map do |finding|
             [finding.file, finding.text]
           end
         end
 
         def finding(text) = Output::Finding.new(1, nil, text)
-        let(:expected) { sources.map { |source| [file, source] } }
+        let(:expected) { sources.map { |source| [path, source] } }
 
         before do
-          stub(described_class::Utf8).read(file) { text }
+          stub(described_class::Utf8).read(path) { text }
           stub(stack).merged { config }
           mock(described_class::Template)
             .new(yml, Skill::Shape) { frontmatter }
@@ -58,7 +58,7 @@ module Eli
         context 'with a skill' do
           before do
             dont_allow(Skill::Refs).new
-            mock(Skill::SkillName).new(front_doc, file) { skill_name }
+            mock(Skill::SkillName).new(front_doc, path) { skill_name }
             stub(skill_name).findings { [] }
             dont_allow(Naming).new
           end
@@ -71,12 +71,12 @@ module Eli
         end
 
         context 'with an agent' do
-          let(:kind) { :agent }
+          let(:file) { :agent }
           let(:yml) { described_class::AGENT }
           let(:sources) { %w[front link body refs] }
 
           before do
-            stub(Skill::Refs).new(front_doc, file, '/home') { refs }
+            stub(Skill::Refs).new(front_doc, path, '/home') { refs }
             stub(refs).findings { [finding('refs')] }
             mock(Naming).new(front_doc) { naming }
             stub(naming).findings { [] }

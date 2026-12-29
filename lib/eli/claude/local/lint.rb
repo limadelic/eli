@@ -8,11 +8,11 @@ module Eli
       class Lint
         Utf8 = Config::Utf8
         FileFinding = Output::Finding
-        KINDS = { fork: 'fork', plan: 'plan' }.freeze
+        FILES = { fork: 'fork', plan: 'plan' }.freeze
 
-        def initialize(file, kind = nil)
-          @file = file
-          @kind = KINDS[kind]
+        def initialize(path, file = nil)
+          @file = path
+          @kind = FILES[file]
         end
 
         def findings

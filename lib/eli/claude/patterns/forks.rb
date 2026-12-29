@@ -67,7 +67,7 @@ module Eli
         end
 
         def skip
-          @rows.reject { |kind, _| kind == :local }
+          @rows.reject { |file, _| file == :local }
             .map { |_, rel| Pattern.new(rel).regex }
         end
 

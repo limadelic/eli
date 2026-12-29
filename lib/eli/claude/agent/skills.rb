@@ -27,30 +27,30 @@ module Eli
           @home = home
         end
 
-        def findings(kind, file)
-          text = Utf8.read(file)
-          front = Front.new(text, frontmatter(kind), names(kind, file))
-          found = front.findings + links(text, file) + body(text) +
-            refs(kind, front, file)
-          found.map { |finding| finding.at(file) }
+        def findings(file, path)
+          text = Utf8.read(path)
+          front = Front.new(text, frontmatter(file), names(file, path))
+          found = front.findings + links(text, path) + body(text) +
+            refs(file, front, path)
+          found.map { |finding| finding.at(path) }
         end
 
         private
 
-        def frontmatter(kind)
-          Template.new(kind == :agent ? AGENT : SKILL, Shape)
+        def frontmatter(file)
+          Template.new(file == :agent ? AGENT : SKILL, Shape)
         end
 
-        def names(kind, file)
-          return ->(doc) { Naming.new(doc).findings } if kind == :agent
+        def names(file, path)
+          return ->(doc) { Naming.new(doc).findings } if file == :agent
 
-          ->(doc) { SkillName.new(doc, file).findings }
+          ->(doc) { SkillName.new(doc, path).findings }
         end
 
-        def refs(kind, front, file)
-          return [] unless kind == :agent
+        def refs(file, front, path)
+          return [] unless file == :agent
 
-          Refs.new(front.doc, file, @home).findings
+          Refs.new(front.doc, path, @home).findings
         end
 
         def body(text)

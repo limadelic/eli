@@ -41,16 +41,16 @@ module Eli
       end
 
       def findings(pairs)
-        readable = pairs.select { |_, file| Walk.open?(file) }
+        readable = pairs.select { |_, path| Walk.open?(path) }
         memo = Order.memo
-        found = readable.flat_map { |kind, file| safe(kind, file) }
+        found = readable.flat_map { |file, path| safe(file, path) }
         found.sort_by { |finding| finding.key(memo) }
       end
 
-      def safe(kind, file)
-        found_in(kind, file)
+      def safe(file, path)
+        found_in(file, path)
       rescue Wide
-        wide << file
+        wide << path
         []
       end
 
@@ -76,11 +76,11 @@ module Eli
         findings(@files.map { |file| [Path.file(file), file] }).map(&:to_s)
       end
 
-      def found_in(kind, file)
-        case kind
-        when :skill, :agent then @skills.findings(kind, file)
-        when :claude then Lint.new(file, @template).findings
-        when :local, :fork, :plan then @locals.new(file, kind).findings
+      def found_in(file, path)
+        case file
+        when :skill, :agent then @skills.findings(file, path)
+        when :claude then Lint.new(path, @template).findings
+        when :local, :fork, :plan then @locals.new(path, file).findings
         end
       end
 
