@@ -14,10 +14,9 @@ module Eli
       Template = Schema::Template
       include Output
       include Kinds::Claude
+      include Config
       Lint = Kinds::Claude::Lint
       Walk = Md::Walk
-      Stack = Config::Stack
-      Wide = Config::Wide
 
       def initialize(files, dir, home, locals)
         @files = files

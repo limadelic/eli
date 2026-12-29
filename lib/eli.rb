@@ -88,7 +88,7 @@ module Eli
   require_relative 'eli/kinds/claude/skills'
   require_relative 'eli/claude/files'
   require_relative 'eli/claude/run'
-  require_relative 'eli/pattern/word'
+  require_relative 'eli/claude/patterns/word'
   require_relative 'eli/rulebook'
   require_relative 'eli/cli'
 end

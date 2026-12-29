@@ -7,7 +7,8 @@ module Eli
     include Config
     include Kinds
     include Claude
-    include Pattern
+    include Claude::Patterns
+    Word = Claude::Patterns::Word
     include Output
     LocalRun = Local::Run
     LocalLint = Local::Lint

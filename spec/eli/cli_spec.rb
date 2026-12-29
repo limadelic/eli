@@ -171,7 +171,7 @@ module Eli
       let(:words) { %w[solo moon] }
 
       before do
-        stub(Pattern::Word).new('solo', %w[moon], 'mars', 'home') do
+        stub(Claude::Patterns::Word).new('solo', %w[moon], 'mars', 'home') do
           stub!.code { 3 }
         end
       end
