@@ -1,10 +1,10 @@
-require_relative '../schema/template'
+require_relative '../config/template'
 
 module Eli
   module Pr
     class Rules
-      Template = Schema::Template
-      PATH = File.expand_path('../schema/templates/pr.yml', __dir__)
+      Template = Config::Template
+      PATH = File.expand_path('pr.yml', __dir__)
 
       def self.keys(_data)
         size = { 'files' => :number, 'lines' => :number }

@@ -1,6 +1,6 @@
 require_relative '../config/stack'
 require_relative '../output/terminal'
-require_relative '../schema/template'
+require_relative '../config/template'
 require_relative 'kind'
 require_relative '../output/order'
 require_relative 'md/walk'
@@ -11,7 +11,7 @@ require_relative 'agent/skills'
 module Eli
   module Claude
     class Run
-      Template = Schema::Template
+      Template = Config::Template
       include Output
       include Config
       Lint = Project::Lint

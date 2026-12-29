@@ -1,7 +1,7 @@
 require_relative '../md/document'
 require_relative '../../config/disk'
 require_relative '../../config/utf8'
-require_relative '../../schema/checks'
+require_relative '../md/limits/links'
 require_relative '../../output/finding'
 
 module Eli
@@ -9,9 +9,8 @@ module Eli
     module Project
       class Lint
         include Config
-        include Schema
         Document = Eli::Claude::Md::Document
-        Links = Schema::Checks::Links
+        Links = Eli::Claude::Md::Limits::Links
         Finding = Output::Finding
 
         def initialize(file, template, disk = Disk)

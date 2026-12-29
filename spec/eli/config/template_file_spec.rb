@@ -1,5 +1,5 @@
 module Eli
-  module Schema
+  module Config
     RSpec.describe TemplateFile do
       let(:error) { Output::Error }
       let(:text) { '' }
@@ -32,7 +32,7 @@ module Eli
           context "with a broken template that #{why}" do
             let(:text) { yaml }
 
-            it('breaks') { expect { data }.to raise_error(Config::Broken) }
+            it('breaks') { expect { data }.to raise_error(Broken) }
           end
         end
 

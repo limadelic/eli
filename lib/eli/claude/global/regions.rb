@@ -1,8 +1,8 @@
 require_relative '../../output/finding'
 
 module Eli
-  module Schema
-    module Checks
+  module Claude
+    module Global
       class Regions
         Finding = Output::Finding
         def self.whole?
@@ -10,7 +10,7 @@ module Eli
         end
 
         def self.keys(value)
-          rule = { 'required' => :bool }.merge(Checks.per_region)
+          rule = { 'required' => :bool }.merge(Rules.per_region)
           return {} unless value.is_a?(Hash)
 
           value.to_h { |name, _| [name, rule] }

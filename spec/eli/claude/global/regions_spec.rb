@@ -1,6 +1,6 @@
 module Eli
-  module Schema
-    module Checks
+  module Claude
+    module Global
       RSpec.describe Regions do
         subject(:findings) do
           described_class.new(document, rules).findings.map do |finding|
@@ -16,7 +16,7 @@ module Eli
         let(:want) { [] }
 
         def region(name, line = nil)
-          Claude::Md::Region.new(name, line)
+          Md::Region.new(name, line)
         end
 
         context 'with headings in the list' do

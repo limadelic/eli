@@ -1,8 +1,8 @@
 require_relative '../skill/shape'
 require_relative '../md/document'
 require_relative '../../config/utf8'
-require_relative '../../schema/checks'
-require_relative '../../schema/template'
+require_relative '../md/limits/links'
+require_relative '../../config/template'
 
 module Eli
   module Claude
@@ -10,9 +10,9 @@ module Eli
       class Skills
         Utf8 = Config::Utf8
         include Skill
-        include Schema
         Document = Eli::Claude::Md::Document
-        Links = Schema::Checks::Links
+        Links = Eli::Claude::Md::Limits::Links
+        Template = Config::Template
         LIMITS = %w[sections steps step bullet].freeze
         AGENT = File.expand_path('agent.yml', __dir__)
         SKILL = File.expand_path('../skill/skill.yml', __dir__)

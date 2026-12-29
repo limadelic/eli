@@ -1,8 +1,10 @@
 module Eli
-  module Schema
+  module Config
     RSpec.describe Template do
       let(:error) { Output::Error }
-      subject(:template) { described_class.new('moon.yml', Checks) }
+      subject(:template) do
+        described_class.new('moon.yml', Claude::Global::Rules)
+      end
 
       let(:base) { { 'mark' => '-', 'max' => 7 } }
 
@@ -43,7 +45,7 @@ module Eli
 
       before do
         stub(TemplateFile::Utf8).read { text }
-        stub(Checks).keys { shape }
+        stub(Claude::Global::Rules).keys { shape }
       end
 
       describe '.sections' do
@@ -143,7 +145,9 @@ module Eli
       end
 
       describe 'a user section' do
-        subject(:section) { described_class.new('moon.yml', Checks, user) }
+        subject(:section) do
+          described_class.new('moon.yml', Claude::Global::Rules, user)
+        end
 
         context 'with a sections config over the template sections' do
           let(:text) { "file: ~/moon.md\nsections: 7\n" }

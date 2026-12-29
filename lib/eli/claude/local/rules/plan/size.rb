@@ -1,7 +1,7 @@
 require_relative '../check'
 require_relative '../../../md/document'
 require_relative 'outline'
-require_relative '../../../../schema/checks'
+require_relative '../../../md/limits/lines'
 
 module Eli
   module Claude
@@ -9,7 +9,7 @@ module Eli
       module Rules
         module Plan
           class Size < Check
-            Lines = Schema::Checks::Lines
+            Lines = Eli::Claude::Md::Limits::Lines
             Document = Eli::Claude::Md::Document
             ID = 'plan/size'.freeze
 

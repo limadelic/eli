@@ -2,7 +2,7 @@ require_relative '../output/error'
 require_relative 'template_file'
 
 module Eli
-  module Schema
+  module Config
     class Template
       Error = Output::Error
       NESTED = %w[regions sections].freeze

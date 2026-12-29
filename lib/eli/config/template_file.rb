@@ -1,9 +1,9 @@
 require_relative '../output/error'
-require_relative '../config/utf8'
-require_relative '../config/yaml'
+require_relative 'utf8'
+require_relative 'yaml'
 
 module Eli
-  module Schema
+  module Config
     class TemplateFile
       Error = Output::Error
       include Config

@@ -1,11 +1,11 @@
-require_relative '../../schema/template'
+require_relative '../../config/template'
 
 module Eli
   module Claude
     module Local
       class Texts
-        Template = Schema::Template
-        PATH = File.expand_path('../../schema/templates/local.yml', __dir__)
+        Template = Config::Template
+        PATH = File.expand_path('local.yml', __dir__)
 
         BULLETS = {
           'mark' => :text, 'max' => :number, 'chars' => :number

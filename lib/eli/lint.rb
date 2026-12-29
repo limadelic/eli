@@ -1,23 +1,23 @@
 require_relative 'claude/md/document'
 require_relative 'config/disk'
 require_relative 'config/utf8'
-require_relative 'schema/checks'
-require_relative 'schema/template'
+require_relative 'claude/global/rules'
+require_relative 'config/template'
 require_relative 'output/error'
 
 module Eli
   class Lint
     include Config
-    include Schema
     Document = Eli::Claude::Md::Document
     Error = Output::Error
-    PATH = File.expand_path('schema/templates/global.yml', __dir__)
+    Rules = Claude::Global::Rules
+    PATH = File.expand_path('claude/global/global.yml', __dir__)
 
     def initialize(home, cwd)
       @name = File.basename(PATH, '.yml')
       @home = Utf8.of(home)
       @cwd = cwd
-      @template = Template.new(PATH, Checks, section, label)
+      @template = Template.new(PATH, Rules, section, label)
     end
 
     def lines
@@ -58,7 +58,7 @@ module Eli
     end
 
     def config
-      dir = File.dirname(expand(Template.new(PATH, Checks).file))
+      dir = File.dirname(expand(Template.new(PATH, Rules).file))
       Values.new(dir, @home, @cwd)
     end
 
@@ -84,7 +84,7 @@ module Eli
     end
 
     def checker(key)
-      Checks.check(key)
+      Rules.check(key)
     end
   end
 end

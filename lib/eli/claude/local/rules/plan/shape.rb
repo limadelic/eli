@@ -1,6 +1,6 @@
 require_relative '../check'
 require_relative 'outline'
-require_relative '../../../../schema/template'
+require_relative '../../../../config/template'
 
 module Eli
   module Claude
@@ -8,7 +8,7 @@ module Eli
       module Rules
         module Plan
           class Shape < Check
-            Template = Schema::Template
+            Template = Config::Template
             ID = 'plan/shape'.freeze
 
             def findings(rows)

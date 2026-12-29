@@ -1,5 +1,5 @@
-require_relative '../../../../schema/template'
-require_relative '../../../../schema/template_file'
+require_relative '../../../../config/template'
+require_relative '../../../../config/template_file'
 
 module Eli
   module Claude
@@ -7,10 +7,10 @@ module Eli
       module Rules
         module Plan
           class Outline
-            include Schema
+            include Config
 
             def self.path
-              File.expand_path('../../../../schema/templates/plan.yml', __dir__)
+              File.expand_path('../../plan.yml', __dir__)
             end
 
             def initialize(path = self.class.path)
