@@ -1,7 +1,7 @@
 require_relative '../check'
 require_relative 'outline'
 require_relative '../../../../config/template'
-require_relative '../../finding'
+require_relative '../../offense'
 require_relative '../../heads'
 require_relative '../order'
 require_relative '../once'
@@ -15,11 +15,11 @@ module Eli
             Template = Config::Template
             ID = 'plan/shape'.freeze
 
-            def findings(rows)
+            def offenses(rows)
               heads = rows.select(&:heading?)
               found = [*missing(heads), *unknown(heads)]
               found += [*order(heads), *empty(heads, rows)]
-              found.map { |line, text| Finding.new(line:, id: ID, text:) }
+              found.map { |line, text| Offense.new(line:, id: ID, text:) }
             end
 
             private

@@ -17,10 +17,10 @@ module Eli
           @file = file || (FORK.match?(path.to_s) ? 'fork' : 'core')
         end
 
-        def findings
-          found = picks.flat_map { |check| check.findings(feed(check)) }
-          ordered = found.each_with_index.sort_by do |finding, at|
-            [finding.line, finding.id, at]
+        def offenses
+          found = picks.flat_map { |check| check.offenses(feed(check)) }
+          ordered = found.each_with_index.sort_by do |offense, at|
+            [offense.line, offense.id, at]
           end
           ordered.map(&:first)
         end

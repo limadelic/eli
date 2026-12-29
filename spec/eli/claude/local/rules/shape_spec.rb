@@ -37,8 +37,8 @@ module Eli
             stub(type).new(*given) { pairs }
           end
 
-          def findings(file, list)
-            described_class.new(texts, file).findings(list)
+          def offenses(file, list)
+            described_class.new(texts, file).offenses(list)
               .map(&:to_a)
           end
 
@@ -47,7 +47,7 @@ module Eli
           end
 
           def shown_found(text, shown)
-            findings('core', [row(text, 1, shown:)])
+            offenses('core', [row(text, 1, shown:)])
           end
 
           {
@@ -114,7 +114,7 @@ module Eli
               [[1, 'local/shape', single]]
             ]
           }.each do |title, (texts, found)|
-            it(title) { expect(findings('core', rows(*texts))).to eq(found) }
+            it(title) { expect(offenses('core', rows(*texts))).to eq(found) }
           end
 
           {
@@ -150,7 +150,7 @@ module Eli
               ['# mars', '## Riley', '- "go"'], []
             ]
           }.each do |title, (texts, found)|
-            it(title) { expect(findings('fork', rows(*texts))).to eq(found) }
+            it(title) { expect(offenses('fork', rows(*texts))).to eq(found) }
           end
 
           {
@@ -172,27 +172,27 @@ module Eli
 
           context 'with an order pair' do
             let(:order) { [[2, 'late']] }
-            let(:found) { findings('core', rows('## Rules')) }
+            let(:found) { offenses('core', rows('## Rules')) }
 
-            it 'gives the order pair as a finding' do
+            it 'gives the order pair as an offense' do
               expect(found).to eq([[2, 'local/shape', 'late']])
             end
           end
 
           context 'with a once pair' do
             let(:once) { [[2, 'late']] }
-            let(:found) { findings('core', rows('## Rules')) }
+            let(:found) { offenses('core', rows('## Rules')) }
 
-            it 'gives the once pair as a finding' do
+            it 'gives the once pair as an offense' do
               expect(found).to eq([[2, 'local/shape', 'late']])
             end
           end
 
           context 'with a fork pair' do
             let(:forked) { [[2, 'late']] }
-            let(:found) { findings('fork', rows('## Rules')) }
+            let(:found) { offenses('fork', rows('## Rules')) }
 
-            it 'gives the fork pair as a finding' do
+            it 'gives the fork pair as an offense' do
               expect(found).to eq([[2, 'local/shape', 'late']])
             end
           end
@@ -201,7 +201,7 @@ module Eli
             let(:forked) { [[2, 'late']] }
 
             it 'leaves the fork pair out of a core' do
-              expect(findings('core', rows('## Rules'))).to eq([])
+              expect(offenses('core', rows('## Rules'))).to eq([])
             end
           end
         end

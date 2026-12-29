@@ -1,6 +1,6 @@
 require_relative '../check'
 require_relative '../../../../config/disk'
-require_relative '../../finding'
+require_relative '../../offense'
 
 module Eli
   module Claude
@@ -17,12 +17,12 @@ module Eli
             PLAN = /\A- ([a-z]+): (\S.*)/
             USING = [RILEY, TODO].freeze
 
-            def findings(rows)
+            def offenses(rows)
               return [] unless @file == 'fork'
 
               plans = plan_rows(rows)
               found = [*marks(rows, plans), *plans.filter_map { |p| judge(p) }]
-              items = found.map { |row, text| finding(row, text) }
+              items = found.map { |row, text| offense(row, text) }
               items + orphans(rows, plans)
             end
 
@@ -89,7 +89,7 @@ module Eli
 
             def orphan(line, name)
               text = "plans/#{fork}/#{name} has no Plans row"
-              Finding.new(line:, id: ID, text:)
+              Offense.new(line:, id: ID, text:)
             end
 
             def unlisted(dir, listed)

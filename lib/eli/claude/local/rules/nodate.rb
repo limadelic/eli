@@ -10,9 +10,9 @@ module Eli
 
           KEYED = 'key has a date, use "- <key>: <words>"'.freeze
 
-          def findings(rows)
+          def offenses(rows)
             rulings(rows).flat_map do |row|
-              lines(row).map { |text| finding(row, text) }
+              lines(row).map { |text| offense(row, text) }
             end
           end
 

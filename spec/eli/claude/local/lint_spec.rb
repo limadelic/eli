@@ -7,7 +7,7 @@ module Eli
 
         before do
           stub(described_class::Utf8).read(path) { 'text' }
-          stub(scan).findings { [] }
+          stub(scan).offenses { [] }
         end
 
         {

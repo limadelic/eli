@@ -21,11 +21,11 @@ module Eli
             "- #{sentences.join(' ')}"
           end
 
-          def findings(rows)
+          def offenses(rows)
             @template.bulleted.filter_map do |owner, bullets|
               max = bullets['max']
               row = max && rows.select { |r| r.owner == owner && r.ruled? }[max]
-              finding(row, "over #{max} #{word(owner)}") if row
+              offense(row, "over #{max} #{word(owner)}") if row
             end
           end
 

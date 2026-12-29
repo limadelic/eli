@@ -1,5 +1,5 @@
 require_relative '../key'
-require_relative '../finding'
+require_relative '../offense'
 module Eli
   module Claude
     module Local
@@ -42,9 +42,9 @@ module Eli
             %("#{head.shown}" is not a section, use #{use})
           end
 
-          def findings(rows)
+          def offenses(rows)
             rulings(rows).filter_map do |row|
-              finding(row, message(row)) if flag?(row)
+              offense(row, message(row)) if flag?(row)
             end
           end
 
@@ -58,8 +58,8 @@ module Eli
             row.whole.downcase(:ascii)
           end
 
-          def finding(row, text)
-            Finding.new(line: row.line, id: self.class::ID, text:)
+          def offense(row, text)
+            Offense.new(line: row.line, id: self.class::ID, text:)
           end
         end
       end

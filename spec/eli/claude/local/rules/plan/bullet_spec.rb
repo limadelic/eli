@@ -18,7 +18,7 @@ module Eli
         end
 
         def found(list)
-          check.findings(list).map(&:to_a)
+          check.offenses(list).map(&:to_a)
         end
 
         it('leaves a dash') { expect(found([row('-')])).to eq([]) }

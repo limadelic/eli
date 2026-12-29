@@ -27,11 +27,11 @@ module Eli
           config = Stack.new(@dir, @home).check
           return absent if bare? && missing.any?
 
-          [config, clean(report(findings)), absent].max
+          [config, clean(report(offenses)), absent].max
         end
 
         def report(found)
-          found.each { |path, finding| Terminal.say(finding.at(path)) }
+          found.each { |path, offense| Terminal.say(offense.cite(path)) }
           unread.each { |path| Terminal.warn("#{path} cannot be read") }
           @wide.each { |path| Terminal.warn("#{path} is not UTF-8") }
           status(found)
@@ -61,21 +61,21 @@ module Eli
           found.any? ? 1 : 0
         end
 
-        def findings
+        def offenses
           sorted(good.flat_map { |path| pairs(path) })
         end
 
-        def pairs(path) = scan(path).map { |finding| [path, finding] }
+        def pairs(path) = scan(path).map { |offense| [path, offense] }
 
         def sorted(pairs)
           memo = Order.memo
-          pairs.each_with_index.sort_by do |(path, finding), at|
-            [memo[path], finding.line, memo[finding.id], at]
+          pairs.each_with_index.sort_by do |(path, offense), at|
+            [memo[path], offense.line, memo[offense.id], at]
           end.map(&:first)
         end
 
         def scan(path)
-          Scan.new(Utf8.read(path), path: path, mode: mode).findings
+          Scan.new(Utf8.read(path), path: path, mode: mode).offenses
         rescue Wide
           @wide << path
           []

@@ -33,7 +33,7 @@ module Eli
           end
 
           def found(list)
-            check.findings(list).map(&:to_a)
+            check.offenses(list).map(&:to_a)
           end
 
           def flag(line, text)

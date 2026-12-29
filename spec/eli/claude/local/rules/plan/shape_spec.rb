@@ -14,8 +14,8 @@ module Eli
                 .sections('plan.yml') { ['Why', 'Steps', 'Done'] }
             end
 
-            def findings(texts)
-              found = described_class.new(nil).findings(rows(*texts))
+            def offenses(texts)
+              found = described_class.new(nil).offenses(rows(*texts))
               found.map(&:to_a)
             end
 
@@ -65,7 +65,7 @@ module Eli
                 [[3, 'plan/shape', '"## Steps" is empty']]
               ]
             }.each do |title, (texts, found)|
-              it(title) { expect(findings(texts)).to eq(found) }
+              it(title) { expect(offenses(texts)).to eq(found) }
             end
           end
         end

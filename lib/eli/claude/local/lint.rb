@@ -7,7 +7,7 @@ module Eli
     module Local
       class Lint
         Utf8 = Config::Utf8
-        FileFinding = Output::Finding
+        Finding = Output::Finding
         FILES = { fork: 'fork', plan: 'plan' }.freeze
 
         def initialize(path, file = nil)
@@ -16,10 +16,10 @@ module Eli
         end
 
         def findings
-          found = Scan.new(Utf8.read(@path), path: @path, file: @file).findings
-          found.map do |finding|
-            text = "#{finding.id} #{finding.text}"
-            FileFinding.new(finding.line, nil, text, @path)
+          found = Scan.new(Utf8.read(@path), path: @path, file: @file).offenses
+          found.map do |offense|
+            text = "#{offense.id} #{offense.text}"
+            Finding.new(offense.line, nil, text, @path)
           end
         end
       end

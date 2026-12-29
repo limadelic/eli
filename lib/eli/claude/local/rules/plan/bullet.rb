@@ -15,7 +15,7 @@ module Eli
 
             private
 
-            def finding(row, text)
+            def offense(row, text)
               super(row, "bullet #{text}")
             end
           end

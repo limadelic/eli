@@ -6,7 +6,7 @@ module Eli
           RSpec.describe Bullet do
             let(:texts) { Object.new }
             let(:row) { Object.new }
-            let(:findings) { described_class.new(texts).findings([row]) }
+            let(:offenses) { described_class.new(texts).offenses([row]) }
 
             before do
               stub(texts).bulleted { { '## Todo' => { 'mark' => '-' } } }
@@ -19,7 +19,7 @@ module Eli
                 before { stub(row).mark { mark } }
 
                 it 'flags it at its line' do
-                  expect(findings.map(&:text)).to eq([text])
+                  expect(offenses.map(&:text)).to eq([text])
                 end
               end
             end

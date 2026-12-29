@@ -14,7 +14,7 @@ module Eli
         let(:scan) do
           described_class.new(text, texts, path:, mode:, file: given)
         end
-        let(:finding) { Finding.new(line: 1, id: 'local/role', text: 'x') }
+        let(:offense) { Offense.new(line: 1, id: 'local/role', text: 'x') }
         let(:found) { [] }
 
         before do
@@ -22,13 +22,13 @@ module Eli
           stub(rows).both { [[:row], [:block]] }
           mock(Rules::Picks).new(texts, file, path, text, mode) { picks }
           stub(picks).all { [check] }
-          stub(check).findings(anything) { found }
+          stub(check).offenses(anything) { found }
           stub(check).wide? { false }
         end
 
         context 'with a file that is no fork path' do
           it 'gives the checks the core file' do
-            expect(scan.findings).to eq([])
+            expect(scan.offenses).to eq([])
           end
         end
 
@@ -37,7 +37,7 @@ module Eli
           let(:file) { 'fork' }
 
           it 'gives the checks the fork file' do
-            expect(scan.findings).to eq([])
+            expect(scan.offenses).to eq([])
           end
         end
 
@@ -45,15 +45,15 @@ module Eli
           let(:path) { 'CLAUDE.local.md' }
 
           it 'gives the checks the core file' do
-            expect(scan.findings).to eq([])
+            expect(scan.offenses).to eq([])
           end
         end
 
-        context 'with a finding from a check' do
-          let(:found) { [finding] }
+        context 'with an offense from a check' do
+          let(:found) { [offense] }
 
-          it 'gives the finding' do
-            expect(scan.findings).to eq([finding])
+          it 'gives the offense' do
+            expect(scan.offenses).to eq([offense])
           end
         end
 
@@ -62,7 +62,7 @@ module Eli
           let(:file) { 'fork' }
 
           it 'keeps the file it is given' do
-            expect(scan.findings).to eq([])
+            expect(scan.offenses).to eq([])
           end
         end
 
@@ -71,19 +71,19 @@ module Eli
           let(:file) { 'plan' }
           let(:plan) { Object.new }
           let(:size) { Object.new }
-          let(:plan_found) { Finding.new(line: 3, id: 'plan/shape', text: 'x') }
-          let(:size_found) { Finding.new(line: 5, id: 'plan/size', text: 'x') }
+          let(:plan_found) { Offense.new(line: 3, id: 'plan/shape', text: 'x') }
+          let(:size_found) { Offense.new(line: 5, id: 'plan/size', text: 'x') }
 
           before do
             stub(picks).all { [size, plan] }
-            stub(plan).findings(anything) { [plan_found] }
+            stub(plan).offenses(anything) { [plan_found] }
             stub(plan).wide? { false }
-            stub(size).findings(anything) { [size_found] }
+            stub(size).offenses(anything) { [size_found] }
             stub(size).wide? { false }
           end
 
-          it 'gives the plan finding and the size finding' do
-            expect(scan.findings).to eq([plan_found, size_found])
+          it 'gives the plan offense and the size offense' do
+            expect(scan.offenses).to eq([plan_found, size_found])
           end
         end
 
@@ -94,44 +94,44 @@ module Eli
           before do
             stub(picks).all { [wide, narrow] }
             stub(wide).wide? { true }
-            stub(wide).findings([:row, :block]) { [finding] }
+            stub(wide).offenses([:row, :block]) { [offense] }
             stub(narrow).wide? { false }
-            mock(narrow).findings([:row]) { [] }
+            mock(narrow).offenses([:row]) { [] }
           end
 
           it 'feeds the wide one the text block, the narrow one the rows' do
-            expect(scan.findings).to eq([finding])
+            expect(scan.offenses).to eq([offense])
           end
         end
 
-        context 'with findings out of line order' do
-          let(:early) { Finding.new(line: 3, id: 'local/keyed', text: 'x') }
-          let(:late) { Finding.new(line: 1, id: 'local/keyed', text: 'x') }
+        context 'with offenses out of line order' do
+          let(:early) { Offense.new(line: 3, id: 'local/keyed', text: 'x') }
+          let(:late) { Offense.new(line: 1, id: 'local/keyed', text: 'x') }
           let(:found) { [early, late] }
 
-          it 'gives the findings in line order' do
-            expect(scan.findings.map(&:line).uniq).to eq([1, 3])
+          it 'gives the offenses in line order' do
+            expect(scan.offenses.map(&:line).uniq).to eq([1, 3])
           end
         end
 
-        context 'with two findings on one line' do
+        context 'with two offenses on one line' do
           let(:same_line) do
-            Finding.new(line: 1, id: 'local/keyed', text: 'x')
+            Offense.new(line: 1, id: 'local/keyed', text: 'x')
           end
-          let(:found) { [finding, same_line] }
-          let(:ids) { scan.findings.map(&:id).uniq }
+          let(:found) { [offense, same_line] }
+          let(:ids) { scan.offenses.map(&:id).uniq }
 
-          it 'gives the findings in id order' do
+          it 'gives the offenses in id order' do
             expect(ids).to eq(%w[local/keyed local/role])
           end
         end
 
         context 'in role mode' do
           let(:mode) { 'role' }
-          let(:found) { [finding] }
+          let(:found) { [offense] }
 
-          it 'gives the finding of the need in role mode' do
-            expect(scan.findings).to eq([finding])
+          it 'gives the offense of the need in role mode' do
+            expect(scan.offenses).to eq([offense])
           end
         end
 
@@ -140,8 +140,8 @@ module Eli
           let(:path) { 'CLAUDE.local.mars.md' }
           let(:file) { 'fork' }
 
-          it 'gives no finding for a fork in gig mode' do
-            expect(scan.findings).to eq([])
+          it 'gives no offense for a fork in gig mode' do
+            expect(scan.offenses).to eq([])
           end
         end
       end

@@ -8,10 +8,10 @@ module Eli
           RULE = '- An idol or core local has a gig line, ' \
                  'a solo may, a fork never (eli local gig needs one).'
 
-          def findings(rows)
+          def offenses(rows)
             return [] unless @file == 'fork'
 
-            lines(rows, 'gig').map { |row| finding(row, 'a fork has no gig') }
+            lines(rows, 'gig').map { |row| offense(row, 'a fork has no gig') }
           end
         end
       end

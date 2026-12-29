@@ -34,7 +34,7 @@ module Eli
         end
 
         def found(*rows)
-          check.findings(rows).map(&:to_a)
+          check.offenses(rows).map(&:to_a)
         end
 
         it('leaves distinct keys') do

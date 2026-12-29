@@ -15,8 +15,8 @@ module Eli
             let(:row) { Object.new }
             let(:second) { Object.new }
             let(:rows) { [row] }
-            let(:findings) do
-              checker.findings(rows).map(&:to_a)
+            let(:offenses) do
+              checker.offenses(rows).map(&:to_a)
             end
             let(:flag) { [line, 'local/keyed', 'must be "- <key>: <words>"'] }
             let(:rule) do
@@ -39,14 +39,14 @@ module Eli
             end
 
             context 'with a row that has a key' do
-              it('leaves it') { expect(findings).to eq([]) }
+              it('leaves it') { expect(offenses).to eq([]) }
             end
 
             context 'with a row under a single hash locals heading' do
               let(:owner) { '# Locals' }
               let(:text) { '- main lane here' }
 
-              it('flags it at its line') { expect(findings).to eq([flag]) }
+              it('flags it at its line') { expect(offenses).to eq([flag]) }
             end
 
             {
@@ -59,7 +59,7 @@ module Eli
               context "with a row that has #{name}" do
                 let(:text) { value }
 
-                it('flags it at its line') { expect(findings).to eq([flag]) }
+                it('flags it at its line') { expect(offenses).to eq([flag]) }
               end
             end
 
@@ -67,34 +67,34 @@ module Eli
               let(:owner) { '## Riley' }
               let(:text) { '- "Get ready."' }
 
-              it('leaves it') { expect(findings).to eq([]) }
+              it('leaves it') { expect(offenses).to eq([]) }
             end
 
             context 'with a riley quote with a line separator' do
               let(:owner) { '## Riley' }
               let(:text) { "- \"say\u2028it clean\"" }
 
-              it('leaves it') { expect(findings).to eq([]) }
+              it('leaves it') { expect(offenses).to eq([]) }
             end
 
             context 'with a riley quote in rules' do
               let(:text) { '- "Get ready."' }
 
-              it('flags it') { expect(findings).to eq([flag]) }
+              it('flags it') { expect(offenses).to eq([flag]) }
             end
 
             context 'with a riley row that is an empty quote' do
               let(:owner) { '## Riley' }
               let(:text) { '- ""' }
 
-              it('flags it') { expect(findings).to eq([flag]) }
+              it('flags it') { expect(offenses).to eq([flag]) }
             end
 
             context 'with a riley row that ends after the quote' do
               let(:owner) { '## Riley' }
               let(:text) { '- "Get ready."x' }
 
-              it('flags it') { expect(findings).to eq([flag]) }
+              it('flags it') { expect(offenses).to eq([flag]) }
             end
 
             context 'with a block under todo' do
@@ -102,7 +102,7 @@ module Eli
               let(:text) { '' }
               let(:block) { true }
 
-              it('flags it') { expect(findings).to eq([flag]) }
+              it('flags it') { expect(offenses).to eq([flag]) }
             end
 
             context 'with a block under todo in a fork' do
@@ -111,14 +111,14 @@ module Eli
               let(:text) { '' }
               let(:block) { true }
 
-              it('flags it') { expect(findings).to eq([flag]) }
+              it('flags it') { expect(offenses).to eq([flag]) }
             end
 
             context 'with a block under rules' do
               let(:text) { '' }
               let(:block) { true }
 
-              it('flags it') { expect(findings).to eq([flag]) }
+              it('flags it') { expect(offenses).to eq([flag]) }
             end
 
             context 'with a block under plans in a fork' do
@@ -127,7 +127,7 @@ module Eli
               let(:text) { '' }
               let(:block) { true }
 
-              it('flags it') { expect(findings).to eq([flag]) }
+              it('flags it') { expect(offenses).to eq([flag]) }
             end
 
             context 'with a block under plans in a core' do
@@ -135,7 +135,7 @@ module Eli
               let(:text) { '' }
               let(:block) { true }
 
-              it('leaves it') { expect(findings).to eq([]) }
+              it('leaves it') { expect(offenses).to eq([]) }
             end
 
             context 'with a block under riley' do
@@ -143,7 +143,7 @@ module Eli
               let(:text) { '' }
               let(:block) { true }
 
-              it('leaves it') { expect(findings).to eq([]) }
+              it('leaves it') { expect(offenses).to eq([]) }
             end
 
             context 'with a block under a section that is not known' do
@@ -151,7 +151,7 @@ module Eli
               let(:text) { '' }
               let(:block) { true }
 
-              it('leaves it') { expect(findings).to eq([]) }
+              it('leaves it') { expect(offenses).to eq([]) }
             end
 
             context 'with a block before any heading' do
@@ -159,7 +159,7 @@ module Eli
               let(:text) { '' }
               let(:block) { true }
 
-              it('leaves it') { expect(findings).to eq([]) }
+              it('leaves it') { expect(offenses).to eq([]) }
             end
 
             context 'with two blocks under todo' do
@@ -169,7 +169,7 @@ module Eli
               let(:rows) { [row, second] }
 
               it('flags each at its line') do
-                expect(findings.map(&:first)).to eq([3, 5])
+                expect(offenses.map(&:first)).to eq([3, 5])
               end
             end
           end

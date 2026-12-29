@@ -320,7 +320,7 @@ module RuboCop
             {
               'Ours' => 'Eli',
               'Values' => [
-                'Eli::Output::Finding', 'Eli::Claude::Local::Finding',
+                'Eli::Output::Finding', 'Eli::Claude::Local::Offense',
                 'Eli::VERSION'
               ]
             }
@@ -330,7 +330,7 @@ module RuboCop
             'listed const .new' => src('Eli::Output::Finding.new(x)'),
             'listed const .split' => src('Eli::VERSION.split'),
             'listed, leading colons' =>
-              src('::Eli::Claude::Local::Finding.new(x)')
+              src('::Eli::Claude::Local::Offense.new(x)')
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
 
           {

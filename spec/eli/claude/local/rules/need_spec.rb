@@ -8,7 +8,7 @@ module Eli
           let(:key) { 'role' }
           let(:rows) { [row('## Rules', 1), row('- mars: moon', 2)] }
           let(:found) do
-            need.findings(rows).map(&:to_a)
+            need.offenses(rows).map(&:to_a)
           end
           let(:role) do
             'needs a role line, add "- role: <words>" to "## Rules"'

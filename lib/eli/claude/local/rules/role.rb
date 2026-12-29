@@ -8,9 +8,9 @@ module Eli
           RULE = '- Only an idol or core local has a role line, ' \
                  'and it must have one (eli local role).'
 
-          def findings(rows)
+          def offenses(rows)
             found = lines(rows, 'role')
-            found.map { |row| finding(row, 'a role line needs eli local role') }
+            found.map { |row| offense(row, 'a role line needs eli local role') }
           end
         end
       end

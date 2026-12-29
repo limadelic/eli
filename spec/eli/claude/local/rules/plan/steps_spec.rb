@@ -19,8 +19,8 @@ module Eli
         end
 
         def found(text, owner: '## Steps')
-          findings = check.findings([row(text, owner:)])
-          findings.map(&:to_a)
+          offenses = check.offenses([row(text, owner:)])
+          offenses.map(&:to_a)
         end
 
         it('leaves an open box') { expect(found('- [ ] cut')).to eq([]) }

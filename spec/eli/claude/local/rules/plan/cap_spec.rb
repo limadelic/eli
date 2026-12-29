@@ -20,7 +20,7 @@ module Eli
         end
 
         def found(list)
-          check.findings(list).map(&:to_a)
+          check.offenses(list).map(&:to_a)
         end
 
         it('leaves three bullets') { expect(found(three)).to eq([]) }

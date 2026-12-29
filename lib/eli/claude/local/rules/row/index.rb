@@ -12,11 +12,11 @@ module Eli
             RULE = '- Each "## Locals" row is ' \
                    '"- <fork name>: <absolute path to an .md>".'
 
-            def findings(rows)
+            def offenses(rows)
               found = rows.select { |row| row.ruled? && row.owner == LOCALS }
               found.filter_map do |row|
                 text = message(row)
-                finding(row, text) if text
+                offense(row, text) if text
               end
             end
 

@@ -1,5 +1,5 @@
 require_relative 'check'
-require_relative '../finding'
+require_relative '../offense'
 module Eli
   module Claude
     module Local
@@ -12,10 +12,10 @@ module Eli
 
           def wide? = true
 
-          def findings(rows)
+          def offenses(rows)
             return [] if lines(rows, @key).any? || heading_only?(rows)
 
-            [Finding.new(line: 1, id: "local/#{@key}", text: advice)]
+            [Offense.new(line: 1, id: "local/#{@key}", text: advice)]
           end
 
           private

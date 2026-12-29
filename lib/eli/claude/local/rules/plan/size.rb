@@ -2,7 +2,7 @@ require_relative '../check'
 require_relative '../../../md/document'
 require_relative 'outline'
 require_relative '../../../md/limits/lines'
-require_relative '../../finding'
+require_relative '../../offense'
 
 module Eli
   module Claude
@@ -19,7 +19,7 @@ module Eli
               @text = text
             end
 
-            def findings(_rows)
+            def offenses(_rows)
               found = Lines.new(document, @template.lines).findings
               found.map { |item| sized(item) }
             end
@@ -31,7 +31,7 @@ module Eli
             end
 
             def sized(item)
-              Finding.new(line: item.line, id: ID, text: item.text)
+              Offense.new(line: item.line, id: ID, text: item.text)
             end
           end
         end

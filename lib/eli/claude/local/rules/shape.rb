@@ -1,5 +1,5 @@
 require_relative 'check'
-require_relative '../finding'
+require_relative '../offense'
 require_relative '../heads'
 require_relative 'order'
 require_relative 'once'
@@ -13,11 +13,11 @@ module Eli
           RULE = '- A core starts with "## Locals" when it has forks. ' \
                  'Then "## Riley", "## Todo" and "## Rules", in that order.'
 
-          def findings(rows)
+          def offenses(rows)
             heads = rows.select(&:heading?)
             found = [*oddities(heads), *order(heads), *strays(heads, rows)]
             [*found, *forks(heads)].map do |line, text|
-              Finding.new(line:, id: ID, text:)
+              Offense.new(line:, id: ID, text:)
             end
           end
 

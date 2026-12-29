@@ -29,7 +29,7 @@
 - `Eli::Kinds::Local::*` is now `Eli::Claude::Local::*`
 - `Eli::Kinds::Local::Checks::*` is now `Eli::Claude::Local::Rules::*`
 - `Eli::Kinds::Local::Rules` is now `Eli::Claude::Local::Texts`
-- `Eli::Kinds::Local::Hit` is now `Eli::Claude::Local::Finding`
+- `Eli::Kinds::Local::Hit` is now `Eli::Claude::Local::Offense`, `at` is now `cite`
 - `Eli::Kinds::Local::Lint` is now `Eli::Claude::Local::Lint`, `require 'eli/claude/local/lint'`, `new` takes `path, file`
 - `Eli::Kinds::Local::Scan` is now `Eli::Claude::Local::Scan`, `new` takes `text, texts, path:, mode:, file:`
 - `Eli::Kinds::Local::Checks::Check` is now `Eli::Claude::Local::Rules::Check`, `new` takes `template, file, path`

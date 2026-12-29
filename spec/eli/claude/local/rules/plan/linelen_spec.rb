@@ -17,7 +17,7 @@ module Eli
         end
 
         def found(size)
-          check.findings([row(size)]).map(&:to_a)
+          check.offenses([row(size)]).map(&:to_a)
         end
 
         it('leaves 200 characters') { expect(found(200)).to eq([]) }
