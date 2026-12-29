@@ -145,7 +145,6 @@ Eli/FilesPerFolder:
     - Rakefile
   Roots:
     - lib
-    - spec
     - features
   Max: 15
 
@@ -167,7 +166,6 @@ Eli/FoldersPerFolder:
     - Rakefile
   Roots:
     - lib
-    - spec
     - features
   Max: 7
 

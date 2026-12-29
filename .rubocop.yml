@@ -62,7 +62,6 @@ Eli/FewFiles:
 Eli/FilesPerFolder:
   Roots:
     - lib
-    - spec
     - features
     - cops
   Skip:
@@ -72,7 +71,6 @@ Eli/FilesPerFolder:
 Eli/FoldersPerFolder:
   Roots:
     - lib
-    - spec
     - features
     - cops
   Skip:
