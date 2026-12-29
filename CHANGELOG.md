@@ -10,7 +10,7 @@
 - `Eli::Schema` holds the templates and their checks; `require 'eli/template'` is now `require 'eli/schema/template'`
 - A broken template gives one clear line, not a stack trace
 - `Eli::Kinds` holds claude with agent, local and pr
-- The files of the cops are in `cops/folder`, `cops/port` and `cops/spec`, the names of the cops stay
+- The cops for folders, ports and specs are in `cops/folder`, `cops/port` and `cops/spec`, the names of the cops stay
 
 ## 0.0.3
 
