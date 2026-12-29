@@ -15,11 +15,13 @@ module Eli
         let(:want) { [] }
 
         def region(name, bullets)
-          Md::Region.new(name).tap { |item| item.bullets.concat(bullets) }
+          item = Claude::Md::Region.new(name)
+          item.bullets.concat(bullets)
+          item
         end
 
         def bullet(line, mark = '-', depth = 0, text = 'a')
-          Md::Bullet.new(line, mark, depth, text)
+          Claude::Md::Bullet.new(line, mark, depth, text)
         end
 
         def dashes(count, first = 2, depth = 0)

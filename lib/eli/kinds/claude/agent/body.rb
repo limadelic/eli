@@ -3,7 +3,7 @@ module Eli
     module Claude
       module Agent
         class Body
-          include Md::Reader
+          include Eli::Claude::Md::Reader
           HEAD = Front::HEAD
           def initialize(text)
             @nodes = Blocks.new(lines(text)).nodes

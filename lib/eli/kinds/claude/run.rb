@@ -2,7 +2,6 @@ require_relative '../../output/terminal'
 require_relative '../../schema/template'
 require_relative '../kind'
 require_relative '../../output/order'
-require_relative '../walk'
 
 module Eli
   module Kinds

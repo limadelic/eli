@@ -8,7 +8,7 @@ module Eli
   class Lint
     include Ports
     include Schema
-    Document = Md::Document
+    Document = Eli::Claude::Md::Document
     Config = Settings::Config
     Error = Output::Error
 

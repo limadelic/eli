@@ -2,7 +2,7 @@ module Eli
   module Kinds
     module Local
       class Rows
-        include Md::Reader
+        include Eli::Claude::Md::Reader
         LOOSE = %i[para code quote html].freeze
 
         def initialize(text)

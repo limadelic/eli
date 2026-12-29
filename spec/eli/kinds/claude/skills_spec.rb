@@ -4,6 +4,8 @@ module Eli
   module Kinds
     module Claude
       RSpec.describe Skills do
+        Document = Eli::Claude::Md::Document
+
         subject(:skills) { described_class.new(stack, '/home') }
 
         let(:stack) { Object.new }
@@ -35,7 +37,7 @@ module Eli
           mock(Agent::Front).new(text, kind.to_s, file) { front }
           stub(front).findings { [finding('front')] }
           stub(front).doc { front_doc }
-          mock(Md::Document).new(text, '/proj/mars') { md }
+          mock(Document).new(text, '/proj/mars') { md }
           mock(described_class::Links).new(md, nil, 'does not exist') { links }
           stub(links).findings { [finding('link')] }
           mock(described_class::Template)

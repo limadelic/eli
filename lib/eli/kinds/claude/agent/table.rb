@@ -3,7 +3,7 @@ module Eli
     module Claude
       module Agent
         class Table
-          Inline = Md::Reader::Inline
+          Inline = Eli::Claude::Md::Reader::Inline
           DELIM = /\A\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*\z/
           PIPE = /(?<!\\)\|/
           END_PIPE = /(?<!\\)\|\s*\z/

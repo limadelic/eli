@@ -15,9 +15,9 @@ Eli/RealObject:
     - Eli::Output::Finding
     - Eli::Kinds::Local::Finding
     - Eli::Kinds::Local::Row
-    - Eli::Md::Link
-    - Eli::Md::Region
-    - Eli::Md::Bullet
+    - Eli::Claude::Md::Link
+    - Eli::Claude::Md::Region
+    - Eli::Claude::Md::Bullet
 
 Eli/Port:
   Adapters:

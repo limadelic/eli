@@ -8,7 +8,7 @@ module Eli
         module Plan
           class Size < Check
             Lines = Schema::Checks::Lines
-            Document = Eli::Md::Document
+            Document = Eli::Claude::Md::Document
             ID = 'plan/size'.freeze
 
             def initialize(text)

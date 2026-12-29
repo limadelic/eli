@@ -16,7 +16,7 @@ module Eli
         end
 
         def link(target, line = 1, region = nil)
-          Md::Link.new(line, region, target)
+          Claude::Md::Link.new(line, region, target)
         end
 
         def found

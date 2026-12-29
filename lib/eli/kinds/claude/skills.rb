@@ -9,7 +9,7 @@ module Eli
         Utf8 = Ports::Utf8
         include Agent
         include Schema
-        Document = Md::Document
+        Document = Eli::Claude::Md::Document
         Links = Schema::Checks::Links
         AgentShape = Agent::Shape
         LIMITS = %w[sections steps step bullet].freeze

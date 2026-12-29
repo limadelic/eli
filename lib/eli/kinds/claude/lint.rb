@@ -9,7 +9,7 @@ module Eli
       class Lint
         include Ports
         include Schema
-        Document = Md::Document
+        Document = Eli::Claude::Md::Document
         Links = Schema::Checks::Links
         Finding = Output::Finding
 

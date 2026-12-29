@@ -3,6 +3,8 @@ module Eli
     module Claude
       module Agent
         RSpec.describe Chars do
+          Text = Eli::Claude::Md::Reader::Text
+
           subject(:findings) do
             described_class.new(body, max).findings.map do |finding|
               [finding.line, finding.region, finding.text]
@@ -16,7 +18,7 @@ module Eli
           before do
             stub(body).steps { [step] }
             stub(step).line { 6 }
-            stub(Md::Reader::Text).squeeze('mars  moon') { 'mars moon' }
+            stub(Text).squeeze('mars  moon') { 'mars moon' }
           end
 
           context 'when the step is a table of mars and moon' do

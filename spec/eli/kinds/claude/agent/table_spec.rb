@@ -3,6 +3,8 @@ module Eli
     module Claude
       module Agent
         RSpec.describe Table do
+          Inline = Eli::Claude::Md::Reader::Inline
+
           subject(:plain) { described_class.plain(block) }
 
           let(:block) { Object.new }
@@ -13,10 +15,10 @@ module Eli
             stub(block).text { table }
             stub(block).own { '' }
             stub(block).children { nil }
-            stub(Md::Reader::Inline).plain('aa') { 'aa' }
-            stub(Md::Reader::Inline).plain('bb') { 'bb' }
-            stub(Md::Reader::Inline).plain('cc') { 'cc' }
-            stub(Md::Reader::Inline).plain('dd') { 'dd' }
+            stub(Inline).plain('aa') { 'aa' }
+            stub(Inline).plain('bb') { 'bb' }
+            stub(Inline).plain('cc') { 'cc' }
+            stub(Inline).plain('dd') { 'dd' }
           end
 
           it 'gives the cells of a table joined by one space' do

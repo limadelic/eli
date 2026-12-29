@@ -19,8 +19,8 @@ module RuboCop
         end
 
         def self.nested(body, of = 'Blocks')
-          "module Eli; module Md; module Reader; RSpec.describe #{of}; " \
-          "#{body}; end; end; end"
+          "module Eli; module Claude; module Md; module Reader; " \
+          "RSpec.describe #{of}; #{body}; end; end; end; end"
         end
 
         def self.local(body)
@@ -28,7 +28,7 @@ module RuboCop
           "#{body}; end; end; end"
         end
 
-        def self.kinds(body, of = 'Eli::Md::Reader::Blocks')
+        def self.kinds(body, of = 'Eli::Claude::Md::Reader::Blocks')
           "module Eli; module Kinds; RSpec.describe #{of}; #{body}; end; end"
         end
 
@@ -40,7 +40,7 @@ module RuboCop
           format('Real %s in the spec of %s; mock it with rr.', name, subject)
         end
 
-        def real_msgs(classes, subject = 'Eli::Md::Reader::Blocks')
+        def real_msgs(classes, subject = 'Eli::Claude::Md::Reader::Blocks')
           classes.map { |name| msg(name, subject) }
         end
 
@@ -95,11 +95,14 @@ module RuboCop
         context 'finds short names' do
           {
             'short real dep' =>
-              [nested('Text.parse(x)'), 'Eli::Md::Reader::Text'],
+              [nested('Text.parse(x)'), 'Eli::Claude::Md::Reader::Text'],
             'short dep of a parent namespace' =>
               [nested('Settings.new(x)'), 'Eli::Settings'],
             'short dep as arg of described_class' =>
-              [nested('described_class.new(Text)'), 'Eli::Md::Reader::Text'],
+              [
+                nested('described_class.new(Text)'),
+                'Eli::Claude::Md::Reader::Text'
+              ],
             'short name of a call that is no value' =>
               [kinds('Claude.run(1)'), 'Eli::Kinds::Claude']
           }.each do |name, (source, *classes)|

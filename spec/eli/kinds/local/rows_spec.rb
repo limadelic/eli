@@ -1,9 +1,13 @@
+require_relative '../../../support/blocks'
+
 module Eli
   module Kinds
     module Local
       RSpec.describe Rows do
+        include_context 'with blocks'
+
         subject(:rows) do
-          stub(Md::Reader::Blocks).new(lines) { blocks }
+          stub(blocks_class).new(lines) { blocks }
           described_class.new(text)
         end
 
@@ -213,7 +217,7 @@ module Eli
         context 'with both lists' do
           subject(:rows) { described_class.new(text) }
 
-          before { mock(Md::Reader::Blocks).new(lines) { blocks }.once }
+          before { mock(blocks_class).new(lines) { blocks }.once }
 
           it 'parses the lines one time for both lists' do
             rows.both

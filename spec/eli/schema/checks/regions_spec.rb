@@ -16,7 +16,7 @@ module Eli
         let(:want) { [] }
 
         def region(name, line = nil)
-          Md::Region.new(name, line)
+          Claude::Md::Region.new(name, line)
         end
 
         context 'with headings in the list' do

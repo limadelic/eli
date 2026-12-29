@@ -6,7 +6,7 @@ module Eli
   class CLI
     include Ports
     include Kinds
-    include Claude
+    include Kinds::Claude
     include Pattern
     include Output
     Stack = Settings::Stack
