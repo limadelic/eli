@@ -56,7 +56,7 @@ module Eli
     end
 
     def config
-      dir = File.dirname(expand(Template.new(@name).file))
+      dir = File.dirname(expand(Template.new(@name, Checks).file))
       Values.new(dir, @home, @cwd)
     end
 

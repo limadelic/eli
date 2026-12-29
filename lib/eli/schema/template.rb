@@ -1,5 +1,4 @@
 require_relative '../output/error'
-require_relative 'checks'
 require_relative 'template_file'
 
 module Eli
@@ -16,12 +15,12 @@ module Eli
 
       def self.table(data) = Hash.try_convert(data['sections']).to_h
 
-      def initialize(name, schema = Checks, user = {}, label = '.eli.yml')
+      def initialize(name, schema, user = {}, label = '.eli.yml')
         @name = name
-        @label = label
+        @schema = schema
         @data = read(name)
         check("#{name}.yml", @data, schema.keys(@data))
-        strict(user, schema)
+        strict(user, schema, label)
       end
 
       def file
@@ -33,7 +32,7 @@ module Eli
 
       def checks
         base = @data.except('file', *('regions' if @open))
-        defaults = Checks.per_region.keys.to_h { |name| [name, {}] }
+        defaults = @schema.per_region.keys.to_h { |name| [name, {}] }
         base.merge(defaults) { |_, own, _| own }
       end
 
@@ -53,11 +52,11 @@ module Eli
         fill(data)
       end
 
-      def strict(user, schema)
-        raise Error, "#{@label} #{@name}: wants a map" unless user.is_a?(Hash)
+      def strict(user, schema, label)
+        raise Error, "#{label} #{@name}: wants a map" unless user.is_a?(Hash)
 
         data = fill(user)
-        check(@label, data, schema.keys(data).except('file'), @name)
+        check(label, data, schema.keys(data).except('file'), @name)
         @open &&= user == {}
         @data = deep(user == {} ? @data : @data.except('regions'), data)
       end

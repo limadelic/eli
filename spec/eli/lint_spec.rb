@@ -20,7 +20,8 @@ module Eli
     let(:bullets_kind) { Object.new }
 
     before do
-      stub(described_class::Template).new('moon') { first }
+      stub(described_class::Template)
+        .new('moon', described_class::Checks) { first }
       stub(first).file { '~/moon.md' }
       stub(Config::Values).new('/mars', '/mars', 'mars') { config }
       stub(config).section('moon') { {} }

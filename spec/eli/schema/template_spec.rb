@@ -2,7 +2,7 @@ module Eli
   module Schema
     RSpec.describe Template do
       let(:error) { Output::Error }
-      subject(:template) { described_class.new('moon') }
+      subject(:template) { described_class.new('moon', Checks) }
 
       let(:base) { { 'mark' => '-', 'max' => 7 } }
 
