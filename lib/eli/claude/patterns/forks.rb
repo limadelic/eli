@@ -2,7 +2,7 @@ require_relative '../../config/disk'
 require_relative 'folder'
 require_relative 'index'
 require_relative 'orphans'
-require_relative 'template'
+require_relative 'path'
 
 module Eli
   module Claude
@@ -23,7 +23,7 @@ module Eli
         def lines
           return [] if @index.unread?
 
-          template ? unrowed + super : super
+          local ? unrowed + super : super
         end
 
         def files
@@ -39,11 +39,11 @@ module Eli
         private
 
         def name_lines(name)
-          template ? wrong(name) + super : super
+          local ? wrong(name) + super : super
         end
 
         def unrowed
-          Orphans.new(@folder, template, skip).lines(names)
+          Orphans.new(@folder, local, skip).lines(names)
         end
 
         def unread_index
@@ -51,7 +51,7 @@ module Eli
         end
 
         def unlisted
-          template ? Orphans.new(@folder, template, skip).locked : []
+          local ? Orphans.new(@folder, local, skip).locked : []
         end
 
         def wrong(name)
@@ -63,15 +63,15 @@ module Eli
         end
 
         def expected(name)
-          Disk.expand(disk(template.gsub('{name}', name)))
+          Disk.expand(disk(local.gsub('{name}', name)))
         end
 
         def skip
           @rows.reject { |kind, _| kind == :local }
-            .map { |_, rel| Template.new(rel).regex }
+            .map { |_, rel| Path.new(rel).regex }
         end
 
-        def template
+        def local
           @rows.to_h[:local]
         end
 

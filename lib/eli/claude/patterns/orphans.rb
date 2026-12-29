@@ -1,6 +1,6 @@
 require_relative '../../config/disk'
 require_relative 'index'
-require_relative 'template'
+require_relative 'path'
 
 module Eli
   module Claude
@@ -12,12 +12,12 @@ module Eli
         def initialize(folder, rel, skip)
           @folder = folder
           @rel = rel
-          @template = Template.new(rel)
+          @path = Path.new(rel)
           @skip = skip
         end
 
         def lines(names)
-          files.reject { |file| names.include?(@template.name(file)) }
+          files.reject { |file| names.include?(@path.name(file)) }
             .map { |file| "#{@folder} fork/local #{file} has no row" }
         end
 
@@ -40,7 +40,7 @@ module Eli
         end
 
         def wanted?(file)
-          @template.match?(file) && file != FILE &&
+          @path.match?(file) && file != FILE &&
             !skipped?(file) && Disk.file?(File.join(scope, file))
         end
 

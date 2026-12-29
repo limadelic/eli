@@ -1,3 +1,5 @@
+require_relative '../../../spec_helper'
+
 module Eli
   module Claude
     module Patterns
@@ -72,7 +74,7 @@ module Eli
               [{ folder: 'moon/nova' }, :none],
             'a file that is not a local is not an orphan' =>
               [{ folder: 'moon/claude' }, :none],
-            'the index is not an orphan of a template that matches it' =>
+            'the index is not an orphan of a path that matches it' =>
               [{ folder: 'moon/index', rel: '{name}.md' }, :none],
             'a directory named like a local is not an orphan' =>
               [{ folder: 'moon/dirs' }, :none],
@@ -80,7 +82,7 @@ module Eli
               [{ skip: [/sol/] }, :none],
             'a skip row with a null byte skips nothing else' =>
               [{ skip: [/CLAUDE\0\.md/] }, :sol],
-            'the template of the config decides the wanted names' =>
+            'the path of the config decides the wanted names' =>
               [{ folder: 'moon/tpl', rel: 'L-{name}.md' }, :tpl],
             'the scope is the folder of the row' =>
               [{ folder: 'moon', rel: 'locals/{name}.md' }, :locals],
@@ -93,7 +95,7 @@ module Eli
                 { folder: 'moon/nova', rel: "sub\0/CLAUDE.local.{name}.md" },
                 :none
               ],
-            'a template with a null byte gives no line' =>
+            'a path with a null byte gives no line' =>
               [
                 {
                   folder: 'moon/nova', rel: "CLAUDE.local.{name}\0.md",
