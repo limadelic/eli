@@ -1,6 +1,6 @@
 module Eli
   module Claude
-    module Kind
+    module Path
       ROWS = {
         skill: %r{(\A|/)SKILL\.md\z},
         claude: %r{(\A|/)CLAUDE\.md\z},
@@ -9,7 +9,7 @@ module Eli
         plan: %r{(\A|/)plans/[^/]+/[^/]+\.md\z}
       }.freeze
 
-      def self.of(path)
+      def self.file(path)
         full = File.expand_path(path)
         ROWS.find { |_, pattern| pattern.match?(full) }&.first
       end

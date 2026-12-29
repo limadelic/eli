@@ -1,7 +1,7 @@
 require_relative '../config/stack'
 require_relative '../output/terminal'
 require_relative '../config/template'
-require_relative 'kind'
+require_relative 'path'
 require_relative '../output/order'
 require_relative 'md/walk'
 require_relative 'project/lint'
@@ -73,7 +73,7 @@ module Eli
       private
 
       def lint
-        findings(@files.map { |file| [Kind.of(file), file] }).map(&:to_s)
+        findings(@files.map { |file| [Path.file(file), file] }).map(&:to_s)
       end
 
       def found_in(kind, file)

@@ -1,7 +1,7 @@
 module Eli
   module Config
     class Word
-      KINDS = %w[agent claude local skill].freeze
+      FILES = %w[agent claude local skill].freeze
       WORDS = %w[global help local pr rules skill].freeze
       HINT = 'use agent, claude, local or skill'.freeze
 
@@ -24,7 +24,7 @@ module Eli
       end
 
       def fault(kind, path)
-        return unknown(kind) unless KINDS.include?(kind)
+        return unknown(kind) unless FILES.include?(kind)
         return bad_path(kind) unless path.is_a?(String) && !path.strip.empty?
         return local if kind == 'local' && path.scan('{name}').size != 1
 

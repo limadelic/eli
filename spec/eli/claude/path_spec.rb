@@ -2,8 +2,8 @@ require_relative '../../spec_helper'
 
 module Eli
   module Claude
-    RSpec.describe Kind do
-      subject(:kind) { described_class.of(path) }
+    RSpec.describe Path do
+      subject(:kind) { described_class.file(path) }
 
       context 'with a plan file of a fork' do
         let(:path) { 'plans/mars/cut.md' }

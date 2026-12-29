@@ -1,6 +1,6 @@
 require 'pathname'
 require_relative '../config/disk'
-require_relative 'kind'
+require_relative 'path'
 require_relative 'md/walk'
 
 module Eli
@@ -41,7 +41,7 @@ module Eli
 
         return [arg] if missing?(arg)
 
-        [arg].select { |file| Kind.of(file) } if Disk.file?(arg)
+        [arg].select { |file| Path.file(file) } if Disk.file?(arg)
       end
 
       def missing?(arg)
@@ -50,7 +50,7 @@ module Eli
 
       def folder(dir)
         Walk.new.targets([dir]).select do |path|
-          Kind.of(path) || Disk.directory?(path)
+          Path.file(path) || Disk.directory?(path)
         end
       end
     end

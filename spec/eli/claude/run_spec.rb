@@ -36,7 +36,7 @@ module Eli
         stub(Md::Walk).present? { |file| !absent.include?(file) }
         stub(Md::Walk).open? { |file| !unreadable.include?(file) }
         stub(Output::Order).memo { memo }
-        stub(Kind).of { |file| kinds[file] }
+        stub(Path).file { |file| kinds[file] }
         stub(described_class::Terminal).say { |text| said << text }
         stub(described_class::Terminal).warn { |text| warned << text }
         stub(stack).notes { notes }
