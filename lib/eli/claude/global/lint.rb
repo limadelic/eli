@@ -23,7 +23,7 @@ module Eli
         end
 
         def lines
-          raise Error, "no #{@template.file}" unless Disk.file?(path)
+          raise Error, missing unless Disk.file?(path)
           raise Error, "#{@template.file} cannot be read" unless readable?
 
           document = Document.new(source, File.dirname(path))
@@ -31,6 +31,10 @@ module Eli
         end
 
         private
+
+        def missing
+          "no global yet, write your rules in #{@template.file}"
+        end
 
         def source
           Utf8.read(path)

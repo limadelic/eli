@@ -47,9 +47,10 @@ module Eli
 
     context 'when the file is missing' do
       let(:exists) { false }
+      let(:message) { 'no global yet, write your rules in ~/moon.md' }
 
       it 'raises that there is no file' do
-        expect { lines }.to raise_error(error, 'no ~/moon.md')
+        expect { lines }.to raise_error(error, message)
       end
     end
 

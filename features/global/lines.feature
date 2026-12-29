@@ -12,7 +12,7 @@ Feature: Global lines
     Scenario: no global CLAUDE.md is an error
       * > eli global
         """
-        no ~/.claude/CLAUDE.md
+        no global yet, write your rules in ~/.claude/CLAUDE.md
         """
 
   Rule: the global CLAUDE.md has the lines of the .eli.yml

@@ -179,6 +179,7 @@ All commands use the same codes:
 | 1 | a word with no folder | `usage: solo needs a folder` |
 | 1 | a word eli does not run | `eli does not run "skill"` |
 | 2 | a file that is missing | `no file moon.md` |
+| 2 | no global CLAUDE.md | `no global yet, write your rules in ~/.claude/CLAUDE.md` |
 | 2 | a file that cannot be read | `FILE cannot be read` |
 | 2 | a bad value in `.eli.yml` | `.eli.yml branches: invalid value 5` |
 | 2 | an unknown key in `.eli.yml` | `.eli.yml unknown key colour` |
