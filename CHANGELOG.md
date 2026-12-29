@@ -8,6 +8,7 @@
 - `Eli::Ports` holds disk, terminal, utf8, yaml, broken, scanner and git
 - `Eli::Md::Reader` is the markdown reader, it was `Eli::Local::Reader`
 - `Eli::Schema` holds the templates and their checks; `require 'eli/template'` is now `require 'eli/schema/template'`
+- A broken template gives one clear line, not a stack trace
 
 ## 0.0.3
 

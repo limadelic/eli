@@ -295,12 +295,14 @@ module RuboCop
           let(:cop_config) do
             {
               'Ours' => 'Eli',
-              'Values' => ['Eli::Fault', 'Eli::Local::Hit', 'Eli::VERSION']
+              'Values' => [
+                'Eli::Schema::Fault', 'Eli::Local::Hit', 'Eli::VERSION'
+              ]
             }
           end
 
           {
-            'listed const .new' => src('Eli::Fault.new(x)'),
+            'listed const .new' => src('Eli::Schema::Fault.new(x)'),
             'listed const .split' => src('Eli::VERSION.split'),
             'listed, leading colons' => src('::Eli::Local::Hit.new(x)')
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
