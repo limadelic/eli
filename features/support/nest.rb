@@ -34,7 +34,7 @@ module Nest
   end
 
   def self.path(base)
-    [GEM_BIN, without_eli(base)].join(':')
+    [GEM_BIN, __dir__, without_eli(base)].join(':')
   end
 
   def self.without_eli(base)

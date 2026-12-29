@@ -47,3 +47,6 @@ Feature: Gem
 
     Scenario: each file of the gem loads alone
       * > gem contents elint | grep 'lib/.*rb$' | xargs -n1 ruby -e 'require ARGV[0]'
+
+    Scenario: each name that a file uses resolves when it loads alone
+      * > gem contents elint | grep 'lib/.*rb$' | xargs -n1 names

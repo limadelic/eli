@@ -1,0 +1,84 @@
+#!/usr/bin/env ruby
+
+require 'prism'
+
+module Names
+  module_function
+
+  def run(file)
+    error = load_error(file)
+    messages = error ? [error] : missing(file)
+    messages.each { |message| puts message }
+    exit 1 if messages.any?
+  end
+
+  def load_error(file)
+    require file
+    nil
+  rescue StandardError, LoadError => e
+    "#{file} LOAD #{e.class}: #{e.message}"
+  end
+
+  def missing(file)
+    found = []
+    walk(Prism.parse_file(file).value, [], found)
+    unresolved(found).map { |line, name, _| "#{file}:#{line} #{name}" }
+  end
+
+  def walk(node, nest, out)
+    return unless node
+
+    out << [node.location.start_line, name_of(node), nest] if named?(node)
+    kids(node, nest).each { |kid, inner| walk(kid, inner, out) }
+  end
+
+  def named?(node)
+    return true if node.type == :constant_read_node
+
+    node.type == :constant_path_node && node.parent.nil?
+  end
+
+  def name_of(node)
+    node.type == :constant_read_node ? node.name.to_s : node.child.name.to_s
+  end
+
+  def kids(node, nest)
+    return [[node.parent, nest]] if node.type == :constant_path_node
+    return scope_kids(node, nest) if scope?(node)
+
+    node.compact_child_nodes.map { |kid| [kid, nest] }
+  end
+
+  def scope?(node)
+    %i[module_node class_node].include?(node.type)
+  end
+
+  def scope_kids(node, nest)
+    body = [node.body, nest + [node.constant_path.slice]]
+    return [body] if node.type == :module_node
+
+    [[node.superclass, nest], body]
+  end
+
+  def unresolved(found)
+    found.reject { |_, name, nest| resolves?(name, scopes(nest)) }
+  end
+
+  def scopes(nest)
+    nest.inject([]) { |objs, name| objs + [lookup(name, objs.last || Object)] }
+  end
+
+  def lookup(name, parent)
+    parts = name.split('::')
+    parts.inject(parent) { |scope, part| scope.const_get(part, false) }
+  end
+
+  def resolves?(name, objs)
+    return true if Object.const_defined?(name)
+
+    mods = objs.reverse + (objs.last || Object).ancestors
+    mods.any? { |mod| mod.const_defined?(name, false) }
+  end
+end
+
+Names.run(ARGV.first)
