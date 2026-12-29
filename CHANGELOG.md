@@ -10,11 +10,57 @@
 - `Eli::Pattern::Index` is now `Eli::Claude::Patterns::Index`, `require 'eli/claude/patterns/index'`
 - `Eli::Pattern::Orphans` is now `Eli::Claude::Patterns::Orphans`, `require 'eli/claude/patterns/orphans'`
 - `Eli::Pattern::Forks` is now `Eli::Claude::Patterns::Forks`, `require 'eli/claude/patterns/forks'`
-- `Eli::Kinds::Local` is now `Eli::Claude::Local`, `require 'eli/claude/local/lint'`
-- `Eli::Kinds::Claude` is now `Eli::Claude`
+- `Eli::Pattern::*` is now `Eli::Claude::Patterns::*`
+- `Eli::Pattern::Template` is now `Eli::Claude::Patterns::Pattern`
+- `Eli::Md::*` is now `Eli::Claude::Md::*`
+- `Eli::Md::Reader::{Block, Containers, Html, Interrupts, Marks}` are now `Eli::Claude::Md::Blocks::{Block, Containers, Html, Interrupts, Marks}`
+- `Eli::Md::Reader::{Closer, Flank, Targets}` are now `Eli::Claude::Md::Inline::{Closer, Flank, Targets}`
+- `Eli::Md::Reader::Blocks` is now `Eli::Claude::Md::Blocks`
+- `Eli::Md::Reader::Inline` is now `Eli::Claude::Md::Inline`
+- `Eli::Md::Reader::Text` is now `Eli::Claude::Md::Text`
+- `Eli::Kinds::Claude::*` is now `Eli::Claude::*`
 - `Eli::Kinds::Claude::Agent` is now `Eli::Claude::Agent`, `require 'eli/claude/agent/naming'`
+- `Eli::Kinds::Claude::Agent::*` is now `Eli::Claude::Skill::*`
+- `Eli::Kinds::Claude::Agent::Naming` is now `Eli::Claude::Agent::Naming`
+- `Eli::Kinds::Claude::Agent::Front` is now `Eli::Claude::Skill::Front`, `new` takes `text, template, names`
+- `Eli::Kinds::Claude::{Lint, Scan, Shape}` are now `Eli::Claude::Project::{Lint, Scan, Shape}`
+- `Eli::Kinds::Claude::Skills` is now `Eli::Claude::Agent::Skills`
 - `Eli::Kinds::Claude::Run` is now `Eli::Claude::Run`, `require 'eli/claude/run'`
+- `Eli::Kinds::Local::*` is now `Eli::Claude::Local::*`
+- `Eli::Kinds::Local::Checks::*` is now `Eli::Claude::Local::Rules::*`
+- `Eli::Kinds::Local::Rules` is now `Eli::Claude::Local::Texts`
+- `Eli::Kinds::Local::Hit` is now `Eli::Claude::Local::Finding`
+- `Eli::Kinds::Local::Lint` is now `Eli::Claude::Local::Lint`, `require 'eli/claude/local/lint'`, `new` takes `path, file`
+- `Eli::Kinds::Local::Scan` is now `Eli::Claude::Local::Scan`, `new` takes `text, texts, path:, mode:, file:`
+- `Eli::Kinds::Local::Checks::Check` is now `Eli::Claude::Local::Rules::Check`, `new` takes `template, file, path`
+- `Eli::Kinds::Local::Checks::{Once, Order}` are now `Eli::Claude::Local::Rules::{Once, Order}`, `new` takes `sections, file`
+- `Eli::Kinds::Local::Checks::Picks` is now `Eli::Claude::Local::Rules::Picks`, `new` takes `texts, file, path, text, mode`
+- `Eli::Kinds::Local::Checks::Plan::{Bullet, Cap, Linelen, Steps}` are now `Eli::Claude::Local::Rules::Plan::{Bullet, Cap, Linelen, Steps}`, `new` takes `texts, file, path`
+- `Eli::Kinds::Local::Checks::Plan::Outline` is now `Eli::Claude::Local::Rules::Plan::Outline`, `new` takes `path`
+- `Eli::Kinds::Local::Checks::Plan::Picks` is now `Eli::Claude::Local::Rules::Plan::Picks`, `new` takes `texts, file, path, text`
 - `Eli::Kinds::Pr` is now `Eli::Pr::Run`, `require 'eli/pr/run'`
+- `Eli::Kinds::Pr::*` is now `Eli::Pr::*`
+- `Eli::Kinds::Pr::Strays` is now `Eli::Pr::Branches`
+- `Eli::Kinds::Pr::Diff` is now `Eli::Pr::Size`
+- `Eli::Kinds::Kind` is now `Eli::Claude::Path`, `.of` is now `.file`
+- `Eli::Kinds::Hit` is now `Eli::Output::Finding`, `new` takes `line, region, text, file`
+- `Eli::Kinds::Order` is now `Eli::Output::Order`
+- `Eli::Kinds::Walk` is now `Eli::Claude::Md::Walk`
+- `Eli::Ports::{Broken, Disk, Scanner, Utf8, Yaml}` are now `Eli::Config::{Broken, Disk, Scanner, Utf8, Yaml}`
+- `Eli::Ports::Git` is now `Eli::Pr::Git`
+- `Eli::Ports::Terminal` is now `Eli::Output::Terminal`
+- `Eli::Settings::*` is now `Eli::Config::*`
+- `Eli::Settings::Config` is now `Eli::Config::Values`
+- `Eli::Settings::Patterns` is now `Eli::Config::Words`
+- `Eli::Settings::PatternEntry` is now `Eli::Config::Word`
+- `Eli::Schema::Checks::{Bullets, Lines, Links}` are now `Eli::Claude::Md::Limits::{Bullets, Lines, Links}`
+- `Eli::Schema::Checks::Regions` is now `Eli::Claude::Global::Regions`
+- `Eli::Schema::Fault` is now `Eli::Output::Finding`, `new` takes `line, region, text, file`
+- `Eli::Schema::TemplateFile` is now `Eli::Config::TemplateFile`, `.data` takes `path`, not a name, and `.path` is gone
+- `Eli::Lint` is now `Eli::Claude::Global::Lint`, `Eli::Claude::Local::Lint` and `Eli::Claude::Project::Lint`
+- `Eli::Error` is now `Eli::Output::Error`
+- `Eli::Wide` is now `Eli::Config::Wide`
+- `Eli::Rulebook` is now `Eli::Claude::Local::Rulebook`
 
 ## 0.1.0
 
