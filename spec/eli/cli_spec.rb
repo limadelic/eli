@@ -48,7 +48,7 @@ module Eli
       let(:words) { %w[local CLAUDE.local.md] }
 
       before do
-        mock(Local::Run).new(%w[CLAUDE.local.md], 'mars', 'home') do
+        mock(Kinds::Local::Run).new(%w[CLAUDE.local.md], 'mars', 'home') do
           stub!.code { 3 }
         end
       end
@@ -65,7 +65,7 @@ module Eli
 
       before do
         stub(Settings::Stack).new('mars', 'home') { stub!.check { fault } }
-        stub(Pr).check('mars', 'home') { lines }
+        stub(Kinds::Pr).check('mars', 'home') { lines }
       end
 
       context 'with lines' do
@@ -111,7 +111,7 @@ module Eli
       let(:words) { %w[pr main] }
 
       before do
-        dont_allow(Pr).check
+        dont_allow(Kinds::Pr).check
       end
 
       it 'returns 1' do
@@ -187,10 +187,13 @@ module Eli
       let(:files) { Object.new }
 
       before do
-        stub(Claude::Files).new(words) { files }
+        stub(Kinds::Claude::Files).new(words) { files }
         stub(files).list { words }
         stub(files).ruled? { true }
-        stub(Claude::Run).new(words, 'mars', 'home') { stub!.code { 3 } }
+        stub(Kinds::Claude::Run)
+          .new(words, 'mars', 'home', Kinds::Local::Lint) do
+          stub!.code { 3 }
+        end
       end
 
       it 'returns the code of the run' do
@@ -201,7 +204,7 @@ module Eli
         let(:words) { %w[CLAUDE.local.md notes.md] }
 
         before do
-          dont_allow(Local::Run).new
+          dont_allow(Kinds::Local::Run).new
         end
 
         it 'returns the code of the run' do
@@ -214,7 +217,7 @@ module Eli
       let(:files) { Object.new }
 
       before do
-        stub(Claude::Files).new(words) { files }
+        stub(Kinds::Claude::Files).new(words) { files }
         stub(files).list { nil }
         stub(files).unrun { words }
       end

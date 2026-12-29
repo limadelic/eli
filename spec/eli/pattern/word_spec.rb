@@ -24,10 +24,13 @@ module Eli
 
       before do
         stub(Usage).new(name, folders) { fake(lines: usage) }
-        stub(Claude::Run).new([], '/proj', '/home') { run_obj }
+        stub(Kinds::Claude::Run)
+          .new([], '/proj', '/home', Kinds::Local::Lint) do
+          run_obj
+        end
         stub(Table).of(name, patterns) { rows }
-        stub(Terminal).say { |text| said << text }
-        stub(Terminal).warn { |text| warned << text }
+        stub(described_class::Terminal).say { |text| said << text }
+        stub(described_class::Terminal).warn { |text| warned << text }
         folders.each do |path|
           stub(Folder).new(name, path, rows, '/home') { folder(path) }
         end
@@ -52,7 +55,9 @@ module Eli
         obj
       end
 
-      def hit(file) = Claude::Hit.new(file, Fault.new(1, nil, 'is wrong'))
+      def hit(file)
+        Kinds::Hit.new(file, Schema::Fault.new(1, nil, 'is wrong'))
+      end
 
       it('gives 0 for clean folders') { expect(result).to eq(want) }
 

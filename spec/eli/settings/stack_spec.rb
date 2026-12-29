@@ -16,7 +16,9 @@ module Eli
       before do
         stub(Layer).present? { |path| files.key?(path.to_s) }
         stub(Layer).new { |path| layer(path.to_s) }
-        stub(Disk).real { |path| reals.fetch(path.to_s, path.to_s) }
+        stub(described_class::Disk).real do |path|
+          reals.fetch(path.to_s, path.to_s)
+        end
       end
 
       def layer(path)
@@ -58,7 +60,7 @@ module Eli
         let(:warned) { "#{near} unknown rule moon" }
 
         context 'when warned' do
-          before { mock(Terminal).warn(warned) }
+          before { mock(described_class::Terminal).warn(warned) }
 
           it('warns it') { stack.check }
         end
@@ -67,7 +69,7 @@ module Eli
           let(:code) { stack.check }
 
           before do
-            mock(Terminal).warn(warned)
+            mock(described_class::Terminal).warn(warned)
             code
           end
 

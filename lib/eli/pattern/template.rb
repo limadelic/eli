@@ -1,8 +1,9 @@
-require_relative '../disk'
+require_relative '../ports/disk'
 
 module Eli
   module Pattern
     class Template
+      Disk = Ports::Disk
       def initialize(rel)
         @rel = rel
       end

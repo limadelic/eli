@@ -1,7 +1,12 @@
-require_relative 'disk'
+require_relative 'ports/disk'
+require_relative 'ports/utf8'
+require_relative 'schema/checks'
+require_relative 'schema/template'
 
 module Eli
   class Lint
+    include Ports
+    include Schema
     Document = Md::Document
     Config = Settings::Config
 

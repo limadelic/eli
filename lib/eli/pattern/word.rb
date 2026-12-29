@@ -1,16 +1,23 @@
-require_relative '../terminal'
+require_relative '../ports/terminal'
+require_relative '../kinds/claude/run'
+require_relative '../kinds/local/lint'
+require_relative 'folder'
+require_relative 'forks'
+require_relative 'table'
+require_relative 'usage'
 
 module Eli
   module Pattern
     class Word
-      Run = Claude::Run
-      ForkFolder = Fork::Folder
+      Terminal = Ports::Terminal
+      Run = Kinds::Claude::Run
+      LocalLint = Kinds::Local::Lint
 
       def initialize(word, folders, dir, home)
-        @run = Run.new([], dir, home)
+        @run = Run.new([], dir, home, LocalLint)
         @usage = Usage.new(word, folders)
         rows = Table.of(word, @run.patterns)
-        klass = word == 'fork' ? ForkFolder : Folder
+        klass = word == 'fork' ? Forks : Folder
         @folders = folders.map { |folder| klass.new(word, folder, rows, home) }
       end
 

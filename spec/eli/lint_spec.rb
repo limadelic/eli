@@ -19,19 +19,20 @@ module Eli
     let(:bullets_kind) { Object.new }
 
     before do
-      stub(Template).new('moon') { first }
+      stub(described_class::Template).new('moon') { first }
       stub(first).file { '~/moon.md' }
       stub(Settings::Config).new('/mars', '/mars', 'mars') { config }
       stub(config).section('moon') { {} }
       stub(config).label { '.eli.yml' }
-      stub(Template).new('moon', Checks, {}, '.eli.yml') { template }
+      stub(described_class::Template)
+        .new('moon', described_class::Checks, {}, '.eli.yml') { template }
       stub(template).file { '~/moon.md' }
       stub(template).checks { checks }
-      stub(Disk).file?(path) { exists }
-      stub(Disk).readable?(path) { readable }
-      stub(Utf8).read(path) { read }
+      stub(described_class::Disk).file?(path) { exists }
+      stub(described_class::Disk).readable?(path) { readable }
+      stub(described_class::Utf8).read(path) { read }
       stub(Md::Document).new(text, '/mars') { document }
-      stub(Checks).check('lines') { lines_check }
+      stub(described_class::Checks).check('lines') { lines_check }
       stub(lines_check).whole? { true }
       stub(lines_check).new(document, 2) { checker }
       stub(checker).faults { faults }
@@ -66,7 +67,7 @@ module Eli
     end
 
     context 'with a fault' do
-      let(:faults) { [Fault.new(3, nil, 'lines 3 > 2')] }
+      let(:faults) { [described_class::Fault.new(3, nil, 'lines 3 > 2')] }
 
       it 'gives the fault with its file and line' do
         expect(lines).to eq(['~/moon.md:3 lines 3 > 2'])
@@ -74,7 +75,7 @@ module Eli
     end
 
     context 'with a fault in a region' do
-      let(:faults) { [Fault.new(3, 'Moon', 'bullets 3 > 2')] }
+      let(:faults) { [described_class::Fault.new(3, 'Moon', 'bullets 3 > 2')] }
 
       it 'gives the region before the text' do
         expect(lines).to eq(['~/moon.md:3 Moon bullets 3 > 2'])
@@ -85,7 +86,7 @@ module Eli
       let(:region) { Object.new }
 
       before do
-        stub(Checks).check('bullets') { bullets_kind }
+        stub(described_class::Checks).check('bullets') { bullets_kind }
         stub(bullets_kind).whole? { false }
         stub(document).regions { [region] }
         stub(region).name { 'Moon' }
@@ -96,9 +97,11 @@ module Eli
 
       context 'with two checks at once' do
         let(:checks) { { 'lines' => 2, 'bullets' => { 'max' => 2 } } }
-        let(:faults) { [Fault.new(5, nil, 'lines 5 > 2')] }
+        let(:faults) { [described_class::Fault.new(5, nil, 'lines 5 > 2')] }
         let(:bullet) { Object.new }
-        let(:bullet_hits) { [Fault.new(3, 'Moon', 'bullets 3 > 1')] }
+        let(:bullet_hits) do
+          [described_class::Fault.new(3, 'Moon', 'bullets 3 > 1')]
+        end
 
         before do
           stub(bullets_kind).new(region, { 'max' => 1 }) { bullet }
@@ -115,7 +118,9 @@ module Eli
 
       context 'with a check that runs per region' do
         let(:checks) { { 'bullets' => { 'max' => 2 } } }
-        let(:faults) { [Fault.new(3, 'Moon', 'bullets 3 > 1')] }
+        let(:faults) do
+          [described_class::Fault.new(3, 'Moon', 'bullets 3 > 1')]
+        end
 
         before do
           stub(bullets_kind).new(region, { 'max' => 1 }) { checker }
@@ -129,7 +134,10 @@ module Eli
 
     context 'with two faults on one line' do
       let(:faults) do
-        [Fault.new(3, nil, 'first'), Fault.new(3, nil, 'second')]
+        [
+          described_class::Fault.new(3, nil, 'first'),
+          described_class::Fault.new(3, nil, 'second')
+        ]
       end
 
       it 'keeps their order' do

@@ -1,10 +1,17 @@
+require_relative 'ports/terminal'
+require_relative 'ports/utf8'
+require_relative 'kinds/walk'
+
 module Eli
   class CLI
+    include Ports
+    include Kinds
     include Claude
     include Pattern
     Stack = Settings::Stack
     LocalRun = Local::Run
-    LOCAL = Local::Walk::LOCAL
+    LocalLint = Local::Lint
+    LOCAL = Walk::LOCAL
 
     USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
             'PATH...'
@@ -35,7 +42,7 @@ module Eli
     def run_files
       files = Files.new(@argv)
       list = files.list
-      return Run.new(list, @dir, @home).code if list && files.ruled?
+      return Run.new(list, @dir, @home, LocalLint).code if list && files.ruled?
 
       unrun(files.unrun)
     end

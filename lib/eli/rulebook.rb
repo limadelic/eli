@@ -1,6 +1,9 @@
+require_relative 'ports/terminal'
+
 module Eli
   class Rulebook
-    Lists = Local::Lists
+    Terminal = Ports::Terminal
+    Lists = Kinds::Local::Lists
 
     def initialize(argv)
       @name = argv.first

@@ -47,10 +47,10 @@ module Eli
       let(:stuck_unread) { ['unread/shut', 'unread/CLAUDE.md'] }
 
       def stat(path, dir: false, open: true, exist: dir, read: true)
-        stub(Disk).directory?(path) { dir }
-        stub(Disk).executable?(path) { open }
-        stub(Disk).exist?(path) { exist }
-        stub(Disk).readable?(path) { read }
+        stub(described_class::Disk).directory?(path) { dir }
+        stub(described_class::Disk).executable?(path) { open }
+        stub(described_class::Disk).exist?(path) { exist }
+        stub(described_class::Disk).readable?(path) { read }
       end
 
       def tree(name, real = name, have: [], dir: true, open: true, read: true)

@@ -12,10 +12,10 @@ Eli/MethodName:
 Eli/RealObject:
   Ours: Eli
   Values:
-    - Eli::Fault
-    - Eli::Local::Hit
-    - Eli::Local::Row
-    - Eli::Claude::Hit
+    - Eli::Schema::Fault
+    - Eli::Kinds::Local::Hit
+    - Eli::Kinds::Local::Row
+    - Eli::Kinds::Hit
     - Eli::Md::Link
     - Eli::Md::Region
     - Eli::Md::Bullet
@@ -23,20 +23,20 @@ Eli/RealObject:
 Eli/Port:
   Adapters:
     commands:
-      - lib/eli/pr/git.rb
-      - spec/eli/pr/git_spec.rb
+      - lib/eli/ports/git.rb
+      - spec/eli/ports/git_spec.rb
     disk:
-      - lib/eli/disk.rb
-      - spec/eli/disk_spec.rb
+      - lib/eli/ports/disk.rb
+      - spec/eli/ports/disk_spec.rb
     terminal:
-      - lib/eli/terminal.rb
+      - lib/eli/ports/terminal.rb
     home:
       - lib/eli/cli.rb
     yaml:
-      - lib/eli/yaml.rb
-      - lib/eli/settings/scanner.rb
+      - lib/eli/ports/yaml.rb
+      - lib/eli/ports/scanner.rb
     text:
-      - lib/eli/utf8.rb
+      - lib/eli/ports/utf8.rb
     specs:
       - spec/spec_helper.rb
 
@@ -56,4 +56,25 @@ Eli/Colons:
 Eli/FewFiles:
   Skip:
     - "lib"
-    - "features/support/fixtures*"
+    - "features/support/fixtures"
+    - "features/support/fixtures/*"
+
+Eli/FilesPerFolder:
+  Roots:
+    - lib
+    - spec
+    - features
+    - cops
+  Skip:
+    - "features/support/fixtures"
+    - "features/support/fixtures/*"
+
+Eli/FoldersPerFolder:
+  Roots:
+    - lib
+    - spec
+    - features
+    - cops
+  Skip:
+    - "features/support/fixtures"
+    - "features/support/fixtures/*"
