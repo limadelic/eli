@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
 
 module Eli
-  module Settings
+  module Config
     RSpec.describe Stack do
       let(:error) { Output::Error }
       subject(:stack) { described_class.new('/proj/sub', '/home') }

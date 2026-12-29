@@ -31,7 +31,7 @@ module Eli
         let(:out) { shown(one.to_s) }
 
         before do
-          stub(Settings::Stack).new('/proj', '/home') { stack }
+          stub(Config::Stack).new('/proj', '/home') { stack }
           stub(Skills).new(stack, '/home') { skills }
           stub(described_class::Template).new('claude', anything) { template }
           stub(Walk).present? { |file| !absent.include?(file) }

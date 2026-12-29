@@ -9,7 +9,7 @@ module Eli
     include Ports
     include Schema
     Document = Eli::Claude::Md::Document
-    Config = Settings::Config
+    Values = Config::Values
     Error = Output::Error
 
     def initialize(name, home, cwd)
@@ -58,7 +58,7 @@ module Eli
 
     def config
       dir = File.dirname(expand(Template.new(@name).file))
-      Config.new(dir, @home, @cwd)
+      Values.new(dir, @home, @cwd)
     end
 
     def path

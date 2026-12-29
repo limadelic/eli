@@ -1,7 +1,7 @@
 require 'json'
 
 module Eli
-  module Settings
+  module Config
     module Keys
       MARKS = ['-', '*', '+'].freeze
       KINDS = {

@@ -239,8 +239,8 @@ module RuboCop
               'Local::Rows', 'no ::, Local::Rows is in reach: Rows'
             ],
             'long name in reach' => [
-              'Eli::Settings::Stack',
-              'no ::, Eli::Settings::Stack is in reach: Settings::Stack'
+              'Eli::Config::Stack',
+              'no ::, Eli::Config::Stack is in reach: Config::Stack'
             ],
             'full name in reach' => [
               'Eli::Kinds::Local::Rows',
@@ -273,9 +273,9 @@ module RuboCop
               'no ::, Local::Rows is in reach: Rows'
             ],
             'module with two names, long path' => [
-              'module Eli::Kinds::Local; Eli::Settings::Stack; end',
+              'module Eli::Kinds::Local; Eli::Config::Stack; end',
               'no ::, alias it at the top: Local = Eli::Kinds::Local',
-              'no ::, Eli::Settings::Stack is in reach: Settings::Stack'
+              'no ::, Eli::Config::Stack is in reach: Config::Stack'
             ]
           }.each do |name, (source, *expected)|
             it(name) { expect(found(source)).to eq(expected) }

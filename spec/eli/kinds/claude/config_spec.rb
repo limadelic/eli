@@ -27,7 +27,7 @@ module Eli
         let(:result) { [run.code, printed(said), printed(warned)] }
 
         before do
-          stub(Settings::Stack).new('/proj', '/home') { stack }
+          stub(Config::Stack).new('/proj', '/home') { stack }
           stub(Skills).new(stack, '/home') { Object.new }
           stub(described_class::Template).new('claude', anything) { template }
           stub(Kind).of('CLAUDE.md') { :claude }

@@ -9,7 +9,7 @@ module Eli
         let(:msg) { '.eli.yml does not parse' }
 
         before do
-          stub(Settings::Stack).new(stack, '/home') { stub!.check { check } }
+          stub(Config::Stack).new(stack, '/home') { stub!.check { check } }
           stub(Walk).new { walk }
           lay('notes.md', finding(2, 'local/keyed', 'x'))
           lay('/sol/a.md', finding(2, 'local/keyed', 'x'))

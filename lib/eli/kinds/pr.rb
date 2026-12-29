@@ -1,16 +1,16 @@
 require_relative '../ports/git'
-require_relative '../settings/config'
+require_relative '../config/values'
 
 module Eli
   module Kinds
     class Pr
-      Config = Settings::Config
+      Values = Config::Values
       Git = Ports::Git
       NOT_REPO = 'pr/repo is not a git repo'
       NO_MAIN = 'pr/main is missing'
 
       def self.check(dir, home)
-        new(Git.new(dir), Config.new(dir, home)).lines
+        new(Git.new(dir), Values.new(dir, home)).lines
       end
 
       def initialize(git, config, rules = Rules.new)

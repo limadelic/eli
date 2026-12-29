@@ -4,7 +4,7 @@ require_relative '../output/terminal'
 require_relative '../output/error'
 
 module Eli
-  module Settings
+  module Config
     class Stack
       include Ports
       include Output

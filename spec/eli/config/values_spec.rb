@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
 
 module Eli
-  module Settings
-    RSpec.describe Config do
+  module Config
+    RSpec.describe Values do
       subject(:config) { described_class.new(dir, home) }
 
       let(:dir) { '/proj/sub' }

@@ -9,7 +9,7 @@ module Eli
     include Kinds::Claude
     include Pattern
     include Output
-    Stack = Settings::Stack
+    Stack = Config::Stack
     LocalRun = Local::Run
     LocalLint = Local::Lint
     LOCAL = Walk::LOCAL

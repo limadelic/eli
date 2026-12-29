@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
 
 module Eli
-  module Settings
+  module Config
     RSpec.describe Layer do
       subject(:layer) { described_class.new(path, cwd, home) }
 

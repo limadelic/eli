@@ -1,3 +1,4 @@
+require_relative '../../config/stack'
 require_relative '../../output/terminal'
 require_relative '../../schema/template'
 require_relative '../kind'
@@ -10,7 +11,7 @@ module Eli
       class Run
         Template = Schema::Template
         include Output
-        Stack = Settings::Stack
+        Stack = Config::Stack
 
         def initialize(files, dir, home, locals)
           @files = files

@@ -5,8 +5,8 @@ require_relative '../ports/utf8'
 require_relative '../output/error'
 
 module Eli
-  module Settings
-    class Config
+  module Config
+    class Values
       include Ports
       Error = Output::Error
       FILE = '.eli.yml'

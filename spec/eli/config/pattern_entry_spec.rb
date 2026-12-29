@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
 
 module Eli
-  module Settings
+  module Config
     RSpec.describe PatternEntry do
       subject(:faults) { described_class.new(name, entry).faults }
 

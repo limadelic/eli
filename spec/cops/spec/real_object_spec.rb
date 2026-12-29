@@ -85,7 +85,7 @@ module RuboCop
             'short described_class' => nested('described_class.new(x)'),
             'short name stubbed' =>
               nested('stub(Text); described_class.new(Text)'),
-            'short mock is not real' => nested('mock(Settings).stack(1)'),
+            'short mock is not real' => nested('mock(Config).stack(1)'),
             'short name not in lib' => nested('StringScanner.new(x)'),
             'short described class as arg' =>
               nested('described_class.new(Blocks)')
@@ -97,7 +97,7 @@ module RuboCop
             'short real dep' =>
               [nested('Text.parse(x)'), 'Eli::Claude::Md::Text'],
             'short dep of a parent namespace' =>
-              [nested('Settings.new(x)'), 'Eli::Settings'],
+              [nested('Config.new(x)'), 'Eli::Config'],
             'short dep as arg of described_class' =>
               [
                 nested('described_class.new(Text)'),

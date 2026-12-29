@@ -22,7 +22,7 @@ module Eli
     before do
       stub(described_class::Template).new('moon') { first }
       stub(first).file { '~/moon.md' }
-      stub(Settings::Config).new('/mars', '/mars', 'mars') { config }
+      stub(Config::Values).new('/mars', '/mars', 'mars') { config }
       stub(config).section('moon') { {} }
       stub(config).label { '.eli.yml' }
       stub(described_class::Template)

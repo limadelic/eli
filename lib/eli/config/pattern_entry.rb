@@ -1,7 +1,7 @@
 module Eli
-  module Settings
+  module Config
     class PatternEntry
-      include Patterns
+      include Words
 
       def initialize(name, entry)
         @name = name

@@ -168,7 +168,7 @@ module Eli
 
         before do
           stub(described_class::Git).new('/moon') { git }
-          stub(Settings::Config).new('/moon', '/home') { config }
+          stub(Config::Values).new('/moon', '/home') { config }
           stub(described_class::Rules).new { rules }
         end
 

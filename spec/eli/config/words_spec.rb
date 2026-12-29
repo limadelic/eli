@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
 
 module Eli
-  module Settings
-    RSpec.describe Patterns do
+  module Config
+    RSpec.describe Words do
       subject(:faults) { described_class.faults(block, maker) }
 
       let(:maker) { Object.new }

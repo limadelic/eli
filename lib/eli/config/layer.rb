@@ -1,6 +1,6 @@
 require 'pathname'
 require 'yaml'
-require_relative 'patterns'
+require_relative 'words'
 require_relative 'pattern_entry'
 require_relative '../ports/disk'
 require_relative '../ports/utf8'
@@ -8,7 +8,7 @@ require_relative '../ports/yaml'
 require_relative '../ports/broken'
 
 module Eli
-  module Settings
+  module Config
     class Layer
       include Ports
       attr_reader :map, :notes
@@ -59,7 +59,7 @@ module Eli
       end
 
       def bad_patterns
-        Patterns.faults(map['patterns'])
+        Words.faults(map['patterns'])
       end
 
       private

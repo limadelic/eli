@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
 
 module Eli
-  module Settings
+  module Config
     RSpec.describe Keys do
       let(:mixed) { { 'sections' => 1, 'foo' => 2, 'patterns' => {} } }
       let(:bad) { { 'bullet' => 'x', 'sections' => 1 } }
