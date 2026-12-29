@@ -65,7 +65,6 @@ Eli/FilesPerFolder:
     - features
     - cops
   Skip:
-    - "lib/eli"
     - "cops"
     - "spec"
     - "lib/eli/kinds/local/checks"
@@ -79,6 +78,5 @@ Eli/FoldersPerFolder:
     - cops
   Skip:
     - "lib/eli"
-    - "spec/eli"
     - "features"
     - "features/support/fixtures*"

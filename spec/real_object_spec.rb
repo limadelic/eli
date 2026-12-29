@@ -77,7 +77,7 @@ module RuboCop
             'stubbed const call is not real' =>
               src('stub(Eli::Ports::Disk).read(x)'),
             'mocked const .new is not real' =>
-              src('mock(Eli::Agent::Front).new(x)'),
+              src('mock(Eli::Kinds::Claude::Agent::Front).new(x)'),
             'const in dont_allow()' => src('dont_allow(Eli::X)'),
             'Object.new is not ours' => src('o = Object.new'),
             'Pathname() call is not a dep' => src("Pathname('/a')"),
