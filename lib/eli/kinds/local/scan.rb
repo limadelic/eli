@@ -1,13 +1,13 @@
-require_relative 'checks/picks'
+require_relative 'rules/picks'
 
 module Eli
   module Kinds
     module Local
       class Scan
-        Picks = Checks::Picks
+        Picks = Rules::Picks
         FORK = %r{(\A|/)CLAUDE\.local\.[^/]+\.md\z}
 
-        def initialize(text, rules = Rules.new, file: nil, mode: nil, kind: nil)
+        def initialize(text, rules = Texts.new, file: nil, mode: nil, kind: nil)
           @rows, @loose = Rows.new(text).both
           @rules, @text = rules, text
           @file = file

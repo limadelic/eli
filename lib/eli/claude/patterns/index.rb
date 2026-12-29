@@ -1,6 +1,6 @@
 require_relative '../../config/disk'
 require_relative '../../config/utf8'
-require_relative '../../kinds/local/checks/check'
+require_relative '../../kinds/local/rules/check'
 require_relative '../../kinds/local/rows'
 
 module Eli
@@ -8,7 +8,7 @@ module Eli
     module Patterns
       class Index
         include Config
-        LOCALS = Kinds::Local::Checks::Check::LOCALS
+        LOCALS = Kinds::Local::Rules::Check::LOCALS
         Rows = Kinds::Local::Rows
         FILE = 'CLAUDE.local.md'.freeze
         ROW = /\A- ([^:\s]+): (.+)\z/

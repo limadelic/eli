@@ -2,7 +2,7 @@ module Eli
   module Kinds
     module Local
       module Heads
-        SINGLE = Checks::Check::SINGLE
+        SINGLE = Rules::Check::SINGLE
         TITLE = /\A# /
 
         module_function

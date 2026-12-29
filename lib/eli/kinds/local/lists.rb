@@ -1,10 +1,10 @@
-require_relative 'checks'
+require_relative 'rules'
 
 module Eli
   module Kinds
     module Local
       module Lists
-        include Checks
+        include Rules
 
         SHARED = [
           Keyed, Keylen, Linelen,
@@ -30,7 +30,7 @@ module Eli
           LISTS.key?(name)
         end
 
-        def self.rules(name, rules = Rules.new)
+        def self.rules(name, rules = Texts.new)
           LISTS.fetch(name).map { |check| check.rule(rules) }
         end
       end

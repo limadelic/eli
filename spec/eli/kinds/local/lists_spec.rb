@@ -13,35 +13,35 @@ module Eli
         end
 
         it 'lists every scan check but bullet, which has no rule text' do
-          expect(Checks::CHECKS - listed).to eq([Checks::Row::Bullet])
+          expect(Rules::CHECKS - listed).to eq([Rules::Row::Bullet])
         end
 
         it 'lists plans in fork only' do
-          expect(named(Checks::Plans)).to eq(%w[fork])
+          expect(named(Rules::Plans)).to eq(%w[fork])
         end
 
         it 'lists the role check in core, fork and local' do
-          expect(named(Checks::Role)).to eq(%w[core fork local])
+          expect(named(Rules::Role)).to eq(%w[core fork local])
         end
 
         it 'lists the shape check in core and local' do
-          expect(named(Checks::Shape)).to eq(%w[core local])
+          expect(named(Rules::Shape)).to eq(%w[core local])
         end
 
         it 'lists the once check in core, fork and local' do
-          expect(named(Checks::Once)).to eq(%w[core fork local])
+          expect(named(Rules::Once)).to eq(%w[core fork local])
         end
 
         it 'lists the row index check in core and local' do
-          expect(named(Checks::Row::Index)).to eq(%w[core local])
+          expect(named(Rules::Row::Index)).to eq(%w[core local])
         end
 
         it 'lists the gig check in core, fork and local' do
-          expect(named(Checks::Gig)).to eq(%w[core fork local])
+          expect(named(Rules::Gig)).to eq(%w[core fork local])
         end
 
         it 'lists the fork check in fork and local' do
-          expect(named(Checks::Fork)).to eq(%w[fork local])
+          expect(named(Rules::Fork)).to eq(%w[fork local])
         end
 
         described_class::SHARED.each do |check|
