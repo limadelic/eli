@@ -1,5 +1,6 @@
 module Eli
   RSpec.describe Lint do
+    let(:error) { Output::Error }
     subject(:lines) { described_class.new('moon', home, 'mars').lines }
 
     let(:home) { '/mars' }
@@ -46,7 +47,7 @@ module Eli
       let(:exists) { false }
 
       it 'raises that there is no file' do
-        expect { lines }.to raise_error(Error, 'no ~/moon.md')
+        expect { lines }.to raise_error(error, 'no ~/moon.md')
       end
     end
 
@@ -54,7 +55,7 @@ module Eli
       let(:readable) { false }
 
       it 'raises that the file cannot be read' do
-        expect { lines }.to raise_error(Error, '~/moon.md cannot be read')
+        expect { lines }.to raise_error(error, '~/moon.md cannot be read')
       end
     end
 
@@ -62,12 +63,12 @@ module Eli
       let(:read) { raise Wide, '/mars/moon.md is not UTF-8' }
 
       it 'raises that the file is not UTF-8' do
-        expect { lines }.to raise_error(Error, '~/moon.md is not UTF-8')
+        expect { lines }.to raise_error(error, '~/moon.md is not UTF-8')
       end
     end
 
     context 'with a fault' do
-      let(:faults) { [described_class::Fault.new(3, nil, 'lines 3 > 2')] }
+      let(:faults) { [Output::Fault.new(3, nil, 'lines 3 > 2')] }
 
       it 'gives the fault with its file and line' do
         expect(lines).to eq(['~/moon.md:3 lines 3 > 2'])
@@ -75,7 +76,7 @@ module Eli
     end
 
     context 'with a fault in a region' do
-      let(:faults) { [described_class::Fault.new(3, 'Moon', 'bullets 3 > 2')] }
+      let(:faults) { [Output::Fault.new(3, 'Moon', 'bullets 3 > 2')] }
 
       it 'gives the region before the text' do
         expect(lines).to eq(['~/moon.md:3 Moon bullets 3 > 2'])
@@ -97,10 +98,10 @@ module Eli
 
       context 'with two checks at once' do
         let(:checks) { { 'lines' => 2, 'bullets' => { 'max' => 2 } } }
-        let(:faults) { [described_class::Fault.new(5, nil, 'lines 5 > 2')] }
+        let(:faults) { [Output::Fault.new(5, nil, 'lines 5 > 2')] }
         let(:bullet) { Object.new }
         let(:bullet_hits) do
-          [described_class::Fault.new(3, 'Moon', 'bullets 3 > 1')]
+          [Output::Fault.new(3, 'Moon', 'bullets 3 > 1')]
         end
 
         before do
@@ -119,7 +120,7 @@ module Eli
       context 'with a check that runs per region' do
         let(:checks) { { 'bullets' => { 'max' => 2 } } }
         let(:faults) do
-          [described_class::Fault.new(3, 'Moon', 'bullets 3 > 1')]
+          [Output::Fault.new(3, 'Moon', 'bullets 3 > 1')]
         end
 
         before do
@@ -135,8 +136,8 @@ module Eli
     context 'with two faults on one line' do
       let(:faults) do
         [
-          described_class::Fault.new(3, nil, 'first'),
-          described_class::Fault.new(3, nil, 'second')
+          Output::Fault.new(3, nil, 'first'),
+          Output::Fault.new(3, nil, 'second')
         ]
       end
 

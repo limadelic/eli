@@ -1,11 +1,13 @@
 require 'pathname'
 require_relative '../ports/disk'
-require_relative '../ports/terminal'
+require_relative '../output/terminal'
+require_relative '../output/error'
 
 module Eli
   module Settings
     class Stack
       include Ports
+      include Output
       FILE = '.eli.yml'
 
       def initialize(cwd, home)

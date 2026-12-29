@@ -1,11 +1,11 @@
-require_relative '../../../schema/fault'
+require_relative '../../../output/fault'
 
 module Eli
   module Kinds
     module Claude
       module Agent
         class Steps
-          Fault = Schema::Fault
+          Fault = Output::Fault
 
           def initialize(body, max)
             @body = body

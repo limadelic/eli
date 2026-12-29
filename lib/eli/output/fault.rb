@@ -1,5 +1,5 @@
 module Eli
-  module Schema
+  module Output
     class Fault
       attr_reader :line, :region, :text
 

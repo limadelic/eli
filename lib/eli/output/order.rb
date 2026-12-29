@@ -1,5 +1,5 @@
 module Eli
-  module Kinds
+  module Output
     module Order
       PUNCT = " _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$".freeze
 

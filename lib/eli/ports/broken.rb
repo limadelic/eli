@@ -1,8 +1,8 @@
-require_relative '../error'
+require_relative '../output/error'
 
 module Eli
   module Ports
-    class Broken < Error
+    class Broken < Output::Error
     end
   end
 end

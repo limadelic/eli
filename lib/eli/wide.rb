@@ -1,6 +1,6 @@
-require_relative 'error'
+require_relative 'output/error'
 
 module Eli
-  class Wide < Error
+  class Wide < Output::Error
   end
 end

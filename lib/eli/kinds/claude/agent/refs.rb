@@ -1,14 +1,14 @@
 require 'pathname'
 require_relative '../../../ports/disk'
 require_relative '../../../ports/yaml'
-require_relative '../../../schema/fault'
+require_relative '../../../output/fault'
 
 module Eli
   module Kinds
     module Claude
       module Agent
         class Refs
-          Fault = Schema::Fault
+          Fault = Output::Fault
           Disk = Ports::Disk
           Yaml = Ports::Yaml
           AGENT = %r{(\A|/)\.claude/agents/[^/]+\z}

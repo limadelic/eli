@@ -1,4 +1,4 @@
-require_relative 'ports/terminal'
+require_relative 'output/terminal'
 require_relative 'ports/utf8'
 require_relative 'kinds/walk'
 
@@ -8,6 +8,7 @@ module Eli
     include Kinds
     include Claude
     include Pattern
+    include Output
     Stack = Settings::Stack
     LocalRun = Local::Run
     LocalLint = Local::Lint

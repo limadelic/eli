@@ -1,6 +1,7 @@
 module Eli
   module Schema
     RSpec.describe Template do
+      let(:error) { Output::Error }
       subject(:template) { described_class.new('moon') }
 
       let(:base) { { 'mark' => '-', 'max' => 7 } }
@@ -245,7 +246,7 @@ module Eli
           let(:message) { '.eli.yml moon.file: unknown key' }
 
           it 'raises' do
-            expect { section }.to raise_error(Error, message)
+            expect { section }.to raise_error(error, message)
           end
         end
 
@@ -254,7 +255,7 @@ module Eli
           let(:message) { '.eli.yml moon.open: unknown key' }
 
           it 'raises' do
-            expect { section }.to raise_error(Error, message)
+            expect { section }.to raise_error(error, message)
           end
         end
 
@@ -263,7 +264,7 @@ module Eli
           let(:message) { '.eli.yml moon.bullets.maxx: unknown key' }
 
           it 'raises' do
-            expect { section }.to raise_error(Error, message)
+            expect { section }.to raise_error(error, message)
           end
         end
 
@@ -272,7 +273,7 @@ module Eli
           let(:message) { '.eli.yml moon: wants a map' }
 
           it 'raises' do
-            expect { section }.to raise_error(Error, message)
+            expect { section }.to raise_error(error, message)
           end
         end
 
@@ -281,7 +282,7 @@ module Eli
           let(:message) { '.eli.yml moon.regions: wants a map' }
 
           it 'raises' do
-            expect { section }.to raise_error(Error, message)
+            expect { section }.to raise_error(error, message)
           end
         end
 
@@ -290,7 +291,7 @@ module Eli
           let(:message) { '.eli.yml moon.bullets.max: wants a number' }
 
           it 'raises' do
-            expect { section }.to raise_error(Error, message)
+            expect { section }.to raise_error(error, message)
           end
         end
       end
@@ -331,7 +332,7 @@ module Eli
           context message do
             let(:text) { yaml }
 
-            it('raises') { expect { template }.to raise_error(Error, message) }
+            it('raises') { expect { template }.to raise_error(error, message) }
           end
         end
 
@@ -340,7 +341,7 @@ module Eli
           let(:text) { "done:\n  min: { file: 50 }\n" }
           let(:message) { 'moon.yml done.min.file: unknown key' }
 
-          it('raises') { expect { template }.to raise_error(Error, message) }
+          it('raises') { expect { template }.to raise_error(error, message) }
         end
       end
 
@@ -366,7 +367,7 @@ module Eli
           context message do
             let(:text) { yaml }
 
-            it('raises') { expect { template }.to raise_error(Error, message) }
+            it('raises') { expect { template }.to raise_error(error, message) }
           end
         end
 
@@ -383,7 +384,7 @@ module Eli
           let(:text) { "regions:\n  \"\": 3\n" }
           let(:message) { 'moon.yml regions."": wants a map' }
 
-          it('raises') { expect { template }.to raise_error(Error, message) }
+          it('raises') { expect { template }.to raise_error(error, message) }
         end
 
         context 'with a done min files that is not a number' do
@@ -391,7 +392,7 @@ module Eli
           let(:text) { "done:\n  min: { files: x }\n" }
           let(:message) { 'moon.yml done.min.files: wants a number' }
 
-          it('raises') { expect { template }.to raise_error(Error, message) }
+          it('raises') { expect { template }.to raise_error(error, message) }
         end
 
         context 'with no file' do
@@ -399,7 +400,7 @@ module Eli
           let(:message) { 'moon.yml file: wants a text' }
 
           it 'raises for the file' do
-            expect { template.file }.to raise_error(Error, message)
+            expect { template.file }.to raise_error(error, message)
           end
         end
       end

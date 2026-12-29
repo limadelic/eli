@@ -1,9 +1,10 @@
-require_relative '../fault'
+require_relative '../../output/fault'
 
 module Eli
   module Schema
     module Checks
       class Regions
+        Fault = Output::Fault
         def self.whole?
           true
         end

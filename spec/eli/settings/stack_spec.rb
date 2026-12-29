@@ -3,6 +3,7 @@ require_relative '../../spec_helper'
 module Eli
   module Settings
     RSpec.describe Stack do
+      let(:error) { Output::Error }
       subject(:stack) { described_class.new('/proj/sub', '/home') }
 
       let(:files) { {} }
@@ -45,14 +46,14 @@ module Eli
         let(:note) { "#{near} bullet: invalid value \"x\"" }
 
         it('halts and gives its json') { expect(got).to eq([[note], true]) }
-        it('raises it') { expect { stack.check }.to raise_error(Error, note) }
+        it('raises it') { expect { stack.check }.to raise_error(error, note) }
       end
 
       context 'with a file that does not parse' do
         let(:note) { "#{near} does not parse" }
         let(:files) { { near => { ok?: false, notes: [note] } } }
 
-        it('raises it') { expect { stack.check }.to raise_error(Error, note) }
+        it('raises it') { expect { stack.check }.to raise_error(error, note) }
       end
 
       context 'with an unknown rule to check' do

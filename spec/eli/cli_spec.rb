@@ -95,7 +95,7 @@ module Eli
       end
 
       context 'with an error' do
-        let(:lines) { raise Error, 'bad config' }
+        let(:lines) { raise Output::Error, 'bad config' }
 
         it 'returns 2' do
           expect(code).to eq(2)

@@ -1,4 +1,4 @@
-require_relative '../ports/terminal'
+require_relative '../output/terminal'
 require_relative '../kinds/claude/run'
 require_relative '../kinds/local/lint'
 require_relative 'folder'
@@ -9,7 +9,7 @@ require_relative 'usage'
 module Eli
   module Pattern
     class Word
-      Terminal = Ports::Terminal
+      Terminal = Output::Terminal
       Run = Kinds::Claude::Run
       LocalLint = Kinds::Local::Lint
 

@@ -13,7 +13,7 @@ module Eli
       let(:present) { [] }
       let(:layers) { {} }
       let(:note) { "#{near} does not parse" }
-      let(:raised) { raise_error(Error, note) }
+      let(:raised) { raise_error(Output::Error, note) }
 
       before do
         stub(described_class::Disk).expand { |path| path }

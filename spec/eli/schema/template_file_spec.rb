@@ -1,6 +1,7 @@
 module Eli
   module Schema
     RSpec.describe TemplateFile do
+      let(:error) { Output::Error }
       let(:text) { '' }
 
       before { stub(described_class::Utf8).read { text } }
@@ -42,7 +43,7 @@ module Eli
           context "with #{yaml.inspect}" do
             let(:text) { yaml }
 
-            it('raises') { expect { data }.to raise_error(Error, message) }
+            it('raises') { expect { data }.to raise_error(error, message) }
           end
         end
       end

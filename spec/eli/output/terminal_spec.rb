@@ -1,5 +1,5 @@
 module Eli
-  module Ports
+  module Output
     RSpec.describe Terminal do
       it('says a line on stdout') do
         expect { described_class.say('moon') }.to output("moon\n").to_stdout

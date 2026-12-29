@@ -12,10 +12,10 @@ Eli/MethodName:
 Eli/RealObject:
   Ours: Eli
   Values:
-    - Eli::Schema::Fault
+    - Eli::Output::Fault
     - Eli::Kinds::Local::Hit
     - Eli::Kinds::Local::Row
-    - Eli::Kinds::Hit
+    - Eli::Output::Hit
     - Eli::Md::Link
     - Eli::Md::Region
     - Eli::Md::Bullet
@@ -29,7 +29,7 @@ Eli/Port:
       - lib/eli/ports/disk.rb
       - spec/eli/ports/disk_spec.rb
     terminal:
-      - lib/eli/ports/terminal.rb
+      - lib/eli/output/terminal.rb
     home:
       - lib/eli/cli.rb
     yaml:

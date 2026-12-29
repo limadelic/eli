@@ -2,6 +2,7 @@ module Eli
   module Kinds
     module Local
       RSpec.describe Run do
+        let(:error) { Output::Error }
         let(:walk) { Object.new }
         let(:check) { 0 }
         let(:stack) { anything }
@@ -187,13 +188,13 @@ module Eli
         end
 
         context 'with a config fault' do
-          let(:check) { raise Error, msg }
+          let(:check) { raise error, msg }
           let(:stack) { '/fault' }
 
           before { dont_allow(Scan).new }
 
           it 'stops with the fault and lints nothing' do
-            expect { run('notes.md', dir: '/fault') }.to raise_error(Error, msg)
+            expect { run('notes.md', dir: '/fault') }.to raise_error(error, msg)
           end
         end
       end

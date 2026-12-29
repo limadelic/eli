@@ -20,8 +20,8 @@ module Eli
         let(:present) { true }
         let(:readable) { true }
         let(:wide) { false }
-        let(:fault) { Schema::Fault.new(1, nil, 'bullet * must be -') }
-        let(:bullet) { Hit.new('CLAUDE.md', fault) }
+        let(:fault) { Output::Fault.new(1, nil, 'bullet * must be -') }
+        let(:bullet) { Output::Hit.new('CLAUDE.md', fault) }
         let(:said) { [] }
         let(:warned) { [] }
         let(:result) { [run.code, printed(said), printed(warned)] }
@@ -33,7 +33,7 @@ module Eli
           stub(Kind).of('CLAUDE.md') { :claude }
           stub(Walk).present?('CLAUDE.md') { present }
           stub(Walk).open?('CLAUDE.md') { readable }
-          stub(Order).memo { Hash.new { |_, text| text } }
+          stub(Output::Order).memo { Hash.new { |_, text| text } }
           stub(Lint).new('CLAUDE.md', template) { checker }
           stub(checker).hits { wide ? raise(Wide) : found }
           stub(stack).notes { notes }

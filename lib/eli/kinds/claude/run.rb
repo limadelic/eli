@@ -1,7 +1,7 @@
-require_relative '../../ports/terminal'
+require_relative '../../output/terminal'
 require_relative '../../schema/template'
 require_relative '../kind'
-require_relative '../order'
+require_relative '../../output/order'
 require_relative '../walk'
 
 module Eli
@@ -9,7 +9,7 @@ module Eli
     module Claude
       class Run
         Template = Schema::Template
-        Terminal = Ports::Terminal
+        include Output
         Stack = Settings::Stack
 
         def initialize(files, dir, home, locals)

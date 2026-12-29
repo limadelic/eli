@@ -1,10 +1,11 @@
-require_relative '../error'
+require_relative '../output/error'
 require_relative 'checks'
 require_relative 'template_file'
 
 module Eli
   module Schema
     class Template
+      Error = Output::Error
       NESTED = %w[regions sections].freeze
       WORDS = {
         number: 'a number', text: 'a text',

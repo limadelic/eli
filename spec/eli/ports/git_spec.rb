@@ -1,6 +1,7 @@
 module Eli
   module Ports
     RSpec.describe Git do
+      let(:error) { Output::Error }
       subject(:git) { described_class.new('/moon') }
 
       let(:env) { { 'LC_ALL' => 'C' } }
@@ -65,7 +66,7 @@ module Eli
         context 'with no git' do
           let(:reply) { raise Errno::ENOENT }
 
-          it { expect { ref }.to raise_error(Error, 'git is not installed') }
+          it { expect { ref }.to raise_error(error, 'git is not installed') }
         end
       end
 
@@ -112,7 +113,7 @@ module Eli
             context name do
               let(:err) { msg }
 
-              it { expect { repo }.to raise_error(Error, want) }
+              it { expect { repo }.to raise_error(error, want) }
             end
           end
         end
@@ -142,7 +143,7 @@ module Eli
           let(:err) { "fatal: main...wip: no merge base\n" }
           let(:want) { 'git diff: main...wip: no merge base' }
 
-          it { expect { diff }.to raise_error(Error, want) }
+          it { expect { diff }.to raise_error(error, want) }
         end
       end
     end

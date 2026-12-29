@@ -1,12 +1,13 @@
 require 'uri'
 require_relative '../../ports/disk'
 require_relative '../../ports/utf8'
-require_relative '../fault'
+require_relative '../../output/fault'
 
 module Eli
   module Schema
     module Checks
       class Links
+        Fault = Output::Fault
         include Ports
         SKIP = %r{\A\z|\A[a-z][a-z0-9+.-]*:|\A[/~]}i
 

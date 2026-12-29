@@ -1,11 +1,11 @@
-require_relative '../../../schema/fault'
+require_relative '../../../output/fault'
 
 module Eli
   module Kinds
     module Claude
       module Agent
         class Field
-          Fault = Schema::Fault
+          Fault = Output::Fault
 
           def initialize(doc, id, max)
             @doc = doc

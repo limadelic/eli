@@ -36,7 +36,7 @@ module Eli
           stub(described_class::Template).new('claude', anything) { template }
           stub(Walk).present? { |file| !absent.include?(file) }
           stub(Walk).open? { |file| !unreadable.include?(file) }
-          stub(Order).memo { memo }
+          stub(Output::Order).memo { memo }
           stub(Kind).of { |file| kinds[file] }
           stub(described_class::Terminal).say { |text| said << text }
           stub(described_class::Terminal).warn { |text| warned << text }
@@ -53,7 +53,7 @@ module Eli
         end
 
         def hit(file, line, text)
-          Hit.new(file, Schema::Fault.new(line, nil, text))
+          Output::Hit.new(file, Output::Fault.new(line, nil, text))
         end
 
         def answer(file)

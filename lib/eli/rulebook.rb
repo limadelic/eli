@@ -1,8 +1,9 @@
-require_relative 'ports/terminal'
+require_relative 'output/terminal'
+require_relative 'output/error'
 
 module Eli
   class Rulebook
-    Terminal = Ports::Terminal
+    include Output
     Lists = Kinds::Local::Lists
 
     def initialize(argv)

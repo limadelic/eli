@@ -56,7 +56,7 @@ module Eli
       end
 
       def hit(file)
-        Kinds::Hit.new(file, Schema::Fault.new(1, nil, 'is wrong'))
+        Output::Hit.new(file, Output::Fault.new(1, nil, 'is wrong'))
       end
 
       it('gives 0 for clean folders') { expect(result).to eq(want) }

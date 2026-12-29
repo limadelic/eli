@@ -68,7 +68,7 @@ module Eli
       let(:unknown) { 'unknown rules list moon, use core, fork or local' }
       let(:raised) do
         code
-      rescue Error => e
+      rescue Output::Error => e
         e.message
       end
 

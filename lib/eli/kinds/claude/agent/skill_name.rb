@@ -1,11 +1,11 @@
-require_relative '../../../schema/fault'
+require_relative '../../../output/fault'
 
 module Eli
   module Kinds
     module Claude
       module Agent
         class SkillName
-          Fault = Schema::Fault
+          Fault = Output::Fault
 
           OUTSIDE = /[^a-z0-9-]/
           WORDS = 'has a character other than a-z, 0-9 and dash'.freeze

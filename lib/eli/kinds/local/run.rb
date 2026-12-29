@@ -1,7 +1,7 @@
 require_relative '../../ports/disk'
-require_relative '../../ports/terminal'
+require_relative '../../output/terminal'
 require_relative '../../ports/utf8'
-require_relative '../order'
+require_relative '../../output/order'
 require_relative '../walk'
 
 module Eli
@@ -9,6 +9,7 @@ module Eli
     module Local
       class Run
         include Ports
+        include Output
         Stack = Settings::Stack
         LOCAL = Walk::LOCAL
         MODES = %w[role gig].freeze
@@ -28,7 +29,7 @@ module Eli
         end
 
         def report(found)
-          found.each { |hit| Terminal.say(line(*hit)) }
+          found.each { |path, hit| Terminal.say(hit.at(path)) }
           unread.each { |path| Terminal.warn("#{path} cannot be read") }
           @wide.each { |path| Terminal.warn("#{path} is not UTF-8") }
           status(found)
@@ -56,10 +57,6 @@ module Eli
           return 2 if unread.any? || @wide.any?
 
           found.any? ? 1 : 0
-        end
-
-        def line(path, hit)
-          "#{path}:#{hit.line} #{hit.id} #{hit.text}"
         end
 
         def hits

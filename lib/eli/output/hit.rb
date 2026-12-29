@@ -1,5 +1,5 @@
 module Eli
-  module Kinds
+  module Output
     class Hit
       attr_reader :file, :fault
 

@@ -1,14 +1,14 @@
 require_relative '../../ports/utf8'
-require_relative '../../schema/fault'
-require_relative '../hit'
+require_relative '../../output/fault'
+require_relative '../../output/hit'
 
 module Eli
   module Kinds
     module Local
       class Lint
-        Fault = Schema::Fault
+        include Output
         Utf8 = Ports::Utf8
-        FileHit = Kinds::Hit
+        FileHit = Output::Hit
         KINDS = { fork: 'fork', plan: 'plan' }.freeze
 
         def initialize(file, kind = nil)

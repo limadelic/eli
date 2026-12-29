@@ -2,6 +2,7 @@ require_relative 'ports/disk'
 require_relative 'ports/utf8'
 require_relative 'schema/checks'
 require_relative 'schema/template'
+require_relative 'output/error'
 
 module Eli
   class Lint
@@ -9,6 +10,7 @@ module Eli
     include Schema
     Document = Md::Document
     Config = Settings::Config
+    Error = Output::Error
 
     def initialize(name, home, cwd)
       @name = name

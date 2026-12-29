@@ -25,7 +25,7 @@ module Eli
           let(:skill_name) { Object.new }
           let(:lines) { front.faults.map { |fault| [fault.line, fault.text] } }
 
-          def fault(line, text) = Schema::Fault.new(line, nil, text)
+          def fault(line, text) = Output::Fault.new(line, nil, text)
 
           def tag(line, name)
             [line, "frontmatter has a tag #{name}, eli takes no tags"]

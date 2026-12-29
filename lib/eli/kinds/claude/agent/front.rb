@@ -1,5 +1,5 @@
 require_relative '../../../ports/utf8'
-require_relative '../../../schema/fault'
+require_relative '../../../output/fault'
 require_relative '../../../schema/template'
 
 module Eli
@@ -9,6 +9,7 @@ module Eli
         class Front
           include Schema
           Utf8 = Ports::Utf8
+          Fault = Output::Fault
           HEAD = /\A---\n([\s\S]*?)\n---(?=\n|\z)/
           OPEN = /\A---\n\s*["']?[\w.-]+["']?[ \t]*:/
           FIELDS = %w[name description].freeze

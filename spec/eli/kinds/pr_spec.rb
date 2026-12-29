@@ -1,6 +1,7 @@
 module Eli
   module Kinds
     RSpec.describe Pr do
+      let(:error) { Output::Error }
       subject(:lines) { described_class.new(git, config, rules).lines }
 
       let(:git) { Object.new }
@@ -71,11 +72,11 @@ module Eli
       end
 
       context 'when the config is invalid' do
-        let(:branches) { raise Error, 'bad' }
+        let(:branches) { raise error, 'bad' }
         let(:repo) { raise 'git checked' }
 
-        it('raises') { expect { lines }.to raise_error(Error, 'bad') }
-        it('checks no git repo') { expect { lines }.to raise_error(Error) }
+        it('raises') { expect { lines }.to raise_error(error, 'bad') }
+        it('checks no git repo') { expect { lines }.to raise_error(error) }
       end
 
       it('is clean when every part is clean') { expect(lines).to eq(answer) }
@@ -153,11 +154,11 @@ module Eli
 
         before do
           stub(Schema::Template).new('pr', described_class::Rules) do
-            raise Error
+            raise error
           end
         end
 
-        it('reads the template') { expect { made }.to raise_error(Error) }
+        it('reads the template') { expect { made }.to raise_error(error) }
       end
 
       context 'when the dir is checked' do

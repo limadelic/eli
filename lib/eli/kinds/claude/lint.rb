@@ -1,8 +1,8 @@
 require_relative '../../ports/disk'
 require_relative '../../ports/utf8'
 require_relative '../../schema/checks'
-require_relative '../../schema/fault'
-require_relative '../hit'
+require_relative '../../output/fault'
+require_relative '../../output/hit'
 
 module Eli
   module Kinds
@@ -10,6 +10,7 @@ module Eli
       class Lint
         include Ports
         include Schema
+        include Output
         Document = Md::Document
         Links = Schema::Checks::Links
 

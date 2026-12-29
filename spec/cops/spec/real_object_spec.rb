@@ -313,13 +313,13 @@ module RuboCop
             {
               'Ours' => 'Eli',
               'Values' => [
-                'Eli::Schema::Fault', 'Eli::Kinds::Local::Hit', 'Eli::VERSION'
+                'Eli::Output::Fault', 'Eli::Kinds::Local::Hit', 'Eli::VERSION'
               ]
             }
           end
 
           {
-            'listed const .new' => src('Eli::Schema::Fault.new(x)'),
+            'listed const .new' => src('Eli::Output::Fault.new(x)'),
             'listed const .split' => src('Eli::VERSION.split'),
             'listed, leading colons' => src('::Eli::Kinds::Local::Hit.new(x)')
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }

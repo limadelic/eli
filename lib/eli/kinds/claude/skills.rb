@@ -1,7 +1,7 @@
 require_relative '../../ports/utf8'
 require_relative '../../schema/checks'
 require_relative '../../schema/template'
-require_relative '../hit'
+require_relative '../../output/hit'
 
 module Eli
   module Kinds
@@ -12,6 +12,7 @@ module Eli
         include Schema
         Document = Md::Document
         Links = Schema::Checks::Links
+        Hit = Output::Hit
         AgentShape = Agent::Shape
         LIMITS = %w[sections steps step bullet].freeze
 
