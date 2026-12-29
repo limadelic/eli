@@ -153,7 +153,7 @@ moon sol/agent has no file .claude/agents/moon.md
 
 ## .eli.yml
 
-eli reads the `.eli.yml` of the folder where it runs, and those of the folders above it, and `~/.claude/skills`; not the one in the folder of a file that you name. The nearest value of a key wins: the nearest file with the key counts, and the lists are not joined. A key that is not listed here is named as an unknown rule, and exit 2.
+eli reads the `.eli.yml` of the folder where it runs, and those of the folders above it, and `~/.claude/skills`; not the one in the folder of a file that you name. The nearest value of a key wins: the nearest file with the key counts, and the lists are not joined. A key that is not listed here is named as an unknown key, and exit 2.
 
 - `sections`: `##` sections of a skill or agent. Default 7.
 - `steps`: steps in a section. Default 7.
@@ -181,7 +181,7 @@ All commands use the same codes:
 | 2 | a file that is missing | `no file moon.md` |
 | 2 | a file that cannot be read | `FILE cannot be read` |
 | 2 | a bad value in `.eli.yml` | `.eli.yml branches: invalid value 5` |
-| 2 | an unknown key in `.eli.yml` | `.eli.yml unknown rule colour` |
+| 2 | an unknown key in `.eli.yml` | `.eli.yml unknown key colour` |
 | 2 | an unknown name for `eli rules` | `unknown rules list moon, use core, fork or local` |
 
 ## Templates

@@ -82,7 +82,7 @@ module Eli
             ]
           ],
           'gives 2 for a halted run with no lines' => [%w[halt], [2, '', '']],
-          'gives 2 and prints the lines for an unknown rule' => [
+          'gives 2 and prints the lines for an unknown key' => [
             %w[unknown], [2, "unknown has no file a\n", '']
           ],
           'refuses a locked path' => [

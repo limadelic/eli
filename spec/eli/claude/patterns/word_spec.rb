@@ -97,7 +97,7 @@ module Eli
           it('gives 2 and no lines') { expect(result).to eq(want) }
         end
 
-        context 'with an unknown rule' do
+        context 'with an unknown key' do
           let(:unknown) { true }
           let(:found) { { 'moon' => { lines: ['moon has no file a'] } } }
           let(:want) { [2, "moon has no file a\n", ''] }

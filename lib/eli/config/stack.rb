@@ -78,7 +78,7 @@ module Eli
       def unknown
         ok.flat_map do |layer|
           Keys.unknown(layer.map).map do |key|
-            "#{layer.rel} unknown rule #{key}"
+            "#{layer.rel} unknown key #{key}"
           end
         end
       end

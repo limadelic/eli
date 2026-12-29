@@ -14,7 +14,7 @@ module Eli
         return ["patterns: #{@name} is a command word"] if command?
         return ["patterns: #{@name} is not a map"] unless @entry.is_a?(Hash)
 
-        @entry.filter_map { |kind, path| fault(kind, path) }
+        @entry.filter_map { |file, path| fault(file, path) }
       end
 
       private
@@ -23,20 +23,20 @@ module Eli
         WORDS.include?(@name)
       end
 
-      def fault(kind, path)
-        return unknown(kind) unless FILES.include?(kind)
-        return bad_path(kind) unless path.is_a?(String) && !path.strip.empty?
-        return local if kind == 'local' && path.scan('{name}').size != 1
+      def fault(file, path)
+        return unknown(file) unless FILES.include?(file)
+        return bad_path(file) unless path.is_a?(String) && !path.strip.empty?
+        return local if file == 'local' && path.scan('{name}').size != 1
 
         nil
       end
 
-      def unknown(kind)
-        %(patterns: #{@name} unknown kind "#{kind}", #{HINT})
+      def unknown(file)
+        %(patterns: #{@name} unknown file "#{file}", #{HINT})
       end
 
-      def bad_path(kind)
-        "patterns: #{@name}.#{kind} is not a path"
+      def bad_path(file)
+        "patterns: #{@name}.#{file} is not a path"
       end
 
       def local

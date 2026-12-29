@@ -28,7 +28,7 @@ module Eli
         expect(kinds).to eq([true, true, false, true])
       end
 
-      it 'names constructor as an unknown rule' do
+      it 'names constructor as an unknown key' do
         expect(described_class.unknown(ctor)).to eq(['constructor'])
       end
 

@@ -10,7 +10,7 @@ Feature: Claude config
         """
       * > eli CLAUDE.md
         """
-        .eli.yml unknown rule foo
+        .eli.yml unknown key foo
         CLAUDE.md:1 bullet * must be -
         """
 

@@ -44,7 +44,7 @@ Feature: Pattern config
         """
       * > eli duo moon
         """
-        .eli.yml patterns: duo unknown kind "bogus", use agent, claude, local or skill
+        .eli.yml patterns: duo unknown file "bogus", use agent, claude, local or skill
         .eli.yml patterns: duo.claude is not a path
         .eli.yml patterns: duo.local must have {name} one time
         .eli.yml patterns: skill is a command word

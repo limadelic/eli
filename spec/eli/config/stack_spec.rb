@@ -34,9 +34,9 @@ module Eli
 
       it('has no notes') { expect(got).to eq([[], false]) }
 
-      context 'with an unknown rule in a parent folder' do
+      context 'with an unknown key in a parent folder' do
         let(:files) { { far => { map: { 'foo' => 1 } } } }
-        let(:want) { ["#{far} unknown rule foo"] }
+        let(:want) { ["#{far} unknown key foo"] }
 
         it('names it by its path') { expect(stack.notes).to eq(want) }
       end
@@ -56,9 +56,9 @@ module Eli
         it('raises it') { expect { stack.check }.to raise_error(error, note) }
       end
 
-      context 'with an unknown rule to check' do
+      context 'with an unknown key to check' do
         let(:files) { { near => { map: { 'moon' => 1 } } } }
-        let(:warned) { "#{near} unknown rule moon" }
+        let(:warned) { "#{near} unknown key moon" }
 
         context 'when warned' do
           before { mock(described_class::Terminal).warn(warned) }
@@ -86,7 +86,7 @@ module Eli
           }
         end
         let(:notes) do
-          ["#{near} unknown rule moon", "#{skills} unknown rule mars"]
+          ["#{near} unknown key moon", "#{skills} unknown key mars"]
         end
         let(:want) { [notes, 1] }
         let(:got) { [stack.notes, stack.merged['steps']] }
@@ -140,7 +140,7 @@ module Eli
             far => { map: { 'moon' => 1 } }, skills => { map: { 'moon' => 1 } }
           }
         end
-        let(:want) { ["#{far} unknown rule moon"] }
+        let(:want) { ["#{far} unknown key moon"] }
 
         it('reads it once, keeps the first') { expect(stack.notes).to eq(want) }
       end
@@ -189,7 +189,7 @@ module Eli
         it('names it with its path, halts') { expect(got).to eq(want) }
       end
 
-      context 'with value faults and unknown rules' do
+      context 'with value faults and unknown keys' do
         let(:rules) do
           { 'moon' => 1, 'sections' => 'moon', 'bullet' => 'mars', 'mars' => 1 }
         end
@@ -198,8 +198,8 @@ module Eli
           [
             "#{near} sections: invalid value \"moon\"",
             "#{near} bullet: invalid value \"mars\"",
-            "#{near} unknown rule moon",
-            "#{near} unknown rule mars"
+            "#{near} unknown key moon",
+            "#{near} unknown key mars"
           ]
         end
 
@@ -208,20 +208,20 @@ module Eli
         end
       end
 
-      context 'with unknown rules' do
+      context 'with unknown keys' do
         let(:files) { { near => { map: { 'moon' => 1, 'mars' => 1 } } } }
         let(:want) do
-          ["#{near} unknown rule moon", "#{near} unknown rule mars"]
+          ["#{near} unknown key moon", "#{near} unknown key mars"]
         end
 
         it('lists them in file order') { expect(stack.notes).to eq(want) }
       end
 
-      context 'with unknown rules and a pattern fault' do
+      context 'with unknown keys and a pattern fault' do
         let(:files) do
           { near => { map: { 'moon' => 1 }, bad_patterns: [fault] } }
         end
-        let(:want) { ["#{near} unknown rule moon", "#{near} #{fault}"] }
+        let(:want) { ["#{near} unknown key moon", "#{near} #{fault}"] }
 
         it('lists the fault last') { expect(stack.notes).to eq(want) }
       end

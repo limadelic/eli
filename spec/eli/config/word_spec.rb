@@ -12,7 +12,7 @@ module Eli
 
       context 'with a kind that is not known' do
         let(:entry) { { 'bogus' => 'x' } }
-        let(:want) { [%(patterns: duo unknown kind "bogus", #{hint})] }
+        let(:want) { [%(patterns: duo unknown file "bogus", #{hint})] }
 
         it('says a kind that is not known') { expect(faults).to eq(want) }
       end

@@ -13,7 +13,7 @@ module Eli
       let(:checker) { Object.new }
       let(:found) { [] }
       let(:notes) { [] }
-      let(:note) { '.eli.yml unknown rule foo' }
+      let(:note) { '.eli.yml unknown key foo' }
       let(:halted) { false }
       let(:unknown) { false }
       let(:present) { true }
