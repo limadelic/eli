@@ -100,13 +100,13 @@ module Eli
         let(:checks) { { 'lines' => 2, 'bullets' => { 'max' => 2 } } }
         let(:findings) { [Output::Finding.new(5, nil, 'lines 5 > 2')] }
         let(:bullet) { Object.new }
-        let(:bullet_hits) do
+        let(:bullet_found) do
           [Output::Finding.new(3, 'Moon', 'bullets 3 > 1')]
         end
 
         before do
           stub(bullets_kind).new(region, { 'max' => 1 }) { bullet }
-          stub(bullet).findings { bullet_hits }
+          stub(bullet).findings { bullet_found }
         end
 
         let(:wanted) do

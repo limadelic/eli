@@ -23,11 +23,11 @@ module Eli
         let(:dated) { [moon_a, date_b, moon_c] }
         let(:foo_a) { row(2, '- foo: /moon/foo.md', '## Locals') }
         let(:foo_b) { row(3, '- foo: /moon/bar.md', '## Locals') }
-        let(:exit_hit) do
+        let(:exit_found) do
           [4, 'local/dupkey', 'repeats key error exit, keep one']
         end
-        let(:moon_hit) { [4, 'local/dupkey', 'repeats key moon, keep one'] }
-        let(:foo_hit) { [3, 'local/dupkey', 'repeats key foo, keep one'] }
+        let(:moon_found) { [4, 'local/dupkey', 'repeats key moon, keep one'] }
+        let(:foo_found) { [3, 'local/dupkey', 'repeats key foo, keep one'] }
 
         def row(line, text, owner = '## Rules')
           Row.new(line:, text:, owner:)
@@ -46,11 +46,11 @@ module Eli
         end
 
         it('flags a repeated key') do
-          expect(found(exit_a, exit_b)).to eq([exit_hit])
+          expect(found(exit_a, exit_b)).to eq([exit_found])
         end
 
         it('flags a key after two keys') do
-          expect(found(*mixed)).to eq([exit_hit])
+          expect(found(*mixed)).to eq([exit_found])
         end
 
         it('leaves two keyless rows') do
@@ -66,11 +66,11 @@ module Eli
         end
 
         it('flags a key past a date') do
-          expect(found(*dated)).to eq([moon_hit])
+          expect(found(*dated)).to eq([moon_found])
         end
 
         it('flags a locals key') do
-          expect(found(foo_a, foo_b)).to eq([foo_hit])
+          expect(found(foo_a, foo_b)).to eq([foo_found])
         end
       end
     end

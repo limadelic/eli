@@ -19,12 +19,12 @@ module Eli
         end
 
         def findings
-          mark_faults + max_faults + chars_faults
+          marks + maxes + chars
         end
 
         private
 
-        def mark_faults
+        def marks
           return [] unless @rules.key?('mark')
 
           wrong_marks(@rules['mark'])
@@ -38,7 +38,7 @@ module Eli
           end
         end
 
-        def max_faults
+        def maxes
           return [] unless @rules.key?('max')
 
           over(top, @rules['max'])
@@ -50,13 +50,13 @@ module Eli
           [finding(bullets[want].line, "bullets #{bullets.size} > #{want}")]
         end
 
-        def chars_faults
+        def chars
           return [] unless @rules.key?('chars')
 
-          @region.bullets.filter_map { |bullet| chars_fault(bullet) }
+          @region.bullets.filter_map { |bullet| char(bullet) }
         end
 
-        def chars_fault(bullet)
+        def char(bullet)
           want = @rules['chars']
           return unless bullet.text.size > want
 

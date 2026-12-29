@@ -29,7 +29,7 @@ module Eli
           context 'with two headings at a limit of 2' do
             let(:heads) { [head(1), head(2)] }
 
-            it('gives no finding at limit') { expect(findings(2)).to eq([]) }
+            it('gives nothing at the limit') { expect(findings(2)).to eq([]) }
           end
 
           context 'with one heading at a limit of 0' do

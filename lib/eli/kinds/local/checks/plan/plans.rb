@@ -20,8 +20,8 @@ module Eli
 
               plans = plan_rows(rows)
               found = [*marks(rows, plans), *plans.filter_map { |p| judge(p) }]
-              hits = found.map { |row, text| finding(row, text) }
-              hits + orphans(rows, plans)
+              items = found.map { |row, text| finding(row, text) }
+              items + orphans(rows, plans)
             end
 
             private

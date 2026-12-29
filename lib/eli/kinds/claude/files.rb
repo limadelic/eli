@@ -1,6 +1,7 @@
 require 'pathname'
 require_relative '../../ports/disk'
 require_relative '../kind'
+require_relative '../walk'
 
 module Eli
   module Kinds

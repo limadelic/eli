@@ -1,6 +1,6 @@
 Feature: Global config
 
-  Rule: a finding of a config above the folder names its file
+  Rule: a fault of a config above the folder names its file
 
     @global:global/config/globalyml
     Scenario: a global config that does not parse is named by its path

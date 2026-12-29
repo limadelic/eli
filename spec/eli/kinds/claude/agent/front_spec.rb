@@ -14,8 +14,8 @@ module Eli
           let(:broken) { false }
           let(:tagged) { false }
           let(:tags) { [] }
-          let(:name_faults) { [] }
-          let(:desc_faults) { [] }
+          let(:name_found) { [] }
+          let(:desc_found) { [] }
           let(:names) { [] }
           let(:doc) { Object.new }
           let(:template) { Object.new }
@@ -43,8 +43,8 @@ module Eli
             stub(template).value('frontmatter', 'description') { 1024 }
             stub(Field).new(doc, 'name', 256) { name_field }
             stub(Field).new(doc, 'description', 1024) { desc_field }
-            stub(name_field).findings { name_faults }
-            stub(desc_field).findings { desc_faults }
+            stub(name_field).findings { name_found }
+            stub(desc_field).findings { desc_found }
             stub(Naming).new(doc) { naming }
             stub(naming).findings { names }
             stub(SkillName).new(doc, file) { skill_name }
@@ -103,8 +103,8 @@ module Eli
             context "with #{title}" do
               let(:text) { source }
               let(:body) { content }
-              let(:name_faults) { [finding(1, 'name missing')] }
-              let(:desc_faults) { [finding(1, 'description missing')] }
+              let(:name_found) { [finding(1, 'name missing')] }
+              let(:desc_found) { [finding(1, 'description missing')] }
               let(:missing) do
                 [[1, 'description missing'], [1, 'name missing']]
               end
@@ -116,8 +116,8 @@ module Eli
           end
 
           context 'with a field finding and name findings' do
-            let(:name_faults) { [finding(3, 'name 257 > 256')] }
-            let(:desc_faults) { [finding(2, 'description missing')] }
+            let(:name_found) { [finding(3, 'name 257 > 256')] }
+            let(:desc_found) { [finding(2, 'description missing')] }
             let(:names) { [finding(3, 'name mars:sol has a colon')] }
             let(:sorted) do
               [
@@ -183,7 +183,7 @@ module Eli
           context 'with a byte order mark and no description' do
             let(:text) { "\uFEFF---\nname: sun\n---\n" }
             let(:body) { 'name: sun' }
-            let(:desc_faults) { [finding(1, 'description missing')] }
+            let(:desc_found) { [finding(1, 'description missing')] }
 
             it 'reports the missing description' do
               expect(lines).to eq([[1, 'description missing']])

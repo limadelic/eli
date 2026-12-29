@@ -71,19 +71,19 @@ module Eli
           let(:kind) { 'plan' }
           let(:plan) { Object.new }
           let(:size) { Object.new }
-          let(:plan_hit) { Finding.new(line: 3, id: 'plan/shape', text: 'x') }
-          let(:size_hit) { Finding.new(line: 5, id: 'plan/size', text: 'x') }
+          let(:plan_found) { Finding.new(line: 3, id: 'plan/shape', text: 'x') }
+          let(:size_found) { Finding.new(line: 5, id: 'plan/size', text: 'x') }
 
           before do
             stub(picks).all { [size, plan] }
-            stub(plan).findings(anything) { [plan_hit] }
+            stub(plan).findings(anything) { [plan_found] }
             stub(plan).wide? { false }
-            stub(size).findings(anything) { [size_hit] }
+            stub(size).findings(anything) { [size_found] }
             stub(size).wide? { false }
           end
 
           it 'gives the plan finding and the size finding' do
-            expect(scan.findings).to eq([plan_hit, size_hit])
+            expect(scan.findings).to eq([plan_found, size_found])
           end
         end
 

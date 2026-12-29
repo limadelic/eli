@@ -18,7 +18,7 @@ module Eli
           found = Scan.new(Utf8.read(@file), file: @file, kind: @kind).findings
           found.map do |finding|
             text = "#{finding.id} #{finding.text}"
-            FileFinding.new(finding.line, nil, text).at(@file)
+            FileFinding.new(finding.line, nil, text, @file)
           end
         end
       end

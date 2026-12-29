@@ -2,6 +2,7 @@ require_relative '../../output/terminal'
 require_relative '../../schema/template'
 require_relative '../kind'
 require_relative '../../output/order'
+require_relative '../walk'
 
 module Eli
   module Kinds
@@ -39,7 +40,7 @@ module Eli
         end
 
         def safe(kind, file)
-          hits_of(kind, file)
+          found_in(kind, file)
         rescue Wide
           wide << file
           []
@@ -67,7 +68,7 @@ module Eli
           findings(@files.map { |file| [Kind.of(file), file] }).map(&:to_s)
         end
 
-        def hits_of(kind, file)
+        def found_in(kind, file)
           case kind
           when :skill, :agent then @skills.findings(kind, file)
           when :claude then Lint.new(file, @template).findings

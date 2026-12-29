@@ -46,7 +46,7 @@ module Eli
             [[1, 'local/shape', message]]
           end
 
-          def shown_hits(text, shown)
+          def shown_found(text, shown)
             findings('core', [row(text, 1, shown:)])
           end
 
@@ -166,7 +166,7 @@ module Eli
             ]
           }.each do |title, (text, shown, message)|
             it(title) do
-              expect(shown_hits(text, shown)).to eq(flag(message))
+              expect(shown_found(text, shown)).to eq(flag(message))
             end
           end
 
