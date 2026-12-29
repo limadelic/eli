@@ -41,7 +41,7 @@ module Eli
           mock(described_class::Links).new(md, nil, 'does not exist') { links }
           stub(links).findings { [finding('link')] }
           mock(described_class::Template)
-            .new('skill', Agent::Shape, limit) { template }
+            .new(described_class::PATH, Agent::Shape, limit) { template }
           mock(Agent::Body).new(text) { body }
           stub(body).findings(template) { [finding('body')] }
         end

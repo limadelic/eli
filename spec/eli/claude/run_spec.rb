@@ -32,7 +32,7 @@ module Eli
       before do
         stub(Config::Stack).new('/proj', '/home') { stack }
         stub(Kinds::Claude::Skills).new(stack, '/home') { skills }
-        stub(described_class::Template).new('claude', anything) { template }
+        stub(described_class::Template).new(Run::PATH, anything) { template }
         stub(Md::Walk).present? { |file| !absent.include?(file) }
         stub(Md::Walk).open? { |file| !unreadable.include?(file) }
         stub(Output::Order).memo { memo }

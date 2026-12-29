@@ -4,11 +4,13 @@ module Eli
       module Rules
         module Plan
           RSpec.describe Outline do
-            subject(:bulleted) { described_class.new('moon').bulleted }
+            subject(:bulleted) { described_class.new('moon.yml').bulleted }
 
             let(:bullets) { { 'max' => 3, 'chars' => 200 } }
 
-            before { mock(described_class::TemplateFile).data('moon') { data } }
+            before do
+              mock(described_class::TemplateFile).data('moon.yml') { data }
+            end
 
             context 'with bullets in a section' do
               let(:data) do
@@ -26,7 +28,7 @@ module Eli
             end
 
             context 'with a section that has checkboxes' do
-              subject(:boxed) { described_class.new('moon').boxed }
+              subject(:boxed) { described_class.new('moon.yml').boxed }
 
               let(:data) do
                 {
@@ -42,7 +44,7 @@ module Eli
             end
 
             context 'with a line limit' do
-              subject(:lines) { described_class.new('moon').lines }
+              subject(:lines) { described_class.new('moon.yml').lines }
 
               let(:data) { { 'lines' => 100 } }
 

@@ -9,8 +9,12 @@ module Eli
           class Outline
             include Schema
 
-            def initialize(name)
-              @data = TemplateFile.data(name)
+            def self.path
+              File.expand_path('../../../../schema/templates/plan.yml', __dir__)
+            end
+
+            def initialize(path = self.class.path)
+              @data = TemplateFile.data(path)
             end
 
             def bulleted

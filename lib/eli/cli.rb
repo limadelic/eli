@@ -20,6 +20,7 @@ module Eli
     PrRun = Pr::Run
     Walk = Claude::Md::Walk
     LOCAL = Walk::LOCAL
+    GLOBAL = File.expand_path('schema/templates/global.yml', __dir__)
 
     USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
             'PATH...'
@@ -126,7 +127,7 @@ module Eli
     def check
       return PrRun.check(@dir, @home) if @argv[0] == 'pr'
 
-      Lint.new(@argv[0], @home, @dir).lines
+      Lint.new(GLOBAL, @home, @dir).lines
     end
   end
 end

@@ -10,7 +10,7 @@ module Eli
             ID = 'plan/bullets'.freeze
 
             def initialize(_texts, kind = nil, file = nil)
-              super(Outline.new('plan'), kind, file)
+              super(Outline.new, kind, file)
             end
 
             private

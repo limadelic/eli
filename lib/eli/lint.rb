@@ -12,11 +12,12 @@ module Eli
     Document = Eli::Claude::Md::Document
     Error = Output::Error
 
-    def initialize(name, home, cwd)
-      @name = name
+    def initialize(yml, home, cwd)
+      @yml = yml
+      @name = File.basename(yml, '.yml')
       @home = Utf8.of(home)
       @cwd = cwd
-      @template = Template.new(name, Checks, section, label)
+      @template = Template.new(yml, Checks, section, label)
     end
 
     def lines
@@ -57,7 +58,7 @@ module Eli
     end
 
     def config
-      dir = File.dirname(expand(Template.new(@name, Checks).file))
+      dir = File.dirname(expand(Template.new(@yml, Checks).file))
       Values.new(dir, @home, @cwd)
     end
 

@@ -11,15 +11,15 @@ module Eli
         bool: 'true or false', list: 'a list'
       }
 
-      def self.sections(name) = table(TemplateFile.data(name)).keys
+      def self.sections(path) = table(TemplateFile.data(path)).keys
 
       def self.table(data) = Hash.try_convert(data['sections']).to_h
 
-      def initialize(name, schema, user = {}, label = '.eli.yml')
-        @name = name
+      def initialize(path, schema, user = {}, label = '.eli.yml')
+        @name = File.basename(path, '.yml')
         @schema = schema
-        @data = read(name)
-        check("#{name}.yml", @data, schema.keys(@data))
+        @data = read(path)
+        check("#{@name}.yml", @data, schema.keys(@data))
         strict(user, label)
       end
 
@@ -46,8 +46,8 @@ module Eli
 
       private
 
-      def read(name)
-        data = TemplateFile.data(name)
+      def read(path)
+        data = TemplateFile.data(path)
         @open = data.delete('open') == true
         fill(data)
       end

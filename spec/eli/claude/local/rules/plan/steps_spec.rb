@@ -10,7 +10,7 @@ module Eli
         end
 
         before do
-          stub(Rules::Plan::Outline).new('plan') { rules }
+          stub(Rules::Plan::Outline).new { rules }
           stub(rules).boxed { ['## Steps'] }
         end
 

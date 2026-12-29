@@ -5,6 +5,7 @@ module Eli
     module Local
       class Texts
         Template = Schema::Template
+        PATH = File.expand_path('../../schema/templates/local.yml', __dir__)
 
         BULLETS = {
           'mark' => :text, 'max' => :number, 'chars' => :number
@@ -22,7 +23,7 @@ module Eli
           }
         end
 
-        def initialize(template = Template.new('local', Texts))
+        def initialize(template = Template.new(PATH, Texts))
           @template = template
         end
 

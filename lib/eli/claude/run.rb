@@ -17,11 +17,12 @@ module Eli
       include Config
       Lint = Kinds::Claude::Lint
       Walk = Md::Walk
+      PATH = File.expand_path('../schema/templates/claude.yml', __dir__)
 
       def initialize(files, dir, home, locals)
         @files = files
         @stack = Stack.new(dir, home)
-        @template = Template.new('claude', Shape)
+        @template = Template.new(PATH, Shape)
         @skills = Skills.new(@stack, home)
         @locals = locals
       end

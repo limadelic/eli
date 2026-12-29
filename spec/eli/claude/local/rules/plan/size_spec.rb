@@ -14,7 +14,7 @@ module Eli
             let(:want) { [] }
 
             before do
-              stub(Outline).new('plan') { rules }
+              stub(Outline).new { rules }
               stub(rules).lines { 100 }
             end
 

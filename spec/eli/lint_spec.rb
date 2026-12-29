@@ -1,7 +1,7 @@
 module Eli
   RSpec.describe Lint do
     let(:error) { Output::Error }
-    subject(:lines) { described_class.new('moon', home, 'mars').lines }
+    subject(:lines) { described_class.new('moon.yml', home, 'mars').lines }
 
     let(:home) { '/mars' }
     let(:path) { '/mars/moon.md' }
@@ -21,13 +21,13 @@ module Eli
 
     before do
       stub(described_class::Template)
-        .new('moon', described_class::Checks) { first }
+        .new('moon.yml', described_class::Checks) { first }
       stub(first).file { '~/moon.md' }
       stub(Config::Values).new('/mars', '/mars', 'mars') { config }
       stub(config).section('moon') { {} }
       stub(config).label { '.eli.yml' }
       stub(described_class::Template)
-        .new('moon', described_class::Checks, {}, '.eli.yml') { template }
+        .new('moon.yml', described_class::Checks, {}, '.eli.yml') { template }
       stub(template).file { '~/moon.md' }
       stub(template).checks { checks }
       stub(described_class::Disk).file?(path) { exists }

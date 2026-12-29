@@ -7,7 +7,7 @@ module Eli
       before { stub(described_class::Utf8).read { text } }
 
       describe '.data' do
-        subject(:data) { described_class.data('moon') }
+        subject(:data) { described_class.data('moon.yml') }
 
         context 'with a map' do
           let(:text) { "file: ~/moon.md\n" }

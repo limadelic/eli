@@ -1,4 +1,5 @@
 require_relative '../check'
+require_relative 'outline'
 require_relative '../../../../schema/template'
 
 module Eli
@@ -20,7 +21,9 @@ module Eli
             private
 
             def names
-              @names ||= Template.sections('plan').map { |title| "## #{title}" }
+              @names ||= Template.sections(Outline.path).map do |title|
+                "## #{title}"
+              end
             end
 
             def missing(heads)

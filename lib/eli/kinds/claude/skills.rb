@@ -15,6 +15,7 @@ module Eli
         Links = Schema::Checks::Links
         AgentShape = Agent::Shape
         LIMITS = %w[sections steps step bullet].freeze
+        PATH = File.expand_path('../../schema/templates/skill.yml', __dir__)
 
         def initialize(stack, home)
           @stack = stack
@@ -42,7 +43,7 @@ module Eli
         end
 
         def limits
-          Template.new('skill', AgentShape, config)
+          Template.new(PATH, AgentShape, config)
         end
 
         def config

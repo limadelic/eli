@@ -11,7 +11,7 @@ module Eli
         let(:flag) { [[5, 'plan/bullets', 'over 3 bullets']] }
 
         before do
-          stub(Rules::Plan::Outline).new('plan') { rules }
+          stub(Rules::Plan::Outline).new { rules }
           stub(rules).bulleted { limits }
         end
 

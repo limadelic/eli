@@ -38,7 +38,8 @@ module Eli
             stub(doc).broken? { broken }
             stub(doc).tagged? { tagged }
             stub(doc).tags { tags }
-            stub(Schema::Template).new(kind, Shape) { template }
+            stub(Schema::Template)
+              .new(described_class.path(kind), Shape) { template }
             stub(template).value('frontmatter', 'name') { 256 }
             stub(template).value('frontmatter', 'description') { 1024 }
             stub(Field).new(doc, 'name', 256) { name_field }

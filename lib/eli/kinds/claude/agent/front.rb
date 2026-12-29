@@ -14,6 +14,10 @@ module Eli
           OPEN = /\A---\n\s*["']?[\w.-]+["']?[ \t]*:/
           FIELDS = %w[name description].freeze
 
+          def self.path(kind)
+            File.expand_path("../../../schema/templates/#{kind}.yml", __dir__)
+          end
+
           def initialize(text, kind = 'agent', file = nil)
             @text = Utf8.of(text).delete_prefix("\uFEFF").gsub("\r\n", "\n")
             @kind = kind
@@ -50,7 +54,7 @@ module Eli
           end
 
           def limits
-            @limits ||= Template.new(@kind, Shape)
+            @limits ||= Template.new(self.class.path(@kind), Shape)
           end
 
           def fields

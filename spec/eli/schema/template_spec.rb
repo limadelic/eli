@@ -2,7 +2,7 @@ module Eli
   module Schema
     RSpec.describe Template do
       let(:error) { Output::Error }
-      subject(:template) { described_class.new('moon', Checks) }
+      subject(:template) { described_class.new('moon.yml', Checks) }
 
       let(:base) { { 'mark' => '-', 'max' => 7 } }
 
@@ -47,7 +47,7 @@ module Eli
       end
 
       describe '.sections' do
-        subject(:sections) { described_class.sections('moon') }
+        subject(:sections) { described_class.sections('moon.yml') }
 
         context 'with a sections key' do
           let(:text) { "sections:\n  Mars:\n  Moon:\n  Sol:\n" }
@@ -143,7 +143,7 @@ module Eli
       end
 
       describe 'a user section' do
-        subject(:section) { described_class.new('moon', Checks, user) }
+        subject(:section) { described_class.new('moon.yml', Checks, user) }
 
         context 'with a sections config over the template sections' do
           let(:text) { "file: ~/moon.md\nsections: 7\n" }

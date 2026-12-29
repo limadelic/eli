@@ -9,7 +9,7 @@ module Eli
         let(:flag) { [[4, 'plan/bullets', 'bullet * must be -']] }
 
         before do
-          stub(Rules::Plan::Outline).new('plan') { rules }
+          stub(Rules::Plan::Outline).new { rules }
           stub(rules).bulleted { limits }
         end
 

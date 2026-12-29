@@ -152,7 +152,7 @@ module Eli
       let(:made) { described_class.new(git, config) }
 
       before do
-        stub(Schema::Template).new('pr', Pr::Rules) do
+        stub(Schema::Template).new(Pr::Rules::PATH, Pr::Rules) do
           raise error
         end
       end

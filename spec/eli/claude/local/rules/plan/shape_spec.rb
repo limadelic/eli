@@ -9,8 +9,9 @@ module Eli
             include_context 'with headings'
 
             before do
+              stub(Outline).path { 'plan.yml' }
               stub(described_class::Template)
-                .sections('plan') { ['Why', 'Steps', 'Done'] }
+                .sections('plan.yml') { ['Why', 'Steps', 'Done'] }
             end
 
             def findings(texts)

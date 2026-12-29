@@ -8,7 +8,7 @@ module Eli
         let(:flag) { [[2, 'plan/bullets', 'over 200 characters, cut 1']] }
 
         before do
-          stub(Rules::Plan::Outline).new('plan') { rules }
+          stub(Rules::Plan::Outline).new { rules }
           stub(rules).bulleted { { '## Why' => { 'chars' => 200 } } }
         end
 

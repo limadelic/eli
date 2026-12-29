@@ -14,7 +14,7 @@ module Eli
             ID = 'plan/size'.freeze
 
             def initialize(text)
-              super(Outline.new('plan'))
+              super(Outline.new)
               @text = text
             end
 
