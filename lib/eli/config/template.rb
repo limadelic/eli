@@ -15,11 +15,11 @@ module Eli
 
       def self.table(data) = Hash.try_convert(data['sections']).to_h
 
-      def initialize(path, schema, user = {}, label = '.eli.yml')
+      def initialize(path, rules, user = {}, label = '.eli.yml')
         @name = File.basename(path, '.yml')
-        @schema = schema
+        @rules = rules
         @data = read(path)
-        check("#{@name}.yml", @data, schema.keys(@data))
+        check("#{@name}.yml", @data, rules.keys(@data))
         strict(user, label)
       end
 
@@ -32,7 +32,7 @@ module Eli
 
       def checks
         base = @data.except('file', *('regions' if @open))
-        defaults = @schema.per_region.keys.to_h { |name| [name, {}] }
+        defaults = @rules.per_region.keys.to_h { |name| [name, {}] }
         base.merge(defaults) { |_, own, _| own }
       end
 
@@ -56,7 +56,7 @@ module Eli
         raise Error, "#{label} #{@name}: wants a map" unless user.is_a?(Hash)
 
         data = fill(user)
-        check(label, data, @schema.keys(data).except('file'), @name)
+        check(label, data, @rules.keys(data).except('file'), @name)
         @open &&= user == {}
         @data = deep(user == {} ? @data : @data.except('regions'), data)
       end
