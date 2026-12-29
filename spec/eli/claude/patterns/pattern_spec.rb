@@ -3,7 +3,7 @@ require_relative '../../../spec_helper'
 module Eli
   module Claude
     module Patterns
-      RSpec.describe Path do
+      RSpec.describe Pattern do
         def path(rel = '{name}.md')
           described_class.new(rel)
         end
