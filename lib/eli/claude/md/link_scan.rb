@@ -1,9 +1,10 @@
 require_relative 'link'
+require_relative 'region'
 module Eli
   module Claude
     module Md
       class LinkScan
-        HEADING = /\A#+\s+(.*?)(\s+#+)?\s*\z/
+        HEADING = Region::HEADING
         CODE = /(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)/
         TEXT = /(?:[^\[\]]|\[[^\[\]]*\])*/
         DEST = /<([^<>]*)>|((?:[^()\s]|\([^()\s]*\))+)/

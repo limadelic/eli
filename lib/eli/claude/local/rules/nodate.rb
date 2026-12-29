@@ -5,7 +5,6 @@ module Eli
     module Local
       module Rules
         class Nodate < Check
-          DATED = Key::DATED
           ID = 'local/nodate'.freeze
           RULE = '- A ruling has no date.'
 

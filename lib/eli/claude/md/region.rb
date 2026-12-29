@@ -2,6 +2,7 @@ module Eli
   module Claude
     module Md
       class Region
+        HEADING = /\A#+\s+(.*?)(\s+#+)?\s*\z/
         attr_reader :name, :line, :bullets
 
         def initialize(name, line = nil)

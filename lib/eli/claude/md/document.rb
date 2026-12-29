@@ -1,9 +1,10 @@
 require_relative 'link_scan'
+require_relative 'region'
 module Eli
   module Claude
     module Md
       class Document
-        HEADING = LinkScan::HEADING
+        HEADING = Region::HEADING
         BULLET = /\A(\s*)([-*+])\s+(.*?)\s*\z/
         RULE = /\A\s*([-*_])(\s*\1){2,}\s*\z/
         TABLE = /\A\s*\|/

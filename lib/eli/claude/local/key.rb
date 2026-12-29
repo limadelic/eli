@@ -1,11 +1,8 @@
 require_relative '../md/text'
-require_relative 'rules/check'
 module Eli
   module Claude
     module Local
       module Key
-        BEFORE = Rules::Check::BEFORE
-        AFTER = Rules::Check::AFTER
         Text = Eli::Claude::Md::Text
         S = Text::SPACES
         MONTHS = %w[
@@ -15,6 +12,8 @@ module Eli
         ].join('|')
         ISO = '\d{4}-\d{2}-\d{2}'.freeze
         DAY = '\d{1,2}(?:st|nd|rd|th)?'.freeze
+        BEFORE = '(?<![a-z0-9_])'.freeze
+        AFTER = '(?![a-z0-9_])'.freeze
         MONTHDAY = "#{BEFORE}(?:#{MONTHS})\\.? #{DAY}#{AFTER}"
         DAYMONTH = "#{BEFORE}#{DAY} (?:#{MONTHS})#{AFTER}"
         DATED = /#{ISO}|#{MONTHDAY}|#{DAYMONTH}/

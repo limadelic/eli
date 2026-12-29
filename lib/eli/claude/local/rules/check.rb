@@ -1,16 +1,16 @@
+require_relative '../key'
 module Eli
   module Claude
     module Local
       module Rules
         class Check
+          include Key
           LOCALS = '## Locals'.freeze
           RILEY = '## Riley'.freeze
           TODO = '## Todo'.freeze
           RULES = '## Rules'.freeze
           PLANS = '## Plans'.freeze
           SINGLE = '# Locals'.freeze
-          BEFORE = '(?<![a-z0-9_])'.freeze
-          AFTER = '(?![a-z0-9_])'.freeze
 
           def self.word(words)
             /#{BEFORE}(?:#{words})#{AFTER}/
