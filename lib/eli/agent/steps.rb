@@ -1,6 +1,10 @@
+require_relative '../schema/fault'
+
 module Eli
   module Agent
     class Steps
+      Fault = Schema::Fault
+
       def initialize(body, max)
         @body = body
         @max = max

@@ -1,6 +1,10 @@
+require_relative '../schema/template'
+
 module Eli
   module Local
     class Rules
+      Template = Schema::Template
+
       BULLETS = { 'mark' => :text, 'max' => :number, 'chars' => :number }.freeze
       SECTION = { 'bullets' => BULLETS }.freeze
 

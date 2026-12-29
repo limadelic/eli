@@ -1,12 +1,15 @@
 require_relative '../ports/utf8'
+require_relative '../schema/checks'
+require_relative '../schema/template'
 
 module Eli
   module Claude
     class Skills
       Utf8 = Ports::Utf8
       include Agent
+      include Schema
       Document = Md::Document
-      Links = Checks::Links
+      Links = Schema::Checks::Links
       AgentShape = Agent::Shape
       LIMITS = %w[sections steps step bullet].freeze
 

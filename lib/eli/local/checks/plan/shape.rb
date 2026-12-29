@@ -1,8 +1,11 @@
+require_relative '../../../schema/template'
+
 module Eli
   module Local
     module Checks
       module Plan
         class Shape < Check
+          Template = Schema::Template
           ID = 'plan/shape'.freeze
 
           def hits(rows)

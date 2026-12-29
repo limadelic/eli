@@ -1,6 +1,10 @@
+require_relative '../schema/fault'
+
 module Eli
   module Agent
     class Naming
+      Fault = Schema::Fault
+
       def initialize(doc)
         @doc = doc
       end

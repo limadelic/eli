@@ -1,8 +1,13 @@
+require_relative '../../../schema/template'
+require_relative '../../../schema/template_file'
+
 module Eli
   module Local
     module Checks
       module Plan
         class Outline
+          include Schema
+
           def initialize(name)
             @data = TemplateFile.data(name)
           end

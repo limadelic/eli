@@ -1,11 +1,12 @@
 require_relative 'outline'
+require_relative '../../../schema/checks'
 
 module Eli
   module Local
     module Checks
       module Plan
         class Size < Check
-          Lines = Eli::Checks::Lines
+          Lines = Schema::Checks::Lines
           Document = Eli::Md::Document
           ID = 'plan/size'.freeze
 

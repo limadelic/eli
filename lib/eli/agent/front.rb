@@ -1,8 +1,11 @@
 require_relative '../ports/utf8'
+require_relative '../schema/fault'
+require_relative '../schema/template'
 
 module Eli
   module Agent
     class Front
+      include Schema
       Utf8 = Ports::Utf8
       HEAD = /\A---\n([\s\S]*?)\n---(?=\n|\z)/
       OPEN = /\A---\n\s*["']?[\w.-]+["']?[ \t]*:/

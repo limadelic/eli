@@ -151,7 +151,7 @@ module Eli
       let(:made) { described_class.new(git, config) }
 
       before do
-        stub(Template).new('pr', Pr::Rules) { raise Error }
+        stub(Schema::Template).new('pr', Pr::Rules) { raise Error }
       end
 
       it('reads the template') { expect { made }.to raise_error(Error) }

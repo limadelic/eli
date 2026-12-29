@@ -31,9 +31,10 @@ module Eli
         stub(front).faults { ['front'] }
         stub(front).doc { front_doc }
         mock(Md::Document).new(text, '/proj/mars') { md }
-        mock(Checks::Links).new(md, nil, 'does not exist') { links }
+        mock(described_class::Links).new(md, nil, 'does not exist') { links }
         stub(links).faults { ['link'] }
-        mock(Template).new('skill', Agent::Shape, limit) { template }
+        mock(described_class::Template)
+          .new('skill', Agent::Shape, limit) { template }
         mock(Agent::Body).new(text) { body }
         stub(body).faults(template) { ['body'] }
       end

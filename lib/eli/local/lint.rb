@@ -1,8 +1,10 @@
 require_relative '../ports/utf8'
+require_relative '../schema/fault'
 
 module Eli
   module Local
     class Lint
+      Fault = Schema::Fault
       Utf8 = Ports::Utf8
       ClaudeHit = Claude::Hit
       KINDS = { fork: 'fork', plan: 'plan' }.freeze

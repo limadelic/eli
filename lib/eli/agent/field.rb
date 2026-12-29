@@ -1,6 +1,10 @@
+require_relative '../schema/fault'
+
 module Eli
   module Agent
     class Field
+      Fault = Schema::Fault
+
       def initialize(doc, id, max)
         @doc = doc
         @id = id

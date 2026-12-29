@@ -8,7 +8,8 @@ module Eli
           include_context 'with headings'
 
           before do
-            stub(Template).sections('plan') { ['Why', 'Steps', 'Done'] }
+            stub(described_class::Template)
+              .sections('plan') { ['Why', 'Steps', 'Done'] }
           end
 
           def hits(texts)

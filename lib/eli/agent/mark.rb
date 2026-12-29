@@ -1,6 +1,10 @@
+require_relative '../schema/fault'
+
 module Eli
   module Agent
     class Mark
+      Fault = Schema::Fault
+
       def initialize(body, want)
         @body = body
         @want = want

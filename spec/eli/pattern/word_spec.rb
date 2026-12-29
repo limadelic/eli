@@ -52,7 +52,9 @@ module Eli
         obj
       end
 
-      def hit(file) = Claude::Hit.new(file, Fault.new(1, nil, 'is wrong'))
+      def hit(file)
+        Claude::Hit.new(file, Schema::Fault.new(1, nil, 'is wrong'))
+      end
 
       it('gives 0 for clean folders') { expect(result).to eq(want) }
 

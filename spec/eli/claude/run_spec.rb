@@ -31,7 +31,7 @@ module Eli
       before do
         stub(Settings::Stack).new('/proj', '/home') { stack }
         stub(Skills).new(stack, '/home') { skills }
-        stub(Template).new('claude', anything) { template }
+        stub(described_class::Template).new('claude', anything) { template }
         stub(Local::Walk).present? { |file| !absent.include?(file) }
         stub(Local::Walk).open? { |file| !unreadable.include?(file) }
         stub(Local::Order).memo { memo }
@@ -51,7 +51,7 @@ module Eli
       end
 
       def hit(file, line, text)
-        Hit.new(file, Fault.new(line, nil, text))
+        Hit.new(file, Schema::Fault.new(line, nil, text))
       end
 
       def answer(file)

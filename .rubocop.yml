@@ -12,7 +12,7 @@ Eli/MethodName:
 Eli/RealObject:
   Ours: Eli
   Values:
-    - Eli::Fault
+    - Eli::Schema::Fault
     - Eli::Local::Hit
     - Eli::Local::Row
     - Eli::Claude::Hit

@@ -23,7 +23,7 @@ module Eli
       let(:skill_name) { Object.new }
       let(:lines) { front.faults.map { |fault| [fault.line, fault.text] } }
 
-      def fault(line, text) = Fault.new(line, nil, text)
+      def fault(line, text) = Schema::Fault.new(line, nil, text)
 
       def tag(line, name)
         [line, "frontmatter has a tag #{name}, eli takes no tags"]
@@ -34,7 +34,7 @@ module Eli
         stub(doc).broken? { broken }
         stub(doc).tagged? { tagged }
         stub(doc).tags { tags }
-        stub(Template).new(kind, Shape) { template }
+        stub(Schema::Template).new(kind, Shape) { template }
         stub(template).value('frontmatter', 'name') { 256 }
         stub(template).value('frontmatter', 'description') { 1024 }
         stub(Field).new(doc, 'name', 256) { name_field }

@@ -1,6 +1,10 @@
+require_relative '../schema/template'
+
 module Eli
   class Pr
     class Rules
+      Template = Schema::Template
+
       def self.keys(_data)
         size = { 'files' => :number, 'lines' => :number }
         { 'branches' => :list, 'done' => { 'min' => size, 'max' => size } }

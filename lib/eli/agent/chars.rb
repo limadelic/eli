@@ -1,6 +1,9 @@
+require_relative '../schema/fault'
+
 module Eli
   module Agent
     class Chars
+      Fault = Schema::Fault
       Text = Md::Reader::Text
       def initialize(body, max)
         @body = body

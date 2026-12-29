@@ -1,12 +1,15 @@
 require_relative '../ports/disk'
 require_relative '../ports/utf8'
+require_relative '../schema/checks'
+require_relative '../schema/fault'
 
 module Eli
   module Claude
     class Lint
       include Ports
+      include Schema
       Document = Md::Document
-      Links = Checks::Links
+      Links = Schema::Checks::Links
 
       def initialize(file, template, disk = Disk)
         @file = file

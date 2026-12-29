@@ -16,7 +16,7 @@ module Eli
       let(:present) { true }
       let(:readable) { true }
       let(:wide) { false }
-      let(:fault) { Fault.new(1, nil, 'bullet * must be -') }
+      let(:fault) { Schema::Fault.new(1, nil, 'bullet * must be -') }
       let(:bullet) { Hit.new('CLAUDE.md', fault) }
       let(:said) { [] }
       let(:warned) { [] }
@@ -25,7 +25,7 @@ module Eli
       before do
         stub(Settings::Stack).new('/proj', '/home') { stack }
         stub(Skills).new(stack, '/home') { Object.new }
-        stub(Template).new('claude', anything) { template }
+        stub(described_class::Template).new('claude', anything) { template }
         stub(Kind).of('CLAUDE.md') { :claude }
         stub(Local::Walk).present?('CLAUDE.md') { present }
         stub(Local::Walk).open?('CLAUDE.md') { readable }
