@@ -13,8 +13,8 @@ Eli/RealObject:
   Ours: Eli
   Values:
     - Eli::Output::Finding
-    - Eli::Kinds::Local::Finding
-    - Eli::Kinds::Local::Row
+    - Eli::Claude::Local::Finding
+    - Eli::Claude::Local::Row
     - Eli::Claude::Md::Link
     - Eli::Claude::Md::Region
     - Eli::Claude::Md::Bullet

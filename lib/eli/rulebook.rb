@@ -4,7 +4,7 @@ require_relative 'output/error'
 module Eli
   class Rulebook
     include Output
-    Lists = Kinds::Local::Lists
+    Lists = Claude::Local::Lists
 
     def initialize(argv)
       @name = argv.first

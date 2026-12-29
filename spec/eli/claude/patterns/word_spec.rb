@@ -30,7 +30,7 @@ module Eli
         before do
           stub(Usage).new(name, folders) { fake(lines: usage) }
           stub(Run)
-            .new([], '/proj', '/home', Kinds::Local::Lint) do
+            .new([], '/proj', '/home', Local::Lint) do
             run_obj
           end
           stub(Table).of(name, patterns) { rows }

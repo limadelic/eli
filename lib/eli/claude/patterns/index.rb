@@ -1,15 +1,15 @@
 require_relative '../../config/disk'
 require_relative '../../config/utf8'
-require_relative '../../kinds/local/rules/check'
-require_relative '../../kinds/local/rows'
+require_relative '../local/rules/check'
+require_relative '../local/rows'
 
 module Eli
   module Claude
     module Patterns
       class Index
         include Config
-        LOCALS = Kinds::Local::Rules::Check::LOCALS
-        Rows = Kinds::Local::Rows
+        LOCALS = Claude::Local::Rules::Check::LOCALS
+        Rows = Claude::Local::Rows
         FILE = 'CLAUDE.local.md'.freeze
         ROW = /\A- ([^:\s]+): (.+)\z/
         attr_reader :file

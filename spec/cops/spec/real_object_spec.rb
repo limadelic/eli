@@ -24,7 +24,7 @@ module RuboCop
         end
 
         def self.local(body)
-          "module Eli; module Kinds; module Local; RSpec.describe Rows; " \
+          "module Eli; module Claude; module Local; RSpec.describe Rows; " \
           "#{body}; end; end; end"
         end
 
@@ -61,7 +61,7 @@ module RuboCop
             'const outside Ours' => src('RuboCop::Cop::Eli::StepList.new'),
             'nested caps .map is a value' => src('Eli::Lint::LIMITS.map'),
             'nested caps - is a value' =>
-              src('Eli::Kinds::Local::Scan::CHECKS - listed'),
+              src('Eli::Claude::Local::Scan::CHECKS - listed'),
             'nested caps .first is a value' => src('Eli::Lint::NAMES.first'),
             'nested const not ours' => src('IO.seek(x, IO::SEEK_SET)'),
             'File::NULL, not ours' => src('File::NULL.size'),
@@ -136,17 +136,17 @@ module RuboCop
         end
 
         context 'finds by name in the module' do
-          let(:owner) { 'Eli::Kinds::Local::Rows' }
+          let(:owner) { 'Eli::Claude::Local::Rows' }
 
           {
-            'short name' => [local('Row.new(x)'), 'Eli::Kinds::Local::Row'],
+            'short name' => [local('Row.new(x)'), 'Eli::Claude::Local::Row'],
             'plain path' => [
-              local('Eli::Kinds::Local::Row.new(x)'),
-              'Eli::Kinds::Local::Row'
+              local('Eli::Claude::Local::Row.new(x)'),
+              'Eli::Claude::Local::Row'
             ],
             'one-line alias' => [
-              local('Row = Kinds::Local::Row; Row.new(x)'),
-              'Eli::Kinds::Local::Row'
+              local('Row = Claude::Local::Row; Row.new(x)'),
+              'Eli::Claude::Local::Row'
             ]
           }.each do |name, (source, *classes)|
             it(name) do
@@ -251,7 +251,7 @@ module RuboCop
         def self.two(body, of = 'Rows')
           "module Eli; module Claude; module Md; RSpec.describe Bullet do; " \
             'end; end; end; ' \
-            "module Kinds; module Local; RSpec.describe #{of} do; #{body}; " \
+            "module Claude; module Local; RSpec.describe #{of} do; #{body}; " \
             'end; end; end; end'
         end
 
@@ -261,12 +261,12 @@ module RuboCop
               [
                 two('Claude::Md::Walk.new(x)'),
                 ['Eli::Claude::Md::Walk'],
-                'Eli::Kinds::Local::Rows'
+                'Eli::Claude::Local::Rows'
               ],
             'short name of the second describe' =>
               [
-                two('Lint.new(x)'), ['Eli::Kinds::Local::Lint'],
-                'Eli::Kinds::Local::Rows'
+                two('Lint.new(x)'), ['Eli::Claude::Local::Lint'],
+                'Eli::Claude::Local::Rows'
               ],
             'described class of the second describe' =>
               [
@@ -320,7 +320,7 @@ module RuboCop
             {
               'Ours' => 'Eli',
               'Values' => [
-                'Eli::Output::Finding', 'Eli::Kinds::Local::Finding',
+                'Eli::Output::Finding', 'Eli::Claude::Local::Finding',
                 'Eli::VERSION'
               ]
             }
@@ -330,13 +330,13 @@ module RuboCop
             'listed const .new' => src('Eli::Output::Finding.new(x)'),
             'listed const .split' => src('Eli::VERSION.split'),
             'listed, leading colons' =>
-              src('::Eli::Kinds::Local::Finding.new(x)')
+              src('::Eli::Claude::Local::Finding.new(x)')
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
 
           {
             'not listed' => [
-              src('Eli::Kinds::Local::Findings.new(x)'),
-              'Eli::Kinds::Local::Findings'
+              src('Eli::Claude::Local::Findings.new(x)'),
+              'Eli::Claude::Local::Findings'
             ]
           }.each do |name, (source, *classes)|
             it(name) do

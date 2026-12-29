@@ -230,7 +230,7 @@ module RuboCop
         end
 
         context 'in a spec of modules' do
-          let(:file) { 'spec/eli/kinds/local/rows_spec.rb' }
+          let(:file) { 'spec/eli/claude/local/rows_spec.rb' }
 
           {
             'other folder is free' =>
@@ -243,8 +243,8 @@ module RuboCop
               'no ::, Eli::Config::Stack is in reach: Config::Stack'
             ],
             'full name in reach' => [
-              'Eli::Kinds::Local::Rows',
-              'no ::, Eli::Kinds::Local::Rows is in reach: Kinds::Local::Rows'
+              'Eli::Claude::Local::Rows',
+              'no ::, Eli::Claude::Local::Rows is in reach: Claude::Local::Rows'
             ],
             'leading colons stay' => [
               '::Local::Rows',
@@ -263,18 +263,18 @@ module RuboCop
         end
 
         context 'in a spec of a folder module' do
-          let(:file) { 'spec/eli/kinds/local/rows_spec.rb' }
+          let(:file) { 'spec/eli/claude/local/rows_spec.rb' }
 
           {
             'module with two names' => [
-              'module Eli::Kinds::Local; describe Rows do; ' \
+              'module Eli::Claude::Local; describe Rows do; ' \
                 'Local::Rows; end; end',
-              'no ::, alias it at the top: Local = Eli::Kinds::Local',
+              'no ::, alias it at the top: Local = Eli::Claude::Local',
               'no ::, Local::Rows is in reach: Rows'
             ],
             'module with two names, long path' => [
-              'module Eli::Kinds::Local; Eli::Config::Stack; end',
-              'no ::, alias it at the top: Local = Eli::Kinds::Local',
+              'module Eli::Claude::Local; Eli::Config::Stack; end',
+              'no ::, alias it at the top: Local = Eli::Claude::Local',
               'no ::, Eli::Config::Stack is in reach: Config::Stack'
             ]
           }.each do |name, (source, *expected)|
@@ -343,7 +343,7 @@ module RuboCop
         end
 
         context 'in a spec with described_class' do
-          let(:file) { 'spec/eli/kinds/local/lists_spec.rb' }
+          let(:file) { 'spec/eli/claude/local/lists_spec.rb' }
 
           {
             'described_class name is free' =>
@@ -358,7 +358,7 @@ module RuboCop
         end
 
         context 'in a file that is not a spec' do
-          let(:file) { 'lib/eli/kinds/local/rows.rb' }
+          let(:file) { 'lib/eli/claude/local/rows.rb' }
 
           {
             'own name reported' => [
