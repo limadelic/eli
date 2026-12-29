@@ -17,7 +17,7 @@ module Eli
       before do
         stub(Layer).present? { |path| files.key?(path.to_s) }
         stub(Layer).new { |path| layer(path.to_s) }
-        stub(described_class::Disk).real do |path|
+        stub(Disk).real do |path|
           reals.fetch(path.to_s, path.to_s)
         end
       end

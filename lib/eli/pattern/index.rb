@@ -1,12 +1,12 @@
-require_relative '../ports/disk'
-require_relative '../ports/utf8'
+require_relative '../config/disk'
+require_relative '../config/utf8'
 require_relative '../kinds/local/checks/check'
 require_relative '../kinds/local/rows'
 
 module Eli
   module Pattern
     class Index
-      include Ports
+      include Config
       LOCALS = Kinds::Local::Checks::Check::LOCALS
       Rows = Kinds::Local::Rows
       FILE = 'CLAUDE.local.md'.freeze

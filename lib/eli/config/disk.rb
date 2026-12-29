@@ -1,7 +1,7 @@
 require 'pathname'
 
 module Eli
-  module Ports
+  module Config
     module Disk
       def self.join(*parts)
         return File.join(*parts) if parts.none? { |part| nul?(part) }

@@ -1,10 +1,10 @@
-require_relative '../ports/disk'
+require_relative '../config/disk'
 require_relative 'template'
 
 module Eli
   module Pattern
     class Folder
-      Disk = Ports::Disk
+      Disk = Config::Disk
       def initialize(word, folder, rows, home)
         @word = word
         @folder = folder

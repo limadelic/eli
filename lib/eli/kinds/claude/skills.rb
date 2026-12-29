@@ -1,4 +1,4 @@
-require_relative '../../ports/utf8'
+require_relative '../../config/utf8'
 require_relative '../../schema/checks'
 require_relative '../../schema/template'
 
@@ -6,7 +6,7 @@ module Eli
   module Kinds
     module Claude
       class Skills
-        Utf8 = Ports::Utf8
+        Utf8 = Config::Utf8
         include Agent
         include Schema
         Document = Eli::Claude::Md::Document

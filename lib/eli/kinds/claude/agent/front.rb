@@ -1,4 +1,4 @@
-require_relative '../../../ports/utf8'
+require_relative '../../../config/utf8'
 require_relative '../../../output/finding'
 require_relative '../../../schema/template'
 
@@ -8,7 +8,7 @@ module Eli
       module Agent
         class Front
           include Schema
-          Utf8 = Ports::Utf8
+          Utf8 = Config::Utf8
           Finding = Output::Finding
           HEAD = /\A---\n([\s\S]*?)\n---(?=\n|\z)/
           OPEN = /\A---\n\s*["']?[\w.-]+["']?[ \t]*:/

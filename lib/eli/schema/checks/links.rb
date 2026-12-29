@@ -1,6 +1,6 @@
 require 'uri'
-require_relative '../../ports/disk'
-require_relative '../../ports/utf8'
+require_relative '../../config/disk'
+require_relative '../../config/utf8'
 require_relative '../../output/finding'
 
 module Eli
@@ -8,7 +8,7 @@ module Eli
     module Checks
       class Links
         Finding = Output::Finding
-        include Ports
+        include Config
         SKIP = %r{\A\z|\A[a-z][a-z0-9+.-]*:|\A[/~]}i
 
         def self.whole?

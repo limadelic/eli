@@ -32,7 +32,7 @@ module Eli
           context "with a broken template that #{why}" do
             let(:text) { yaml }
 
-            it('breaks') { expect { data }.to raise_error(Ports::Broken) }
+            it('breaks') { expect { data }.to raise_error(Config::Broken) }
           end
         end
 

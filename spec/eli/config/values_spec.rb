@@ -16,10 +16,10 @@ module Eli
       let(:raised) { raise_error(Output::Error, note) }
 
       before do
-        stub(described_class::Disk).expand { |path| path }
-        stub(described_class::Disk).ascend(dir) { ['/proj/sub', '/proj'] }
-        stub(described_class::Disk).join { |*parts| parts.join('/') }
-        stub(described_class::Utf8).of { |text| text }
+        stub(Disk).expand { |path| path }
+        stub(Disk).ascend(dir) { ['/proj/sub', '/proj'] }
+        stub(Disk).join { |*parts| parts.join('/') }
+        stub(Utf8).of { |text| text }
         stub(Layer).present? { |path| present.include?(path.to_s) }
         stub(Layer).new { |path| layer(path.to_s) }
         stub(Layer).label do |path, cwd, base|

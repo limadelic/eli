@@ -1,15 +1,20 @@
-require_relative '../ports/utf8'
-
 module Eli
   module Output
     module Terminal
-      Utf8 = Ports::Utf8
+      CONTROL = /[\x00-\x08\x0b-\x1f\x7f]/
+
       def self.say(text)
-        $stdout.puts(Utf8.show(text))
+        $stdout.puts(show(text))
       end
 
       def self.warn(text)
-        $stderr.puts(Utf8.show(text))
+        $stderr.puts(show(text))
+      end
+
+      def self.show(text)
+        text.gsub(CONTROL) do |char|
+          char == "\0" ? '\0' : format('\x%02x', char.ord)
+        end
       end
     end
   end

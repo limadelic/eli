@@ -22,20 +22,20 @@ Eli/RealObject:
 Eli/Port:
   Adapters:
     commands:
-      - lib/eli/ports/git.rb
-      - spec/eli/ports/git_spec.rb
+      - lib/eli/kinds/pr/git.rb
+      - spec/eli/kinds/pr/git_spec.rb
     disk:
-      - lib/eli/ports/disk.rb
-      - spec/eli/ports/disk_spec.rb
+      - lib/eli/config/disk.rb
+      - spec/eli/config/disk_spec.rb
     terminal:
       - lib/eli/output/terminal.rb
     home:
       - lib/eli/cli.rb
     yaml:
-      - lib/eli/ports/yaml.rb
-      - lib/eli/ports/scanner.rb
+      - lib/eli/config/yaml.rb
+      - lib/eli/config/scanner.rb
     text:
-      - lib/eli/ports/utf8.rb
+      - lib/eli/config/utf8.rb
     specs:
       - spec/spec_helper.rb
 

@@ -3,7 +3,7 @@ require_relative 'broken'
 require_relative 'scanner'
 
 module Eli
-  module Ports
+  module Config
     module Yaml
       def self.load(text, **options)
         guard do

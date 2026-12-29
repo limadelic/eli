@@ -1,12 +1,11 @@
 require 'pathname'
-require_relative '../ports/disk'
+require_relative 'disk'
 require_relative '../output/terminal'
 require_relative '../output/error'
 
 module Eli
   module Config
     class Stack
-      include Ports
       include Output
       FILE = '.eli.yml'
 

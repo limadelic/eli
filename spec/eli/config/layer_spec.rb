@@ -19,11 +19,11 @@ module Eli
       before do
         stub(path).to_path { file }
         stub(File).binread { text }
-        stub(described_class::Disk).readable? { readable }
-        stub(described_class::Disk).real { |part| Pathname(resolve(part.to_s)) }
-        stub(described_class::Disk).file? { disk[:file] }
-        stub(described_class::Disk).symlink? { disk[:link] }
-        stub(described_class::Disk).exist? { disk[:exist] }
+        stub(Disk).readable? { readable }
+        stub(Disk).real { |part| Pathname(resolve(part.to_s)) }
+        stub(Disk).file? { disk[:file] }
+        stub(Disk).symlink? { disk[:link] }
+        stub(Disk).exist? { disk[:exist] }
       end
 
       def resolve(name)

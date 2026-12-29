@@ -1,5 +1,5 @@
 require 'pathname'
-require_relative '../../ports/disk'
+require_relative '../../config/disk'
 require_relative '../kind'
 require_relative '../walk'
 
@@ -7,7 +7,7 @@ module Eli
   module Kinds
     module Claude
       class Files
-        Disk = Ports::Disk
+        Disk = Config::Disk
 
         def initialize(argv)
           @argv = argv

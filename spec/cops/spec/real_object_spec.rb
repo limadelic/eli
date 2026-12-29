@@ -75,7 +75,7 @@ module RuboCop
             'const in stub.proxy()' => src('stub.proxy(Eli::Git).new'),
             'let value is stubbed' => src('let(:sut) { x.new }; stub(sut).run'),
             'stubbed const call is not real' =>
-              src('stub(Eli::Ports::Disk).read(x)'),
+              src('stub(Eli::Config::Disk).read(x)'),
             'mocked const .new is not real' =>
               src('mock(Eli::Kinds::Claude::Agent::Front).new(x)'),
             'const in dont_allow()' => src('dont_allow(Eli::X)'),
@@ -230,15 +230,15 @@ module RuboCop
 
         def self.inside(body)
           "module Eli; module Kinds; class Pr; " \
-            "RSpec.describe Ports::Git do; #{body}; end; end; end; end"
+            "RSpec.describe Git do; #{body}; end; end; end; end"
         end
 
         context 'with the describe in a class' do
-          let(:git) { 'Eli::Ports::Git' }
+          let(:git) { 'Eli::Kinds::Pr::Git' }
 
           {
             'accepts new of described class' =>
-              [inside('Ports::Git.new(x)'), []],
+              [inside('Git.new(x)'), []],
             'finds a real dep by short name' =>
               [inside('Done.new(x)'), ['Eli::Kinds::Pr::Done']]
           }.each do |name, (source, classes)|

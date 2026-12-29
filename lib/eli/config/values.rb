@@ -1,13 +1,12 @@
 require 'json'
 require 'pathname'
-require_relative '../ports/disk'
-require_relative '../ports/utf8'
+require_relative 'disk'
+require_relative 'utf8'
 require_relative '../output/error'
 
 module Eli
   module Config
     class Values
-      include Ports
       Error = Output::Error
       FILE = '.eli.yml'
       KEY = 'branches'

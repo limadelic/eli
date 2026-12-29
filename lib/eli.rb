@@ -1,9 +1,9 @@
 module Eli
   require_relative 'eli/output/error'
-  require_relative 'eli/ports/utf8'
-  require_relative 'eli/ports/yaml'
+  require_relative 'eli/config/utf8'
+  require_relative 'eli/config/yaml'
   require_relative 'eli/config/values'
-  require_relative 'eli/ports/git'
+  require_relative 'eli/kinds/pr/git'
   require_relative 'eli/kinds/pr'
   require_relative 'eli/kinds/pr/branch'
   require_relative 'eli/kinds/pr/refs'

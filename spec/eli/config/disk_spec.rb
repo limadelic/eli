@@ -1,5 +1,5 @@
 module Eli
-  module Ports
+  module Config
     RSpec.describe Disk do
       let(:cleaned) { described_class.clean('plans/moon/../cut.md') }
 

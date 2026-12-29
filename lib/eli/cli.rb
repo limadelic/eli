@@ -1,15 +1,14 @@
 require_relative 'output/terminal'
-require_relative 'ports/utf8'
+require_relative 'config/utf8'
 require_relative 'kinds/walk'
 
 module Eli
   class CLI
-    include Ports
+    include Config
     include Kinds
     include Kinds::Claude
     include Pattern
     include Output
-    Stack = Config::Stack
     LocalRun = Local::Run
     LocalLint = Local::Lint
     LOCAL = Walk::LOCAL

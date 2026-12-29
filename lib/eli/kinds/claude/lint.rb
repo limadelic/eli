@@ -1,5 +1,5 @@
-require_relative '../../ports/disk'
-require_relative '../../ports/utf8'
+require_relative '../../config/disk'
+require_relative '../../config/utf8'
 require_relative '../../schema/checks'
 require_relative '../../output/finding'
 
@@ -7,7 +7,7 @@ module Eli
   module Kinds
     module Claude
       class Lint
-        include Ports
+        include Config
         include Schema
         Document = Eli::Claude::Md::Document
         Links = Schema::Checks::Links

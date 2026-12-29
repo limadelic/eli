@@ -3,9 +3,8 @@ require_relative 'disk'
 require_relative '../wide'
 
 module Eli
-  module Ports
+  module Config
     module Utf8
-      CONTROL = /[\x00-\x08\x0b-\x1f\x7f]/
       MARKS = ["\xFF\xFE".b, "\xFE\xFF".b].freeze
 
       def self.of(text)
@@ -14,12 +13,6 @@ module Eli
 
       def self.unescape(text)
         URI::DEFAULT_PARSER.unescape(text)
-      end
-
-      def self.show(text)
-        text.gsub(CONTROL) do |char|
-          char == "\0" ? '\0' : format('\x%02x', char.ord)
-        end
       end
 
       def self.read(path, disk = Disk)

@@ -1,13 +1,12 @@
 require_relative '../output/error'
-require_relative '../ports/utf8'
-require_relative '../ports/yaml'
+require_relative '../config/utf8'
+require_relative '../config/yaml'
 
 module Eli
   module Schema
     class TemplateFile
       Error = Output::Error
-      Utf8 = Ports::Utf8
-      Yaml = Ports::Yaml
+      include Config
       DIR = File.expand_path('templates', __dir__)
 
       def self.path(name) = File.join(DIR, "#{name}.yml")

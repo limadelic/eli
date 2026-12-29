@@ -1,11 +1,10 @@
-require_relative '../ports/git'
+require_relative 'pr/git'
 require_relative '../config/values'
 
 module Eli
   module Kinds
     class Pr
       Values = Config::Values
-      Git = Ports::Git
       NOT_REPO = 'pr/repo is not a git repo'
       NO_MAIN = 'pr/main is missing'
 

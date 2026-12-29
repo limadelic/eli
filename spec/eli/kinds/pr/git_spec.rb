@@ -1,6 +1,6 @@
 module Eli
-  module Ports
-    RSpec.describe Git do
+  module Kinds
+    RSpec.describe Pr::Git do
       let(:error) { Output::Error }
       subject(:git) { described_class.new('/moon') }
 

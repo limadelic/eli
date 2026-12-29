@@ -1,11 +1,11 @@
-require_relative '../../ports/utf8'
+require_relative '../../config/utf8'
 require_relative '../../output/finding'
 
 module Eli
   module Kinds
     module Local
       class Lint
-        Utf8 = Ports::Utf8
+        Utf8 = Config::Utf8
         FileFinding = Output::Finding
         KINDS = { fork: 'fork', plan: 'plan' }.freeze
 

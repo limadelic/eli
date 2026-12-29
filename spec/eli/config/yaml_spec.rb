@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
 
 module Eli
-  module Ports
+  module Config
     RSpec.describe Yaml do
       yaml = described_class
       root = ->(text) { yaml.parse(text).root }

@@ -1,13 +1,13 @@
 require 'date'
-require_relative '../../../ports/yaml'
-require_relative '../../../ports/broken'
+require_relative '../../../config/yaml'
+require_relative '../../../config/broken'
 
 module Eli
   module Kinds
     module Claude
       module Agent
         class Doc
-          include Ports
+          include Config
           OPTIONS = { aliases: true, permitted_classes: [Date, Time] }.freeze
 
           def initialize(body)

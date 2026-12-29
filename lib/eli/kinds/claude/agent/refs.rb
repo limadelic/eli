@@ -1,6 +1,6 @@
 require 'pathname'
-require_relative '../../../ports/disk'
-require_relative '../../../ports/yaml'
+require_relative '../../../config/disk'
+require_relative '../../../config/yaml'
 require_relative '../../../output/finding'
 
 module Eli
@@ -9,8 +9,7 @@ module Eli
       module Agent
         class Refs
           Finding = Output::Finding
-          Disk = Ports::Disk
-          Yaml = Ports::Yaml
+          include Config
           AGENT = %r{(\A|/)\.claude/agents/[^/]+\z}
 
           def initialize(doc, file, home)

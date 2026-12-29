@@ -1,5 +1,5 @@
 module Eli
-  module Ports
+  module Config
     RSpec.describe Utf8 do
       subject(:utf8) { described_class }
 
@@ -7,8 +7,6 @@ module Eli
       let(:bytes) { "a\xFF\xFEb".b }
       let(:fixed) { "a\uFFFD\uFFFDb" }
       let(:raw) { "caf\u00e9".b }
-      let(:mixed) { 'café 🎉' }
-      let(:low) { "a\x01" }
       let(:why) { 'moon.md is not UTF-8' }
 
       describe 'read' do
@@ -39,28 +37,6 @@ module Eli
 
       it('keeps the text') do
         expect { utf8.of(raw) }.not_to change(raw, :encoding)
-      end
-
-      it('shows a null byte as \0') { expect(utf8.show("a\0b")).to eq('a\0b') }
-
-      it('shows a control byte as \xNN') do
-        expect(utf8.show("a\e")).to eq('a\x1b')
-      end
-
-      it('shows a vertical tab as \x0b') do
-        expect(utf8.show("a\v")).to eq('a\x0b')
-      end
-
-      it('shows a low byte as \x01') { expect(utf8.show(low)).to eq('a\x01') }
-
-      it('shows a delete as \x7f') { expect(utf8.show("a\x7f")).to eq('a\x7f') }
-
-      it('leaves tab and newline') do
-        expect(utf8.show("a\tb\n")).to eq("a\tb\n")
-      end
-
-      it('leaves an accent and an emoji') do
-        expect(utf8.show(mixed)).to eq(mixed)
       end
     end
   end

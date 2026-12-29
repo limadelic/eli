@@ -1,7 +1,7 @@
 require_relative '../../config/stack'
-require_relative '../../ports/disk'
+require_relative '../../config/disk'
 require_relative '../../output/terminal'
-require_relative '../../ports/utf8'
+require_relative '../../config/utf8'
 require_relative '../../output/order'
 require_relative '../walk'
 
@@ -9,9 +9,8 @@ module Eli
   module Kinds
     module Local
       class Run
-        include Ports
+        include Config
         include Output
-        Stack = Config::Stack
         LOCAL = Walk::LOCAL
         MODES = %w[role gig].freeze
 

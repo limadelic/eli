@@ -1,10 +1,10 @@
-require_relative '../ports/disk'
-require_relative '../ports/utf8'
+require_relative '../config/disk'
+require_relative '../config/utf8'
 
 module Eli
   module Kinds
     class Walk
-      include Ports
+      include Config
       LOCAL = %r{(\A|/)CLAUDE\.local(\.[^/]+)?\.md\z}
       LINTABLE = [
         %r{(\A|/)SKILL\.md\z}, %r{(\A|/)agents/[^/]+\.md\z},

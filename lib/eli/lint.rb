@@ -1,15 +1,14 @@
-require_relative 'ports/disk'
-require_relative 'ports/utf8'
+require_relative 'config/disk'
+require_relative 'config/utf8'
 require_relative 'schema/checks'
 require_relative 'schema/template'
 require_relative 'output/error'
 
 module Eli
   class Lint
-    include Ports
+    include Config
     include Schema
     Document = Eli::Claude::Md::Document
-    Values = Config::Values
     Error = Output::Error
 
     def initialize(name, home, cwd)
