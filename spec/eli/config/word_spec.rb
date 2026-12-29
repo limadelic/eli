@@ -2,7 +2,7 @@ require_relative '../../spec_helper'
 
 module Eli
   module Config
-    RSpec.describe PatternEntry do
+    RSpec.describe Word do
       subject(:faults) { described_class.new(name, entry).faults }
 
       let(:name) { 'duo' }

@@ -60,7 +60,7 @@ module Eli
         let(:block) { { 'duo' => { 'claude' => 5 } } }
         let(:want) { ['patterns: duo.claude is not a path'] }
 
-        it('checks each entry with PatternEntry') { expect(faults).to eq(want) }
+        it('checks each entry with Word') { expect(faults).to eq(want) }
       end
     end
   end

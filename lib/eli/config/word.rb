@@ -1,6 +1,6 @@
 module Eli
   module Config
-    class PatternEntry
+    class Word
       include Words
 
       def initialize(name, entry)

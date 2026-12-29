@@ -1,7 +1,7 @@
 require 'pathname'
 require 'yaml'
 require_relative 'words'
-require_relative 'pattern_entry'
+require_relative 'word'
 require_relative 'disk'
 require_relative 'utf8'
 require_relative 'yaml'
