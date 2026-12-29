@@ -1,5 +1,5 @@
 module Eli
-  RSpec.describe Rulebook do
+  RSpec.describe Claude::Local::Rulebook do
     subject(:rulebook) { described_class.new(argv) }
 
     let(:argv) { [] }

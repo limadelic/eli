@@ -1,5 +1,5 @@
 module Eli
-  RSpec.describe Lint do
+  RSpec.describe Claude::Global::Lint do
     let(:error) { Output::Error }
     subject(:lines) { described_class.new(home, 'mars').lines }
 

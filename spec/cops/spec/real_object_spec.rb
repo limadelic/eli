@@ -55,14 +55,14 @@ module RuboCop
             'new of described class' => src('Eli::CLI.new(x)'),
             'colons of described' =>
               'RSpec.describe ::Eli::CLI; ::Eli::CLI.new(x)',
-            'const in stub() is not a real dep' => src('stub(Eli::Lint).new'),
+            'const in stub() is not a real dep' => src('stub(Eli::Mars).new'),
             'const in allow() is not a real dep' => src('allow(Eli::Git)'),
-            'nested caps const read is a value' => src('Eli::Lint::LIMIT'),
+            'nested caps const read is a value' => src('Eli::Mars::LIMIT'),
             'const outside Ours' => src('RuboCop::Cop::Eli::StepList.new'),
-            'nested caps .map is a value' => src('Eli::Lint::LIMITS.map'),
+            'nested caps .map is a value' => src('Eli::Mars::LIMITS.map'),
             'nested caps - is a value' =>
               src('Eli::Claude::Local::Scan::CHECKS - listed'),
-            'nested caps .first is a value' => src('Eli::Lint::NAMES.first'),
+            'nested caps .first is a value' => src('Eli::Mars::NAMES.first'),
             'nested const not ours' => src('IO.seek(x, IO::SEEK_SET)'),
             'File::NULL, not ours' => src('File::NULL.size'),
             'File.read is not ours' => src('File.read(x)'),
@@ -112,14 +112,14 @@ module RuboCop
 
         context 'finds' do
           {
-            'ours const .new' => [src('Eli::Lint.new(x)'), 'Eli::Lint'],
-            'colons, ours .new' => [src('::Eli::Lint.new(x)'), 'Eli::Lint'],
+            'ours const .new' => [src('Eli::Mars.new(x)'), 'Eli::Mars'],
+            'colons, ours .new' => [src('::Eli::Mars.new(x)'), 'Eli::Mars'],
             'ours safe nav' => [src('Eli::Git&.lines'), 'Eli::Git'],
             'in a let' => [src('let(:x) { Eli::Git.lines }'), 'Eli::Git'],
             'nested caps .new' =>
-              [src('Eli::Lint::LIMIT.new'), 'Eli::Lint::LIMIT'],
+              [src('Eli::Mars::LIMIT.new'), 'Eli::Mars::LIMIT'],
             'two real deps in one line' =>
-              [src('Eli::Lint.new(Eli::Git.lines)'), 'Eli::Lint', 'Eli::Git'],
+              [src('Eli::Mars.new(Eli::Git.lines)'), 'Eli::Mars', 'Eli::Git'],
             'real dep as arg' =>
               [src('described_class.new(Eli::Git)'), 'Eli::Git'],
             'arg of Eli::CLI.new' =>
@@ -158,29 +158,29 @@ module RuboCop
         context 'finds in another spec' do
           {
             'ours .run, other spec' =>
-              [src('Eli::CLI.run', 'Eli::Lint'), 'Eli::CLI'],
+              [src('Eli::CLI.run', 'Eli::Mars'), 'Eli::CLI'],
             'described class as arg, other spec' =>
-              [src('described_class.new(Eli::CLI)', 'Eli::Lint'), 'Eli::CLI'],
+              [src('described_class.new(Eli::CLI)', 'Eli::Mars'), 'Eli::CLI'],
             'unlisted const .split' =>
-              [src('Eli::VERSION.split', 'Eli::Lint'), 'Eli::VERSION'],
+              [src('Eli::VERSION.split', 'Eli::Mars'), 'Eli::VERSION'],
             'ours .new, other spec' =>
-              [src('Eli::CLI.new(x)', 'Eli::Lint'), 'Eli::CLI']
+              [src('Eli::CLI.new(x)', 'Eli::Mars'), 'Eli::CLI']
           }.each do |name, (source, *classes)|
             it(name) do
-              expect(found(source)).to eq(real_msgs(classes, 'Eli::Lint'))
+              expect(found(source)).to eq(real_msgs(classes, 'Eli::Mars'))
             end
           end
         end
 
         context 'finds with no describe' do
           {
-            'no describe' => 'Eli::Lint.new(x)',
-            'text describe' => src('Eli::Lint.new(x)', "'a text'"),
+            'no describe' => 'Eli::Mars.new(x)',
+            'text describe' => src('Eli::Mars.new(x)', "'a text'"),
             'nested describe' =>
-              src('describe Eli::CLI; Eli::Lint.new(x)', "'a'")
+              src('describe Eli::CLI; Eli::Mars.new(x)', "'a'")
           }.each do |name, source|
             it(name) do
-              expect(found(source)).to eq([msg('Eli::Lint', 'this file')])
+              expect(found(source)).to eq([msg('Eli::Mars', 'this file')])
             end
           end
         end
@@ -205,13 +205,13 @@ module RuboCop
         context 'finds stubs of a name' do
           {
             'stub of a class with the described name' =>
-              [src('stub(Eli::Lint).lines { [] }', 'Eli::Lint'), 'Eli::Lint'],
+              [src('stub(Eli::Mars).lines { [] }', 'Eli::Mars'), 'Eli::Mars'],
             'stub(subject)' =>
-              [src('stub(subject).lines { [] }', 'Eli::Lint'), 'subject'],
+              [src('stub(subject).lines { [] }', 'Eli::Mars'), 'subject'],
             'subject name' =>
-              [src('subject(:x) { 1 }; stub(x)', 'Eli::Lint'), 'x'],
+              [src('subject(:x) { 1 }; stub(x)', 'Eli::Mars'), 'x'],
             'proxy of a class with the described name' =>
-              [src('stub.proxy(Eli::Lint).new', 'Eli::Lint'), 'Eli::Lint']
+              [src('stub.proxy(Eli::Mars).new', 'Eli::Mars'), 'Eli::Mars']
           }.each do |name, (source, what)|
             it(name) { expect(found(source)).to eq([stub_msg(what)]) }
           end
@@ -306,7 +306,7 @@ module RuboCop
 
         {
           'holds the place of a real call' =>
-            [src('Eli::Lint.new(x)'), [[1, 25, 16]]],
+            [src('Eli::Mars.new(x)'), [[1, 25, 16]]],
           'holds the place of a real arg' =>
             [src('described_class.new(Eli::Git)'), [[1, 45, 8]]],
           'holds the place of a stub' =>

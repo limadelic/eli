@@ -36,7 +36,7 @@ module Eli
       let(:words) { %w[rules core] }
 
       before do
-        stub(Rulebook).new(%w[core]) { stub!.code { 3 } }
+        stub(Claude::Local::Rulebook).new(%w[core]) { stub!.code { 3 } }
       end
 
       it 'returns the code of the rulebook' do
@@ -128,7 +128,7 @@ module Eli
       let(:lines) { [] }
 
       before do
-        stub(Lint).new('home', 'mars') { stub!.lines { lines } }
+        stub(Claude::Global::Lint).new('home', 'mars') { stub!.lines { lines } }
       end
 
       context 'with lines' do
@@ -155,7 +155,7 @@ module Eli
       let(:words) { %w[global x.md] }
 
       before do
-        dont_allow(Lint).new
+        dont_allow(Claude::Global::Lint).new
       end
 
       it 'returns 1' do

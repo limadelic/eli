@@ -22,8 +22,8 @@ module RuboCop
             let(:cop_config) do
               {
                 'Adapters' => {
-                  'terminal' => ['lib/eli/cli.rb'],
-                  'clock' => ['lib/eli/cli.rb']
+                  'terminal' => ['lib/eli.rb'],
+                  'clock' => ['lib/eli.rb']
                 }
               }
             end

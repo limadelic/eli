@@ -30,7 +30,7 @@ Eli/Port:
     terminal:
       - lib/eli/output/terminal.rb
     home:
-      - lib/eli/cli.rb
+      - lib/eli.rb
     yaml:
       - lib/eli/config/yaml.rb
       - lib/eli/config/scanner.rb

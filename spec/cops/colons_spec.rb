@@ -6,7 +6,7 @@ module RuboCop
   module Cop
     module Eli
       describe Colons do
-        let(:file) { 'lib/eli/cli.rb' }
+        let(:file) { 'lib/eli.rb' }
         let(:cop_config) { { 'Outside' => %w[Errno File] } }
         let(:port_config) do
           { 'Adapters' => { 'commands' => ['lib/eli/git.rb'] } }
@@ -394,7 +394,7 @@ module RuboCop
 
         context 'with a glob adapter of commands' do
           let(:port_config) do
-            { 'Adapters' => { 'commands' => ['lib/eli/*.rb'] } }
+            { 'Adapters' => { 'commands' => ['lib/*.rb'] } }
           end
 
           it('frees the Ruby name') { expect(found('Errno::ENOENT')).to eq([]) }

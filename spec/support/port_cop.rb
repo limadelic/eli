@@ -4,7 +4,7 @@ require_relative '../../cops/port/port'
 
 module RuboCop
   RSpec.shared_context 'with port cop' do
-    let(:file) { 'lib/eli/cli.rb' }
+    let(:file) { 'lib/eli.rb' }
     let(:cop_config) { {} }
     let(:config) { Config.new('Eli/Port' => cop_config) }
     let(:cop) { described_class.new(config) }

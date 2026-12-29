@@ -64,7 +64,7 @@ module RuboCop
 
         context 'with a terminal adapter' do
           let(:cop_config) do
-            { 'Adapters' => { 'terminal' => ['lib/eli/cli.rb'] } }
+            { 'Adapters' => { 'terminal' => ['lib/eli.rb'] } }
           end
 
           it('frees the file') { expect(found('puts(x)')).to eq([]) }
@@ -72,7 +72,7 @@ module RuboCop
 
         context 'with a clock adapter' do
           let(:cop_config) do
-            { 'Adapters' => { 'clock' => ['lib/eli/cli.rb'] } }
+            { 'Adapters' => { 'clock' => ['lib/eli.rb'] } }
           end
 
           it('frees the file') { expect(found('sleep(1)')).to eq([]) }

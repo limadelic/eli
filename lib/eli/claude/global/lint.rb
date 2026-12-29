@@ -1,0 +1,94 @@
+require_relative '../md/document'
+require_relative '../../config/disk'
+require_relative '../../config/utf8'
+require_relative 'rules'
+require_relative '../../config/template'
+require_relative '../../output/error'
+
+module Eli
+  module Claude
+    module Global
+      class Lint
+        include Config
+        Document = Eli::Claude::Md::Document
+        Error = Output::Error
+        Rules = Claude::Global::Rules
+        PATH = File.expand_path('global.yml', __dir__)
+
+        def initialize(home, cwd)
+          @name = File.basename(PATH, '.yml')
+          @home = Utf8.of(home)
+          @cwd = cwd
+          @template = Template.new(PATH, Rules, section, label)
+        end
+
+        def lines
+          raise Error, "no #{@template.file}" unless Disk.file?(path)
+          raise Error, "#{@template.file} cannot be read" unless readable?
+
+          document = Document.new(source, File.dirname(path))
+          sorted(findings(document)).map { |finding| text(finding) }
+        end
+
+        private
+
+        def source
+          Utf8.read(path)
+        rescue Wide
+          raise Error, "#{@template.file} is not UTF-8"
+        end
+
+        def findings(document)
+          @template.checks.flat_map { |key, value| check(document, key, value) }
+        end
+
+        def sorted(findings)
+          findings.sort_by.with_index { |finding, index| [finding.line, index] }
+        end
+
+        def text(finding)
+          place = "#{@template.file}:#{finding.line}"
+          "#{place} #{[finding.region, finding.text].compact.join(' ')}"
+        end
+
+        def section
+          config.section(@name)
+        end
+
+        def label
+          config.label
+        end
+
+        def config
+          dir = File.dirname(expand(Template.new(PATH, Rules).file))
+          Values.new(dir, @home, @cwd)
+        end
+
+        def path
+          expand(@template.file)
+        end
+
+        def readable?
+          Disk.readable?(path)
+        end
+
+        def expand(file)
+          file.sub(/\A~/, @home)
+        end
+
+        def check(document, key, value)
+          kind = checker(key)
+          return kind.new(document, value).findings if kind.whole?
+
+          document.regions.flat_map do |region|
+            kind.new(region, @template.limit(region.name, key, value)).findings
+          end
+        end
+
+        def checker(key)
+          Rules.check(key)
+        end
+      end
+    end
+  end
+end
