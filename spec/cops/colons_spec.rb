@@ -331,6 +331,20 @@ module RuboCop
           end
         end
 
+        context 'in a spec of a module that repeats a name' do
+          let(:file) { 'spec/eli/local/rows_spec.rb' }
+
+          {
+            'deepest module of a repeated name wins' => [
+              'module Eli; module Local; module Claude; module Local; ' \
+              'Local::Claude::Rows; end; end; end; end',
+              'no ::, Local::Claude::Rows is in reach: Local::Claude::Rows'
+            ]
+          }.each do |name, (source, *expected)|
+            it(name) { expect(found(source)).to eq(expected) }
+          end
+        end
+
         context 'in a spec with no module' do
           let(:file) { 'spec/eli/rows_spec.rb' }
 
