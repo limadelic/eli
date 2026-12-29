@@ -22,20 +22,20 @@ module Eli
 
     before do
       stub(described_class::Template)
-        .new(yml, described_class::Rules) { first }
+        .new(yml, Claude::Global::Rules) { first }
       stub(first).file { '~/moon.md' }
       stub(Config::Values).new('/mars', '/mars', 'mars') { config }
       stub(config).section('global') { {} }
       stub(config).label { '.eli.yml' }
       stub(described_class::Template)
-        .new(yml, described_class::Rules, {}, '.eli.yml') { template }
+        .new(yml, Claude::Global::Rules, {}, '.eli.yml') { template }
       stub(template).file { '~/moon.md' }
       stub(template).checks { checks }
       stub(described_class::Disk).file?(path) { exists }
       stub(described_class::Disk).readable?(path) { readable }
       stub(described_class::Utf8).read(path) { read }
       stub(Claude::Md::Document).new(text, '/mars') { document }
-      stub(described_class::Rules).check('lines') { lines_check }
+      stub(Claude::Global::Rules).check('lines') { lines_check }
       stub(lines_check).whole? { true }
       stub(lines_check).new(document, 2) { checker }
       stub(checker).findings { findings }
@@ -89,7 +89,7 @@ module Eli
       let(:region) { Object.new }
 
       before do
-        stub(described_class::Rules).check('bullets') { bullets_kind }
+        stub(Claude::Global::Rules).check('bullets') { bullets_kind }
         stub(bullets_kind).whole? { false }
         stub(document).regions { [region] }
         stub(region).name { 'Moon' }

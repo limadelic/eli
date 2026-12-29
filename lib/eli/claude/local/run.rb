@@ -12,7 +12,7 @@ module Eli
       class Run
         include Config
         include Output
-        Walk = Eli::Claude::Md::Walk
+        Walk = Md::Walk
         LOCAL = Walk::LOCAL
         MODES = %w[role gig].freeze
 

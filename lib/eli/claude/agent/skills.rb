@@ -15,8 +15,8 @@ module Eli
       class Skills
         Utf8 = Config::Utf8
         include Skill
-        Document = Eli::Claude::Md::Document
-        Links = Eli::Claude::Md::Limits::Links
+        Document = Md::Document
+        Links = Md::Limits::Links
         Template = Config::Template
         LIMITS = %w[sections steps step bullet].freeze
         AGENT = File.expand_path('agent.yml', __dir__)

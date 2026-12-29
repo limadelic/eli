@@ -10,8 +10,8 @@ module Eli
     module Project
       class Lint
         include Config
-        Document = Eli::Claude::Md::Document
-        Links = Eli::Claude::Md::Limits::Links
+        Document = Md::Document
+        Links = Md::Limits::Links
         Finding = Output::Finding
 
         def initialize(file, template, disk = Disk)

@@ -7,7 +7,6 @@ module Eli
     module Local
       class Rulebook
         include Output
-        Lists = Claude::Local::Lists
 
         def initialize(argv)
           @name = argv.first

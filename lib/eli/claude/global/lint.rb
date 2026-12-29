@@ -11,9 +11,8 @@ module Eli
     module Global
       class Lint
         include Config
-        Document = Eli::Claude::Md::Document
+        Document = Md::Document
         Error = Output::Error
-        Rules = Claude::Global::Rules
         PATH = File.expand_path('global.yml', __dir__)
 
         def initialize(home, cwd)

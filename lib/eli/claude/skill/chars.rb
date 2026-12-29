@@ -7,7 +7,7 @@ module Eli
     module Skill
       class Chars
         Finding = Output::Finding
-        Text = Eli::Claude::Md::Text
+        Text = Md::Text
         def initialize(body, max)
           @body = body
           @max = max

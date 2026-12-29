@@ -6,7 +6,7 @@ module Eli
   module Claude
     module Project
       class Scan
-        include Eli::Claude::Md
+        include Md
         ESCAPE = Inline::ESCAPE
         TITLE = Inline::Targets::TITLE
         LABEL = /\A {0,3}\[(?!\^)[^\]\n]+\]:\s*/

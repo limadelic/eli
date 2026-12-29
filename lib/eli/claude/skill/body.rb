@@ -10,7 +10,7 @@ module Eli
   module Claude
     module Skill
       class Body
-        include Eli::Claude::Md
+        include Md
         HEAD = Front::HEAD
         def initialize(text)
           @nodes = Blocks.new(lines(text)).nodes

@@ -3,7 +3,7 @@ module Eli
   module Claude
     module Local
       module Key
-        Text = Eli::Claude::Md::Text
+        Text = Md::Text
         S = Text::SPACES
         MONTHS = %w[
           jan(?:uary)? feb(?:ruary)? mar(?:ch)? apr(?:il)? may jun(?:e)?

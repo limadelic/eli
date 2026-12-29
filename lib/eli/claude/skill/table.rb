@@ -3,7 +3,7 @@ module Eli
   module Claude
     module Skill
       class Table
-        Inline = Eli::Claude::Md::Inline
+        Inline = Md::Inline
         DELIM = /\A\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*\z/
         PIPE = /(?<!\\)\|/
         END_PIPE = /(?<!\\)\|\s*\z/

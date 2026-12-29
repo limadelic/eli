@@ -10,8 +10,8 @@ module Eli
       module Rules
         module Plan
           class Size < Check
-            Lines = Eli::Claude::Md::Limits::Lines
-            Document = Eli::Claude::Md::Document
+            Lines = Md::Limits::Lines
+            Document = Md::Document
             ID = 'plan/size'.freeze
 
             def initialize(text)
