@@ -72,23 +72,34 @@ module Names
   end
 
   def resolves?(path, objs)
-    !constant(path, objs).nil?
-  end
-
-  def constant(path, objs)
     head, *rest = path.delete_prefix('::').split('::')
     scope = path.start_with?('::') ? [] : objs
-    rest.inject(owner(head, scope)) { |mod, name| mod && inside(mod, name) }
+    nested?(owner(head, scope), head, rest)
+  end
+
+  def nested?(holder, name, rest)
+    return false unless holder
+    return true if rest.empty?
+
+    mod = holder.const_get(name, false)
+    nested?(inside(mod, rest.first), rest.first, rest.drop(1))
   end
 
   def owner(name, objs)
     mods = objs.reverse + (objs.last || Object).ancestors + [Object]
-    mod = mods.find { |m| m.const_defined?(name, false) }
-    mod&.const_get(name, false)
+    mods.find { |m| m.const_defined?(name, false) }
   end
 
   def inside(mod, name)
-    mod.const_get(name) if mod.is_a?(Module) && mod.const_defined?(name)
+    return unless mod.is_a?(Module)
+
+    chain(mod).find { |m| m.const_defined?(name, false) }
+  end
+
+  def chain(mod)
+    return [Object] if mod == Object
+
+    mod.ancestors.take_while { |m| m != Object }
   end
 end
 
