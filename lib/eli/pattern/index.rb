@@ -1,8 +1,10 @@
 require_relative '../ports/disk'
 require_relative '../ports/utf8'
+require_relative '../kinds/local/checks/check'
+require_relative '../kinds/local/rows'
 
 module Eli
-  module Fork
+  module Pattern
     class Index
       include Ports
       LOCALS = Kinds::Local::Checks::Check::LOCALS

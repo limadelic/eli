@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
 
 module Eli
-  module Fork
-    RSpec.describe Folder do
+  module Pattern
+    RSpec.describe Forks do
       before do
         @real = {}
         stub(described_class::Disk).same?(anything, anything) do |path, want|
@@ -63,7 +63,7 @@ module Eli
       def skip(folder, rel, regex)
         template = Object.new
         stub(template).regex { regex }
-        stub(Pattern::Template).new(rel) { template }
+        stub(Template).new(rel) { template }
         state(
           folder, "#{folder}/L-nova.md", lines: ['from its orphans'],
           skip_rows: [regex]

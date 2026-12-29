@@ -1,5 +1,5 @@
 module Eli
-  module Fork
+  module Pattern
     RSpec.describe Orphans do
       let(:none) { [] }
       let(:sol) { [no_row('moon/sol', 'CLAUDE.local.sol.md')] }

@@ -152,7 +152,7 @@ module Eli
 
       def folder(name, word: 'fork', rows: local, **answers)
         obj = fake({ lines: [], locked: [], files: [] }.merge(answers))
-        stub(Fork::Folder).new(word, name, rows, '/h') { obj }
+        stub(Forks).new(word, name, rows, '/h') { obj }
         stub(Folder).new(word, name, rows, '/h') { obj }
       end
 

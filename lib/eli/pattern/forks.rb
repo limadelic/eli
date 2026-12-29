@@ -1,10 +1,13 @@
 require_relative '../ports/disk'
+require_relative 'folder'
+require_relative 'index'
+require_relative 'orphans'
+require_relative 'template'
 
 module Eli
-  module Fork
-    class Folder < Pattern::Folder
+  module Pattern
+    class Forks < Folder
       Disk = Ports::Disk
-      Template = Pattern::Template
       FILE = Index::FILE
 
       def initialize(word, folder, rows, home)

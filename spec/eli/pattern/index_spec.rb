@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
 
 module Eli
-  module Fork
+  module Pattern
     RSpec.describe Index do
       cases = {
         'reads the rows under the locals section only' => [
