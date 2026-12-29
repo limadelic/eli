@@ -15,6 +15,7 @@ module Eli
         Links = Schema::Checks::Links
         AgentShape = Agent::Shape
         LIMITS = %w[sections steps step bullet].freeze
+        AGENT = File.expand_path('../../schema/templates/agent.yml', __dir__)
         PATH = File.expand_path('../../schema/templates/skill.yml', __dir__)
 
         def initialize(stack, home)
@@ -24,13 +25,23 @@ module Eli
 
         def findings(kind, file)
           text = Utf8.read(file)
-          front = Front.new(text, kind.to_s, file)
+          front = Front.new(text, frontmatter(kind), names(kind, file))
           found = front.findings + links(text, file) + body(text) +
             refs(kind, front, file)
           found.map { |finding| finding.at(file) }
         end
 
         private
+
+        def frontmatter(kind)
+          Template.new(kind == :agent ? AGENT : PATH, AgentShape)
+        end
+
+        def names(kind, file)
+          return ->(doc) { Naming.new(doc).findings } if kind == :agent
+
+          ->(doc) { SkillName.new(doc, file).findings }
+        end
 
         def refs(kind, front, file)
           return [] unless kind == :agent

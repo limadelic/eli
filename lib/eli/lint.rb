@@ -11,13 +11,13 @@ module Eli
     include Schema
     Document = Eli::Claude::Md::Document
     Error = Output::Error
+    PATH = File.expand_path('schema/templates/global.yml', __dir__)
 
-    def initialize(yml, home, cwd)
-      @yml = yml
-      @name = File.basename(yml, '.yml')
+    def initialize(home, cwd)
+      @name = File.basename(PATH, '.yml')
       @home = Utf8.of(home)
       @cwd = cwd
-      @template = Template.new(yml, Checks, section, label)
+      @template = Template.new(PATH, Checks, section, label)
     end
 
     def lines
@@ -58,7 +58,7 @@ module Eli
     end
 
     def config
-      dir = File.dirname(expand(Template.new(@yml, Checks).file))
+      dir = File.dirname(expand(Template.new(PATH, Checks).file))
       Values.new(dir, @home, @cwd)
     end
 

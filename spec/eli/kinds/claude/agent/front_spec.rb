@@ -5,12 +5,10 @@ module Eli
     module Claude
       module Agent
         RSpec.describe Front do
-          subject(:front) { described_class.new(text, kind, file) }
+          subject(:front) { described_class.new(text, template, check) }
 
           let(:text) { "---\nname: mars\ndescription: Fixture.\n---\n" }
           let(:body) { "name: mars\ndescription: Fixture." }
-          let(:kind) { 'agent' }
-          let(:file) { 'mars/SKILL.md' }
           let(:broken) { false }
           let(:tagged) { false }
           let(:tags) { [] }
@@ -19,10 +17,9 @@ module Eli
           let(:names) { [] }
           let(:doc) { Object.new }
           let(:template) { Object.new }
+          let(:check) { Object.new }
           let(:name_field) { Object.new }
           let(:desc_field) { Object.new }
-          let(:naming) { Object.new }
-          let(:skill_name) { Object.new }
           let(:lines) do
             front.findings.map { |found| [found.line, found.text] }
           end
@@ -38,18 +35,13 @@ module Eli
             stub(doc).broken? { broken }
             stub(doc).tagged? { tagged }
             stub(doc).tags { tags }
-            stub(Schema::Template)
-              .new(described_class.path(kind), Shape) { template }
             stub(template).value('frontmatter', 'name') { 256 }
             stub(template).value('frontmatter', 'description') { 1024 }
             stub(Field).new(doc, 'name', 256) { name_field }
             stub(Field).new(doc, 'description', 1024) { desc_field }
             stub(name_field).findings { name_found }
             stub(desc_field).findings { desc_found }
-            stub(Naming).new(doc) { naming }
-            stub(naming).findings { names }
-            stub(SkillName).new(doc, file) { skill_name }
-            stub(skill_name).findings { names }
+            stub(check).call(doc) { names }
           end
 
           context 'with a document that does not parse' do
@@ -69,9 +61,7 @@ module Eli
             end
           end
 
-          context 'with a tag in a skill' do
-            let(:kind) { 'skill' }
-            let(:file) { 'wide/SKILL.md' }
+          context 'with a tag and a name check' do
             let(:tagged) { true }
             let(:tags) { [[3, '!!float']] }
 
@@ -133,27 +123,24 @@ module Eli
             end
           end
 
-          context 'with an agent' do
+          context 'with the name findings of an agent' do
             let(:names) { [finding(2, 'name mars:sol has a colon')] }
 
-            it 'takes the name findings of an agent' do
+            it 'takes the name findings of the check' do
               expect(lines).to eq([[2, 'name mars:sol has a colon']])
             end
           end
 
-          context 'with a skill' do
-            let(:kind) { 'skill' }
-            let(:file) { 'wide/SKILL.md' }
+          context 'with the name findings of a skill' do
             let(:names) { [finding(2, 'name pluto is not its folder wide')] }
 
-            it 'takes the name findings of a skill' do
+            it 'takes the name findings of the check' do
               expect(lines).to eq([[2, 'name pluto is not its folder wide']])
             end
           end
 
-          context 'with another kind' do
-            let(:kind) { 'mars' }
-            let(:names) { [finding(2, 'name mars:sol has a colon')] }
+          context 'with a check that finds no names' do
+            let(:names) { [] }
 
             it 'takes no name findings' do
               expect(lines).to eq([])

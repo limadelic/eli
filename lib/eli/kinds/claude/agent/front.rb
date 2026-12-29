@@ -1,27 +1,21 @@
 require_relative '../../../config/utf8'
 require_relative '../../../output/finding'
-require_relative '../../../schema/template'
 
 module Eli
   module Kinds
     module Claude
       module Agent
         class Front
-          include Schema
           Utf8 = Config::Utf8
           Finding = Output::Finding
           HEAD = /\A---\n([\s\S]*?)\n---(?=\n|\z)/
           OPEN = /\A---\n\s*["']?[\w.-]+["']?[ \t]*:/
           FIELDS = %w[name description].freeze
 
-          def self.path(kind)
-            File.expand_path("../../../schema/templates/#{kind}.yml", __dir__)
-          end
-
-          def initialize(text, kind = 'agent', file = nil)
+          def initialize(text, template, names)
             @text = Utf8.of(text).delete_prefix("\uFEFF").gsub("\r\n", "\n")
-            @kind = kind
-            @file = file
+            @template = template
+            @names = names
           end
 
           def findings
@@ -29,7 +23,7 @@ module Eli
             return tagged if doc.tagged?
             return [finding('frontmatter has no closing "---"')] if open?
 
-            sorted(fields + names)
+            sorted(fields + @names.call(doc))
           end
 
           def doc
@@ -53,21 +47,9 @@ module Eli
             end
           end
 
-          def limits
-            @limits ||= Template.new(self.class.path(@kind), Shape)
-          end
-
           def fields
             FIELDS.flat_map do |id|
-              Field.new(doc, id, limits.value('frontmatter', id)).findings
-            end
-          end
-
-          def names
-            case @kind
-            when 'agent' then Naming.new(doc).findings
-            when 'skill' then SkillName.new(doc, @file).findings
-            else []
+              Field.new(doc, id, @template.value('frontmatter', id)).findings
             end
           end
 

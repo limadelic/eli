@@ -128,7 +128,7 @@ module Eli
       let(:lines) { [] }
 
       before do
-        stub(Lint).new(CLI::GLOBAL, 'home', 'mars') { stub!.lines { lines } }
+        stub(Lint).new('home', 'mars') { stub!.lines { lines } }
       end
 
       context 'with lines' do
