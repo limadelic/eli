@@ -16,6 +16,7 @@ Feature: Gem
         cops/file_prefix.rb
         cops/files_per_folder.rb
         cops/folder_files.rb
+        cops/folders_per_folder.rb
         cops/hand_stub.rb
         cops/method_name.rb
         cops/one_class_per_file.rb

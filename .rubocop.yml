@@ -72,3 +72,15 @@ Eli/FilesPerFolder:
     - "lib/eli/local/checks"
     - "spec/eli/local"
     - "features/support/fixtures*"
+
+Eli/FoldersPerFolder:
+  Roots:
+    - lib
+    - spec
+    - features
+    - cops
+  Skip:
+    - "lib/eli"
+    - "spec/eli"
+    - "features"
+    - "features/support/fixtures*"
