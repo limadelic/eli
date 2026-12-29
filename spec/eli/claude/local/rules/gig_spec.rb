@@ -3,9 +3,9 @@ module Eli
     module Local
       module Rules
         RSpec.describe Gig do
-          subject(:gig) { described_class.new(nil, kind) }
+          subject(:gig) { described_class.new(nil, file) }
 
-          let(:kind) { 'core' }
+          let(:file) { 'core' }
           let(:text) { '- gig: sol' }
           let(:ruled) { true }
           let(:row) { Object.new }
@@ -21,7 +21,7 @@ module Eli
           end
 
           context 'in a fork' do
-            let(:kind) { 'fork' }
+            let(:file) { 'fork' }
 
             it('flags a gig line') do
               expect(found).to eq([[2, 'local/gig', msg]])

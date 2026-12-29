@@ -10,11 +10,11 @@ module Eli
       let(:hint) { 'use agent, claude, local or skill' }
       let(:want) { [] }
 
-      context 'with a kind that is not known' do
+      context 'with a file that is not known' do
         let(:entry) { { 'bogus' => 'x' } }
         let(:want) { [%(patterns: duo unknown file "bogus", #{hint})] }
 
-        it('says a kind that is not known') { expect(faults).to eq(want) }
+        it('says a file that is not known') { expect(faults).to eq(want) }
       end
 
       context 'with a path that is not a string' do

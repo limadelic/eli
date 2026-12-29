@@ -102,8 +102,8 @@ module Eli
         2
       end
 
-      def absent(files)
-        files.each { |path| Terminal.warn("no file #{path}") }
+      def absent(paths)
+        paths.each { |path| Terminal.warn("no file #{path}") }
         2
       end
     end

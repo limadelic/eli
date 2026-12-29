@@ -4,10 +4,10 @@ module Eli
       module Rules
         module Row
           RSpec.describe Keyed do
-            subject(:checker) { described_class.new(texts, kind) }
+            subject(:checker) { described_class.new(texts, file) }
 
             let(:texts) { Object.new }
-            let(:kind) { nil }
+            let(:file) { nil }
             let(:line) { 3 }
             let(:owner) { '## Rules' }
             let(:text) { '- moon: main lane' }
@@ -106,7 +106,7 @@ module Eli
             end
 
             context 'with a block under todo in a fork' do
-              let(:kind) { 'fork' }
+              let(:file) { 'fork' }
               let(:owner) { '## Todo' }
               let(:text) { '' }
               let(:block) { true }
@@ -122,7 +122,7 @@ module Eli
             end
 
             context 'with a block under plans in a fork' do
-              let(:kind) { 'fork' }
+              let(:file) { 'fork' }
               let(:owner) { '## Plans' }
               let(:text) { '' }
               let(:block) { true }

@@ -27,7 +27,7 @@ module Eli
 
             def checked?(row)
               [TODO, RULES].include?(row.owner) ||
-                (@kind == 'fork' && row.owner == PLANS)
+                (@file == 'fork' && row.owner == PLANS)
             end
 
             def quoted?(row)

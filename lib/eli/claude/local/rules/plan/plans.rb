@@ -18,7 +18,7 @@ module Eli
             USING = [RILEY, TODO].freeze
 
             def findings(rows)
-              return [] unless @kind == 'fork'
+              return [] unless @file == 'fork'
 
               plans = plan_rows(rows)
               found = [*marks(rows, plans), *plans.filter_map { |p| judge(p) }]
@@ -29,7 +29,7 @@ module Eli
             private
 
             def fork
-              File.basename(@file, '.md').delete_prefix('CLAUDE.local.')
+              File.basename(@path, '.md').delete_prefix('CLAUDE.local.')
             end
 
             def plan_rows(rows)
@@ -117,7 +117,7 @@ module Eli
             end
 
             def folder
-              File.dirname(File.expand_path(@file))
+              File.dirname(File.expand_path(@path))
             end
           end
         end

@@ -10,8 +10,8 @@ module Eli
             RULE
           end
 
-          def initialize(sections, kind)
-            @names = kind == 'core' ? sections : sections.drop(1)
+          def initialize(sections, file)
+            @names = file == 'core' ? sections : sections.drop(1)
           end
 
           def pairs(heads)

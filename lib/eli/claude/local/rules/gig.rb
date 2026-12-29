@@ -9,7 +9,7 @@ module Eli
                  'a solo may, a fork never (eli local gig needs one).'
 
           def findings(rows)
-            return [] unless @kind == 'fork'
+            return [] unless @file == 'fork'
 
             lines(rows, 'gig').map { |row| finding(row, 'a fork has no gig') }
           end

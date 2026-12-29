@@ -11,8 +11,8 @@ module Eli
 
             BOX = /\A- \[[ x]\] \S/
 
-            def initialize(_texts, kind = nil, file = nil)
-              super(Outline.new, kind, file)
+            def initialize(_texts, file = nil, path = nil)
+              super(Outline.new, file, path)
             end
 
             def flag?(row)

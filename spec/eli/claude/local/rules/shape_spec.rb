@@ -20,12 +20,12 @@ module Eli
           let(:forked) { [] }
 
           before do
-            %w[core fork].each { |kind| judges(kind, order:, once:, forked:) }
+            %w[core fork].each { |file| judges(file, order:, once:, forked:) }
           end
 
-          def judges(kind, order:, once:, forked:)
-            judge(Order, [sections, kind], order)
-            judge(Once, [sections, kind], once)
+          def judges(file, order:, once:, forked:)
+            judge(Order, [sections, file], order)
+            judge(Once, [sections, file], once)
             judge(Fork, [sections], forked)
           end
 
@@ -37,8 +37,8 @@ module Eli
             stub(type).new(*given) { pairs }
           end
 
-          def findings(kind, list)
-            described_class.new(texts, kind).findings(list)
+          def findings(file, list)
+            described_class.new(texts, file).findings(list)
               .map(&:to_a)
           end
 

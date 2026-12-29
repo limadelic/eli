@@ -19,10 +19,10 @@ module Eli
 
           def self.rule(_texts = nil) = self::RULE
 
-          def initialize(template, kind = nil, file = nil)
+          def initialize(template, file = nil, path = nil)
             @template = template
-            @kind = kind
             @file = file
+            @path = path
           end
 
           def wide? = false

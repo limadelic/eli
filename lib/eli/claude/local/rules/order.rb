@@ -10,9 +10,9 @@ module Eli
             '## Riley', '## Plans', '## Cards', '## Todo', '## Rules'
           ].freeze
 
-          def initialize(sections, kind)
-            @sections = kind == 'fork' ? FORK : sections
-            @ordered = kind == 'fork' ? FORK.drop(2) : sections
+          def initialize(sections, file)
+            @sections = file == 'fork' ? FORK : sections
+            @ordered = file == 'fork' ? FORK.drop(2) : sections
           end
 
           def pairs(heads)

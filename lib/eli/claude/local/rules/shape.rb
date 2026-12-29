@@ -28,7 +28,7 @@ module Eli
           end
 
           def oddities(heads)
-            return [] unless @kind == 'core'
+            return [] unless @file == 'core'
 
             Heads.untitled(heads).filter_map do |head|
               text = reason(head)
@@ -44,8 +44,8 @@ module Eli
           end
 
           def order(heads)
-            Order.new(sections, @kind).pairs(heads) +
-              Once.new(sections, @kind).pairs(heads)
+            Order.new(sections, @file).pairs(heads) +
+              Once.new(sections, @file).pairs(heads)
           end
 
           def strays(heads, rows)
@@ -61,12 +61,12 @@ module Eli
           end
 
           def cue(text)
-            names = @kind == 'core' ? sections : sections.drop(1)
+            names = @file == 'core' ? sections : sections.drop(1)
             "#{text}, use #{choice(names)}"
           end
 
           def forks(heads)
-            return [] unless @kind == 'fork'
+            return [] unless @file == 'fork'
 
             Fork.new(sections).pairs(heads)
           end

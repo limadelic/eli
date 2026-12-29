@@ -3,9 +3,9 @@ module Eli
     module Local
       module Rules
         RSpec.describe Role do
-          subject(:role) { described_class.new(nil, kind) }
+          subject(:role) { described_class.new(nil, file) }
 
-          let(:kind) { 'core' }
+          let(:file) { 'core' }
           let(:text) { '- role: idol' }
           let(:ruled) { true }
           let(:row) { Object.new }

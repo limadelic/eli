@@ -5,14 +5,14 @@ module Eli
         module Plan
           RSpec.describe Plans do
             subject(:found) do
-              described_class.new(nil, kind, file).findings(rows)
+              described_class.new(nil, file, path).findings(rows)
                 .map { |finding| [finding.line, finding.text] }
             end
 
             let(:texts) { found.map(&:last) }
 
-            let(:kind) { 'fork' }
-            let(:file) { '/mars/CLAUDE.local.moon.md' }
+            let(:file) { 'fork' }
+            let(:path) { '/mars/CLAUDE.local.moon.md' }
             let(:riley) { Object.new }
             let(:plans) { Object.new }
             let(:rows) { [riley, plans] }
@@ -47,7 +47,7 @@ module Eli
             end
 
             context 'when the file is not a fork' do
-              let(:kind) { 'core' }
+              let(:file) { 'core' }
 
               it 'gives no finding outside a fork' do
                 expect(texts).to eq([])
@@ -92,7 +92,7 @@ module Eli
             end
 
             context 'when the local is in a folder of the home' do
-              let(:file) { '/home/mars/CLAUDE.local.moon.md' }
+              let(:path) { '/home/mars/CLAUDE.local.moon.md' }
               let(:dir) { '/home/mars/plans/moon' }
               let(:raw) { '~/mars/plans/moon/cut.md' }
               let(:full) { '/home/mars/plans/moon/cut.md' }
@@ -103,7 +103,7 @@ module Eli
             end
 
             context 'when the fork name has dots' do
-              let(:file) { '/mars/CLAUDE.local.a.b.md' }
+              let(:path) { '/mars/CLAUDE.local.a.b.md' }
               let(:dir) { '/mars/plans/a.b' }
               let(:raw) { 'plans/a.b/cut.md' }
               let(:full) { '/mars/plans/a.b/cut.md' }
