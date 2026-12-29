@@ -28,7 +28,7 @@ Feature: Solo
         usage: solo needs a folder
         """
 
-    @local:moon
+    @local:cli/files/moon
     Scenario: a missing folder and a file are named and a real folder is not
       * > eli solo nope moon notes.md
         """

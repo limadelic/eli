@@ -20,7 +20,7 @@ Feature: Output
 
   Rule: the path prints as typed
 
-    @local:notesdir
+    @local:cli/notesdir
     Scenario: a relative path prints as typed
       * > cat notes/CLAUDE.local.md
         """

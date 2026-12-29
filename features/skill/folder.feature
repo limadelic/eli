@@ -2,7 +2,7 @@ Feature: Folder
 
   Rule: an agent is checked from its own folder
 
-    @local:agentfolder
+    @local:cli/files/agentfolder
     Scenario: the agents folder is the target
       * > cd agents
       * > eli .

@@ -2,7 +2,7 @@ Feature: Files
 
   Rule: a file that eli does not run is named
 
-    @local:moon
+    @local:cli/files/moon
     Scenario: a file that eli does not run is named
       * > eli notes.md
         """
@@ -14,11 +14,11 @@ Feature: Files
         eli does not run "other.md"
         """
 
-    @local:moon
+    @local:cli/files/moon
     Scenario: a file with no rules beside one that runs is silent
       * > eli CLAUDE.md notes.md
 
-    @local:moon
+    @local:cli/files/moon
     Scenario: a missing file is named
       * > eli notes.md nope.md
         """
@@ -32,7 +32,7 @@ Feature: Files
 
   Rule: a folder with no md file is checked
 
-    @local:moon
+    @local:cli/files/moon
     Scenario: solo names the files that an empty folder lacks
       * > eli solo moon
         """
@@ -41,17 +41,17 @@ Feature: Files
         moon solo/agent has no file .claude/agents/moon.md
         """
 
-    @local:moon
+    @local:cli/files/moon
     Scenario: a folder with no md file is silent
       * > eli agents
 
-    @local:moon
+    @local:cli/files/moon
     Scenario: a clean folder is silent
       * > eli ./solo
 
   Rule: an agent with no name is named
 
-    @local:agentfolder
+    @local:cli/files/agentfolder
     Scenario: an agent with no name is named
       * > eli ./agents
         """
@@ -64,7 +64,7 @@ Feature: Files
 
   Rule: a SKILL.md in an agents folder is checked as a skill
 
-    @local:agentskill
+    @local:cli/files/agentskill
     Scenario: a SKILL.md in an agents folder takes the skill name rule
       * > cd agents
       * > eli SKILL.md
@@ -74,7 +74,7 @@ Feature: Files
 
   Rule: a skill with no name or description is named
 
-    @local:moon
+    @local:cli/files/moon
     Scenario: a skill with no name or description is named
       * > eli CLAUDE.md SKILL.md
         """

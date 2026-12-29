@@ -2,13 +2,13 @@ Feature: Run
 
   Rule: a folder named like an md file is skipped
 
-    @local:agentdir
+    @local:cli/run/agent/agentdir
     Scenario: a folder named like an md file in an agents folder is skipped
       * > eli agents
 
   Rule: a SKILL.md in an agents folder does not check skills
 
-    @local:agentneedy
+    @local:cli/run/agent/agentneedy
     Scenario: a SKILL.md in an agents folder with a missing skill is silent
       * > cd .claude/agents
       * > eli SKILL.md
@@ -30,7 +30,7 @@ Feature: Run
 
   Rule: the paths are read in order, ignoring case
 
-    @local:caseorder
+    @local:cli/run/caseorder
     Scenario: the paths are read in order, ignoring case
       * > eli Moon/CLAUDE.md mars/CLAUDE.md
         """
@@ -52,7 +52,7 @@ Feature: Run
 
   Rule: a SKILL.md and a CLAUDE.md given as two words are both checked
 
-    @local:pairkinds
+    @local:cli/run/kinds/pairkinds
     Scenario: a SKILL.md and a CLAUDE.md given as two words are both checked
       * > eli mars/SKILL.md mars/CLAUDE.md
         """
@@ -62,7 +62,7 @@ Feature: Run
 
   Rule: an agent file given by its path is checked by the agent name rule
 
-    @local:agentcolon
+    @local:cli/run/agent/agentcolon
     Scenario: an agent file given by its path with a colon in its name is reported
       * > eli agents/pluto.md
         """
@@ -71,13 +71,13 @@ Feature: Run
 
   Rule: a folder of three clean kinds is silent
 
-    @local:cleankinds
+    @local:cli/run/kinds/cleankinds
     Scenario: a folder of three clean kinds is silent
       * > eli mars
 
   Rule: eli . checks an agent md file and skips the other md files
 
-    @local:skipnotes
+    @local:cli/run/skipnotes
     Scenario: eli . checks an agent md file beside a notes md file that is skipped
       * > eli .
         """
@@ -102,7 +102,7 @@ Feature: Run
 
   Rule: a folder of three faulty kinds halts on a bad .eli.yml
 
-    @local:allkinds
+    @local:cli/run/kinds/allkinds
     Scenario: a folder of three faulty kinds halts on a bad .eli.yml
       * > printf -- 'a: [unclosed\n' > .eli.yml
       * > eli mars

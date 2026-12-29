@@ -2,7 +2,7 @@ Feature: Kinds
 
   Rule: each file of a folder is checked by its kind
 
-    @local:allkinds
+    @local:cli/run/kinds/allkinds
     Scenario: a skill, a CLAUDE.md and a local in one folder
       * > eli mars
         """
