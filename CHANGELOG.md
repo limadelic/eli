@@ -10,7 +10,8 @@
 - `Eli::Schema` holds the templates and their checks; `require 'eli/template'` is now `require 'eli/schema/template'`
 - A broken template gives one clear line, not a stack trace
 - `Eli::Kinds` holds claude with agent, local and pr
-- The cops for folders, ports and specs are in `cops/folder`, `cops/port` and `cops/spec`, the names of the cops stay
+- `Eli::Fork` is gone: `Fork::Index`, `Fork::Orphans` and `Fork::Folder` are now `Pattern::Index`, `Pattern::Orphans` and `Pattern::Forks`
+- The cops for folders, ports and specs are in `cops/folder`, `cops/port` and `cops/spec`, the names of the cops stay: `cops/port.rb` is now `cops/port/port.rb`, `rubocop.yml` has all the new paths
 
 ## 0.0.3
 
