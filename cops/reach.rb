@@ -95,9 +95,9 @@ module RuboCop
           full = expand(path.delete_prefix('::').split('::'), mods)
           return unless full
 
-          sizes = (full.size - 1).downto(1)
-          cuts = sizes.map { |size| cut(full, size, mods) }
-          cuts.compact.first
+          cuts = (full.size - 1).downto(1).map { |size| cut(full, size, mods) }
+          best = cuts.compact.first
+          best unless best == path.delete_prefix('::')
         end
 
         def self.expand(parts, mods)
