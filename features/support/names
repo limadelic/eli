@@ -36,7 +36,8 @@ module Names
   end
 
   def path?(node)
-    node.slice.match?(PATH)
+    %i[constant_read_node constant_path_node].include?(node.type) &&
+      node.slice.match?(PATH)
   end
 
   def kids(node, nest)
