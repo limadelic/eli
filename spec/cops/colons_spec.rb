@@ -289,7 +289,7 @@ module RuboCop
             'a full name that a nearer module shadows is free' => [
               "module Eli; module Kinds; module Claude; module Agent\n" \
               '  RSpec.describe Chars do; ' \
-              "Text = Eli::Claude::Md::Blocks::Text; end\n" \
+              "Text = Eli::Claude::Md::Text; end\n" \
               'end; end; end; end'
             ]
           }.each do |name, (source, *expected)|
@@ -298,14 +298,14 @@ module RuboCop
         end
 
         context 'in a spec of the module of a full name' do
-          let(:file) { 'spec/eli/claude/md/blocks/text_spec.rb' }
+          let(:file) { 'spec/eli/claude/md/text_spec.rb' }
 
           {
             'full name in its own module' => [
               'module Eli; module Claude; RSpec.describe Md do; ' \
-              'Eli::Claude::Md::Blocks::Text; end; end; end',
-              'no ::, Eli::Claude::Md::Blocks::Text is in reach: ' \
-              'Md::Blocks::Text'
+              'Eli::Claude::Md::Text; end; end; end',
+              'no ::, Eli::Claude::Md::Text is in reach: ' \
+              'Md::Text'
             ]
           }.each do |name, (source, *expected)|
             it(name) { expect(found(source)).to eq(expected) }
@@ -323,8 +323,8 @@ module RuboCop
             ],
             'module of the nest is in reach' => [
               'module Eli; module Claude; module Md; RSpec.describe Text do; ' \
-                'Claude::Md::Blocks::Text; end; end; end; end',
-              'no ::, Claude::Md::Blocks::Text is in reach: Blocks::Text'
+                'Claude::Md::Text; end; end; end; end',
+              'no ::, Claude::Md::Text is in reach: Text'
             ]
           }.each do |name, (source, *expected)|
             it(name) { expect(found(source)).to eq(expected) }

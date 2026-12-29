@@ -1,7 +1,9 @@
+require_relative 'flank'
+
 module Eli
   module Claude
     module Md
-      class Blocks
+      class Inline
         class Closer
           def initialize(text, scan)
             @text = text

@@ -1,7 +1,7 @@
 module Eli
   module Claude
     module Md
-      class Blocks
+      class Inline
         class Flank
           SPACE = /[[:space:]]/
           PUNCT = /[\p{P}\p{S}]/

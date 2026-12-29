@@ -3,7 +3,7 @@ module Eli
     module Claude
       module Agent
         RSpec.describe Chars do
-          Text = Eli::Claude::Md::Blocks::Text
+          Text = Eli::Claude::Md::Text
 
           subject(:findings) do
             described_class.new(body, max).findings.map do |finding|

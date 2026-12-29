@@ -95,13 +95,13 @@ module RuboCop
         context 'finds short names' do
           {
             'short real dep' =>
-              [nested('Text.parse(x)'), 'Eli::Claude::Md::Blocks::Text'],
+              [nested('Text.parse(x)'), 'Eli::Claude::Md::Text'],
             'short dep of a parent namespace' =>
               [nested('Settings.new(x)'), 'Eli::Settings'],
             'short dep as arg of described_class' =>
               [
                 nested('described_class.new(Text)'),
-                'Eli::Claude::Md::Blocks::Text'
+                'Eli::Claude::Md::Text'
               ],
             'short name of a call that is no value' =>
               [kinds('Claude.run(1)'), 'Eli::Kinds::Claude']

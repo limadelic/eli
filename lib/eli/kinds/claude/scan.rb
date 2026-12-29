@@ -2,12 +2,9 @@ module Eli
   module Kinds
     module Claude
       class Scan
-        Blocks = Eli::Claude::Md::Blocks
-        Text = Eli::Claude::Md::Blocks::Text
-        Inline = Eli::Claude::Md::Blocks::Inline
+        include Eli::Claude::Md
         ESCAPE = Inline::ESCAPE
-        Link = Eli::Claude::Md::Link
-        TITLE = Eli::Claude::Md::Blocks::Targets::TITLE
+        TITLE = Inline::Targets::TITLE
         LABEL = /\A {0,3}\[(?!\^)[^\]\n]+\]:\s*/
         TAIL = /(<[^<>\n]*>|\S+)(?:#{TITLE})?[ \t]*(?:\n|\z)/
         DEFINITION = /#{LABEL}#{TAIL}/

@@ -1,7 +1,7 @@
 module Eli
   module Claude
     module Md
-      RSpec.describe Blocks::Text do
+      RSpec.describe Text do
         let(:line) { "say\u2028it on 12 dec" }
 
         it 'splits crlf and cr into lines' do

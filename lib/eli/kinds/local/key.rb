@@ -3,7 +3,7 @@ module Eli
     module Local
       module Key
         DATED = Checks::Nodate::DATED
-        Text = Eli::Claude::Md::Blocks::Text
+        Text = Eli::Claude::Md::Text
         S = Text::SPACES
         PATTERN = /\A- ([^#{S}:"][^#{S}:]*(?: [^#{S}:]+)*): [^#{S}]/
         TIMED = /\A- ([^#{S}:]+(?:(?: |:(?=[^#{S}]))[^#{S}:]+)*): [^#{S}]/

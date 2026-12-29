@@ -1,7 +1,7 @@
 module Eli
   module Claude
     module Md
-      class Blocks
+      class Inline
         module Targets
           TITLE = /\s+(?:"[^"]*"|'[^']*'|\([^()]*\))/
           DEST = %r{<[^<>\n]*>|(?:\\.|[^\s()\\]|\([^\s()]*\))*}
