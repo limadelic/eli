@@ -40,7 +40,12 @@ module RuboCop
 
         def free?(node)
           scope?(node) || outside?(node.source) || aliased?(node) ||
-            self_scope?(node) || reached?(node)
+            self_scope?(node) || reached?(node) || mixin?(node)
+        end
+
+        def mixin?(node)
+          own?(node.source) && !node.source.start_with?('::') &&
+            Reach.mixin?(node)
         end
 
         def reached?(node)

@@ -8,7 +8,7 @@
 - A plan is 100 lines or fewer.
 - `eli CLAUDE.local.NAME.md` says `plans/NAME/FILE.md has no Plans row` for a plan file in the fork's `plans/` folder with no row under `## Plans`.
 - `Eli/Port` finds calls and values outside the adapter of nine ports (commands, disk, terminal, clock, env, home, processes, network, random), all on by default. `Ports` picks them and `Adapters` names the files.
-- `Eli/Colons` finds each outermost `A::B` path, off by default, turned on per folder with `Enabled: true` and `Include`. An `Outside` name in an adapter of `Eli/Port` is free. Its message says to include the module or to alias the name, and it lets one-line aliases at the top of a class or module, and `self::NAME` and `self.class::NAME`, be, and in a spec `described_class::NAME`. In a spec, only a path that starts with a module around it is reported, with its short name. A parent class keeps its path. A script with no module around names any path.
+- `Eli/Colons` finds each outermost `A::B` path, off by default, turned on per folder with `Enabled: true` and `Include`. An `Outside` name in an adapter of `Eli/Port` is free. Its message says to include the module or to alias the name, and it lets one-line aliases at the top of a class or module, and `self::NAME` and `self.class::NAME`, be, and `include A::B` or `extend A::B` at the top, and in a spec `described_class::NAME`. In a spec, only a path that starts with a module around it is reported, with its short name. A parent class keeps its path. A script with no module around names any path.
 - Specs may stand in the module of their subject: `Eli/HandStub` lets it be, `Eli/RealObject` finds a real object by its short name, `Metrics/ModuleLength` and `Metrics/ClassLength` leave the specs out.
 
 ## 0.0.2

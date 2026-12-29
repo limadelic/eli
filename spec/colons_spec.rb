@@ -164,6 +164,45 @@ module RuboCop
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
         end
 
+        context 'accepts an include with a path at the top' do
+          {
+            'include in class' => "class A\n  include Dude::Job\nend",
+            'include in module' => "module A\n  include Dude::Job\nend",
+            'two includes' =>
+              "class A\n  include Dude::Job\n  include Dude::Rig\nend",
+            'include then alias' =>
+              "class A\n  include Dude::Job\n  Rig = Dude::Rig\nend",
+            'extend with a path' => "class A\n  extend Dude::Job\nend"
+          }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+        end
+
+        context 'finds an include with a path that is not at the top' do
+          {
+            'include after a method' => [
+              "class A\n  def go; end\n  include Dude::Job\nend",
+              'no ::, include Dude or alias it at the top: Job = Dude::Job'
+            ],
+            'include with a call on the path' => [
+              "class A\n  include Dude::Job.new(x)\nend",
+              'no ::, include Dude or alias it at the top: Job = Dude::Job'
+            ],
+            'include inside a call' => [
+              "class A\n  include foo(Dude::Job)\nend",
+              'no ::, include Dude or alias it at the top: Job = Dude::Job'
+            ],
+            'include with a leading colons' => [
+              "class A\n  include ::Dude::Job\nend",
+              'no ::, include Dude or alias it at the top: Job = Dude::Job'
+            ],
+            'include of an Outside name' => [
+              "class A\n  include Errno::ENOENT\nend",
+              'no ::, Errno::ENOENT'
+            ]
+          }.each do |name, (source, *expected)|
+            it(name) { expect(found(source)).to eq(expected) }
+          end
+        end
+
         context 'with an adapter of commands' do
           let(:file) { 'lib/eli/git.rb' }
 

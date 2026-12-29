@@ -40,6 +40,12 @@ module RuboCop
           outer.flat_map { |mod| mod.identifier.source.split('::') }
         end
 
+        def self.mixin?(node)
+          line = node.parent
+          line&.send_type? && line.receiver.nil? &&
+            %i[include extend].include?(line.method_name) && top?(line)
+        end
+
         def self.alias_line?(line)
           return false unless line.casgn_type? && line.single_line?
 
