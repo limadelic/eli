@@ -1,6 +1,6 @@
 require 'rubocop'
 require 'rubocop/rspec/support'
-require_relative '../cops/unit_spec'
+require_relative '../../../cops/spec/unit_spec'
 
 module RuboCop
   module Cop

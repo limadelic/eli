@@ -2,7 +2,7 @@
 
 ## 0.1.0
 
-- `Eli/FilesPerFolder` counts the files and the folders directly in a folder together, 15 is the most. Its message says both, `cops has 22 files and 1 folder, 15 is the most`. `Roots` and `Skip` come from the config, a skipped folder is not checked but the folders below it are, and a root that does not exist is no offense.
+- `Eli/FilesPerFolder` counts the files and the folders directly in a folder together, 15 is the most. Its message says both, `lib has 16 files and 1 folder, 15 is the most`. `Roots` and `Skip` come from the config, a skipped folder is not checked but the folders below it are, and a root that does not exist is no offense.
 - `Eli/FoldersPerFolder` counts the folders directly in a folder, 7 is the most. Its message says `lib/eli has 10 folders, 7 is the most`. `Roots` and `Skip` work as in `Eli/FilesPerFolder`.
 - An empty folder is no folder for `Eli/FilesPerFolder` and `Eli/FoldersPerFolder`: a folder counts only if a file sits somewhere below it.
 - `Eli::Ports` holds disk, terminal, utf8, yaml, broken, scanner and git
@@ -10,6 +10,7 @@
 - `Eli::Schema` holds the templates and their checks; `require 'eli/template'` is now `require 'eli/schema/template'`
 - A broken template gives one clear line, not a stack trace
 - `Eli::Kinds` holds claude with agent, local and pr
+- The files of the cops are in `cops/folder`, `cops/port` and `cops/spec`, the names of the cops stay
 
 ## 0.0.3
 

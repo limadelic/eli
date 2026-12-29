@@ -65,8 +65,6 @@ Eli/FilesPerFolder:
     - features
     - cops
   Skip:
-    - "cops"
-    - "spec"
     - "features/support/fixtures*"
 
 Eli/FoldersPerFolder:

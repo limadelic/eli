@@ -1,4 +1,4 @@
-require_relative 'port'
+require_relative 'port/port'
 require_relative 'reach'
 
 module RuboCop
