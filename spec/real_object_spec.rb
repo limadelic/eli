@@ -220,7 +220,7 @@ module RuboCop
               [inside('Done.new(x)'), ['Eli::Pr::Done']]
           }.each do |name, (source, classes)|
             it(name) do
-              expect(found(source)).to eq(real_msgs(classes, 'Eli::Pr::Git'))
+              expect(found(source)).to eq(real_msgs(classes, 'Git'))
             end
           end
         end

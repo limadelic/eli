@@ -1,9 +1,8 @@
 require 'open3'
 
 module Eli
-  class Pr
+  module Ports
     class Git
-      Utf8 = Ports::Utf8
       def initialize(dir)
         @dir = dir
       end

@@ -23,8 +23,8 @@ Eli/RealObject:
 Eli/Port:
   Adapters:
     commands:
-      - lib/eli/pr/git.rb
-      - spec/eli/pr/git_spec.rb
+      - lib/eli/ports/git.rb
+      - spec/eli/ports/git_spec.rb
     disk:
       - lib/eli/ports/disk.rb
       - spec/eli/ports/disk_spec.rb

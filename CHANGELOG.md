@@ -5,7 +5,7 @@
 - `Eli/FilesPerFolder` counts the files and the folders directly in a folder together, 15 is the most. Its message says both, `cops has 22 files and 1 folder, 15 is the most`. `Roots` and `Skip` come from the config, a skipped folder is not checked but the folders below it are, and a root that does not exist is no offense.
 - `Eli/FoldersPerFolder` counts the folders directly in a folder, 7 is the most. Its message says `lib/eli has 10 folders, 7 is the most`. `Roots` and `Skip` work as in `Eli/FilesPerFolder`.
 - An empty folder is no folder for `Eli/FilesPerFolder` and `Eli/FoldersPerFolder`: a folder counts only if a file sits somewhere below it.
-- `Eli::Ports` holds disk, terminal, utf8, yaml, broken and scanner
+- `Eli::Ports` holds disk, terminal, utf8, yaml, broken, scanner and git
 
 ## 0.0.3
 

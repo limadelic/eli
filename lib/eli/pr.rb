@@ -1,6 +1,7 @@
 module Eli
   class Pr
     Config = Settings::Config
+    Git = Ports::Git
     NOT_REPO = 'pr/repo is not a git repo'
     NO_MAIN = 'pr/main is missing'
 

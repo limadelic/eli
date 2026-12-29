@@ -163,7 +163,7 @@ module Eli
       let(:checked) { Pr.check('/moon', '/home') }
 
       before do
-        stub(Pr::Git).new('/moon') { git }
+        stub(described_class::Git).new('/moon') { git }
         stub(Settings::Config).new('/moon', '/home') { config }
         stub(Pr::Rules).new { rules }
       end
