@@ -9,12 +9,12 @@ module Eli
       let(:rules) { :rules }
       let(:refs) { Object.new }
       let(:branch) { Object.new }
-      let(:strays) { Object.new }
+      let(:stray) { Object.new }
       let(:wip) { Object.new }
       let(:done) { Object.new }
       let(:empty) { Object.new }
-      let(:wip_diff) { Object.new }
-      let(:done_diff) { empty }
+      let(:wip_size) { Object.new }
+      let(:done_size) { empty }
       let(:repo) { true }
       let(:main) { true }
       let(:base) { 'origin/main' }
@@ -44,14 +44,14 @@ module Eli
         stub(refs).tip('done') { done_tip }
         stub(described_class::Branch).new(git) { branch }
         stub(branch).lines { branch_lines }
-        stub(described_class::Strays).new(names, extra, rules) { strays }
-        stub(strays).lines { stray_lines }
-        stub(described_class::Diff).new('') { empty }
-        stub(described_class::Diff).new(wip_text) { wip_diff }
-        stub(described_class::Diff).new(done_text) { done_diff }
-        stub(described_class::Wip).new(names, wip_diff, rules) { wip }
+        stub(described_class::Branches).new(names, extra, rules) { stray }
+        stub(stray).lines { stray_lines }
+        stub(described_class::Size).new('') { empty }
+        stub(described_class::Size).new(wip_text) { wip_size }
+        stub(described_class::Size).new(done_text) { done_size }
+        stub(described_class::Wip).new(names, wip_size, rules) { wip }
         stub(wip).lines { wip_lines }
-        stub(described_class::Done).new(names, done_diff, rules) { done }
+        stub(described_class::Done).new(names, done_size, rules) { done }
         stub(done).lines { done_lines }
       end
 
@@ -131,7 +131,7 @@ module Eli
 
       context 'when wip is not there' do
         let(:names) { %w[main moon] }
-        let(:wip_diff) { empty }
+        let(:wip_size) { empty }
         let(:wip_numstat) { raise 'wip diffed' }
 
         it('makes no diff of wip') { expect(lines).to eq(answer) }

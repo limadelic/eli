@@ -1,7 +1,7 @@
 module Eli
   module Kinds
     class Pr
-      class Strays
+      class Branches
         def initialize(names, extra, rules = Rules.new)
           @names = names
           @extra = extra

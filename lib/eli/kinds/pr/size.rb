@@ -1,7 +1,7 @@
 module Eli
   module Kinds
     class Pr
-      class Diff
+      class Size
         def initialize(text)
           @rows = text.split("\n").map { |row| row.split("\t") }
         end

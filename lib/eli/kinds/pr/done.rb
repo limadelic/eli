@@ -2,9 +2,9 @@ module Eli
   module Kinds
     class Pr
       class Done
-        def initialize(names, diff, rules = Rules.new)
+        def initialize(names, size, rules = Rules.new)
           @names = names
-          @diff = diff
+          @size = size
           @rules = rules
         end
 
@@ -18,8 +18,8 @@ module Eli
 
         def over
           [
-            cap(@diff.files, @rules.max['files'], 'files'),
-            cap(@diff.added, @rules.max['lines'], 'lines')
+            cap(@size.files, @rules.max['files'], 'files'),
+            cap(@size.added, @rules.max['lines'], 'lines')
           ].compact
         end
 
@@ -28,15 +28,15 @@ module Eli
         end
 
         def under
-          return [] if @diff.files.zero? || passes
+          return [] if @size.files.zero? || passes
 
-          text = "pr/size done has #{@diff.files} files " \
-            "and #{@diff.added} lines"
+          text = "pr/size done has #{@size.files} files " \
+            "and #{@size.added} lines"
           ["#{text}, #{min}"]
         end
 
         def passes
-          @diff.files > @rules.min['files'] || @diff.added > @rules.min['lines']
+          @size.files > @rules.min['files'] || @size.added > @rules.min['lines']
         end
 
         def min

@@ -1,6 +1,6 @@
 module Eli
   module Kinds
-    RSpec.describe Pr::Strays do
+    RSpec.describe Pr::Branches do
       subject(:lines) { described_class.new(names, extra, rules).lines }
 
       let(:rules) { Object.new }

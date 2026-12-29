@@ -1,18 +1,18 @@
 module Eli
   module Kinds
     RSpec.describe Pr::Wip do
-      subject(:lines) { described_class.new(names, diff, rules).lines }
+      subject(:lines) { described_class.new(names, size, rules).lines }
 
       let(:names) { %w[main wip] }
       let(:files) { 1 }
       let(:added) { 0 }
-      let(:diff) { Object.new }
+      let(:size) { Object.new }
       let(:rules) { Object.new }
 
       before do
         stub(rules).max { { 'files' => 100, 'lines' => 5000 } }
-        stub(diff).files { files }
-        stub(diff).added { added }
+        stub(size).files { files }
+        stub(size).added { added }
       end
 
       it 'gives no lines within both caps' do

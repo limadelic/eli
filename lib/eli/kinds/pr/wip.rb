@@ -2,9 +2,9 @@ module Eli
   module Kinds
     class Pr
       class Wip
-        def initialize(names, diff, rules = Rules.new)
+        def initialize(names, size, rules = Rules.new)
           @names = names
-          @diff = diff
+          @size = size
           @max = rules.max
         end
 
@@ -21,11 +21,11 @@ module Eli
         end
 
         def over_files
-          @diff.files > @max['files'] ? ["#{@diff.files} files"] : []
+          @size.files > @max['files'] ? ["#{@size.files} files"] : []
         end
 
         def over_lines
-          @diff.added > @max['lines'] ? ["#{@diff.added} lines"] : []
+          @size.added > @max['lines'] ? ["#{@size.added} lines"] : []
         end
       end
     end

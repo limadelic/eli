@@ -24,7 +24,7 @@ module Eli
         return [NO_MAIN] unless refs.main?
 
         Branch.new(@git).lines +
-          Strays.new(refs.names, extra, @rules).lines + sizes
+          Branches.new(refs.names, extra, @rules).lines + sizes
       end
 
       private
@@ -35,14 +35,14 @@ module Eli
 
       def sizes
         names = refs.names
-        Wip.new(names, diff('wip'), @rules).lines +
-          Done.new(names, diff('done'), @rules).lines
+        Wip.new(names, size('wip'), @rules).lines +
+          Done.new(names, size('done'), @rules).lines
       end
 
-      def diff(name)
-        return Diff.new('') unless refs.names.include?(name)
+      def size(name)
+        return Size.new('') unless refs.names.include?(name)
 
-        Diff.new(@git.numstat(refs.base, refs.tip(name)))
+        Size.new(@git.numstat(refs.base, refs.tip(name)))
       end
     end
   end

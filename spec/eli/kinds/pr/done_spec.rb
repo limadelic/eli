@@ -1,18 +1,18 @@
 module Eli
   module Kinds
     RSpec.describe Pr::Done do
-      subject(:lines) { described_class.new(names, diff, rules).lines }
+      subject(:lines) { described_class.new(names, size, rules).lines }
 
       let(:names) { %w[main done] }
       let(:files) { 51 }
       let(:added) { 0 }
       let(:min) { 'min is over 50 files or over 2000 lines' }
-      let(:diff) { Object.new }
+      let(:size) { Object.new }
       let(:rules) { Object.new }
 
       before do
-        stub(diff).files { files }
-        stub(diff).added { added }
+        stub(size).files { files }
+        stub(size).added { added }
         stub(rules).max { { 'files' => 100, 'lines' => 5000 } }
         stub(rules).min { { 'files' => 50, 'lines' => 2000 } }
       end
@@ -82,10 +82,10 @@ module Eli
         end
       end
 
-      context 'with no difference from main' do
+      context 'with no sizeerence from main' do
         let(:files) { 0 }
 
-        it 'is clean with no difference from main' do
+        it 'is clean with no sizeerence from main' do
           expect(lines).to eq([])
         end
       end
