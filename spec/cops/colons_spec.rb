@@ -283,14 +283,14 @@ module RuboCop
         end
 
         context 'in a spec of a sibling module' do
-          let(:file) { 'spec/eli/kinds/claude/agent/chars_spec.rb' }
+          let(:file) { 'spec/eli/claude/skill/chars_spec.rb' }
 
           {
             'a full name that a nearer module shadows is free' => [
-              "module Eli; module Kinds; module Claude; module Agent\n" \
+              "module Eli; module Local; module Claude\n" \
               '  RSpec.describe Chars do; ' \
               "Text = Eli::Claude::Md::Text; end\n" \
-              'end; end; end; end'
+              'end; end; end'
             ]
           }.each do |name, (source, *expected)|
             it(name) { expect(found(source)).to eq(expected) }

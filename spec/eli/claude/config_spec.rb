@@ -27,7 +27,7 @@ module Eli
 
       before do
         stub(Config::Stack).new('/proj', '/home') { stack }
-        stub(Kinds::Claude::Skills).new(stack, '/home') { Object.new }
+        stub(Agent::Skills).new(stack, '/home') { Object.new }
         stub(described_class::Template).new(Run::PATH, anything) { template }
         stub(Kind).of('CLAUDE.md') { :claude }
         stub(Md::Walk).present?('CLAUDE.md') { present }

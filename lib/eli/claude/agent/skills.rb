@@ -1,22 +1,21 @@
-require_relative 'agent/shape'
-require_relative '../../claude/md/document'
+require_relative '../skill/shape'
+require_relative '../md/document'
 require_relative '../../config/utf8'
 require_relative '../../schema/checks'
 require_relative '../../schema/template'
 
 module Eli
-  module Kinds
-    module Claude
+  module Claude
+    module Agent
       class Skills
         Utf8 = Config::Utf8
-        include Agent
+        include Skill
         include Schema
         Document = Eli::Claude::Md::Document
         Links = Schema::Checks::Links
-        AgentShape = Agent::Shape
         LIMITS = %w[sections steps step bullet].freeze
-        AGENT = File.expand_path('../../schema/templates/agent.yml', __dir__)
-        PATH = File.expand_path('../../schema/templates/skill.yml', __dir__)
+        AGENT = File.expand_path('agent.yml', __dir__)
+        SKILL = File.expand_path('../skill/skill.yml', __dir__)
 
         def initialize(stack, home)
           @stack = stack
@@ -34,7 +33,7 @@ module Eli
         private
 
         def frontmatter(kind)
-          Template.new(kind == :agent ? AGENT : PATH, AgentShape)
+          Template.new(kind == :agent ? AGENT : SKILL, Shape)
         end
 
         def names(kind, file)
@@ -54,7 +53,7 @@ module Eli
         end
 
         def limits
-          Template.new(PATH, AgentShape, config)
+          Template.new(SKILL, Shape, config)
         end
 
         def config

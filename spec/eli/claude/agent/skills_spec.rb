@@ -1,16 +1,16 @@
 require_relative '../../../spec_helper'
 
 module Eli
-  module Kinds
-    module Claude
+  module Claude
+    module Agent
       RSpec.describe Skills do
-        Document = Eli::Claude::Md::Document
+        Document = Md::Document
 
         subject(:skills) { described_class.new(stack, '/home') }
 
         let(:stack) { Object.new }
         let(:kind) { :skill }
-        let(:yml) { described_class::PATH }
+        let(:yml) { described_class::SKILL }
         let(:file) { '/proj/mars/SKILL.md' }
         let(:text) { 'skill text' }
         let(:config) { { 'sections' => 7, 'other' => 1 } }
@@ -39,8 +39,8 @@ module Eli
           stub(described_class::Utf8).read(file) { text }
           stub(stack).merged { config }
           mock(described_class::Template)
-            .new(yml, Agent::Shape) { frontmatter }
-          mock(Agent::Front).new(text, frontmatter, anything) do |*, names|
+            .new(yml, Skill::Shape) { frontmatter }
+          mock(Skill::Front).new(text, frontmatter, anything) do |*, names|
             names.call(front_doc)
             front
           end
@@ -50,17 +50,17 @@ module Eli
           mock(described_class::Links).new(md, nil, 'does not exist') { links }
           stub(links).findings { [finding('link')] }
           mock(described_class::Template)
-            .new(described_class::PATH, Agent::Shape, limit) { template }
-          mock(Agent::Body).new(text) { body }
+            .new(described_class::SKILL, Skill::Shape, limit) { template }
+          mock(Skill::Body).new(text) { body }
           stub(body).findings(template) { [finding('body')] }
         end
 
         context 'with a skill' do
           before do
-            dont_allow(Agent::Refs).new
-            mock(Agent::SkillName).new(front_doc, file) { skill_name }
+            dont_allow(Skill::Refs).new
+            mock(Skill::SkillName).new(front_doc, file) { skill_name }
             stub(skill_name).findings { [] }
-            dont_allow(Agent::Naming).new
+            dont_allow(Naming).new
           end
 
           it 'gives the findings in source order' do
@@ -76,11 +76,11 @@ module Eli
           let(:sources) { %w[front link body refs] }
 
           before do
-            stub(Agent::Refs).new(front_doc, file, '/home') { refs }
+            stub(Skill::Refs).new(front_doc, file, '/home') { refs }
             stub(refs).findings { [finding('refs')] }
-            mock(Agent::Naming).new(front_doc) { naming }
+            mock(Naming).new(front_doc) { naming }
             stub(naming).findings { [] }
-            dont_allow(Agent::SkillName).new
+            dont_allow(Skill::SkillName).new
           end
 
           it('adds the refs findings') { expect(found).to eq(expected) }

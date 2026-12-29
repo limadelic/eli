@@ -6,7 +6,7 @@ require_relative '../output/order'
 require_relative 'md/walk'
 require_relative '../kinds/claude/lint'
 require_relative '../kinds/claude/shape'
-require_relative '../kinds/claude/skills'
+require_relative 'agent/skills'
 
 module Eli
   module Claude
@@ -16,6 +16,7 @@ module Eli
       include Kinds::Claude
       include Config
       Lint = Kinds::Claude::Lint
+      Skills = Agent::Skills
       Walk = Md::Walk
       PATH = File.expand_path('../schema/templates/claude.yml', __dir__)
 
