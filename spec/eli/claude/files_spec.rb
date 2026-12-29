@@ -7,7 +7,7 @@ module Eli
 
       let(:argv) { ['CLAUDE.md'] }
       let(:disk) { {} }
-      let(:kinds) { [] }
+      let(:claude) { [] }
       let(:walked) { {} }
       let(:walk) { Object.new }
       let(:list) { files.list }
@@ -16,7 +16,7 @@ module Eli
         stub(described_class::Disk).directory? { |path| disk[path] == :dir }
         stub(described_class::Disk).file? { |path| disk[path] == :file }
         stub(described_class::Disk).exist? { |path| disk.key?(path) }
-        stub(Path).file { |x| :claude if kinds.include?(x) }
+        stub(Path).file { |x| :claude if claude.include?(x) }
         stub(Md::Walk).new { walk }
         stub(walk).targets { |args| walked.fetch(args) }
       end
@@ -29,7 +29,7 @@ module Eli
 
       context 'with a CLAUDE.md file' do
         let(:disk) { { 'CLAUDE.md' => :file } }
-        let(:kinds) { ['CLAUDE.md'] }
+        let(:claude) { ['CLAUDE.md'] }
 
         it('takes it') { expect(list).to eq(['CLAUDE.md']) }
         it('is ruled') { expect(files.ruled?).to eq(true) }
@@ -43,7 +43,7 @@ module Eli
         let(:argv) { ['moon'] }
         let(:disk) { { 'moon' => :dir } }
         let(:walked) { { ['moon'] => ['moon/CLAUDE.md'] } }
-        let(:kinds) { ['moon/CLAUDE.md'] }
+        let(:claude) { ['moon/CLAUDE.md'] }
 
         it('takes its CLAUDE.md') { expect(list).to eq(['moon/CLAUDE.md']) }
       end
@@ -52,7 +52,7 @@ module Eli
         let(:argv) { ['mars'] }
         let(:disk) { { 'mars' => :dir } }
         let(:walked) { { ['mars'] => ['mars/SKILL.md'] } }
-        let(:kinds) { ['mars/SKILL.md'] }
+        let(:claude) { ['mars/SKILL.md'] }
 
         it('takes the skill') { expect(list).to eq(['mars/SKILL.md']) }
       end
@@ -61,7 +61,7 @@ module Eli
         let(:argv) { ['sol'] }
         let(:disk) { { 'sol' => :dir } }
         let(:walked) { { ['sol'] => ['sol/SKILL.md'] } }
-        let(:kinds) { ['sol/SKILL.md'] }
+        let(:claude) { ['sol/SKILL.md'] }
 
         it('keeps the path as given') { expect(list).to eq(['sol/SKILL.md']) }
       end
@@ -69,7 +69,7 @@ module Eli
       context 'with a skill and a CLAUDE.md as two args' do
         let(:argv) { ['SKILL.md', 'CLAUDE.md'] }
         let(:disk) { { 'SKILL.md' => :file, 'CLAUDE.md' => :file } }
-        let(:kinds) { ['SKILL.md', 'CLAUDE.md'] }
+        let(:claude) { ['SKILL.md', 'CLAUDE.md'] }
 
         it('takes both in order') { expect(list).to eq(argv) }
       end
@@ -77,7 +77,7 @@ module Eli
       context 'with an agent file given by its path' do
         let(:argv) { ['agents/mars.md'] }
         let(:disk) { { 'agents/mars.md' => :file } }
-        let(:kinds) { ['agents/mars.md'] }
+        let(:claude) { ['agents/mars.md'] }
 
         it('takes it') { expect(list).to eq(['agents/mars.md']) }
       end
@@ -86,7 +86,7 @@ module Eli
         let(:argv) { ['.'] }
         let(:disk) { { '.' => :dir } }
         let(:walked) { { ['.'] => ['agents/mars.md', 'notes/x.md'] } }
-        let(:kinds) { ['agents/mars.md'] }
+        let(:claude) { ['agents/mars.md'] }
 
         it('takes only the agent') { expect(list).to eq(['agents/mars.md']) }
       end
@@ -118,7 +118,7 @@ module Eli
       context 'with an arg that is not there beside a kind' do
         let(:argv) { ['CLAUDE.md', 'notes.txt'] }
         let(:disk) { { 'CLAUDE.md' => :file } }
-        let(:kinds) { ['CLAUDE.md'] }
+        let(:claude) { ['CLAUDE.md'] }
 
         it('is unrun') { expect(files.unrun).to eq(['notes.txt']) }
       end
@@ -134,7 +134,7 @@ module Eli
       context 'with a md file that is no kind beside a kind' do
         let(:argv) { ['CLAUDE.md', 'notes.md'] }
         let(:disk) { { 'CLAUDE.md' => :file, 'notes.md' => :file } }
-        let(:kinds) { ['CLAUDE.md'] }
+        let(:claude) { ['CLAUDE.md'] }
 
         it('is not unrun') { expect(files.unrun).to eq([]) }
       end
@@ -142,7 +142,7 @@ module Eli
       context 'with a md file that is no kind before a kind' do
         let(:argv) { ['notes.md', 'CLAUDE.md'] }
         let(:disk) { { 'notes.md' => :file, 'CLAUDE.md' => :file } }
-        let(:kinds) { ['CLAUDE.md'] }
+        let(:claude) { ['CLAUDE.md'] }
 
         it('is not unrun') { expect(files.unrun).to eq([]) }
         it('is ruled') { expect(files.ruled?).to eq(true) }
@@ -164,7 +164,7 @@ module Eli
         let(:disk) { { 'CLAUDE.md' => :dir } }
         let(:inside) { [] }
         let(:walked) { { ['CLAUDE.md'] => inside } }
-        let(:kinds) { inside }
+        let(:claude) { inside }
 
         it('takes nothing from an empty one') { expect(list).to eq([]) }
         it('is ruled') { expect(files.ruled?).to eq(true) }

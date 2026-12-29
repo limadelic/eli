@@ -75,7 +75,7 @@ module Eli
         end
 
         def scan(path)
-          Scan.new(Utf8.read(path), file: path, mode: mode).findings
+          Scan.new(Utf8.read(path), path: path, mode: mode).findings
         rescue Wide
           @wide << path
           []

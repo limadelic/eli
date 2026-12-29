@@ -87,7 +87,7 @@ module Eli
           src = "text of #{path}"
           stub(described_class::Utf8).read(path) { src }
           modes.each do |mode|
-            stub(Scan).new(src, file: path, mode:) { stub!.findings { found } }
+            stub(Scan).new(src, path: path, mode:) { stub!.findings { found } }
           end
         end
 

@@ -7,12 +7,12 @@ module Eli
         let(:rows) { Object.new }
         let(:picks) { Object.new }
         let(:check) { Object.new }
-        let(:file) { nil }
+        let(:path) { nil }
         let(:kind) { 'core' }
         let(:given) { nil }
         let(:mode) { nil }
         let(:scan) do
-          described_class.new(text, texts, file:, mode:, kind: given)
+          described_class.new(text, texts, path:, mode:, file: given)
         end
         let(:finding) { Finding.new(line: 1, id: 'local/role', text: 'x') }
         let(:found) { [] }
@@ -20,7 +20,7 @@ module Eli
         before do
           stub(Rows).new(text) { rows }
           stub(rows).both { [[:row], [:block]] }
-          mock(Rules::Picks).new(texts, kind, file, text, mode) { picks }
+          mock(Rules::Picks).new(texts, kind, path, text, mode) { picks }
           stub(picks).all { [check] }
           stub(check).findings(anything) { found }
           stub(check).wide? { false }
@@ -33,7 +33,7 @@ module Eli
         end
 
         context 'with a fork path' do
-          let(:file) { 'CLAUDE.local.mars.md' }
+          let(:path) { 'CLAUDE.local.mars.md' }
           let(:kind) { 'fork' }
 
           it 'gives the checks the fork kind' do
@@ -42,7 +42,7 @@ module Eli
         end
 
         context 'with a file that is a core path' do
-          let(:file) { 'CLAUDE.local.md' }
+          let(:path) { 'CLAUDE.local.md' }
 
           it 'gives the checks the core kind' do
             expect(scan.findings).to eq([])
@@ -137,7 +137,7 @@ module Eli
 
         context 'in gig mode of a fork' do
           let(:mode) { 'gig' }
-          let(:file) { 'CLAUDE.local.mars.md' }
+          let(:path) { 'CLAUDE.local.mars.md' }
           let(:kind) { 'fork' }
 
           it 'gives no finding for a fork in gig mode' do

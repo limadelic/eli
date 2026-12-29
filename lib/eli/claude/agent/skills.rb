@@ -65,8 +65,8 @@ module Eli
           @stack.merged.slice(*LIMITS)
         end
 
-        def links(text, file)
-          doc = Document.new(text, File.dirname(file))
+        def links(text, path)
+          doc = Document.new(text, File.dirname(path))
           Links.new(doc, nil, 'does not exist').findings
         end
       end

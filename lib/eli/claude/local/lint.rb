@@ -11,15 +11,15 @@ module Eli
         FILES = { fork: 'fork', plan: 'plan' }.freeze
 
         def initialize(path, file = nil)
-          @file = path
-          @kind = FILES[file]
+          @path = path
+          @file = FILES[file]
         end
 
         def findings
-          found = Scan.new(Utf8.read(@file), file: @file, kind: @kind).findings
+          found = Scan.new(Utf8.read(@path), path: @path, file: @file).findings
           found.map do |finding|
             text = "#{finding.id} #{finding.text}"
-            FileFinding.new(finding.line, nil, text, @file)
+            FileFinding.new(finding.line, nil, text, @path)
           end
         end
       end

@@ -17,8 +17,8 @@ module Eli
         end
 
         def lines(names)
-          files.reject { |file| names.include?(@pattern.name(file)) }
-            .map { |file| "#{@folder} fork/local #{file} has no row" }
+          paths.reject { |path| names.include?(@pattern.name(path)) }
+            .map { |path| "#{@folder} fork/local #{path} has no row" }
         end
 
         def locked
@@ -29,19 +29,19 @@ module Eli
 
         private
 
-        def files
+        def paths
           return [] if home? || !listable?
 
-          Disk.children(scope).sort.select { |file| wanted?(file) }
+          Disk.children(scope).sort.select { |path| wanted?(path) }
         end
 
         def listable?
           Disk.directory?(scope) && Disk.readable?(scope)
         end
 
-        def wanted?(file)
-          @pattern.match?(file) && file != FILE &&
-            !skipped?(file) && Disk.file?(File.join(scope, file))
+        def wanted?(path)
+          @pattern.match?(path) && path != FILE &&
+            !skipped?(path) && Disk.file?(File.join(scope, path))
         end
 
         def skipped?(file)
