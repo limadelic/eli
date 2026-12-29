@@ -1,12 +1,23 @@
 require_relative '../md/text'
-require_relative 'rules/nodate'
+require_relative 'rules/check'
 module Eli
   module Claude
     module Local
       module Key
-        DATED = Rules::Nodate::DATED
+        BEFORE = Rules::Check::BEFORE
+        AFTER = Rules::Check::AFTER
         Text = Eli::Claude::Md::Text
         S = Text::SPACES
+        MONTHS = %w[
+          jan(?:uary)? feb(?:ruary)? mar(?:ch)? apr(?:il)? may jun(?:e)?
+          jul(?:y)? aug(?:ust)? sep(?:t(?:ember)?)? oct(?:ober)?
+          nov(?:ember)? dec(?:ember)?
+        ].join('|')
+        ISO = '\d{4}-\d{2}-\d{2}'.freeze
+        DAY = '\d{1,2}(?:st|nd|rd|th)?'.freeze
+        MONTHDAY = "#{BEFORE}(?:#{MONTHS})\\.? #{DAY}#{AFTER}"
+        DAYMONTH = "#{BEFORE}#{DAY} (?:#{MONTHS})#{AFTER}"
+        DATED = /#{ISO}|#{MONTHDAY}|#{DAYMONTH}/
         PATTERN = /\A- ([^#{S}:"][^#{S}:]*(?: [^#{S}:]+)*): [^#{S}]/
         TIMED = /\A- ([^#{S}:]+(?:(?: |:(?=[^#{S}]))[^#{S}:]+)*): [^#{S}]/
 

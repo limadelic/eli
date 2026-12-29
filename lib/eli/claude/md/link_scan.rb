@@ -1,9 +1,9 @@
-require_relative 'document'
+require_relative 'link'
 module Eli
   module Claude
     module Md
       class LinkScan
-        HEADING = Document::HEADING
+        HEADING = /\A#+\s+(.*?)(\s+#+)?\s*\z/
         CODE = /(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)/
         TEXT = /(?:[^\[\]]|\[[^\[\]]*\])*/
         DEST = /<([^<>]*)>|((?:[^()\s]|\([^()\s]*\))+)/

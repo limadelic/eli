@@ -1,8 +1,9 @@
+require_relative 'link_scan'
 module Eli
   module Claude
     module Md
       class Document
-        HEADING = /\A#+\s+(.*?)(\s+#+)?\s*\z/
+        HEADING = LinkScan::HEADING
         BULLET = /\A(\s*)([-*+])\s+(.*?)\s*\z/
         RULE = /\A\s*([-*_])(\s*\1){2,}\s*\z/
         TABLE = /\A\s*\|/
