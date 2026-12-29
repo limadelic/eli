@@ -1,5 +1,4 @@
 require_relative '../../config/disk'
-require_relative 'path'
 
 module Eli
   module Claude

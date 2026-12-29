@@ -1,5 +1,4 @@
 require_relative 'front'
-require_relative '../md/document'
 require_relative '../md/blocks'
 require_relative 'sections'
 require_relative 'steps'
