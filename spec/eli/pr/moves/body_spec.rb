@@ -28,5 +28,13 @@ module Eli
         expect(lines).to eq(['class A', 'def x', 'end', 'end'])
       end
     end
+
+    context 'with repeated lines' do
+      subject(:tally) { described_class.new("a\nb\na\n").tally }
+
+      it 'counts each line' do
+        expect(tally).to eq('a' => 2, 'b' => 1)
+      end
+    end
   end
 end

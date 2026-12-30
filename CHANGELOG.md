@@ -17,7 +17,7 @@
 - `Eli::Claude::Local::Rules::Plan::Plans` is now `Eli::Claude::Local::Rules::Plan::Refs`
 - `Eli::Claude::Local::Rules::Plans` is now `Eli::Claude::Local::Rules::Refs`
 - `Eli::Claude::Patterns::Pattern` is now `Eli::Claude::Patterns::Mask`
-- The mixin `FolderFiles` of the folder cops is now `Count`
+- The mixin `FolderFiles` of the folder checks is now `Count`
 - `cops/` is now `checks/`
 
 ## 0.1.1

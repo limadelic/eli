@@ -27,14 +27,14 @@ module Eli
         end
 
         def ranked(deleted, added)
-          old = contents(deleted, @git.base(@base, @tip))
-          new = contents(added, @tip)
+          old = bodies(deleted, @git.base(@base, @tip))
+          new = bodies(added, @tip)
           found = old.product(new).filter_map { |a, b| candidate(a, b) }
           found.sort_by { |score, from, to| [-score, to, from] }
         end
 
         def candidate(old, new)
-          pair = Pair.new(Body.new(old.last), Body.new(new.last), @limit)
+          pair = Pair.new(old.last, new.last, @limit)
           [pair.score, old.first, new.first] if pair.move?
         end
 
@@ -45,8 +45,8 @@ module Eli
           end
         end
 
-        def contents(names, rev)
-          names.map { |name| [name, @git.show(rev, name)] }
+        def bodies(names, rev)
+          names.map { |name| [name, Body.new(@git.show(rev, name))] }
         end
 
         def paths(kind)

@@ -74,6 +74,12 @@ class Repo
     self
   end
 
+  def remove(path)
+    git('rm', '-q', path)
+    git('commit', '-qm', 'remove')
+    self
+  end
+
   private
 
   def git(*args)

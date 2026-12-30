@@ -10,6 +10,10 @@ module Eli
           @lines ||= cut(@text.lines.map(&:strip).reject(&:empty?))
         end
 
+        def tally
+          @tally ||= lines.tally
+        end
+
         private
 
         def cut(lines)

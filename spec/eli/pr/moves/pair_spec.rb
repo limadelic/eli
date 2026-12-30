@@ -10,6 +10,8 @@ module Eli
     before do
       stub(old_body).lines { old_lines }
       stub(new_body).lines { new_lines }
+      stub(old_body).tally { old_lines.tally }
+      stub(new_body).tally { new_lines.tally }
     end
 
     context 'with the same lines' do

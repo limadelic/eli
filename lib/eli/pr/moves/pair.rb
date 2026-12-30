@@ -33,9 +33,8 @@ module Eli
         end
 
         def shared
-          news = @new.lines.tally
-          olds = @old.lines.tally
-          olds.sum { |line, count| [count, news.fetch(line, 0)].min }
+          news = @new.tally
+          @old.tally.sum { |line, count| [count, news.fetch(line, 0)].min }
         end
 
         def lcs

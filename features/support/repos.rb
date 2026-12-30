@@ -8,6 +8,7 @@ require_relative 'repo'
 module Repos
   TAG = '@repo:'
   CODE = (1..20).map { |n| "x#{n} = #{n}\n" }.join
+  OTHER = (1..12).map { |n| "y#{n} = #{n * 2}\n" }.join
   WRAPPED = "module Moon\n#{CODE.lines.map { |line| "  #{line}" }.join}end\n"
 
   STATES = {
@@ -25,7 +26,8 @@ module Repos
         .commit('part.rb', CODE.lines.last(10).join)
     },
     'newfile' => lambda { |r|
-      r.init('main').start('wip').commit('new.rb', CODE)
+      r.init('main').commit('gone.rb', OTHER).start('wip')
+        .remove('gone.rb').commit('new.rb', CODE)
     },
     'moonmars' => lambda { |r|
       r.init('main').branch('done', 51).branch('moon', 3)
