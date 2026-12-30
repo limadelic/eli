@@ -31,6 +31,13 @@ module RuboCop
               ['File.expand_path("#{x}/y", base)', 'File.expand_path'],
             'expand_path tilde with base' =>
               ["File.expand_path('~/x', base)", 'File.expand_path'],
+            'expand_path tilde dir' =>
+              ["File.expand_path('x', '~')", 'File.expand_path'],
+            'Pathname tilde dir' =>
+              [
+                "Pathname.new('x').expand_path('~')",
+                "Pathname.new('x').expand_path"
+              ],
             'Pathname tilde' =>
               [
                 "Pathname.new('~/x').expand_path",

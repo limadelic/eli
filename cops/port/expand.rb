@@ -7,17 +7,17 @@ module RuboCop
         end
 
         def self.pure?(node)
-          path, based = parts(node)
-          based && plain?(path)
+          path, base = parts(node)
+          base && plain?(path) && !tilde?(base)
         end
 
         def self.parts(node)
-          return [node.first_argument, node.arguments.size > 1] if file?(node)
+          return [node.first_argument, node.arguments[1]] if file?(node)
 
           rec = node.receiver
-          return [rec.first_argument, node.arguments.any?] if pathname?(rec)
+          return [rec.first_argument, node.first_argument] if pathname?(rec)
 
-          [nil, false]
+          [nil, nil]
         end
 
         def self.file?(node)
@@ -31,8 +31,16 @@ module RuboCop
         end
 
         def self.plain?(node)
-          head = node&.dstr_type? ? node.children.first : node
-          head&.str_type? && !head.value.start_with?('~')
+          !tilde?(node) && head(node)&.str_type?
+        end
+
+        def self.tilde?(node)
+          text = head(node)
+          text&.str_type? && text.value.start_with?('~')
+        end
+
+        def self.head(node)
+          node&.dstr_type? ? node.children.first : node
         end
       end
     end
