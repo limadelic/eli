@@ -32,8 +32,8 @@ module Eli
     Walk = Md::Walk
     LOCAL = Walk::LOCAL
 
-    USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
-            'PATH...'
+    USAGE = 'usage: eli global [spec] | pr | local | rules | solo | idol | ' \
+            'fork | PATH...'
 
     def initialize(argv, home = Disk.home, dir = Disk.cwd)
       @argv = argv.map { |arg| Utf8.of(arg) }
@@ -114,9 +114,17 @@ module Eli
     end
 
     def report
+      return spec if spec?
       return extra if @argv.size > 1
 
       [settings, show(check)].max
+    end
+
+    def spec? = @argv == %w[global spec]
+
+    def spec
+      Terminal.say(Lint.new(@home, @dir).spec)
+      0
     end
 
     def extra

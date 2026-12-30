@@ -43,6 +43,23 @@ Sample output, for a file with a bullet mark `*` and a missing link:
 
 Be strict with regions: a `global` key in `~/.claude/.eli.yml` sets the regions and the limits. Without it, any heading is a region and no region is required. See Templates.
 
+`eli global spec` prints the template of the global, mixed with `~/.claude/.eli.yml`, as block yaml. It writes nothing.
+
+```text
+file: "~/.claude/CLAUDE.md"
+lines: 200
+bullets:
+  mark: "-"
+  max: 7
+  chars: 255
+links: exist
+regions:
+  Shortcuts:
+    bullets:
+      max: 20
+open: true
+```
+
 ## eli pr
 
 Checks the git repo of the current folder. Run it on the `wip` branch. It expects one flow: work on `wip`, merge into `main`.

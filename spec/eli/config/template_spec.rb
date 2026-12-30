@@ -76,6 +76,37 @@ module Eli
         end
       end
 
+      describe '#text' do
+        subject(:block) { template.text }
+
+        let(:text) { "file: ~/moon.md\nbullets:\n  max: 7\nregions:\n  Sol:\n" }
+        let(:wanted) do
+          <<~YAML
+            file: "~/moon.md"
+            bullets:
+              max: 7
+            regions:
+              Sol:
+          YAML
+        end
+
+        it('gives the template as block yaml') { expect(block).to eq(wanted) }
+
+        context 'with an open template' do
+          let(:text) { "file: ~/moon.md\nopen: true\nregions:\n  Moon:\n" }
+          let(:wanted) do
+            <<~YAML
+              file: "~/moon.md"
+              regions:
+                Moon:
+              open: true
+            YAML
+          end
+
+          it('gives open after the regions') { expect(block).to eq(wanted) }
+        end
+      end
+
       describe '#checks' do
         let(:text) { "file: ~/moon.md\nlines: 200\nbullets:\n  chars: 255\n" }
 
