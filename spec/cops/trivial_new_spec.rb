@@ -38,6 +38,12 @@ module RuboCop
             ['def build(&b) X.new(&b) end', 'build', 'X.new'],
           'the forward of three dots' =>
             ['def build(...) X.new(...) end', 'build', 'X.new'],
+          'an anonymous splat' =>
+            ['def c(*) = X.new(*)', 'c', 'X.new'],
+          'an anonymous block' =>
+            ['def d(&) = X.new(&)', 'd', 'X.new'],
+          'an anonymous double splat with a param' =>
+            ['def n(a, **) = X.new(a, **)', 'n', 'X.new'],
           'no params' =>
             ['def build; X.new; end', 'build', 'X.new'],
           'a mix of kinds' =>
@@ -121,7 +127,11 @@ module RuboCop
           'one keyword more' =>
             'def row(line) Row.new(line: line, text: text) end',
           'a keyword with another name' =>
-            'def row(line) Row.new(at: line) end'
+            'def row(line) Row.new(at: line) end',
+          'an anonymous splat with no args' =>
+            'def c(*) = X.new',
+          'an anonymous double splat left out' =>
+            'def n(a, **) = X.new(a)'
         }.each do |title, source|
           it("accepts #{title}") { expect(found(source)).to eq(none) }
         end

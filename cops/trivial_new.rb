@@ -7,7 +7,10 @@ module RuboCop
           arg: :lvar, restarg: :splat, kwarg: :key,
           kwrestarg: :kwsplat, blockarg: :block, forward_arg: :fwd
         }.freeze
-        WRAPS = { splat: :splat, block_pass: :block, kwsplat: :kwsplat }.freeze
+        WRAPS = {
+          splat: :splat, block_pass: :block, kwsplat: :kwsplat,
+          forwarded_restarg: :splat, forwarded_kwrestarg: :kwsplat
+        }.freeze
 
         def on_def(node)
           call = call_of(node)
@@ -87,7 +90,9 @@ module RuboCop
 
         def wrap(node)
           inner = node.children.first
-          inner&.lvar_type? ? [WRAPS[node.type], inner.children.first] : node
+          return [WRAPS[node.type], nil] unless inner
+
+          inner.lvar_type? ? [WRAPS[node.type], inner.children.first] : node
         end
       end
     end
