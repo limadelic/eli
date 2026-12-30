@@ -7,7 +7,7 @@ module Eli
     module Local
       module Rules
         module Plan
-          class Plans < Check
+          class Refs < Check
             Disk = Config::Disk
             ID = 'local/plans'.freeze
             RULE = "- Each [key] in the riley or todo needs a Plans row, " \

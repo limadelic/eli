@@ -14,18 +14,18 @@ require_relative 'rules/once'
 require_relative 'rules/role'
 require_relative 'rules/gig'
 require_relative 'rules/fork'
-require_relative 'rules/plan/plans'
+require_relative 'rules/plan/refs'
 
 module Eli
   module Claude
     module Local
       module Rules
-        Plans = Plan::Plans
+        Refs = Plan::Refs
         include Row
 
         CHECKS = [
           Keyed, Keylen, Dupkey, Nodate, Nohuman, Swear, Cap,
-          Linelen, Bullet, Index, Plans, Role, Gig, Shape
+          Linelen, Bullet, Index, Refs, Role, Gig, Shape
         ].freeze
       end
     end

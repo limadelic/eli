@@ -13,6 +13,8 @@
 - `Eli::Config::Wide` is now `Eli::Config::Utf16`
 - `Eli::Claude::Skill::SkillName` is now `Eli::Claude::Skill::Folder`
 - `Eli::Claude::Md::Blocks::Block` is now `Eli::Claude::Md::Blocks::Part`
+- `Eli::Claude::Local::Rules::Plan::Plans` is now `Eli::Claude::Local::Rules::Plan::Refs`
+- `Eli::Claude::Local::Rules::Plans` is now `Eli::Claude::Local::Rules::Refs`
 
 ## 0.1.1
 

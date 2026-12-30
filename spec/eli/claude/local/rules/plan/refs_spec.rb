@@ -3,7 +3,7 @@ module Eli
     module Local
       module Rules
         module Plan
-          RSpec.describe Plans do
+          RSpec.describe Refs do
             subject(:found) do
               described_class.new(nil, file, path).offenses(rows)
                 .map { |offense| [offense.line, offense.text] }

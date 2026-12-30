@@ -18,7 +18,7 @@ module Eli
             Role, Gig
           ],
           'fork' => [
-            *SHARED, Fork, Plans, Once,
+            *SHARED, Fork, Refs, Once,
             Role, Gig
           ],
           'local' => [

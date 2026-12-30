@@ -17,7 +17,7 @@ module Eli
         end
 
         it 'lists plans in fork only' do
-          expect(named(Rules::Plans)).to eq(%w[fork])
+          expect(named(Rules::Refs)).to eq(%w[fork])
         end
 
         it 'lists the role check in core, fork and local' do
