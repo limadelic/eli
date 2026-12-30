@@ -2,7 +2,7 @@
 
 ## 0.1.2
 
-- `Eli/Port` takes one adapter in `lib` for each port, the first one in the list
+- `Eli/Port` takes one adapter in `lib` for each port, the first one in the list; a second one is an offense
 
 ## 0.1.1
 

@@ -2,15 +2,18 @@ require_relative 'ports'
 require_relative 'test_use'
 require_relative 'taken'
 require_relative 'row'
+require_relative 'adapters'
 
 module RuboCop
   module Cop
     module Eli
       class Port < RuboCop::Cop::Base
         MESSAGE = '%s port: %s outside its adapter.'
+        DOUBLE = 'port %s has two adapters in lib, keep one'
 
         def on_new_investigation
           @own = nil
+          doubled
         end
 
         def on_send(node)
@@ -122,18 +125,18 @@ module RuboCop
 
         def adapter?(port)
           files = Hash(cop_config['Adapters'])[port]
-          Port.adapter?(config, processed_source.file_path, files)
+          Adapters.adapter?(config, processed_source.file_path, files)
         end
 
-        def self.adapter?(config, file, files)
-          path = config.path_relative_to_config(file)
-          globs = adapters(Array(files))
-          globs.any? { |glob| File.fnmatch?(glob, path, File::FNM_PATHNAME) }
+        def doubled
+          file = processed_source.file_path
+          Adapters.doubled(config, file, cop_config['Adapters']).each do |port|
+            add_offense(first_line, message: format(DOUBLE, port))
+          end
         end
 
-        def self.adapters(files)
-          lib, rest = files.partition { |glob| glob.start_with?('lib/') }
-          rest + lib.take(1)
+        def first_line
+          Parser::Source::Range.new(processed_source.buffer, 0, 0)
         end
       end
     end

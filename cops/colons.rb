@@ -100,7 +100,7 @@ module RuboCop
         def adapter?
           adapters = Hash(config.for_cop('Eli/Port')['Adapters']).values
           adapters.any? do |files|
-            Port.adapter?(config, processed_source.file_path, files)
+            Adapters.adapter?(config, processed_source.file_path, files)
           end
         end
       end

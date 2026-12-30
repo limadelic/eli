@@ -16,6 +16,7 @@ Feature: Gem
         cops/folder/folders_per_folder.rb
         cops/method_name.rb
         cops/one_class_per_file.rb
+        cops/port/adapters.rb
         cops/port/chain.rb
         cops/port/port.rb
         cops/port/ports.rb
