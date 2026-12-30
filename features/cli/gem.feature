@@ -42,6 +42,7 @@ Feature: Gem
         cops/spec/stub_target.rb
         cops/spec/unit_spec.rb
         cops/step_list.rb
+        cops/trivial_new.rb
         rubocop.yml
         """
 

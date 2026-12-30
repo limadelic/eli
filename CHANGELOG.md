@@ -5,6 +5,7 @@
 - `Eli/Port` takes one adapter in `lib` for each port, a plain file; a second one is an offense
 - A glob in `lib` of `Adapters` is an offense: its files are no adapter, and each says `port X has a glob in lib, name one file`
 - `Eli/Port` sees `expand_path` with no base, and with a base when the name can start with `~`, as the `home` port
+- `Eli/TrivialNew` flags a `def` whose whole body is `X.new` with its own params in order, `self.class.new` or `new` in a `def self.`
 
 ## 0.1.1
 
