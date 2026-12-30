@@ -9,9 +9,10 @@ module RuboCop
     module Eli
       class Port < RuboCop::Cop::Base
         MESSAGE = '%s port: %s outside its adapter.'
+
         def on_new_investigation
           @own = nil
-          doubled
+          adapters
         end
 
         def on_send(node)
@@ -126,7 +127,7 @@ module RuboCop
           Adapters.adapter?(config, processed_source.file_path, files)
         end
 
-        def doubled
+        def adapters
           file = processed_source.file_path
           messages = Adapters.messages(config, file, cop_config['Adapters'])
           messages.each do |message|
