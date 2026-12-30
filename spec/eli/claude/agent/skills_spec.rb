@@ -58,7 +58,7 @@ module Eli
         context 'with a skill' do
           before do
             dont_allow(Skill::Refs).new
-            mock(Skill::SkillName).new(front_doc, path) { skill_name }
+            mock(Skill::Folder).new(front_doc, path) { skill_name }
             stub(skill_name).findings { [] }
             dont_allow(Naming).new
           end
@@ -80,7 +80,7 @@ module Eli
             stub(refs).findings { [finding('refs')] }
             mock(Naming).new(front_doc) { naming }
             stub(naming).findings { [] }
-            dont_allow(Skill::SkillName).new
+            dont_allow(Skill::Folder).new
           end
 
           it('adds the refs findings') { expect(found).to eq(expected) }

@@ -4,7 +4,7 @@ require_relative '../../output/finding'
 module Eli
   module Claude
     module Skill
-      class SkillName
+      class Folder
         Finding = Output::Finding
         Disk = Config::Disk
 

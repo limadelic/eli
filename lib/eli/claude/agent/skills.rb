@@ -4,7 +4,7 @@ require_relative '../../config/disk'
 require_relative '../md/limits/links'
 require_relative '../../config/template'
 require_relative '../skill/front'
-require_relative '../skill/skill_name'
+require_relative '../skill/folder'
 require_relative '../skill/refs'
 require_relative '../skill/body'
 require_relative 'naming'
@@ -43,7 +43,7 @@ module Eli
         def names(file, path)
           return ->(doc) { Naming.new(doc).findings } if file == :agent
 
-          ->(doc) { SkillName.new(doc, path).findings }
+          ->(doc) { Folder.new(doc, path).findings }
         end
 
         def refs(file, front, path)

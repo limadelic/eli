@@ -3,7 +3,7 @@ require_relative '../../../spec_helper'
 module Eli
   module Claude
     module Skill
-      RSpec.describe SkillName do
+      RSpec.describe Folder do
         subject(:skill_name) { described_class.new(doc, file) }
 
         let(:doc) { Object.new }
