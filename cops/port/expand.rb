@@ -3,6 +3,8 @@ module RuboCop
     module Eli
       module Expand
         def self.hit?(rules, node)
+          return false unless node.receiver
+
           Array(rules[:expand]).include?(node.method_name.to_s) && !pure?(node)
         end
 

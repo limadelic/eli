@@ -78,7 +78,10 @@ module RuboCop
             'Pathname call plain text with base' =>
               "Pathname('pr.yml').expand_path(__dir__)",
             'Etc nprocessors' => 'Etc.nprocessors',
-            'string' => "'Dir.home'"
+            'string' => "'Dir.home'",
+            'bare expand_path in a method' => 'def x; expand_path(y); end',
+            'bare expand_path in a class with a superclass' =>
+              'class A < B; def x; expand_path(y); end; end'
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
         end
       end
