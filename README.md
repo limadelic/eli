@@ -211,8 +211,11 @@ global:
   bullets:
     max: 9
   regions:
-    Moon: { required: true }
-    Sol: { bullets: { max: 20 } }
+    Moon:
+      required: true
+    Sol:
+      bullets:
+        max: 20
 ```
 
 - `regions`: when set, each heading must be a region of it, and `required: true` makes a region required. A region can set its own limit, which overrides the file's.

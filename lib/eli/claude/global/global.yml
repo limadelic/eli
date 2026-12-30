@@ -7,4 +7,6 @@ bullets:
 links: exist
 open: true
 regions:
-  Shortcuts: { bullets: { max: 20 } }
+  Shortcuts:
+    bullets:
+      max: 20
