@@ -2,7 +2,7 @@ Feature: Walks
 
   Rule: a folder given with ./ keeps ./ before its paths
 
-    @local:local/walks/lanes
+    @local:lanes
     Scenario: the findings of ./fork show the path with ./fork/ before it
       * > eli local ./fork
         """
@@ -11,7 +11,7 @@ Feature: Walks
 
   Rule: a folder given with a slash has one slash in its paths
 
-    @local:local/walks/lanes
+    @local:lanes
     Scenario: the findings of moon/ show one slash in the path
       * > eli local moon/
         """
@@ -20,7 +20,7 @@ Feature: Walks
 
   Rule: a file with .bak after the local name is not read
 
-    @local:local/walks/shelf
+    @local:shelf
     Scenario: a .bak local is not read and a local beside it is
       * > eli local .
         """
@@ -29,7 +29,7 @@ Feature: Walks
 
   Rule: a fork local in a folder is read
 
-    @local:local/walks/pocket
+    @local:pocket
     Scenario: a folder with only a fork local gives its findings
       * > eli local .
         """

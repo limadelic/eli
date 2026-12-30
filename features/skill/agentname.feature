@@ -2,7 +2,7 @@ Feature: Agent name
 
   Rule: an agent name has no colon
 
-    @local:cli/run/agent/agentcolon
+    @local:agentcolon
     Scenario: an agent name with a colon is reported
       * > cat agents/pluto.md
         """

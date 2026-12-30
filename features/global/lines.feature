@@ -17,7 +17,7 @@ Feature: Global lines
 
   Rule: the global CLAUDE.md has the lines of the .eli.yml
 
-    @global:global/lines/linesmax
+    @global:linesmax
     Scenario: a global CLAUDE.md at the max of the .eli.yml gives nothing
       * > cat ../.eli.yml
         """
@@ -32,7 +32,7 @@ Feature: Global lines
         """
       * > eli global
 
-    @global:global/lines/linesover
+    @global:linesover
     Scenario: a global CLAUDE.md one line over the max of the .eli.yml fails
       * > cat ../.eli.yml
         """

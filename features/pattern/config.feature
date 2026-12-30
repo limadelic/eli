@@ -2,7 +2,7 @@ Feature: Pattern config
 
   Rule: patterns merge per name, the nearest config wins
 
-    @local:pattern/config/patternmerge
+    @local:patternmerge
     Scenario: the nearest pattern hides the one above it
       * > cat .eli.yml
         """
@@ -29,7 +29,7 @@ Feature: Pattern config
 
   Rule: a bad patterns block names every fault in one real command
 
-    @local:pattern/config/patternbad
+    @local:patternbad
     Scenario: a config with bad patterns names each fault
       * > cat .eli.yml
         """

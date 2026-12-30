@@ -5,29 +5,48 @@ require_relative 'nest'
 
 module Fixtures
   DIR = File.expand_path('fixtures', __dir__)
+  FEATURES = "#{File.expand_path('..', __dir__)}/"
   TAG = '@local:'
   GLOBAL = '@global:'
 
-  def self.install(home, tags)
+  def self.install(home, tags, file)
     tag = tags.find { |name| name.start_with?(TAG) }
-    copy(home, tag.delete_prefix(TAG)) if tag
+    copy(home, tag.delete_prefix(TAG), file) if tag
     tag = tags.find { |name| name.start_with?(GLOBAL) }
-    global(home, tag.delete_prefix(GLOBAL)) if tag
+    global(home, tag.delete_prefix(GLOBAL), file) if tag
   end
 
-  def self.copy(home, name)
-    dir = File.join(DIR, name)
-    return folder(home, dir, 'skills') if File.directory?(dir)
+  def self.copy(home, name, file)
+    fixture = find(name, file, true)
+    Nest.stop("unknown local tag #{TAG}#{name}") unless fixture
+    return folder(home, fixture, 'skills') if File.directory?(fixture)
 
-    file = "#{dir}.md"
-    Nest.stop("unknown local tag #{TAG}#{name}") unless File.exist?(file)
-    put(home, file, 'skills/CLAUDE.local.md')
+    put(home, fixture, 'skills/CLAUDE.local.md')
   end
 
-  def self.global(home, name)
-    dir = File.join(DIR, name)
-    Nest.stop("unknown global tag #{GLOBAL}#{name}") unless File.directory?(dir)
-    folder(home, dir, '.')
+  def self.global(home, name, file)
+    fixture = find(name, file, false)
+    Nest.stop("unknown global tag #{GLOBAL}#{name}") unless fixture
+    folder(home, fixture, '.')
+  end
+
+  def self.find(name, file, local)
+    stem = File.expand_path(file).delete_prefix(FEATURES).chomp('.feature')
+    names = local ? [name, "#{name}.md"] : [name]
+    hit = near(stem, names).find { |path| File.exist?(path) }
+    hit || scan(File.join(DIR, File.dirname(stem)), names)
+  end
+
+  def self.near(stem, names)
+    dirs = [stem, File.dirname(stem)].map { |dir| File.join(DIR, dir) }
+    dirs.product(names).map { |dir, n| File.join(dir, n) }
+  end
+
+  def self.scan(dir, names)
+    hits = names.flat_map { |name| Dir.glob(File.join(dir, '**', name)) }
+    return hits.first if hits.size < 2
+
+    Nest.stop("ambiguous tag #{names.first}: #{hits.join(' ')}")
   end
 
   def self.folder(home, dir, base)

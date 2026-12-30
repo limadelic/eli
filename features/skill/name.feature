@@ -2,7 +2,7 @@ Feature: Name
 
   Rule: a skill name is its folder name
 
-    @local:skill/wrongname
+    @local:wrongname
     Scenario: a name that is not its folder name is reported
       * > cat mars/SKILL.md
         """

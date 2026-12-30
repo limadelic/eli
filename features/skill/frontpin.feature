@@ -2,7 +2,7 @@ Feature: Front matter findings at their lines
 
   Rule: a value that is not a string, or too long, is reported at its line
 
-    @local:skill/frontpin/agentvalues
+    @local:agentvalues
     Scenario: values of an agent front matter are reported at their lines
       * > eli agents
         """
@@ -19,7 +19,7 @@ Feature: Front matter findings at their lines
 
   Rule: a key that is an alias, a merge, or quoted or spaced is read at its line
 
-    @local:skill/frontpin/agentkeys
+    @local:agentkeys
     Scenario: keys of an agent front matter are read at their lines
       * > eli agents
         """
@@ -29,13 +29,13 @@ Feature: Front matter findings at their lines
         agents/spaceddesc.md:3 description is not a string
         """
 
-    @local:skill/frontpin/agentmerge
+    @local:agentmerge
     Scenario: a merge key gives its fields and no finding
       * > eli agents
 
   Rule: a line end, a byte order mark and a tag keep the line and hide no field
 
-    @local:skill/frontpin/agentlines
+    @local:agentlines
     Scenario: line ends, a byte order mark and tags are read at their lines
       * > eli agents
         """

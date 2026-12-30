@@ -2,7 +2,7 @@ Feature: Agent
 
   Rule: the skills of an agent exist
 
-    @local:skill/agentskills
+    @local:agentskills
     Scenario: a skill that does not exist is reported
       * > cat mars/.claude/agents/mars.md
         """

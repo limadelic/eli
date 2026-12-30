@@ -2,7 +2,7 @@ Feature: File
 
   Rule: a config that does not parse is reported
 
-    @local:cli/config/file/badyml
+    @local:badyml
     Scenario: a config that does not parse is reported
       * > cat .eli.yml
         """
@@ -20,7 +20,7 @@ Feature: File
         .eli.yml does not parse
         """
 
-    @local:cli/config/file/brokenyml
+    @local:brokenyml
     Scenario: a config that does not parse stops local and solo
       * > eli CLAUDE.local.md
         """
