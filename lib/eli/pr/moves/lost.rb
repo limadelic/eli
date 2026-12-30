@@ -13,7 +13,7 @@ module Eli
         end
 
         def lines
-          moves.sort_by(&:last).map { |old, new| text(old, new) }
+          moves.sort_by(&:last).map { |score, old, new| text(score, old, new) }
         end
 
         private
@@ -39,9 +39,9 @@ module Eli
         end
 
         def pick(ranked)
-          ranked.each_with_object([]) do |(_score, old, new), pairs|
-            used = pairs.flatten
-            pairs << [old, new] if (used & [old, new]).empty?
+          ranked.each_with_object([]) do |(score, old, new), pairs|
+            used = pairs.flat_map { |_, a, b| [a, b] }
+            pairs << [score, old, new] if (used & [old, new]).empty?
           end
         end
 
@@ -57,9 +57,10 @@ module Eli
           @status ||= @git.status(@base, @tip, @limit)
         end
 
-        def text(old, new)
-          "#{new} is a move of #{old} that git does not pair: " \
-            'commit the git mv alone, before you edit the file'
+        def text(score, old, new)
+          "#{new} is #{old} moved, #{score.floor}% the same, " \
+            'but git shows it as new: put the move and the edit in ' \
+            'different PRs'
         end
       end
     end

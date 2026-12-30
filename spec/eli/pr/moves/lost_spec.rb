@@ -7,8 +7,8 @@ module Eli
     let(:git) { Object.new }
     let(:rows) { [] }
     let(:note) do
-      'that git does not pair: ' \
-        'commit the git mv alone, before you edit the file'
+      'but git shows it as new: ' \
+        'put the move and the edit in different PRs'
     end
 
     before do
@@ -25,7 +25,7 @@ module Eli
       end
 
       it 'reports the add as a move of the delete' do
-        expect(lines).to eq(["new.rb is a move of old.rb #{note}"])
+        expect(lines).to eq(["new.rb is old.rb moved, 100% the same, #{note}"])
       end
     end
 
@@ -60,7 +60,7 @@ module Eli
       end
 
       it 'reads only the deletes and the adds' do
-        expect(lines).to eq(["new.rb is a move of old.rb #{note}"])
+        expect(lines).to eq(["new.rb is old.rb moved, 100% the same, #{note}"])
       end
     end
 
@@ -68,8 +68,8 @@ module Eli
       let(:rows) { [%w[D d2.rb], %w[D d1.rb], %w[A a2.rb], %w[A a1.rb]] }
       let(:want) do
         [
-          "a1.rb is a move of d1.rb #{note}",
-          "a2.rb is a move of d2.rb #{note}"
+          "a1.rb is d1.rb moved, 100% the same, #{note}",
+          "a2.rb is d2.rb moved, 66% the same, #{note}"
         ]
       end
 

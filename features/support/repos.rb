@@ -20,6 +20,15 @@ module Repos
       r.init('main').commit('old.rb', CODE).start('wip')
         .move('old.rb', 'b/new.rb')
     },
+    'twosteps' => lambda { |r|
+      r.init('main').commit('old.rb', CODE).start('wip')
+        .move('old.rb', 'b/new.rb')
+        .commit('b/new.rb', WRAPPED)
+    },
+    'twoprs' => lambda { |r|
+      r.init('main').commit('old.rb', CODE).move('old.rb', 'b/new.rb')
+        .start('wip').commit('b/new.rb', WRAPPED)
+    },
     'split' => lambda { |r|
       r.init('main').commit('big.rb', CODE).start('wip')
         .commit('big.rb', CODE.lines.first(10).join)
