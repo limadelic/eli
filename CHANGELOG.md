@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- `Eli/Port` also looks at the ruby files in `bin`, and `ARGV` is a terminal port
+
 ## 0.1.1
 
 - `Eli/FilesPerFolder` and `Eli/FoldersPerFolder` do not count `spec` by default, it follows the shape of `lib`

@@ -108,6 +108,7 @@ Eli/Port:
   Severity: error
   Include:
     - lib/**/*.rb
+    - bin/eli
 
 Eli/Colons:
   Enabled: false

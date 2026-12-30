@@ -29,6 +29,7 @@ Eli/Port:
       - spec/eli/config/disk_spec.rb
     terminal:
       - lib/eli/output/terminal.rb
+      - bin/eli
     home:
       - lib/eli.rb
     yaml:
