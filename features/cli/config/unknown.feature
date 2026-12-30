@@ -2,7 +2,7 @@ Feature: Unknown
 
   Rule: an unknown key is named once and the rest is still linted
 
-    @local:cli/config/unknownrule
+    @local:unknownrule
     Scenario: an unknown key is named once and the rest is linted
       * > cat .eli.yml
         """

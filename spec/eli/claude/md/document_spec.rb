@@ -53,6 +53,12 @@ module Eli
           end
         end
 
+        describe '#lines' do
+          it 'gives the rows without line ends' do
+            expect(described_class.new("a\r\nb\n").lines).to eq(%w[a b])
+          end
+        end
+
         describe '#links' do
           def links
             described_class.new(text, '.').links.map do |link|

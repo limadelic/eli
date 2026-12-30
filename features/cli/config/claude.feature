@@ -2,7 +2,7 @@ Feature: Claude config
 
   Rule: an unknown key is named and the CLAUDE.md is still linted
 
-    @local:cli/config/claude/claudeunknown
+    @local:claudeunknown
     Scenario: an unknown key is named and the bullet is shown
       * > cat .eli.yml
         """
@@ -16,7 +16,7 @@ Feature: Claude config
 
   Rule: a bad value halts, and the CLAUDE.md is not linted
 
-    @local:cli/config/claude/claudebad
+    @local:claudebad
     Scenario: a bad value is named and no bullet is shown
       * > cat .eli.yml
         """
@@ -29,12 +29,14 @@ Feature: Claude config
 
   Rule: the known keys branches and global are not named
 
-    @local:cli/config/claude/claudeknown
+    @local:claudeknown
     Scenario: branches and global in a config are known and the bullet is shown
       * > cat .eli.yml
         """
         branches: [mars]
-        global: { bullets: { max: 9 } }
+        global:
+          bullets:
+            max: 9
         """
       * > eli CLAUDE.md
         """
@@ -43,7 +45,7 @@ Feature: Claude config
 
   Rule: a config does not change a CLAUDE.md
 
-    @local:cli/config/claude/claudeapply
+    @local:claudeapply
     Scenario: bullet, sections, steps and patterns do not change the findings
       * > cat .eli.yml
         """
@@ -62,7 +64,7 @@ Feature: Claude config
 
   Rule: the config sample of the README loads clean
 
-    @local:cli/config/claude/readme
+    @local:readme
     Scenario: the README config sample is read from the repo and lints clean
       * > awk '/^branches:/{f=1} f&&/^```/{exit} f' README.md > .eli.yml
       * > cat .eli.yml
@@ -74,7 +76,7 @@ Feature: Claude config
 
   Rule: the patterns of a config are read by a pattern command
 
-    @local:cli/config/claude/claudeapply
+    @local:claudeapply
     Scenario: a pattern from the config names its path, and the CLAUDE.md keeps its own finding
       * > mkdir -p moon
       * > eli duo moon

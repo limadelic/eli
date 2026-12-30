@@ -2,7 +2,7 @@ Feature: Merge
 
   Rule: the config of the folder where eli runs merges with the config above it, and its keys win
 
-    @local:cli/config/merge
+    @local:merge
     Scenario: the nearest steps and the bullet from above both count
       * > cat .eli.yml
         """

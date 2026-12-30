@@ -22,7 +22,7 @@ module Eli
             private
 
             def rulings(rows)
-              super + rows.select { |row| row.block && checked?(row) }
+              super + rows.select { |row| row.item && checked?(row) }
             end
 
             def checked?(row)

@@ -2,7 +2,7 @@ Feature: Claude
 
   Rule: a CLAUDE.md is read as an md
 
-    @local:global/claude/claudemd
+    @local:claudemd
     Scenario: a CLAUDE.md obeys the md rules
       * > cat moon/CLAUDE.md
         """
@@ -43,6 +43,6 @@ Feature: Claude
 
   Rule: a clean global is silent
 
-    @global:global/claude/cleanhome
+    @global:cleanhome
     Scenario: a clean global is silent
       * > eli global

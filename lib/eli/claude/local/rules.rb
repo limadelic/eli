@@ -3,6 +3,7 @@ require_relative 'rules/row/bullet'
 require_relative 'rules/row/dupkey'
 require_relative 'rules/row/index'
 require_relative 'rules/row/keyed'
+require_relative 'rules/row/list'
 require_relative 'rules/row/keylen'
 require_relative 'rules/row/linelen'
 require_relative 'rules/nodate'
@@ -24,7 +25,7 @@ module Eli
         include Row
 
         CHECKS = [
-          Keyed, Keylen, Dupkey, Nodate, Nohuman, Swear, Cap,
+          Keyed, List, Keylen, Dupkey, Nodate, Nohuman, Swear, Cap,
           Linelen, Bullet, Index, Refs, Role, Gig, Shape
         ].freeze
       end

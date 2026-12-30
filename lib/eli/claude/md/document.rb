@@ -23,6 +23,10 @@ module Eli
           @rows.size
         end
 
+        def lines
+          @rows.map(&:chomp)
+        end
+
         def regions
           @regions ||= scan
         end

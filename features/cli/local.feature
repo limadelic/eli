@@ -2,7 +2,7 @@ Feature: Local
 
   Rule: eli local checks the file it is given
 
-    @local:cli/notes
+    @local:notes
     Scenario: a named file is checked as a local
       * > cat notes.md
         """

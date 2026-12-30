@@ -2,47 +2,47 @@ Feature: Gem
 
   Rule: the installed gem ships its files outside lib
 
-    Scenario: the installed gem ships its bin, docs, rubocop rules and cops
+    Scenario: the installed gem ships its bin, docs, rubocop rules and checks
       * > gem contents elint --no-prefix | grep -v '^lib/'
         """
         CHANGELOG.md
         README.md
         bin/eli
-        cops/colons.rb
-        cops/folder/count.rb
-        cops/folder/few_files.rb
-        cops/folder/file_prefix.rb
-        cops/folder/files_per_folder.rb
-        cops/folder/folders_per_folder.rb
-        cops/method_name.rb
-        cops/one_class_per_file.rb
-        cops/port/adapters.rb
-        cops/port/chain.rb
-        cops/port/expand.rb
-        cops/port/port.rb
-        cops/port/ports.rb
-        cops/port/ports/clock.rb
-        cops/port/ports/commands.rb
-        cops/port/ports/disk.rb
-        cops/port/ports/env.rb
-        cops/port/ports/home.rb
-        cops/port/ports/network.rb
-        cops/port/ports/processes.rb
-        cops/port/ports/random.rb
-        cops/port/ports/terminal.rb
-        cops/port/row.rb
-        cops/port/taken.rb
-        cops/port/test_use.rb
-        cops/reach.rb
-        cops/spec/example_length.rb
-        cops/spec/expect_to.rb
-        cops/spec/hand_stub.rb
-        cops/spec/real_object.rb
-        cops/spec/spec_setup.rb
-        cops/spec/stub_target.rb
-        cops/spec/unit_spec.rb
-        cops/step_list.rb
-        cops/trivial_new.rb
+        checks/colons.rb
+        checks/folder/count.rb
+        checks/folder/few_files.rb
+        checks/folder/file_prefix.rb
+        checks/folder/files_per_folder.rb
+        checks/folder/folders_per_folder.rb
+        checks/method_name.rb
+        checks/one_class_per_file.rb
+        checks/port/adapters.rb
+        checks/port/chain.rb
+        checks/port/expand.rb
+        checks/port/port.rb
+        checks/port/ports.rb
+        checks/port/ports/clock.rb
+        checks/port/ports/commands.rb
+        checks/port/ports/disk.rb
+        checks/port/ports/env.rb
+        checks/port/ports/home.rb
+        checks/port/ports/network.rb
+        checks/port/ports/processes.rb
+        checks/port/ports/random.rb
+        checks/port/ports/terminal.rb
+        checks/port/row.rb
+        checks/port/taken.rb
+        checks/port/test_use.rb
+        checks/reach.rb
+        checks/spec/example_length.rb
+        checks/spec/expect_to.rb
+        checks/spec/hand_stub.rb
+        checks/spec/real_object.rb
+        checks/spec/spec_setup.rb
+        checks/spec/stub_target.rb
+        checks/spec/unit_spec.rb
+        checks/step_list.rb
+        checks/trivial_new.rb
         rubocop.yml
         """
 

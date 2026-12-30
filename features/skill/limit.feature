@@ -2,7 +2,7 @@ Feature: Limit
 
   Rule: the shipped front matter limits of an agent hold
 
-    @local:skill/limit/agentlimit
+    @local:agentlimit
     Scenario: an agent name or description one over its limit is reported, and one at it is not
       * > eli agents
         """
@@ -12,7 +12,7 @@ Feature: Limit
 
   Rule: the shipped front matter limits of a skill hold
 
-    @local:skill/limit/skilllimit
+    @local:skilllimit
     Scenario: a skill name or description one over its limit is reported, and one at it is not
       * > eli *
         """

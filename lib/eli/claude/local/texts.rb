@@ -6,6 +6,7 @@ module Eli
       class Texts
         Template = Config::Template
         PATH = File.expand_path('local.yml', __dir__)
+        attr_reader :template
 
         BULLETS = {
           'mark' => :text, 'max' => :number, 'chars' => :number

@@ -32,7 +32,7 @@ Checks the global `~/.claude/CLAUDE.md`.
 - lines: 200 at most.
 - bullets: mark `-`, 7 top-level bullets per region at most, 20 in `Shortcuts`, 255 characters at most. The count is the text after `- `; the mark is not counted.
 - links: the target of a relative link must exist.
-- headings: any heading is a region.
+- headings: any heading is a region. A region with its own `bullets` is a list: a block in it that is not an item is a fault.
 
 Sample output, for a file with a bullet mark `*` and a missing link:
 
@@ -51,6 +51,7 @@ Checks the git repo of the current folder. Run it on the `wip` branch. It expect
 - branches: each is `main`, `wip`, `done`, or a name in `branches` of `.eli.yml`.
 - size: `wip` has 100 files and 5000 added lines at most against `origin/main`, else `main`, unless there is a `done`. `done` has 100 files and 5000 added lines at most, and is a finding unless it has more than 50 files or more than 2000 added lines.
 - repo: a `main` branch and a work tree are needed.
+- move: a file added in `wip` that is a move of a deleted file, at 50% or more similar, but not paired by git at 50%, is a finding. Its line gives the score and says to put the `git mv` and the edit in different PRs.
 
 Sample output, for a repo with a `wip` of 101 files and no `done`:
 
@@ -68,7 +69,8 @@ branches: [mars, moon]
 
 Checks the session local `CLAUDE.local.md` of the current folder, or the files and folders you name. The forms are `eli local`, `eli local FILE...`, `eli local fork NAME`, `eli local role`, `eli local role FILE...`, `eli local gig` and `eli local gig FILE...`. A folder is walked for its locals: `CLAUDE.local.md` and `CLAUDE.local.NAME.md`. The walk does not go into `.git`, `.trash` and `node_modules`.
 
-- keys: each ruling is `- <key>: <words>`, and a key has 3 words at most. Plain text, a nested row, a table, a code block, a quote or a comment under `## Todo`, `## Rules` or a fork's `## Plans` gives `local/keyed`.
+- keys: each ruling is `- <key>: <words>`, and a key has 3 words at most. A nested row under `## Todo`, `## Rules` or a fork's `## Plans` gives `local/keyed`.
+- lists: a section with bullets (`## Todo`, `## Plans`, `## Cards`, `## Rules`) has only items. Plain text, a table, a code block, a quote or a comment there gives `local/list`.
 - todo: the `## Todo` section has 10 rows at most, and 200 characters at most per row. The mark is `-`.
 - plans and cards: `## Plans` and `## Cards` are optional, after `## Todo`, in that order. Each has 10 rows at most, and 200 characters at most per row. The mark is `-`. A fork's plan file is in `plans/<fork>/` beside the local, or in `~/.claude/plans/`.
 - rules: the `## Rules` section has 50 rows at most, and 200 characters at most per row. The mark is `-`.
@@ -209,8 +211,11 @@ global:
   bullets:
     max: 9
   regions:
-    Moon: { required: true }
-    Sol: { bullets: { max: 20 } }
+    Moon:
+      required: true
+    Sol:
+      bullets:
+        max: 20
 ```
 
 - `regions`: when set, each heading must be a region of it, and `required: true` makes a region required. A region can set its own limit, which overrides the file's.

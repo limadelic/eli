@@ -1,4 +1,5 @@
 require_relative '../md/document'
+require_relative 'lists'
 require_relative '../../config/disk'
 require_relative '../../config/utf8'
 require_relative 'rules'
@@ -14,6 +15,7 @@ module Eli
         Document = Md::Document
         Error = Output::Error
         PATH = File.expand_path('global.yml', __dir__)
+        attr_reader :template
 
         def initialize(home, cwd)
           @name = File.basename(PATH, '.yml')
@@ -44,6 +46,7 @@ module Eli
 
         def findings(document)
           @template.checks.flat_map { |key, value| check(document, key, value) }
+            .concat(Lists.new(document.lines, @template).findings)
         end
 
         def sorted(findings)

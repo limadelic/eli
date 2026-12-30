@@ -8,7 +8,7 @@ module Eli
         include Rules
 
         SHARED = [
-          Keyed, Keylen, Linelen,
+          Keyed, List, Keylen, Linelen,
           Nodate, Nohuman, Swear, Dupkey,
           Cap
         ].freeze

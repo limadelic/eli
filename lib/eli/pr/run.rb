@@ -7,11 +7,13 @@ require_relative 'refs'
 require_relative 'wip'
 require_relative 'done'
 require_relative 'size'
+require_relative 'moves/lost'
 
 module Eli
   module Pr
     class Run
       Values = Config::Values
+      Lost = Moves::Lost
       NOT_REPO = 'pr/repo is not a git repo'
       NO_MAIN = 'pr/main is missing'
 
@@ -31,13 +33,19 @@ module Eli
         return [NO_MAIN] unless refs.main?
 
         Branch.new(@git).lines +
-          Branches.new(refs.names, extra, @rules).lines + sizes
+          Branches.new(refs.names, extra, @rules).lines + sizes + moves
       end
 
       private
 
       def refs
         Refs.new(@git)
+      end
+
+      def moves
+        return [] unless refs.names.include?('wip')
+
+        Lost.new(@git, refs.base, refs.tip('wip'), @rules.move).lines
       end
 
       def sizes

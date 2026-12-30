@@ -2,7 +2,7 @@ Feature: Keyed
 
   Rule: a ruling has a key and words
 
-    @local:local/row/rows/nokeys
+    @local:nokeys
     Scenario: a ruling with no key or no words is reported
       * > cat CLAUDE.local.md
         """
@@ -22,7 +22,7 @@ Feature: Keyed
 
   Rule: under Todo, Rules and Plans each block is a row
 
-    @local:local/row/rows/prose
+    @local:prose
     Scenario: a block that is not a row is reported
       * > cat CLAUDE.local.md
         """
@@ -43,12 +43,12 @@ Feature: Keyed
       * > eli local
         """
         $HOME/.claude/skills/CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
-        $HOME/.claude/skills/CLAUDE.local.md:6 local/keyed must be "- <key>: <words>"
-        $HOME/.claude/skills/CLAUDE.local.md:8 local/keyed must be "- <key>: <words>"
-        $HOME/.claude/skills/CLAUDE.local.md:11 local/keyed must be "- <key>: <words>"
+        $HOME/.claude/skills/CLAUDE.local.md:6 local/list "Rules" is a list, this line is not an item
+        $HOME/.claude/skills/CLAUDE.local.md:8 local/list "Rules" is a list, this line is not an item
+        $HOME/.claude/skills/CLAUDE.local.md:11 local/list "Rules" is a list, this line is not an item
         """
 
-    @local:local/row/rows/wrapped
+    @local:wrapped
     Scenario: a wrapped row is one row
       * > cat CLAUDE.local.md
         """

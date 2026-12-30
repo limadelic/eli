@@ -2,14 +2,15 @@ Feature: Global strict
 
   Rule: a region in the .eli.yml can set its own bullet max
 
-    @global:global/regions/regionmax
+    @global:regionmax
     Scenario: a region over its own max is reported
       * > cat ../.eli.yml
         """
         global:
           regions:
             Moon:
-              bullets: { max: 2 }
+              bullets:
+                max: 2
         """
       * > cat ../CLAUDE.md
         """

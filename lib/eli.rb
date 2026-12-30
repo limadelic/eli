@@ -13,8 +13,11 @@ require_relative 'eli/claude/patterns/word'
 require_relative 'eli/claude/patterns/table'
 require_relative 'eli/claude/local/rulebook'
 require_relative 'eli/output/terminal'
+require_relative 'eli/config/sections'
 
 module Eli
+  Sections = Config::Sections
+
   class CLI
     include Config
     include Claude

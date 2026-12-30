@@ -2,7 +2,7 @@ Feature: Fork shape
 
   Rule: a fork local starts with Riley and has no Locals
 
-    @local:local/fork/shape/forknoriley
+    @local:forknoriley
     Scenario: a fork with no riley is reported
       * > cat CLAUDE.local.mars.md
         """
@@ -14,7 +14,7 @@ Feature: Fork shape
         CLAUDE.local.mars.md:1 local/shape a fork has no "## Riley"
         """
 
-    @local:local/fork/shape/forksections
+    @local:forksections
     Scenario: Locals and a second riley in a fork are reported
       * > cat CLAUDE.local.mars.md
         """

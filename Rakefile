@@ -4,7 +4,7 @@ require 'rspec/core/rake_task'
 RSpec::Core::RakeTask.new(:spec)
 
 desc 'Run rubocop'
-task :cop do
+task :check do
   sh 'bundle exec rubocop --fail-level R'
 end
 
@@ -13,4 +13,4 @@ task :features do
   sh 'bundle exec cucumber'
 end
 
-task default: [:spec, :cop, :features]
+task default: [:spec, :check, :features]

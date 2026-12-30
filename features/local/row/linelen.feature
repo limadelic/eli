@@ -2,7 +2,7 @@ Feature: Linelen
 
   Rule: a row is short
 
-    @local:local/row/rows/longrows
+    @local:longrows
     Scenario: a long row is reported
       * > cat CLAUDE.local.md
         """
@@ -21,7 +21,7 @@ Feature: Linelen
 
   Rule: a link counts by its label only
 
-    @local:local/row/rows/links
+    @local:links
     Scenario: a long target is not counted and a long label is cut
       * > cat CLAUDE.local.md
         """
@@ -37,7 +37,7 @@ Feature: Linelen
 
   Rule: a nested row is not measured
 
-    @local:local/row/rows/nested
+    @local:nested
     Scenario: a nested row over 200 characters is not reported
       * > cat CLAUDE.local.md
         """

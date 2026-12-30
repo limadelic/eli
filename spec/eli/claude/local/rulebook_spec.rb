@@ -13,13 +13,13 @@ module Eli
     context 'with core' do
       let(:argv) { %w[core] }
 
-      it('prints the core rules and returns 0') { expect(shape).to eq([0, 13]) }
+      it('prints the core rules and returns 0') { expect(shape).to eq([0, 14]) }
     end
 
     context 'with fork' do
       let(:argv) { %w[fork] }
 
-      it('prints the fork rules and returns 0') { expect(shape).to eq([0, 13]) }
+      it('prints the fork rules and returns 0') { expect(shape).to eq([0, 14]) }
     end
 
     context 'with local' do
@@ -28,6 +28,7 @@ module Eli
       let(:list) do
         <<~TEXT
           - Each ruling is one line: "- <key>: <clean words>".
+          - A line in a list section is an item.
           - A key is 1 to 3 words.
           - A row in Todo or Plans or Cards or Rules has 200 characters or fewer.
           - A ruling has no date.
@@ -56,7 +57,7 @@ module Eli
     context 'with core, a mars and a moon' do
       let(:argv) { %w[core mars moon] }
 
-      it('ignores the words after the name') { expect(shape).to eq([0, 13]) }
+      it('ignores the words after the name') { expect(shape).to eq([0, 14]) }
     end
 
     context 'with no list name' do

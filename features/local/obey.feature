@@ -2,7 +2,7 @@ Feature: Obey
 
   Rule: a local obeys the md rules
 
-    @local:local/lines/star
+    @local:star
     Scenario: a star bullet in a local is reported
       * > cat CLAUDE.local.md
         """
@@ -16,7 +16,7 @@ Feature: Obey
         $HOME/.claude/skills/CLAUDE.local.md:3 bullet * must be -
         """
 
-    @local:local/lines/numbered
+    @local:numbered
     Scenario: a numbered bullet in todo is reported
       * > cat CLAUDE.local.md
         """

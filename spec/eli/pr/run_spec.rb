@@ -5,7 +5,9 @@ module Eli
 
     let(:git) { Object.new }
     let(:config) { Object.new }
-    let(:rules) { :rules }
+    let(:rules) { Object.new }
+    let(:lost) { Object.new }
+    let(:lost_lines) { [] }
     let(:refs) { Object.new }
     let(:branch) { Object.new }
     let(:stray) { Object.new }
@@ -52,6 +54,9 @@ module Eli
       stub(wip).lines { wip_lines }
       stub(Pr::Done).new(names, done_size, rules) { done }
       stub(done).lines { done_lines }
+      stub(rules).move { 50 }
+      stub(Pr::Moves::Lost).new(git, base, 'heads/wip', 50) { lost }
+      stub(lost).lines { lost_lines }
     end
 
     context 'when the dir is not a git repo' do
@@ -85,6 +90,13 @@ module Eli
       let(:answer) { ['pr/branch is moon, use wip'] }
 
       it('gives the branch line') { expect(lines).to eq(answer) }
+    end
+
+    context 'with a move line' do
+      let(:lost_lines) { ['b.rb is a move of a.rb that git does not pair'] }
+      let(:answer) { lost_lines }
+
+      it('gives the move line') { expect(lines).to eq(answer) }
     end
 
     context 'with a stray line' do

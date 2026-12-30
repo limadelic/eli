@@ -36,9 +36,11 @@ module Eli
         base.merge(defaults) { |_, own, _| own }
       end
 
-      def value(*keys)
-        @data.dig(*keys)
-      end
+      def value(*keys) = @data.dig(*keys)
+
+      def open? = @open
+
+      def own?(name, key) = override(name).key?(key)
 
       def limit(name, key, value)
         value.merge(override(name)[key] || {})
