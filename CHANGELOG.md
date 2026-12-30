@@ -3,7 +3,6 @@
 ## 0.1.3
 
 - `eli pr` names a file that git does not pair as a move of a deleted file, with the old path, its score, and the advice to put the move and the edit in different PRs
-- The mixin `FolderFiles` of the folder checks is now `Count`
 - `cops/` is now `checks/`
 
 ## 0.1.2
