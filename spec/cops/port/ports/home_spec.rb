@@ -33,6 +33,10 @@ module RuboCop
               ["File.expand_path('~/x', base)", 'File.expand_path'],
             'expand_path tilde dir' =>
               ["File.expand_path('x', '~')", 'File.expand_path'],
+            'expand_path tilde path base' =>
+              ["File.expand_path('x', '~/y')", 'File.expand_path'],
+            'expand_path absolute with base' =>
+              ["File.expand_path('/tmp', base)", 'File.expand_path'],
             'Pathname tilde dir' =>
               [
                 "Pathname.new('x').expand_path('~')",
@@ -69,8 +73,6 @@ module RuboCop
               "File.expand_path('pr.yml', __dir__)",
             'expand_path fixed letters with base' =>
               'File.expand_path("lib/#{x}", __dir__)',
-            'expand_path absolute with base' =>
-              "File.expand_path('/tmp', base)",
             'Pathname plain text with base' =>
               "Pathname.new('pr.yml').expand_path(__dir__)",
             'Pathname call plain text with base' =>

@@ -8,7 +8,11 @@ module RuboCop
 
         def self.pure?(node)
           path, base = parts(node)
-          base && plain?(path) && !tilde?(base)
+          base && plain?(path) && (dir?(base) || plain?(base))
+        end
+
+        def self.dir?(node)
+          node.source == '__dir__'
         end
 
         def self.parts(node)
