@@ -63,10 +63,10 @@ Eli/FilesPerFolder:
   Roots:
     - lib
     - features
-    - cops
+    - checks
 
 Eli/FoldersPerFolder:
   Roots:
     - lib
     - features
-    - cops
+    - checks
