@@ -1,8 +1,13 @@
 # Changelog
 
-## 0.1.2
+## 0.1.3
 
 - `eli pr` names a file that git does not pair as a move of a deleted file, with the old path, its score, and the advice to put the move and the edit in different PRs
+- The mixin `FolderFiles` of the folder checks is now `Count`
+- `cops/` is now `checks/`
+
+## 0.1.2
+
 - `Eli/Port` takes one adapter in `lib` for each port, a plain file; a second one is an offense
 - A glob in `lib` of `Adapters` is an offense: its files are no adapter, and each says `port X has a glob in lib, name one file`
 - `Eli/Port` sees `expand_path` on a class or an object as the `home` port, but not when its path is a string that does not start with `~` and its base is such a string or `__dir__`; a bare `expand_path` is no call of the port
@@ -17,8 +22,7 @@
 - `Eli::Claude::Local::Rules::Plan::Plans` is now `Eli::Claude::Local::Rules::Plan::Refs`
 - `Eli::Claude::Local::Rules::Plans` is now `Eli::Claude::Local::Rules::Refs`
 - `Eli::Claude::Patterns::Pattern` is now `Eli::Claude::Patterns::Mask`
-- The mixin `FolderFiles` of the folder checks is now `Count`
-- `cops/` is now `checks/`
+- The mixin `FolderFiles` of the folder cops is now `Count`
 
 ## 0.1.1
 
