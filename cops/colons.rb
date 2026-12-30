@@ -9,12 +9,15 @@ module RuboCop
         INCLUDE = 'no ::, include %s or alias it at the top: %s = %s'
         ALIAS = 'no ::, alias it at the top: %s = %s'
         ROOT = 'no ::, write %s'
+        RENAME = 'no ::, rename %s, then %s'
+        INCLUDE_TOP = 'include %s or alias it at the top'
+        ALIAS_TOP = 'alias it at the top'
 
         def on_const(node)
           return unless node.source.include?('::')
           return if free?(node)
 
-          add_offense(node, message: reason(node.source, modules(node)))
+          add_offense(node, message: why(node))
         end
 
         def on_casgn(node)
@@ -43,16 +46,31 @@ module RuboCop
           format(INCLUDE, parts.first, parts.last, parts.join('::'))
         end
 
+        def why(node)
+          return renamed(node) if named?(node)
+
+          reason(node.source, modules(node))
+        end
+
+        def renamed(node)
+          parts = names(node.source)
+          how = parts.size > 2 ? ALIAS_TOP : format(INCLUDE_TOP, parts.first)
+          format(RENAME, parts.last, how)
+        end
+
         def free?(node)
           scope?(node) || outside?(node.source) || aliased?(node) ||
-            self_scope?(node) || reached?(node) || mixin?(node) ||
-            named?(node)
+            self_scope?(node) || reached?(node) || mixin?(node)
         end
 
         def named?(node)
-          Reach.superclass?(node) && own?(node.source) &&
+          Reach.superclass?(node) && ours?(node) &&
             !inside?(node.source, modules(node)) &&
             tail(node.source) == tail(node.parent.children.first.source)
+        end
+
+        def ours?(node)
+          own?(node.source) && !node.source.start_with?('::')
         end
 
         def tail(path)
@@ -60,13 +78,11 @@ module RuboCop
         end
 
         def mixin?(node)
-          own?(node.source) && !node.source.start_with?('::') &&
-            Reach.mixin?(node)
+          ours?(node) && Reach.mixin?(node)
         end
 
         def reached?(node)
-          own?(node.source) && !node.source.start_with?('::') &&
-            !inside?(node.source, modules(node)) &&
+          ours?(node) && !inside?(node.source, modules(node)) &&
             (Reach.open?(node, processed_source.file_path) || Reach.bare?(node))
         end
 

@@ -160,14 +160,26 @@ module RuboCop
           end
         end
 
-        context 'accepts a parent named as the class' do
+        context 'finds a parent named as the class' do
           {
-            'same name' => 'class Bullet < Row::Bullet; end',
-            'same name in a module' =>
+            'same name' => [
+              'class Bullet < Row::Bullet; end',
+              'no ::, rename Bullet, then include Row or alias it at the top'
+            ],
+            'same name in a module' => [
               'module A; class Bullet < Row::Bullet; end; end',
-            'same name with three names' =>
-              'class Bullet < Dude::Job::Bullet; end'
-          }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+              'no ::, rename Bullet, then include Row or alias it at the top'
+            ],
+            'same name with three names' => [
+              'class Bullet < Dude::Job::Bullet; end',
+              'no ::, rename Bullet, then alias it at the top'
+            ],
+            'same name with a leading colons' => [
+              'class Bar < ::Bar; end', 'no ::, write Bar'
+            ]
+          }.each do |name, (source, *expected)|
+            it(name) { expect(found(source)).to eq(expected) }
+          end
         end
 
         context 'accepts an alias at the top' do
