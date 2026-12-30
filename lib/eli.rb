@@ -20,7 +20,6 @@ module Eli
     include Claude
     include Patterns
     include Output
-    Word = Patterns::Word
     Lint = Global::Lint
     LocalRun = Local::Run
     LocalLint = Local::Lint

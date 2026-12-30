@@ -11,7 +11,6 @@ require_relative 'agent/skills'
 module Eli
   module Claude
     class Run
-      Template = Config::Template
       include Output
       include Config
       include Project
