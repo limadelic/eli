@@ -12,12 +12,12 @@ module Eli
         def initialize(folder, rel, skip)
           @folder = folder
           @rel = rel
-          @pattern = Mask.new(rel)
+          @mask = Mask.new(rel)
           @skip = skip
         end
 
         def lines(names)
-          paths.reject { |path| names.include?(@pattern.name(path)) }
+          paths.reject { |path| names.include?(@mask.name(path)) }
             .map { |path| "#{@folder} fork/local #{path} has no row" }
         end
 
@@ -40,7 +40,7 @@ module Eli
         end
 
         def wanted?(path)
-          @pattern.match?(path) && path != FILE &&
+          @mask.match?(path) && path != FILE &&
             !skipped?(path) && Disk.file?(File.join(scope, path))
         end
 
