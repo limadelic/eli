@@ -114,7 +114,7 @@ module Eli
         end
 
         def names
-          @names ||= bare? ? [File.expand_path(file_name, @dir)] : paths
+          @names ||= bare? ? [Disk.expand(file_name, @dir)] : paths
         end
 
         def bare?

@@ -51,8 +51,10 @@ module Eli
         nul?(path) ? [] : Dir.children(path)
       end
 
-      def self.expand(path)
-        nul?(path) ? path : File.expand_path(path)
+      def self.expand(path, base = nil)
+        return path if nul?(path)
+
+        base ? File.expand_path(path, base) : File.expand_path(path)
       end
 
       def self.clean(path)

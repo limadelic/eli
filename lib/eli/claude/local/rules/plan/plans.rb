@@ -117,7 +117,7 @@ module Eli
             end
 
             def folder
-              File.dirname(File.expand_path(@path))
+              File.dirname(Disk.expand(@path))
             end
           end
         end

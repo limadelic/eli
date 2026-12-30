@@ -19,12 +19,16 @@ module Eli
         top = Disk.real(home)
         return "~/#{file.relative_path_from(top)}" if file.ascend.include?(top)
 
-        Pathname.new(path).expand_path.to_s
+        full(path)
       end
 
       def self.place(path)
-        path = Pathname.new(path).expand_path
+        path = Pathname.new(full(path))
         Disk.real(path.dirname) + path.basename
+      end
+
+      def self.full(path)
+        Disk.expand(Pathname.new(path).to_s)
       end
 
       def self.present?(path)

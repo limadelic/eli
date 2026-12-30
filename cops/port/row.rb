@@ -1,4 +1,5 @@
 require_relative 'chain'
+require_relative 'expand'
 
 module RuboCop
   module Cop
@@ -7,9 +8,8 @@ module RuboCop
         def self.hit?(rules, node, key)
           name = node.method_name
           const_hit?(rules, key, name) || calls?(rules, key, name) ||
-            empty_hit?(rules, key, node) || tilde_hit?(rules, key, node) ||
-            path_hit?(rules, node) || any_hit?(rules, node) ||
-            Chain.hit?(rules, node)
+            empty_hit?(rules, key, node) || Expand.hit?(rules, node) ||
+            any_hit?(rules, node) || Chain.hit?(rules, node)
         end
 
         def self.unlisted?(rules, key, method)
@@ -43,17 +43,6 @@ module RuboCop
             Array(rules.fetch(:empty, {})[key]).include?(node.method_name.to_s)
         end
 
-        def self.tilde_hit?(rules, key, node)
-          Array(rules.fetch(:tilde, {})[key]).include?(node.method_name.to_s) &&
-            tilde?(node.arguments)
-        end
-
-        def self.path_hit?(rules, node)
-          names = Array(rules.fetch(:tilde, {})['Pathname'])
-          names.include?(node.method_name.to_s) && pathname?(node.receiver) &&
-            tilde?(node.receiver.arguments)
-        end
-
         def self.any_hit?(rules, node)
           Array(rules[:any]).include?(node.method_name.to_s) && !seeded?(node)
         end
@@ -61,16 +50,6 @@ module RuboCop
         def self.seeded?(node)
           pairs = node.arguments.select(&:hash_type?).flat_map(&:pairs)
           pairs.any? { |pair| pair.key.sym_type? && pair.key.value == :random }
-        end
-
-        def self.pathname?(node)
-          node&.call_type? &&
-            ((node.method?(:Pathname) && node.receiver.nil?) ||
-              (node.method?(:new) && node.receiver&.source == 'Pathname'))
-        end
-
-        def self.tilde?(args)
-          args.any? { |arg| arg.str_type? && arg.value.start_with?('~') }
         end
       end
     end

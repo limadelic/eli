@@ -67,7 +67,7 @@ module Eli
         end
 
         def lintable?(path)
-          full = File.expand_path(path)
+          full = Disk.expand(path)
           LINTABLE.any? { |pattern| pattern.match?(full) }
         end
       end

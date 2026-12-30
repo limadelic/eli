@@ -13,7 +13,7 @@ module Eli
         end
 
         def names
-          [File.basename(File.expand_path(@folder))]
+          [File.basename(Disk.expand(@folder))]
         end
 
         def lines

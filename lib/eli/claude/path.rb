@@ -1,6 +1,9 @@
+require_relative '../config/disk'
+
 module Eli
   module Claude
     module Path
+      Disk = Config::Disk
       ROWS = {
         skill: %r{(\A|/)SKILL\.md\z},
         claude: %r{(\A|/)CLAUDE\.md\z},
@@ -10,7 +13,7 @@ module Eli
       }.freeze
 
       def self.file(path)
-        full = File.expand_path(path)
+        full = Disk.expand(path)
         ROWS.find { |_, pattern| pattern.match?(full) }&.first
       end
     end

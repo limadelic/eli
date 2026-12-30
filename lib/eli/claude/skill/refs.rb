@@ -13,7 +13,7 @@ module Eli
 
         def initialize(doc, file, home)
           @doc = doc
-          @file = File.expand_path(file)
+          @file = Disk.expand(file)
           @home = home
         end
 

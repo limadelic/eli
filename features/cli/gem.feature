@@ -18,6 +18,7 @@ Feature: Gem
         cops/one_class_per_file.rb
         cops/port/adapters.rb
         cops/port/chain.rb
+        cops/port/expand.rb
         cops/port/port.rb
         cops/port/ports.rb
         cops/port/ports/clock.rb

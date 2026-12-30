@@ -71,7 +71,7 @@ module RuboCop
         context 'disk accepts with no Adapters' do
           {
             'File join' => 'File.join(a, b)',
-            'File expand_path' => 'File.expand_path(x)',
+            'File expand_path' => "File.expand_path('pr.yml', __dir__)",
             'File absolute_path' => 'File.absolute_path(x)',
             'File fnmatch' => 'File.fnmatch?(x, y)',
             'File constant' => 'File::SEPARATOR',

@@ -11,7 +11,7 @@ module RuboCop
               'Etc' => %w[getlogin getpwuid],
               'Pathname' => %w[pwd getwd]
             },
-            tilde: { 'File' => %w[expand_path], 'Pathname' => %w[expand_path] },
+            expand: %w[expand_path],
             chains: {}
           }.freeze
         end

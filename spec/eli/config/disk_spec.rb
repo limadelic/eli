@@ -235,6 +235,10 @@ module Eli
           expect(described_class.expand("moon/a\0b")).to eq("moon/a\0b")
         end
 
+        it 'expands a path against a base' do
+          expect(described_class.expand('x', '/a')).to eq('/a/x')
+        end
+
         it 'cleans a path with a NUL as it is' do
           expect(described_class.clean("moon/a\0/../b")).to eq("moon/a\0/../b")
         end

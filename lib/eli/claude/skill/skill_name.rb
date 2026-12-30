@@ -1,3 +1,4 @@
+require_relative '../../config/disk'
 require_relative '../../output/finding'
 
 module Eli
@@ -5,13 +6,14 @@ module Eli
     module Skill
       class SkillName
         Finding = Output::Finding
+        Disk = Config::Disk
 
         OUTSIDE = /[^a-z0-9-]/
         WORDS = 'has a character other than a-z, 0-9 and dash'.freeze
 
         def initialize(doc, file)
           @doc = doc
-          @folder = File.basename(File.dirname(File.expand_path(file)))
+          @folder = File.basename(File.dirname(Disk.expand(file)))
         end
 
         def findings

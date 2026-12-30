@@ -26,7 +26,7 @@ module Eli
         end
 
         def unnamed
-          @folders.select { |folder| File.expand_path(folder) == '/' }
+          @folders.select { |folder| Disk.expand(folder) == '/' }
             .map { "usage: #{@word} needs a named folder" }
         end
       end

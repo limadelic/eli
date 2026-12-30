@@ -40,6 +40,7 @@ module Eli
               stub(plans).text { plan }
               stub(plans).line { 4 }
               stub(described_class::Disk).expand('~') { '/home' }
+              stub(described_class::Disk).expand(path) { path }
               stub(described_class::Disk).clean(raw) { clean_to }
               stub(described_class::Disk).file?(full) { there }
               stub(described_class::Disk).directory?(dir) { dir_there }
