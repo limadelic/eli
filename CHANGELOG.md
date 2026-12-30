@@ -12,6 +12,7 @@
 - `Eli::Claude::Local::Rules::Plan::{Bullet, Linelen, Cap}` are now `Eli::Claude::Local::Rules::Plan::{Mark, Width, Bullets}`
 - `Eli::Config::Wide` is now `Eli::Config::Utf16`
 - `Eli::Claude::Skill::SkillName` is now `Eli::Claude::Skill::Folder`
+- `Eli::Claude::Md::Blocks::Block` is now `Eli::Claude::Md::Blocks::Part`
 
 ## 0.1.1
 

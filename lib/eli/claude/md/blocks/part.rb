@@ -4,7 +4,7 @@ module Eli
   module Claude
     module Md
       class Blocks
-        class Block < Struct.new(
+        class Part < Struct.new(
           :kind, :line, :text, :depth, :mark, :shown,
           :children, keyword_init: true
         )
