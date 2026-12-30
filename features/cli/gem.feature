@@ -9,10 +9,10 @@ Feature: Gem
         README.md
         bin/eli
         cops/colons.rb
+        cops/folder/count.rb
         cops/folder/few_files.rb
         cops/folder/file_prefix.rb
         cops/folder/files_per_folder.rb
-        cops/folder/folder_files.rb
         cops/folder/folders_per_folder.rb
         cops/method_name.rb
         cops/one_class_per_file.rb

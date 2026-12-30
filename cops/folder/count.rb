@@ -3,7 +3,7 @@ require 'digest'
 module RuboCop
   module Cop
     module Eli
-      module FolderFiles
+      module Count
         def on_new_investigation
           return if bad.empty?
 
