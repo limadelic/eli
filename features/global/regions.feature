@@ -8,7 +8,8 @@ Feature: Global regions
         """
         global:
           regions:
-            Core rules: { required: true }
+            Core rules:
+              required: true
             Pro:
         """
       * > cat ../CLAUDE.md
@@ -27,7 +28,8 @@ Feature: Global regions
         """
         global:
           regions:
-            Mars: { required: true }
+            Mars:
+              required: true
             Moon:
         """
       * > cat ../CLAUDE.md
@@ -45,7 +47,8 @@ Feature: Global regions
         """
         global:
           regions:
-            Mars: { required: true }
+            Mars:
+              required: true
         """
       * > cat ../CLAUDE.md
         """

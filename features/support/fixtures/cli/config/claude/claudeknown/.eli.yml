@@ -1,2 +1,4 @@
 branches: [mars]
-global: { bullets: { max: 9 } }
+global:
+  bullets:
+    max: 9

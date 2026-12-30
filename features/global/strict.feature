@@ -9,7 +9,8 @@ Feature: Global strict
         global:
           regions:
             Moon:
-              bullets: { max: 2 }
+              bullets:
+                max: 2
         """
       * > cat ../CLAUDE.md
         """

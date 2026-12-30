@@ -34,7 +34,9 @@ Feature: Claude config
       * > cat .eli.yml
         """
         branches: [mars]
-        global: { bullets: { max: 9 } }
+        global:
+          bullets:
+            max: 9
         """
       * > eli CLAUDE.md
         """
