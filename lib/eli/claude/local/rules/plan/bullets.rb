@@ -6,7 +6,7 @@ module Eli
     module Local
       module Rules
         module Plan
-          class Cap < Rules::Cap
+          class Bullets < Cap
             ID = 'plan/bullets'.freeze
 
             def initialize(_texts, file = nil, path = nil)

@@ -1,4 +1,4 @@
-require_relative '../row/bullet'
+require_relative '../row/linelen'
 require_relative 'outline'
 
 module Eli
@@ -6,17 +6,13 @@ module Eli
     module Local
       module Rules
         module Plan
-          class Bullet < Row::Bullet
+          include Row
+
+          class Width < Linelen
             ID = 'plan/bullets'.freeze
 
             def initialize(_texts, file = nil, path = nil)
               super(Outline.new, file, path)
-            end
-
-            private
-
-            def offense(row, text)
-              super(row, "bullet #{text}")
             end
           end
         end

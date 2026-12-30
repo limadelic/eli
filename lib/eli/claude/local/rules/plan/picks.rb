@@ -1,7 +1,7 @@
 require_relative 'shape'
-require_relative 'bullet'
-require_relative 'cap'
-require_relative 'linelen'
+require_relative 'mark'
+require_relative 'bullets'
+require_relative 'width'
 require_relative 'steps'
 require_relative 'size'
 
@@ -25,7 +25,7 @@ module Eli
             private
 
             def built
-              [Shape, Bullet, Cap, Linelen, Steps].map do |check|
+              [Shape, Mark, Bullets, Width, Steps].map do |check|
                 check.new(@texts, @file, @path)
               end
             end

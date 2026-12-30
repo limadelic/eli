@@ -1,7 +1,7 @@
 module Eli
   module Claude
     module Local
-      RSpec.describe Rules::Plan::Bullet do
+      RSpec.describe Rules::Plan::Mark do
         subject(:check) { described_class.new(nil) }
 
         let(:rules) { Object.new }

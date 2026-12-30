@@ -13,9 +13,9 @@ module Eli
 
             before do
               mock(Shape).new(texts, 'plan', path) { check }
-              mock(Bullet).new(texts, 'plan', path) { check }
-              mock(Cap).new(texts, 'plan', path) { check }
-              mock(Linelen).new(texts, 'plan', path) { check }
+              mock(Mark).new(texts, 'plan', path) { check }
+              mock(Bullets).new(texts, 'plan', path) { check }
+              mock(Width).new(texts, 'plan', path) { check }
               mock(Steps).new(texts, 'plan', path) { check }
               mock(Size).new(text) { check }
             end
