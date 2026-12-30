@@ -19,7 +19,7 @@ module Eli
         let(:front_doc) { Object.new }
         let(:frontmatter) { Object.new }
         let(:naming) { Object.new }
-        let(:skill_name) { Object.new }
+        let(:folder) { Object.new }
         let(:md) { Object.new }
         let(:links) { Object.new }
         let(:body) { Object.new }
@@ -58,8 +58,8 @@ module Eli
         context 'with a skill' do
           before do
             dont_allow(Skill::Refs).new
-            mock(Skill::Folder).new(front_doc, path) { skill_name }
-            stub(skill_name).findings { [] }
+            mock(Skill::Folder).new(front_doc, path) { folder }
+            stub(folder).findings { [] }
             dont_allow(Naming).new
           end
 

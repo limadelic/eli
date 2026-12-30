@@ -4,13 +4,13 @@ module Eli
   module Claude
     module Skill
       RSpec.describe Folder do
-        subject(:skill_name) { described_class.new(doc, file) }
+        subject(:folder) { described_class.new(doc, file) }
 
         let(:doc) { Object.new }
         let(:file) { 'mars/SKILL.md' }
         let(:value) { 'mars' }
         let(:lines) do
-          skill_name.findings.map { |finding| [finding.line, finding.text] }
+          folder.findings.map { |finding| [finding.line, finding.text] }
         end
         let(:outside) { 'has a character other than a-z, 0-9 and dash' }
 
