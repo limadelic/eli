@@ -63,7 +63,7 @@ module Eli
     end
 
     context 'when the file is wide' do
-      let(:read) { raise Config::Wide, '/mars/moon.md is not UTF-8' }
+      let(:read) { raise Config::Utf16, '/mars/moon.md is not UTF-8' }
 
       it 'raises that the file is not UTF-8' do
         expect { lines }.to raise_error(error, '~/moon.md is not UTF-8')

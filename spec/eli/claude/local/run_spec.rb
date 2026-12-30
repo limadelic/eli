@@ -38,7 +38,7 @@ module Eli
           lay('sun/CLAUDE.local.md', offense(2, 'bullet', 'x'))
           lay('locked.md', offense(1, 'local/keyed', 'x'), open: false)
           ask('wide.md', open: true)
-          stub(described_class::Disk).read('wide.md') { raise Config::Wide }
+          stub(described_class::Disk).read('wide.md') { raise Config::Utf16 }
           gone('nope.md')
           gone('CLAUDE.local.md/')
           gone('/moon/CLAUDE.local.nope.md')

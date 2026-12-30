@@ -10,6 +10,7 @@
 - For a lone root name such as `::Bar`, `Eli/Colons` says `no ::, write Bar`
 - `Eli/OneClassPerFile` lets an `include` or `extend` of a constant, or an alias, stand above the class in its module
 - `Eli::Claude::Local::Rules::Plan::{Bullet, Linelen, Cap}` are now `Eli::Claude::Local::Rules::Plan::{Mark, Width, Bullets}`
+- `Eli::Config::Wide` is now `Eli::Config::Utf16`
 
 ## 0.1.1
 

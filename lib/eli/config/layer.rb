@@ -71,7 +71,7 @@ module Eli
         body
       rescue Broken
         ["#{rel} does not parse"]
-      rescue Wide
+      rescue Utf16
         ["#{rel} is not UTF-8"]
       end
 

@@ -56,7 +56,7 @@ module Eli
       end
 
       def answer(path)
-        raise Config::Wide if wide.include?(path)
+        raise Config::Utf16 if wide.include?(path)
 
         found.fetch(path, [])
       end

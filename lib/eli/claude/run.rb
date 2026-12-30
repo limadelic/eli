@@ -48,7 +48,7 @@ module Eli
 
       def safe(file, path)
         found_in(file, path)
-      rescue Wide
+      rescue Utf16
         wide << path
         []
       end

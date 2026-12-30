@@ -3,7 +3,7 @@ require_relative '../output/error'
 module Eli
   module Config
     include Output
-    class Wide < Error
+    class Utf16 < Error
     end
   end
 end

@@ -34,7 +34,7 @@ module Eli
         stub(Md::Walk).open?('CLAUDE.md') { readable }
         stub(Output::Order).memo { Hash.new { |_, text| text } }
         stub(Project::Lint).new('CLAUDE.md', template) { checker }
-        stub(checker).findings { wide ? raise(Config::Wide) : found }
+        stub(checker).findings { wide ? raise(Config::Utf16) : found }
         stub(stack).notes { notes }
         stub(stack).halted? { halted }
         stub(stack).unknown? { unknown }

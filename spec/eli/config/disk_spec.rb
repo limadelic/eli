@@ -59,13 +59,13 @@ module Eli
         context 'with a UTF-16 LE mark at the start' do
           let(:bytes) { "\uFEFFmoon".encode('UTF-16LE').b }
 
-          it('raises') { expect { read }.to raise_error(Wide, why) }
+          it('raises') { expect { read }.to raise_error(Utf16, why) }
         end
 
         context 'with a UTF-16 BE mark at the start' do
           let(:bytes) { "\uFEFFmoon".encode('UTF-16BE').b }
 
-          it('raises') { expect { read }.to raise_error(Wide, why) }
+          it('raises') { expect { read }.to raise_error(Utf16, why) }
         end
       end
 

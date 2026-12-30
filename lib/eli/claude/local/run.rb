@@ -75,7 +75,7 @@ module Eli
 
         def scan(path)
           Scan.new(Disk.read(path), path: path, mode: mode).offenses
-        rescue Wide
+        rescue Utf16
           @wide << path
           []
         end

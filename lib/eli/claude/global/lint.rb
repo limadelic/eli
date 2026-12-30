@@ -38,7 +38,7 @@ module Eli
 
         def source
           Disk.read(path)
-        rescue Wide
+        rescue Utf16
           raise Error, "#{@template.file} is not UTF-8"
         end
 
