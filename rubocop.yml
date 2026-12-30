@@ -14,6 +14,7 @@ require:
   - ./cops/spec/real_object.rb
   - ./cops/port/port.rb
   - ./cops/colons.rb
+  - ./cops/trivial_new.rb
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -45,6 +46,11 @@ Metrics/ParameterLists:
   Enabled: false
 
 Eli/OneClassPerFile:
+  Enabled: true
+  Include:
+    - lib/**/*.rb
+
+Eli/TrivialNew:
   Enabled: true
   Include:
     - lib/**/*.rb
