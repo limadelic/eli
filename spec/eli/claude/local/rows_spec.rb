@@ -134,10 +134,29 @@ module Eli
         context 'with two nested items in an item' do
           include_context 'nested node in an item'
           let(:nested_kind) { :item }
-          let(:moon_kids) { [moon_words, nested, Object.new] }
+          let(:moon_kids) { [moon_words, nested, second] }
+          let(:second) { Object.new }
+
+          before { stub(second).kind { :item } }
 
           it 'gives one block row at the first nested item' do
             expect(rows.blocks.map(&:line)).to eq([2, 4])
+          end
+        end
+
+        context 'with a nested item and a paragraph after it in an item' do
+          include_context 'nested node in an item'
+          let(:nested_kind) { :item }
+          let(:moon_kids) { [moon_words, nested, after] }
+          let(:after) { Object.new }
+
+          before do
+            stub(after).kind { :para }
+            stub(after).line { 3 }
+          end
+
+          it 'gives a block row for the nested item and the paragraph' do
+            expect(rows.blocks.map(&:line)).to eq([2, 4, 5])
           end
         end
 

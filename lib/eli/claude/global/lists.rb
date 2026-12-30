@@ -1,4 +1,5 @@
 require_relative '../md/blocks'
+require_relative '../md/loose'
 require_relative '../../output/finding'
 
 module Eli
@@ -6,8 +7,9 @@ module Eli
     module Global
       class Lists
         Blocks = Md::Blocks
+        Loose = Md::Loose
+        KINDS = Loose::KINDS
         Finding = Output::Finding
-        LOOSE = %i[para code quote html].freeze
 
         def initialize(lines, template)
           @lines = lines
@@ -35,17 +37,11 @@ module Eli
         end
 
         def blocks(node)
-          return [node.line] if LOOSE.include?(node.kind)
+          return [node.line] if KINDS.include?(node.kind)
           return [] unless node.kind == :item
 
-          kids(node).filter_map do |kid|
-            node.line + kid.line - 1 if LOOSE.include?(kid.kind)
-          end
-        end
-
-        def kids(node)
-          lead = node.children.first&.kind == :para
-          lead ? node.children.drop(1) : node.children
+          found = Loose.new(node)
+          found.kids.map { |kid| found.line(kid) }
         end
 
         def finding(line, owner)

@@ -43,6 +43,41 @@ Feature: List
         $HOME/.claude/skills/CLAUDE.local.md:5 local/list "Todo" is a list, this line is not an item
         """
 
+    @local:todoblocks
+    Scenario: every paragraph of a todo item is reported
+      * > cat CLAUDE.local.md
+        """
+        ## Todo
+
+        - ok: one
+
+          para A
+
+          para B
+        """
+      * > eli local
+        """
+        $HOME/.claude/skills/CLAUDE.local.md:5 local/list "Todo" is a list, this line is not an item
+        $HOME/.claude/skills/CLAUDE.local.md:7 local/list "Todo" is a list, this line is not an item
+        """
+
+    @local:todoafter
+    Scenario: a paragraph after a nested item of a todo item is reported
+      * > cat CLAUDE.local.md
+        """
+        ## Todo
+
+        - ok: one
+          - nested
+
+          para after
+        """
+      * > eli local
+        """
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
+        $HOME/.claude/skills/CLAUDE.local.md:6 local/list "Todo" is a list, this line is not an item
+        """
+
     @local:rileyprose
     Scenario: free text under riley is not reported
       * > cat CLAUDE.local.md

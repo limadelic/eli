@@ -1,12 +1,14 @@
 require_relative '../md/text'
 require_relative '../md/blocks'
+require_relative '../md/loose'
 require_relative 'row'
 module Eli
   module Claude
     module Local
       class Rows
         include Md
-        LOOSE = %i[para code quote html].freeze
+        Loose = Md::Loose
+        LOOSE = Loose::KINDS
 
         def initialize(text)
           @lines = Text.lines(text)
@@ -64,12 +66,16 @@ module Eli
 
         def loose(node)
           return [block(node.line, false)] if LOOSE.include?(node.kind)
-          return [] unless node.kind == :item
 
-          first = parts(node).last.first
-          return [] unless first
+          node.kind == :item ? inside(node) : []
+        end
 
-          [block(node.line + first.line - 1, first.kind == :item)]
+        def inside(node)
+          found = Loose.new(node)
+          kids = found.kids(LOOSE + %i[item])
+          first = kids.find { |kid| kid.kind == :item }
+          kept = kids.reject { |kid| kid.kind == :item && !kid.equal?(first) }
+          kept.map { |kid| block(found.line(kid), kid.kind == :item) }
         end
 
         def parts(node)
