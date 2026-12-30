@@ -40,7 +40,18 @@ module RuboCop
 
         def free?(node)
           scope?(node) || outside?(node.source) || aliased?(node) ||
-            self_scope?(node) || reached?(node) || mixin?(node)
+            self_scope?(node) || reached?(node) || mixin?(node) ||
+            named?(node)
+        end
+
+        def named?(node)
+          Reach.superclass?(node) && own?(node.source) &&
+            !inside?(node.source, modules(node)) &&
+            tail(node.source) == tail(node.parent.children.first.source)
+        end
+
+        def tail(path)
+          names(path).last
         end
 
         def mixin?(node)

@@ -7,7 +7,7 @@ module RuboCop
     module Eli
       describe Colons do
         let(:file) { 'lib/eli.rb' }
-        let(:cop_config) { { 'Outside' => %w[Errno File] } }
+        let(:cop_config) { { 'Outside' => %w[Errno File Psych] } }
         let(:port_config) do
           { 'Adapters' => { 'commands' => ['lib/eli/git.rb'] } }
         end
@@ -37,6 +37,8 @@ module RuboCop
             ],
             'Outside parent outside adapter' =>
               ['class A < Errno::ENOENT; end', 'no ::, Errno::ENOENT'],
+            'Outside psych parent outside adapter' =>
+              ['class X < Psych::Handler; end', 'no ::, Psych::Handler'],
             'class name' => [
               'class A::B; end',
               'no ::, include A or alias it at the top: B = A::B'
@@ -135,11 +137,32 @@ module RuboCop
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
         end
 
-        context 'accepts a parent class of ours' do
+        context 'finds a parent class of ours' do
           {
-            'parent in class' => 'class A < Dude::Base; end',
-            'parent in module' => 'module A; class B < Dude::Base; end; end',
-            'parent with three names' => 'class A < Dude::Job::Find; end'
+            'parent in class' => [
+              'class A < Dude::Base; end',
+              'no ::, include Dude or alias it at the top: Base = Dude::Base'
+            ],
+            'parent in module' => [
+              'module A; class B < Dude::Base; end; end',
+              'no ::, include Dude or alias it at the top: Base = Dude::Base'
+            ],
+            'parent with three names' => [
+              'class A < Dude::Job::Find; end',
+              'no ::, alias it at the top: Find = Dude::Job::Find'
+            ]
+          }.each do |name, (source, *expected)|
+            it(name) { expect(found(source)).to eq(expected) }
+          end
+        end
+
+        context 'accepts a parent named as the class' do
+          {
+            'same name' => 'class Bullet < Row::Bullet; end',
+            'same name in a module' =>
+              'module A; class Bullet < Row::Bullet; end; end',
+            'same name with three names' =>
+              'class Bullet < Dude::Job::Bullet; end'
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
         end
 
@@ -211,7 +234,8 @@ module RuboCop
             'adapter Ruby default' => 'def go(x = File::SEPARATOR); end',
             'adapter colons root' => '::File',
             'adapter Outside assignment' => 'File::FOO = 1',
-            'adapter Outside alias' => "class A\n  Bad = Errno::ENOENT\nend"
+            'adapter Outside alias' => "class A\n  Bad = Errno::ENOENT\nend",
+            'adapter Outside parent' => 'class A < Errno::ENOENT; end'
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
 
           {

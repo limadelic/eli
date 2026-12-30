@@ -2,7 +2,8 @@ require_relative '../output/error'
 
 module Eli
   module Config
-    class Wide < Output::Error
+    include Output
+    class Wide < Error
     end
   end
 end

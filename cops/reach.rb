@@ -20,7 +20,7 @@ module RuboCop
         end
 
         def self.open?(node, file)
-          superclass?(node) || spec?(file) && !declared?(node)
+          !superclass?(node) && spec?(file) && !declared?(node)
         end
 
         def self.described?(node, file)
