@@ -7,8 +7,26 @@ require_relative 'repo'
 
 module Repos
   TAG = '@repo:'
+  CODE = (1..20).map { |n| "x#{n} = #{n}\n" }.join
+  WRAPPED = "module Moon\n#{CODE.lines.map { |line| "  #{line}" }.join}end\n"
 
   STATES = {
+    'moved' => lambda { |r|
+      r.init('main').commit('old.rb', CODE).start('wip')
+        .move('old.rb', 'b/new.rb', WRAPPED)
+    },
+    'gitmv' => lambda { |r|
+      r.init('main').commit('old.rb', CODE).start('wip')
+        .move('old.rb', 'b/new.rb')
+    },
+    'split' => lambda { |r|
+      r.init('main').commit('big.rb', CODE).start('wip')
+        .commit('big.rb', CODE.lines.first(10).join)
+        .commit('part.rb', CODE.lines.last(10).join)
+    },
+    'newfile' => lambda { |r|
+      r.init('main').start('wip').commit('new.rb', CODE)
+    },
     'moonmars' => lambda { |r|
       r.init('main').branch('done', 51).branch('moon', 3)
         .branch('wip', 3).on('wip')

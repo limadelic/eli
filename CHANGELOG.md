@@ -2,6 +2,7 @@
 
 ## 0.1.2
 
+- `eli pr` names a file that git does not pair as a move of a deleted file, with the old and new path
 - `Eli/Port` takes one adapter in `lib` for each port, a plain file; a second one is an offense
 - A glob in `lib` of `Adapters` is an offense: its files are no adapter, and each says `port X has a glob in lib, name one file`
 - `Eli/Port` sees `expand_path` on a class or an object as the `home` port, but not when its path is a string that does not start with `~` and its base is such a string or `__dir__`; a bare `expand_path` is no call of the port

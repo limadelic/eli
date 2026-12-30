@@ -62,6 +62,18 @@ class Repo
     save('config', path)
   end
 
+  def move(from, to, text = nil)
+    FileUtils.mkdir_p(File.dirname(File.join(@dir, to)))
+    git('mv', from, to)
+    File.write(File.join(@dir, to), text) if text
+    save('move', to)
+  end
+
+  def start(name)
+    git('checkout', '-qb', name)
+    self
+  end
+
   private
 
   def git(*args)

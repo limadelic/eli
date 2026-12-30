@@ -8,7 +8,11 @@ module Eli
 
       def self.keys(_data)
         size = { 'files' => :number, 'lines' => :number }
-        { 'branches' => :list, 'done' => { 'min' => size, 'max' => size } }
+        {
+          'branches' => :list,
+          'move' => :number,
+          'done' => { 'min' => size, 'max' => size }
+        }
       end
 
       def initialize(template = Template.new(PATH, Rules))
@@ -17,6 +21,10 @@ module Eli
 
       def branches
         @template.value('branches')
+      end
+
+      def move
+        @template.value('move')
       end
 
       def max

@@ -51,6 +51,7 @@ Checks the git repo of the current folder. Run it on the `wip` branch. It expect
 - branches: each is `main`, `wip`, `done`, or a name in `branches` of `.eli.yml`.
 - size: `wip` has 100 files and 5000 added lines at most against `origin/main`, else `main`, unless there is a `done`. `done` has 100 files and 5000 added lines at most, and is a finding unless it has more than 50 files or more than 2000 added lines.
 - repo: a `main` branch and a work tree are needed.
+- move: a file added in `wip` that is a move of a deleted file, at 50% or more similar, but not paired by git at 50%, is a finding. Commit the `git mv` alone first.
 
 Sample output, for a repo with a `wip` of 101 files and no `done`:
 

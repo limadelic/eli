@@ -6,7 +6,10 @@ module Eli
 
     let(:git) { Object.new }
     let(:rows) { [] }
-    let(:note) { 'that git does not pair: move it first in a PR of its own' }
+    let(:note) do
+      'that git does not pair: ' \
+        'commit the git mv alone, before you edit the file'
+    end
 
     before do
       stub(git).status('base', 'tip', 50) { rows }

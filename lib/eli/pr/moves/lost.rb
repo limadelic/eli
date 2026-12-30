@@ -59,7 +59,7 @@ module Eli
 
         def text(old, new)
           "#{new} is a move of #{old} that git does not pair: " \
-            'move it first in a PR of its own'
+            'commit the git mv alone, before you edit the file'
         end
       end
     end

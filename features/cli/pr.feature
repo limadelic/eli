@@ -124,3 +124,24 @@ Feature: PR
         """
         .eli.yml branches: invalid value "moon"
         """
+
+  Rule: a file that git does not pair as a move is named, the move goes first in its own commit
+
+    @repo:moved
+    Scenario: a file moved to a deeper folder and wrapped in a module is named
+      * > eli pr
+        """
+        b/new.rb is a move of old.rb that git does not pair: commit the git mv alone, before you edit the file
+        """
+
+    @repo:gitmv
+    Scenario: a plain git mv is not named
+      * > eli pr
+
+    @repo:split
+    Scenario: a part taken out of a file that stays into a new file is not named
+      * > eli pr
+
+    @repo:newfile
+    Scenario: a new file is not named
+      * > eli pr
