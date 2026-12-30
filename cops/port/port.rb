@@ -121,13 +121,19 @@ module RuboCop
         end
 
         def adapter?(port)
-          globs = Array(Hash(cop_config['Adapters'])[port])
-          Port.adapter?(config, processed_source.file_path, globs)
+          files = Hash(cop_config['Adapters'])[port]
+          Port.adapter?(config, processed_source.file_path, files)
         end
 
-        def self.adapter?(config, file, globs)
+        def self.adapter?(config, file, files)
           path = config.path_relative_to_config(file)
+          globs = adapters(Array(files))
           globs.any? { |glob| File.fnmatch?(glob, path, File::FNM_PATHNAME) }
+        end
+
+        def self.adapters(files)
+          lib, rest = files.partition { |glob| glob.start_with?('lib/') }
+          rest + lib.take(1)
         end
       end
     end

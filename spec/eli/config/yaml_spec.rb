@@ -17,6 +17,19 @@ module Eli
       end
 
       {
+        'keeps yes and no as text' =>
+          ["a: yes\nb: no\n", { 'a' => 'yes', 'b' => 'no' }],
+        'keeps off and on as text' =>
+          ["a: off\nb: on\n", { 'a' => 'off', 'b' => 'on' }],
+        'keeps a date as text' =>
+          ["a: 2026-01-02\n", { 'a' => '2026-01-02' }],
+        'parses a number and a boolean' =>
+          ["a: 1\nb: true\n", { 'a' => 1, 'b' => true }]
+      }.each do |title, (text, settings)|
+        it(title) { expect(yaml.settings(text)).to eq settings }
+      end
+
+      {
         'breaks on yaml that does not parse' => "a: [\n",
         'breaks on a key written two times' => "a: 1\na: 2\n"
       }.each do |title, text|

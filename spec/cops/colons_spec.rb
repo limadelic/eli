@@ -392,6 +392,21 @@ module RuboCop
           end
         end
 
+        context 'with a second file in lib of an adapter' do
+          let(:file) { 'lib/eli/hub.rb' }
+          let(:port_config) do
+            {
+              'Adapters' => {
+                'commands' => ['lib/eli/git.rb', 'lib/eli/hub.rb']
+              }
+            }
+          end
+
+          it('flags an Outside name') do
+            expect(found('Errno::ENOENT')).to eq(['no ::, Errno::ENOENT'])
+          end
+        end
+
         context 'with a glob adapter of commands' do
           let(:port_config) do
             { 'Adapters' => { 'commands' => ['lib/*.rb'] } }

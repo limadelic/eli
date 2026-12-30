@@ -98,8 +98,10 @@ module RuboCop
         end
 
         def adapter?
-          globs = Hash(config.for_cop('Eli/Port')['Adapters']).values.flatten
-          Port.adapter?(config, processed_source.file_path, globs)
+          adapters = Hash(config.for_cop('Eli/Port')['Adapters']).values
+          adapters.any? do |files|
+            Port.adapter?(config, processed_source.file_path, files)
+          end
         end
       end
     end

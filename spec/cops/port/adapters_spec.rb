@@ -30,6 +30,44 @@ module RuboCop
           it('frees the file') { expect(found('IO.popen(x)')).to eq([]) }
         end
 
+        context 'with two files in lib for one port' do
+          let(:cop_config) do
+            {
+              'Adapters' => {
+                'commands' => ['lib/eli/git.rb', 'lib/eli/hub.rb']
+              }
+            }
+          end
+          let(:source) { 'Open3.capture2e(x)' }
+
+          context 'in the first file' do
+            let(:file) { 'lib/eli/git.rb' }
+
+            it('frees it') { expect(found(source)).to eq([]) }
+          end
+
+          context 'in the second file' do
+            let(:file) { 'lib/eli/hub.rb' }
+
+            it('flags it') do
+              expect(found(source)).to eq(msgs('Open3.capture2e'))
+            end
+          end
+        end
+
+        context 'with a spec beside the adapter in lib' do
+          let(:cop_config) do
+            {
+              'Adapters' => {
+                'commands' => ['lib/eli/git.rb', 'spec/eli/git_spec.rb']
+              }
+            }
+          end
+          let(:file) { 'spec/eli/git_spec.rb' }
+
+          it('frees it') { expect(found('Open3.capture2e(x)')).to eq([]) }
+        end
+
         context 'with an adapter in another file' do
           let(:cop_config) do
             { 'Adapters' => { 'commands' => ['lib/eli/git.rb'] } }

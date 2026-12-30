@@ -34,7 +34,6 @@ Eli/Port:
       - lib/eli.rb
     yaml:
       - lib/eli/config/yaml.rb
-      - lib/eli/config/scanner.rb
     text:
       - lib/eli/config/utf8.rb
     specs:

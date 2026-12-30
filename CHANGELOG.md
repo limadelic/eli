@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- `Eli/Port` takes one adapter in `lib` for each port, the first one in the list
+
 ## 0.1.1
 
 - `Eli/FilesPerFolder` and `Eli/FoldersPerFolder` do not count `spec` by default, it follows the shape of `lib`
