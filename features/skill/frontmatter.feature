@@ -2,7 +2,7 @@ Feature: Frontmatter
 
   Rule: a skill has a name and a description
 
-    @local:skill/noname
+    @local:noname
     Scenario: an empty skill is reported
       * > cat wide/SKILL.md
       * > eli wide

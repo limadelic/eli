@@ -2,7 +2,7 @@ Feature: Files
 
   Rule: each file of a folder is checked by its own rules
 
-    @local:cli/run/files/allfiles
+    @local:allfiles
     Scenario: a skill, a CLAUDE.md and a local in one folder
       * > eli mars
         """

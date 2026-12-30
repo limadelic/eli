@@ -118,9 +118,41 @@ Feature: PR
         pr/branches moon is not main, wip, done or mars
         """
 
-    @local:cli/badbranches
+    @local:badbranches
     Scenario: a branches that is not a list is an error
       * > eli pr
         """
         .eli.yml branches: invalid value "moon"
         """
+
+  Rule: a file that git does not pair as a move is named, the move and the edit go in different PRs
+
+    @repo:moved
+    Scenario: a file moved to a deeper folder and wrapped in a module is named
+      * > eli pr
+        """
+        b/new.rb is old.rb moved, 100% the same, but git shows it as new: put the move and the edit in different PRs
+        """
+
+    @repo:twosteps
+    Scenario: a git mv committed alone, then the edit, is named
+      * > eli pr
+        """
+        b/new.rb is old.rb moved, 100% the same, but git shows it as new: put the move and the edit in different PRs
+        """
+
+    @repo:twoprs
+    Scenario: a move already on main, then only the edit on wip, is not named
+      * > eli pr
+
+    @repo:gitmv
+    Scenario: a plain git mv is not named
+      * > eli pr
+
+    @repo:split
+    Scenario: a part taken out of a file that stays into a new file is not named
+      * > eli pr
+
+    @repo:newfile
+    Scenario: a new file is not named
+      * > eli pr

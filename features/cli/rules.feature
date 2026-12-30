@@ -38,7 +38,7 @@ Feature: Rules
         - An idol or core local has a gig line, a solo may, a fork never (eli local gig needs one).
         """
 
-    @local:cli/config/file/badyml
+    @local:badyml
     Scenario: a local gets its rules past a config that does not parse
       * > eli rules local
         """

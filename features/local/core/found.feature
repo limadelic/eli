@@ -2,7 +2,7 @@ Feature: Found
 
   Rule: eli local checks the local of this folder
 
-    @local:local/core/deep
+    @local:deep
     Scenario: the checked file is named
       * > cat CLAUDE.local.md
         """

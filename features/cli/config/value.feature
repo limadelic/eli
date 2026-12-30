@@ -2,7 +2,7 @@ Feature: Value
 
   Rule: a bad value is reported
 
-    @local:cli/config/value/badvalues
+    @local:badvalues
     Scenario: bad values are reported
       * > cat .eli.yml
         """
@@ -28,7 +28,7 @@ Feature: Value
 
   Rule: good values keep a local silent
 
-    @local:cli/config/value/quietsteps
+    @local:quietsteps
     Scenario: a local is silent under good steps, step and bullet
       * > cat .eli.yml
         """
@@ -40,7 +40,7 @@ Feature: Value
 
   Rule: a bad value stops solo too
 
-    @local:cli/config/value/soloval
+    @local:soloval
     Scenario: a bad value stops eli solo
       * > cat .eli.yml
         """

@@ -145,5 +145,85 @@ module Eli
         it { expect { diff }.to raise_error(error, want) }
       end
     end
+
+    describe '#status' do
+      let(:words) do
+        ['diff', '--name-status', '-z', '-M50%', 'origin/main...wip']
+      end
+
+      subject(:rows) { git.status('origin/main', 'wip', 50) }
+
+      context 'with a delete, an add and a rename' do
+        let(:text) { "D\0old.rb\0A\0new.rb\0R087\0old.rb\0new.rb\0" }
+        let(:want) { [%w[D old.rb], %w[A new.rb], %w[R087 old.rb new.rb]] }
+
+        it { expect(rows).to eq(want) }
+      end
+
+      context 'with a tab, a space and an accent in a path' do
+        let(:text) { "A\0a\tb c.rb\0M\0caf\u00e9.md\0".b }
+        let(:want) { [['A', "a\tb c.rb"], ['M', "caf\u00e9.md"]] }
+
+        it { expect(rows).to eq(want) }
+      end
+
+      context 'with no change' do
+        it { expect(rows).to eq([]) }
+      end
+
+      context 'with no merge base' do
+        let(:ok) { false }
+        let(:err) { "fatal: bad revision 'origin/main...wip'\n" }
+        let(:want) { "git diff: bad revision 'origin/main...wip'" }
+
+        it { expect { rows }.to raise_error(error, want) }
+      end
+    end
+
+    describe '#base' do
+      let(:words) { ['merge-base', 'origin/main', 'wip'] }
+
+      subject(:sha) { git.base('origin/main', 'wip') }
+
+      context 'with a merge base' do
+        let(:text) { "abc123\n" }
+
+        it { expect(sha).to eq('abc123') }
+      end
+
+      context 'with no merge base' do
+        let(:ok) { false }
+        let(:err) { "fatal: Not a valid object name main\n" }
+        let(:want) { 'git merge-base: Not a valid object name main' }
+
+        it { expect { sha }.to raise_error(error, want) }
+      end
+    end
+
+    describe '#show' do
+      let(:words) { ['show', 'wip:moon.md'] }
+
+      subject(:content) { git.show('wip', 'moon.md') }
+
+      context 'with text' do
+        let(:text) { "moon\n" }
+
+        it { expect(content).to eq("moon\n") }
+      end
+
+      context 'with a file that is not UTF-8' do
+        let(:text) { "caf\xE9\n".b }
+
+        it { expect(content).to eq("caf\uFFFD\n") }
+      end
+
+      context 'with no such file' do
+        let(:ok) { false }
+        let(:err) { "fatal: path 'moon.md' does not exist in 'wip'\n" }
+        let(:want) { "git show: path 'moon.md' does not exist in 'wip'" }
+
+        it { expect { content }.to raise_error(error, want) }
+      end
+    end
   end
 end

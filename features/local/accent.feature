@@ -2,7 +2,7 @@ Feature: Accent
 
   Rule: a local with an accent in its name is linted
 
-    @local:local/accent
+    @local:accent
     Scenario: a local with an accent in its name is linted
       * > LC_ALL=C eli local CLAUDE.local.café.md
         """

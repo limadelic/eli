@@ -1,4 +1,5 @@
 branches: [main, wip, done]
+move: 50
 done:
   min: { files: 50, lines: 2000 }
   max: { files: 100, lines: 5000 }

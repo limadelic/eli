@@ -2,7 +2,7 @@ Feature: Global links
 
   Rule: a relative link in the global CLAUDE.md is a file that exists
 
-    @global:global/links/globallink
+    @global:globallink
     Scenario: a link to a missing file is reported
       * > cat ../CLAUDE.md
         """
@@ -15,11 +15,11 @@ Feature: Global links
         ~/.claude/CLAUDE.md:3 Pro link moon.md is not there
         """
 
-    @global:global/links/linkfiles
+    @global:linkfiles
     Scenario: links to real files, folders, paths and fenced code give no finding
       * > eli global
 
-    @global:global/links/linkmissing
+    @global:linkmissing
     Scenario: links to missing files and folders give a finding on their line
       * > eli global
         """

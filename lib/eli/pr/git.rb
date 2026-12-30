@@ -42,7 +42,36 @@ module Eli
         Utf8.of(text)
       end
 
+      def status(base, tip, move)
+        flags = ['--name-status', '-z', "-M#{move}%"]
+        text, err, status = capture('diff', *flags, "#{base}...#{tip}")
+        raise Error, "git diff: #{reason(err)}" unless status.success?
+
+        rows(Utf8.of(text).split("\0"))
+      end
+
+      def base(main, tip)
+        text, err, status = capture('merge-base', main, tip)
+        raise Error, "git merge-base: #{reason(err)}" unless status.success?
+
+        Utf8.of(text).chomp
+      end
+
+      def show(rev, path)
+        text, err, status = capture('show', "#{rev}:#{path}")
+        raise Error, "git show: #{reason(err)}" unless status.success?
+
+        Utf8.of(text)
+      end
+
       private
+
+      def rows(tokens)
+        return [] if tokens.empty?
+
+        size = tokens.first.match?(/\A[RC]/) ? 3 : 2
+        [tokens.first(size), *rows(tokens.drop(size))]
+      end
 
       def git(*args)
         Utf8.of(capture(*args).first)
