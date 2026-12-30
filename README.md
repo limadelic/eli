@@ -32,7 +32,7 @@ Checks the global `~/.claude/CLAUDE.md`.
 - lines: 200 at most.
 - bullets: mark `-`, 7 top-level bullets per region at most, 20 in `Shortcuts`, 255 characters at most. The count is the text after `- `; the mark is not counted.
 - links: the target of a relative link must exist.
-- headings: any heading is a region.
+- headings: any heading is a region. A region with its own `bullets` is a list: a block in it that is not an item is a fault.
 
 Sample output, for a file with a bullet mark `*` and a missing link:
 

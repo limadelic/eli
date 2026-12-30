@@ -13,6 +13,15 @@ Feature: Global shortcuts
     Scenario: Shortcuts with 20 bullets is silent
       * > eli global
 
+  Rule: the Shortcuts section is a list, each block is an item
+
+    @global:shortprose
+    Scenario: a paragraph under Shortcuts is reported
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:3 Shortcuts is a list, this line is not an item
+        """
+
   Rule: a heading that the shipped template does not list is silent
 
     @global:keys
@@ -21,4 +30,8 @@ Feature: Global shortcuts
 
     @global:open
     Scenario: an unlisted heading with few bullets is silent
+      * > eli global
+
+    @global:unlisted
+    Scenario: an unlisted heading with a paragraph is silent
       * > eli global

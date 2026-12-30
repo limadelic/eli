@@ -1,4 +1,5 @@
 require_relative '../md/document'
+require_relative 'lists'
 require_relative '../../config/disk'
 require_relative '../../config/utf8'
 require_relative 'rules'
@@ -45,6 +46,7 @@ module Eli
 
         def findings(document)
           @template.checks.flat_map { |key, value| check(document, key, value) }
+            .concat(Lists.new(document.lines, @template).findings)
         end
 
         def sorted(findings)

@@ -35,6 +35,7 @@ module Eli
       stub(described_class::Disk).readable?(path) { readable }
       stub(described_class::Disk).read(path) { read }
       stub(Claude::Md::Document).new(text, '/mars') { document }
+      stub(document).lines { [] }
       stub(Claude::Global::Rules).check('lines') { lines_check }
       stub(lines_check).whole? { true }
       stub(lines_check).new(document, 2) { checker }

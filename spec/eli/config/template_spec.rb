@@ -100,6 +100,24 @@ module Eli
         end
       end
 
+      describe '#own?' do
+        it 'is true for a region with its own bullets' do
+          expect(template.own?('Moon', 'bullets')).to be(true)
+        end
+
+        it 'matches a region name without case' do
+          expect(template.own?('MOON', 'bullets')).to be(true)
+        end
+
+        it 'is false for a region with no own bullets' do
+          expect(template.own?('Sol', 'bullets')).to be(false)
+        end
+
+        it 'is false for no region name' do
+          expect(template.own?(nil, 'bullets')).to be(false)
+        end
+      end
+
       describe '#limit' do
         subject(:limit) { template.limit(region, 'bullets', base) }
 

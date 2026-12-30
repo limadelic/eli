@@ -1,0 +1,3 @@
+# Shortcuts
+
+A paragraph here.

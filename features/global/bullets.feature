@@ -41,3 +41,16 @@ Feature: Global bullets
         """
         ~/.claude/CLAUDE.md:8 bullets 8 > 7
         """
+
+  Rule: a region with its own bullets is a list, each block is an item
+
+    @global:marsprose
+    Scenario: a paragraph under a region with its own bullets is reported
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:3 Mars is a list, this line is not an item
+        """
+
+    @global:marsreq
+    Scenario: a paragraph under a region with no bullets is silent
+      * > eli global
