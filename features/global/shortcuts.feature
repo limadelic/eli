@@ -15,6 +15,10 @@ Feature: Global shortcuts
 
   Rule: a heading that the shipped template does not list is silent
 
+    @global:global/shortcuts/keys
+    Scenario: a global key other than regions keeps the Shortcuts region
+      * > eli global
+
     @global:global/shortcuts/open
     Scenario: an unlisted heading with few bullets is silent
       * > eli global

@@ -1,0 +1,13 @@
+# Shortcuts
+- a
+- a
+- a
+- a
+- a
+- a
+- a
+- a
+- a
+- a
+# Mars
+- a

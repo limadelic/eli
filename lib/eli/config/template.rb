@@ -57,9 +57,11 @@ module Eli
 
         data = fill(user)
         check(label, data, @rules.keys(data).except('file'), @name)
-        @open &&= user == {}
-        @data = deep(user == {} ? @data : @data.except('regions'), data)
+        @open &&= !user.key?('regions')
+        @data = deep(reset?(user) ? @data.except('regions') : @data, data)
       end
+
+      def reset?(user) = user.key?('regions') || user.dig('bullets', 'max')
 
       def check(label, data, shape, path = nil)
         bad = wrong(data, shape, path)

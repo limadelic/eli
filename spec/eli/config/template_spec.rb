@@ -204,6 +204,38 @@ module Eli
           end
         end
 
+        context 'with a key that is not regions' do
+          subject(:limit) do
+            section.limit('Moon', 'bullets', section.checks['bullets'])
+          end
+
+          let(:text) do
+            "file: ~/moon.md\nbullets:\n  mark: \"-\"\n  max: 7\n" \
+              "regions:\n  Moon:\n    bullets:\n      max: 20\n"
+          end
+          let(:user) { { 'lines' => 150 } }
+
+          it 'keeps the region limit' do
+            expect(limit).to eq('mark' => '-', 'max' => 20)
+          end
+        end
+
+        context 'with only the mark of bullets' do
+          subject(:limit) do
+            section.limit('Moon', 'bullets', section.checks['bullets'])
+          end
+
+          let(:text) do
+            "file: ~/moon.md\nbullets:\n  mark: \"-\"\n  max: 7\n" \
+              "regions:\n  Moon:\n    bullets:\n      max: 20\n"
+          end
+          let(:user) { { 'bullets' => { 'mark' => '*' } } }
+
+          it 'keeps the region limit' do
+            expect(limit).to eq('mark' => '*', 'max' => 20)
+          end
+        end
+
         context 'with a chars limit for two sections' do
           let(:shape) do
             super().merge(
