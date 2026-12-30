@@ -14,6 +14,7 @@ module Eli
         Document = Md::Document
         Error = Output::Error
         PATH = File.expand_path('global.yml', __dir__)
+        attr_reader :template
 
         def initialize(home, cwd)
           @name = File.basename(PATH, '.yml')
