@@ -40,6 +40,8 @@ module Eli
         @data.dig(*keys)
       end
 
+      def open? = @open
+
       def limit(name, key, value)
         value.merge(override(name)[key] || {})
       end
