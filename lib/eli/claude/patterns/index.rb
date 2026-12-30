@@ -1,5 +1,4 @@
 require_relative '../../config/disk'
-require_relative '../../config/utf8'
 require_relative '../local/rules/check'
 require_relative '../local/rows'
 
@@ -42,7 +41,7 @@ module Eli
         end
 
         def text
-          Disk.file?(@file) && Disk.readable?(@file) ? Utf8.read(@file) : ''
+          Disk.file?(@file) && Disk.readable?(@file) ? Disk.read(@file) : ''
         end
       end
     end

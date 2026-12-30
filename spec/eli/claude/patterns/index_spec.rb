@@ -56,12 +56,12 @@ module Eli
           files.each do |dir, (there, open)|
             file("#{dir}/CLAUDE.local.md", there, open)
           end
-          stub(described_class::Utf8).read('/moon/CLAUDE.local.md') do
+          stub(described_class::Disk).read('/moon/CLAUDE.local.md') do
             'moon text'
           end
-          dont_allow(described_class::Utf8).read('/sun/CLAUDE.local.md')
-          dont_allow(described_class::Utf8).read('/mars/CLAUDE.local.md')
-          dont_allow(described_class::Utf8).read('/ghost/CLAUDE.local.md')
+          dont_allow(described_class::Disk).read('/sun/CLAUDE.local.md')
+          dont_allow(described_class::Disk).read('/mars/CLAUDE.local.md')
+          dont_allow(described_class::Disk).read('/ghost/CLAUDE.local.md')
           listed('', [])
         end
 

@@ -1,4 +1,6 @@
 require 'pathname'
+require_relative 'utf8'
+require_relative 'wide'
 
 module Eli
   module Config
@@ -70,6 +72,13 @@ module Eli
 
       def self.bytes(path)
         File.binread(path)
+      end
+
+      def self.read(path)
+        data = bytes(path)
+        raise Wide, "#{path} is not UTF-8" if Utf8.wide?(data)
+
+        Utf8.of(data)
       end
 
       def self.same?(path, other)

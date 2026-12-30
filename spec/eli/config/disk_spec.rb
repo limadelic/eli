@@ -31,6 +31,33 @@ module Eli
         end
       end
 
+      describe 'read' do
+        subject(:read) { described_class.read(path) }
+
+        let(:path) { 'moon.md' }
+        let(:bytes) { "a\xFF\xFEb".b }
+        let(:fixed) { "a\uFFFD\uFFFDb" }
+        let(:why) { 'moon.md is not UTF-8' }
+
+        before { stub(File).binread(path) { bytes } }
+
+        it('reads a mark in the middle') do
+          expect(read).to eq(fixed)
+        end
+
+        context 'with a UTF-16 LE mark at the start' do
+          let(:bytes) { "\uFEFFmoon".encode('UTF-16LE').b }
+
+          it('raises') { expect { read }.to raise_error(Wide, why) }
+        end
+
+        context 'with a UTF-16 BE mark at the start' do
+          let(:bytes) { "\uFEFFmoon".encode('UTF-16BE').b }
+
+          it('raises') { expect { read }.to raise_error(Wide, why) }
+        end
+      end
+
       describe 'real' do
         let(:real) { described_class.real(path) }
 

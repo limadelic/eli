@@ -1,25 +1,16 @@
-require 'uri'
-require_relative 'disk'
-require_relative 'wide'
-
 module Eli
   module Config
     module Utf8
       MARKS = ["\xFF\xFE".b, "\xFE\xFF".b].freeze
 
       def self.of(text)
-        text.dup.force_encoding(Encoding::UTF_8).scrub
+        text.dup.force_encoding('UTF-8').scrub
       end
 
       def self.unescape(text)
-        URI::DEFAULT_PARSER.unescape(text)
-      end
-
-      def self.read(path, disk = Disk)
-        bytes = disk.bytes(path)
-        raise Wide, "#{path} is not UTF-8" if wide?(bytes)
-
-        of(bytes)
+        enc = text.encoding.name == 'US-ASCII' ? 'UTF-8' : text.encoding
+        bytes = text.b.gsub(/%\h\h/) { |escape| escape[1, 2].hex.chr }
+        bytes.force_encoding(enc)
       end
 
       def self.wide?(bytes)

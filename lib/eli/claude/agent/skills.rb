@@ -1,6 +1,6 @@
 require_relative '../skill/shape'
 require_relative '../md/document'
-require_relative '../../config/utf8'
+require_relative '../../config/disk'
 require_relative '../md/limits/links'
 require_relative '../../config/template'
 require_relative '../skill/front'
@@ -13,7 +13,7 @@ module Eli
   module Claude
     module Agent
       class Skills
-        Utf8 = Config::Utf8
+        Disk = Config::Disk
         include Skill
         Document = Md::Document
         Links = Md::Limits::Links
@@ -28,7 +28,7 @@ module Eli
         end
 
         def findings(file, path)
-          text = Utf8.read(path)
+          text = Disk.read(path)
           front = Front.new(text, frontmatter(file), names(file, path))
           found = front.findings + links(text, path) + body(text) +
             refs(file, front, path)

@@ -38,7 +38,7 @@ module Eli
           lay('sun/CLAUDE.local.md', offense(2, 'bullet', 'x'))
           lay('locked.md', offense(1, 'local/keyed', 'x'), open: false)
           ask('wide.md', open: true)
-          stub(described_class::Utf8).read('wide.md') { raise Config::Wide }
+          stub(described_class::Disk).read('wide.md') { raise Config::Wide }
           gone('nope.md')
           gone('CLAUDE.local.md/')
           gone('/moon/CLAUDE.local.nope.md')
@@ -85,7 +85,7 @@ module Eli
 
         def scan_text(path, found, modes)
           src = "text of #{path}"
-          stub(described_class::Utf8).read(path) { src }
+          stub(described_class::Disk).read(path) { src }
           modes.each do |mode|
             stub(Scan).new(src, path: path, mode:) { stub!.offenses { found } }
           end

@@ -36,7 +36,7 @@ module Eli
         let(:expected) { sources.map { |source| [path, source] } }
 
         before do
-          stub(described_class::Utf8).read(path) { text }
+          stub(described_class::Disk).read(path) { text }
           stub(stack).merged { config }
           mock(described_class::Template)
             .new(yml, Skill::Shape) { frontmatter }

@@ -1,6 +1,5 @@
 require_relative '../md/document'
 require_relative '../../config/disk'
-require_relative '../../config/utf8'
 require_relative '../md/limits/links'
 require_relative '../../output/finding'
 require_relative 'scan'
@@ -33,7 +32,7 @@ module Eli
         end
 
         def text
-          @text ||= Utf8.read(@file, @disk)
+          @text ||= @disk.read(@file)
         end
 
         def sorted(list)

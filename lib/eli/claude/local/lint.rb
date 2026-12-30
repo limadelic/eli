@@ -1,4 +1,4 @@
-require_relative '../../config/utf8'
+require_relative '../../config/disk'
 require_relative '../../output/finding'
 require_relative 'scan'
 
@@ -6,7 +6,7 @@ module Eli
   module Claude
     module Local
       class Lint
-        Utf8 = Config::Utf8
+        Disk = Config::Disk
         Finding = Output::Finding
         FILES = { fork: 'fork', plan: 'plan' }.freeze
 
@@ -16,7 +16,7 @@ module Eli
         end
 
         def findings
-          found = Scan.new(Utf8.read(@path), path: @path, file: @file).offenses
+          found = Scan.new(Disk.read(@path), path: @path, file: @file).offenses
           found.map do |offense|
             text = "#{offense.id} #{offense.text}"
             Finding.new(offense.line, nil, text, @path)

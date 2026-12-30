@@ -6,7 +6,7 @@ module Eli
         let(:scan) { Object.new }
 
         before do
-          stub(described_class::Utf8).read(path) { 'text' }
+          stub(described_class::Disk).read(path) { 'text' }
           stub(scan).offenses { [] }
         end
 

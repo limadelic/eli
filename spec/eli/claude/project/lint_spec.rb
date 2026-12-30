@@ -19,7 +19,7 @@ module Eli
         end
 
         def lint(text)
-          stub(disk).bytes(file) { text }
+          stub(disk).read(file) { text }
           described_class.new(file, template, disk).findings.map do |finding|
             finding.to_s.delete_prefix("#{file}:")
           end

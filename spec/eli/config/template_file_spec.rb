@@ -4,7 +4,7 @@ module Eli
       let(:error) { Output::Error }
       let(:text) { '' }
 
-      before { stub(Utf8).read { text } }
+      before { stub(Disk).read { text } }
 
       describe '.data' do
         subject(:data) { described_class.data('moon.yml') }

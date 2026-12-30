@@ -1,7 +1,6 @@
 require_relative '../../config/stack'
 require_relative '../../config/disk'
 require_relative '../../output/terminal'
-require_relative '../../config/utf8'
 require_relative '../../output/order'
 require_relative '../../claude/md/walk'
 require_relative 'scan'
@@ -75,7 +74,7 @@ module Eli
         end
 
         def scan(path)
-          Scan.new(Utf8.read(path), path: path, mode: mode).offenses
+          Scan.new(Disk.read(path), path: path, mode: mode).offenses
         rescue Wide
           @wide << path
           []

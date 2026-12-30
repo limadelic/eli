@@ -1,5 +1,5 @@
 require_relative '../output/error'
-require_relative 'utf8'
+require_relative 'disk'
 require_relative 'yaml'
 
 module Eli
@@ -8,7 +8,7 @@ module Eli
       Error = Output::Error
 
       def self.data(path)
-        data = Yaml.load(Utf8.read(path))
+        data = Yaml.load(Disk.read(path))
         name = File.basename(path)
         raise Error, "#{name}: wants a map" unless data.is_a?(Hash)
 

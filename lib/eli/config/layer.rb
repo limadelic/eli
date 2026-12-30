@@ -3,7 +3,6 @@ require 'yaml'
 require_relative 'words'
 require_relative 'word'
 require_relative 'disk'
-require_relative 'utf8'
 require_relative 'yaml'
 require_relative 'broken'
 require_relative 'keys'
@@ -73,7 +72,7 @@ module Eli
       end
 
       def body
-        text = Utf8.read(@path)
+        text = Disk.read(@path)
         tags = Yaml.tags(text)
         tags.any? ? tags.map { |tag| tagged(tag) } : settings(text)
       end

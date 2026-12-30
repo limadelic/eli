@@ -33,7 +33,7 @@ module Eli
       stub(template).checks { checks }
       stub(described_class::Disk).file?(path) { exists }
       stub(described_class::Disk).readable?(path) { readable }
-      stub(described_class::Utf8).read(path) { read }
+      stub(described_class::Disk).read(path) { read }
       stub(Claude::Md::Document).new(text, '/mars') { document }
       stub(Claude::Global::Rules).check('lines') { lines_check }
       stub(lines_check).whole? { true }
