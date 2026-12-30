@@ -8,6 +8,7 @@ module RuboCop
         MESSAGE = 'no ::, %s'
         INCLUDE = 'no ::, include %s or alias it at the top: %s = %s'
         ALIAS = 'no ::, alias it at the top: %s = %s'
+        ROOT = 'no ::, write %s'
 
         def on_const(node)
           return unless node.source.include?('::')
@@ -32,7 +33,11 @@ module RuboCop
           return format(MESSAGE, path) unless own?(path)
           return Reach.message(path, mods) if inside?(path, mods)
 
-          parts = names(path)
+          fix(names(path))
+        end
+
+        def fix(parts)
+          return format(ROOT, parts.first) if parts.size == 1
           return format(ALIAS, parts.last, parts.join('::')) if parts.size > 2
 
           format(INCLUDE, parts.first, parts.last, parts.join('::'))

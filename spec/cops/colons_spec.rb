@@ -31,6 +31,10 @@ module RuboCop
               'no ::, alias it at the top: Find = Dude::Job::Find'
             ],
             'colons root' => ['::File', 'no ::, ::File'],
+            'one name root in a call' => ['::Bar.new(x)', 'no ::, write Bar'],
+            'one name root as a superclass in a module' => [
+              'module Eli; class A < ::Bar; end; end', 'no ::, write Bar'
+            ],
             'superclass in a call' => [
               'class A < Struct.new(Dude::Base); end',
               'no ::, include Dude or alias it at the top: Base = Dude::Base'
