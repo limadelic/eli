@@ -4,10 +4,12 @@
 
 - `Eli/Port` takes one adapter in `lib` for each port, a plain file; a second one is an offense
 - A glob in `lib` of `Adapters` is an offense: its files are no adapter, and each says `port X has a glob in lib, name one file`
-- `Eli/Port` sees `expand_path` with no base, and with a base when the name can start with `~`, as the `home` port
+- `Eli/Port` sees `expand_path` on a class or an object as the `home` port, but not when its path is a string that does not start with `~` and its base is such a string or `__dir__`; a bare `expand_path` is no call of the port
 - `Eli/TrivialNew` flags a `def` whose whole body is `X.new` with its own params in order, `self.class.new` or `new` in a `def self.`
 - `Eli/Colons` also reports `::` in a superclass; when the parent has the name of the class, it asks for a new name first
-- `Eli/OneClassPerFile` lets an `include` or an alias stand above the class in its module
+- For a lone root name such as `::Bar`, `Eli/Colons` says `no ::, write Bar`
+- `Eli/OneClassPerFile` lets an `include` or `extend` of a constant, or an alias, stand above the class in its module
+- `Eli::Claude::Local::Rules::Plan::{Bullet, Linelen, Cap}` are now `Eli::Claude::Local::Rules::Plan::{Mark, Width, Bullets}`
 
 ## 0.1.1
 
