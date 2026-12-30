@@ -1,5 +1,6 @@
 require_relative 'eli/output/error'
 require_relative 'eli/config/utf8'
+require_relative 'eli/config/disk'
 require_relative 'eli/pr/run'
 require_relative 'eli/claude/global/lint'
 require_relative 'eli/config/stack'
@@ -31,7 +32,7 @@ module Eli
     USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
             'PATH...'
 
-    def initialize(argv, home = Dir.home, dir = Dir.pwd)
+    def initialize(argv, home = Disk.home, dir = Disk.cwd)
       @argv = argv.map { |arg| Utf8.of(arg) }
       @dir = Utf8.of(dir)
       @home = home

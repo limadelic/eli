@@ -19,6 +19,17 @@ module Eli
         expect(described_class.join('plans', 'moon')).to eq('plans/moon')
       end
 
+      describe 'home and cwd' do
+        before do
+          stub(Dir).home { '/moon' }
+          stub(Dir).pwd { '/sun' }
+        end
+
+        it('gives the home dir') { expect(described_class.home).to eq('/moon') }
+
+        it('gives the cwd') { expect(described_class.cwd).to eq('/sun') }
+      end
+
       it 'finds a NUL in a path' do
         expect(described_class.nul?("plans/a\0b.md")).to eq(true)
       end

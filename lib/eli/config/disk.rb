@@ -11,6 +11,14 @@ module Eli
         parts.join('/')
       end
 
+      def self.home
+        Dir.home
+      end
+
+      def self.cwd
+        Dir.pwd
+      end
+
       def self.nul?(path)
         path.include?("\0")
       end
