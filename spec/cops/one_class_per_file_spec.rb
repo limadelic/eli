@@ -82,6 +82,16 @@ module RuboCop
               'module Config; include Output; class First; end; ' \
                 'class Second; end; end',
               [55, 6]
+            ],
+            [
+              'flags a class beside a bare include',
+              'module Config; include; class Only; end; end',
+              [30, 4]
+            ],
+            [
+              'flags a class beside an include with a receiver',
+              'module Config; Foo.include Bar; class Only; end; end',
+              [38, 4]
             ]
           ],
           accepts: [

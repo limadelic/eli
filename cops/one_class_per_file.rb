@@ -31,8 +31,9 @@ module RuboCop
         end
 
         def mixin?(child)
-          child.send_type? && %i[include extend].include?(child.method_name) &&
-            child.arguments.all?(&:const_type?)
+          child.send_type? && child.receiver.nil? &&
+            %i[include extend].include?(child.method_name) &&
+            child.arguments.any? && child.arguments.all?(&:const_type?)
         end
 
         def alias?(child)
