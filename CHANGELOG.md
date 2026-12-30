@@ -61,7 +61,7 @@
 - `Eli::Error` is now `Eli::Output::Error`
 - `Eli::Wide` is now `Eli::Config::Wide`
 - `Eli::Rulebook` is now `Eli::Claude::Local::Rulebook`
-- `eli/schema/templates/{agent,global,skill}.yml` is now `eli/claude/{agent,global,skill}/{agent,global,skill}.yml`
+- `eli/schema/templates/{agent,global,skill}.yml` are now `eli/claude/agent/agent.yml`, `eli/claude/global/global.yml` and `eli/claude/skill/skill.yml`
 - `eli/schema/templates/local.yml` is now `eli/claude/local/local.yml`
 - `eli/schema/templates/plan.yml` is now `eli/claude/local/plan.yml`
 - `eli/schema/templates/claude.yml` is now `eli/claude/project/claude.yml`
