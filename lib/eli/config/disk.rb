@@ -52,9 +52,7 @@ module Eli
       end
 
       def self.expand(path, base = nil)
-        return path if nul?(path)
-
-        base ? File.expand_path(path, base) : File.expand_path(path)
+        nul?(path) ? path : File.expand_path(path, base)
       end
 
       def self.clean(path)

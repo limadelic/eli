@@ -55,7 +55,7 @@ module Eli
         end
 
         def tree(name, real = name, have: [], dir: true, open: true, read: true)
-          stub(File).expand_path(name) { "/r/#{real}" }
+          stub(File).expand_path(name, nil) { "/r/#{real}" }
           stat(name, dir: dir, open: open)
           subs(name, real).each { |path| stat(path, dir: dir) }
           files(name, real).each { |k, p| regular(p, have.include?(k), read) }

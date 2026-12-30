@@ -5,7 +5,7 @@ module Eli
     RSpec.describe Layer do
       subject(:layer) { described_class.new(path, cwd, home) }
 
-      let(:path) { Object.new }
+      let(:path) { Pathname(file) }
       let(:file) { '/proj/.eli.yml' }
       let(:cwd) { '/proj' }
       let(:home) { '/home' }
@@ -17,7 +17,6 @@ module Eli
       let(:present) { described_class.present?(item) }
 
       before do
-        stub(path).to_path { file }
         stub(File).binread { text }
         stub(Disk).readable? { readable }
         stub(Disk).real { |part| Pathname(resolve(part.to_s)) }

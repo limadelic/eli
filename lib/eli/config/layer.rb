@@ -28,7 +28,7 @@ module Eli
       end
 
       def self.full(path)
-        Disk.expand(Pathname.new(path).to_s)
+        Disk.expand(path.to_s)
       end
 
       def self.present?(path)
