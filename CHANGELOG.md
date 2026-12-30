@@ -1,5 +1,91 @@
 # Changelog
 
+## 0.1.2
+
+- `Eli/Port` takes one adapter in `lib` for each port, a plain file; a second one is an offense
+- A glob in `lib` of `Adapters` is an offense: its files are no adapter, and each says `port X has a glob in lib, name one file`
+- `Eli/Port` sees `expand_path` on a class or an object as the `home` port, but not when its path is a string that does not start with `~` and its base is such a string or `__dir__`; a bare `expand_path` is no call of the port
+- `Eli/TrivialNew` flags a `def` whose whole body is `X.new` with its own params in order, `self.class.new` or `new` in a `def self.`
+- `Eli/Colons` also reports `::` in a superclass; when the parent has the name of the class, it asks for a new name first
+- For a lone root name such as `::Bar`, `Eli/Colons` says `no ::, write Bar`
+- `Eli/OneClassPerFile` lets an `include` or `extend` of a constant, or an alias, stand above the class in its module
+- `Eli::Claude::Local::Rules::Plan::{Bullet, Linelen, Cap}` are now `Eli::Claude::Local::Rules::Plan::{Mark, Width, Bullets}`
+- `Eli::Config::Wide` is now `Eli::Config::Utf16`
+- `Eli::Claude::Skill::SkillName` is now `Eli::Claude::Skill::Folder`
+- `Eli::Claude::Md::Blocks::Block` is now `Eli::Claude::Md::Blocks::Part`
+- `Eli::Claude::Local::Rules::Plan::Plans` is now `Eli::Claude::Local::Rules::Plan::Refs`
+- `Eli::Claude::Local::Rules::Plans` is now `Eli::Claude::Local::Rules::Refs`
+- `Eli::Claude::Patterns::Pattern` is now `Eli::Claude::Patterns::Mask`
+- The mixin `FolderFiles` of the folder cops is now `Count`
+
+## 0.1.1
+
+- `Eli/FilesPerFolder` and `Eli/FoldersPerFolder` do not count `spec` by default, it follows the shape of `lib`
+- An unknown key of `.eli.yml` says `unknown key`, and an unknown file in `patterns:` says `unknown file`
+- `eli global` with no `~/.claude/CLAUDE.md` says where to write it
+- `Eli/Colons` finds a shorter name that an outer module does not hide, and leaves a path free when it is already the shortest
+- `Eli::Schema::Template` is now `Eli::Config::Template`, `require 'eli/config/template'`, `new` takes `path, rules`, and `sections` takes a path, not a name
+- `Eli::Pattern::*` is now `Eli::Claude::Patterns::*`
+- `Eli::Pattern::Index` is now `Eli::Claude::Patterns::Index`, `require 'eli/claude/patterns/index'`
+- `Eli::Pattern::Orphans` is now `Eli::Claude::Patterns::Orphans`, `require 'eli/claude/patterns/orphans'`
+- `Eli::Pattern::Forks` is now `Eli::Claude::Patterns::Forks`, `require 'eli/claude/patterns/forks'`
+- `Eli::Pattern::Template` is now `Eli::Claude::Patterns::Pattern`
+- `Eli::Md::*` is now `Eli::Claude::Md::*`
+- `Eli::Md::Reader::{Block, Containers, Html, Interrupts, Marks}` are now `Eli::Claude::Md::Blocks::{Block, Containers, Html, Interrupts, Marks}`
+- `Eli::Md::Reader::{Closer, Flank, Targets}` are now `Eli::Claude::Md::Inline::{Closer, Flank, Targets}`
+- `Eli::Md::Reader::Blocks` is now `Eli::Claude::Md::Blocks`
+- `Eli::Md::Reader::Inline` is now `Eli::Claude::Md::Inline`
+- `Eli::Md::Reader::Text` is now `Eli::Claude::Md::Text`
+- `Eli::Kinds::Claude::*` is now `Eli::Claude::*`
+- `Eli::Kinds::Claude::Agent::*` is now `Eli::Claude::Skill::*`
+- `Eli::Kinds::Claude::Agent` is now `Eli::Claude::Agent`, `require 'eli/claude/agent/naming'`
+- `Eli::Kinds::Claude::Agent::Naming` is now `Eli::Claude::Agent::Naming`
+- `Eli::Kinds::Claude::Agent::Front` is now `Eli::Claude::Skill::Front`, `new` takes `text, template, names`
+- `Eli::Kinds::Claude::{Lint, Scan, Shape}` are now `Eli::Claude::Project::{Lint, Scan, Shape}`
+- `Eli::Kinds::Claude::Skills` is now `Eli::Claude::Agent::Skills`
+- `Eli::Kinds::Claude::Run` is now `Eli::Claude::Run`, `require 'eli/claude/run'`
+- `Eli::Kinds::Local::*` is now `Eli::Claude::Local::*`
+- `Eli::Kinds::Local::Checks::*` is now `Eli::Claude::Local::Rules::*`, `hits` is now `offenses`
+- `Eli::Kinds::Local::Rules` is now `Eli::Claude::Local::Texts`
+- `Eli::Kinds::Local::Hit` is now `Eli::Claude::Local::Offense`, `at` is now `cite`
+- `Eli::Kinds::Local::Lint` is now `Eli::Claude::Local::Lint`, `require 'eli/claude/local/lint'`, `new` takes `path, file`
+- `Eli::Kinds::Local::Scan` is now `Eli::Claude::Local::Scan`, `new` takes `text, texts, path:, mode:, file:`, `hits` is now `offenses`
+- `Eli::Kinds::Local::Checks::Check` is now `Eli::Claude::Local::Rules::Check`, `new` takes `template, file, path`
+- `Eli::Kinds::Local::Checks::{Once, Order}` are now `Eli::Claude::Local::Rules::{Once, Order}`, `new` takes `sections, file`
+- `Eli::Kinds::Local::Checks::Picks` is now `Eli::Claude::Local::Rules::Picks`, `new` takes `texts, file, path, text, mode`
+- `Eli::Kinds::Local::Checks::Plan::{Bullet, Cap, Linelen, Steps}` are now `Eli::Claude::Local::Rules::Plan::{Bullet, Cap, Linelen, Steps}`, `new` takes `texts, file, path`
+- `Eli::Kinds::Local::Checks::Plan::Outline` is now `Eli::Claude::Local::Rules::Plan::Outline`, `new` takes `path`
+- `Eli::Kinds::Local::Checks::Plan::Picks` is now `Eli::Claude::Local::Rules::Plan::Picks`, `new` takes `texts, file, path, text`
+- `Eli::Kinds::Pr::*` is now `Eli::Pr::*`
+- `Eli::Kinds::Pr` is now `Eli::Pr::Run`, `require 'eli/pr/run'`
+- `Eli::Kinds::Pr::Strays` is now `Eli::Pr::Branches`
+- `Eli::Kinds::Pr::Diff` is now `Eli::Pr::Size`
+- `Eli::Kinds::Kind` is now `Eli::Claude::Path`, `.of` is now `.file`
+- `Eli::Kinds::Hit` is now `Eli::Output::Finding`, `new` takes `line, region, text, file`
+- `Eli::Kinds::Order` is now `Eli::Output::Order`
+- `Eli::Kinds::Walk` is now `Eli::Claude::Md::Walk`
+- `Eli::Ports::{Broken, Disk, Scanner, Utf8, Yaml}` are now `Eli::Config::{Broken, Disk, Scanner, Utf8, Yaml}`
+- `Eli::Ports::Git` is now `Eli::Pr::Git`
+- `Eli::Ports::Terminal` is now `Eli::Output::Terminal`
+- `Eli::Settings::*` is now `Eli::Config::*`
+- `Eli::Settings::Config` is now `Eli::Config::Values`
+- `Eli::Settings::Patterns` is now `Eli::Config::Words`
+- `Eli::Settings::PatternEntry` is now `Eli::Config::Word`
+- `Eli::Schema::Checks::{Bullets, Lines, Links}` are now `Eli::Claude::Md::Limits::{Bullets, Lines, Links}`
+- `Eli::Schema::Checks::Regions` is now `Eli::Claude::Global::Regions`
+- `Eli::Schema::Fault` is now `Eli::Output::Finding`, `new` takes `line, region, text, file`
+- `Eli::Schema::TemplateFile` is now `Eli::Config::TemplateFile`, `.data` takes `path`, not a name, and `.path` is gone
+- `Eli::Lint` is now `Eli::Claude::Global::Lint`, `Eli::Claude::Local::Lint` and `Eli::Claude::Project::Lint`
+- `Eli::Error` is now `Eli::Output::Error`
+- `Eli::Wide` is now `Eli::Config::Wide`
+- `Eli::Rulebook` is now `Eli::Claude::Local::Rulebook`
+- `eli/schema/templates/{agent,global,skill}.yml` are now `eli/claude/agent/agent.yml`, `eli/claude/global/global.yml` and `eli/claude/skill/skill.yml`
+- `eli/schema/templates/local.yml` is now `eli/claude/local/local.yml`
+- `eli/schema/templates/plan.yml` is now `eli/claude/local/plan.yml`
+- `eli/schema/templates/claude.yml` is now `eli/claude/project/claude.yml`
+- `eli/schema/templates/pr.yml` is now `eli/pr/pr.yml`
+- `Eli::CLI` is in `require 'eli'`, `eli/cli` is gone
+
 ## 0.1.0
 
 - `Eli/FilesPerFolder` counts the files and the folders directly in a folder together, 15 is the most. Its message says both, `lib has 16 files and 1 folder, 15 is the most`. `Roots` and `Skip` come from the config, a skipped folder is not checked but the folders below it are, and a root that does not exist is no offense.

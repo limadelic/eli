@@ -2,7 +2,7 @@ Feature: Target
 
   Rule: a walk follows a symlinked folder
 
-    @local:moonlink
+    @local:cli/files/moonlink
     Scenario: a symlinked folder is checked under both names
       * > cat moon/CLAUDE.md
         """
@@ -17,7 +17,7 @@ Feature: Target
         pluto/CLAUDE.md:3 bullet * must be -
         """
 
-    @local:moonlink
+    @local:cli/files/moonlink
     Scenario: a folder that links back up is walked once
       * > ln -s .. moon/up
       * > eli .
@@ -27,7 +27,7 @@ Feature: Target
 
   Rule: a CLAUDE.md that is a link is read through the link
 
-    @local:moonlink
+    @local:cli/files/moonlink
     Scenario: a CLAUDE.md that links to a file is linted
       * > ln -s moon/CLAUDE.md CLAUDE.md
       * > eli CLAUDE.md
@@ -35,7 +35,7 @@ Feature: Target
         CLAUDE.md:3 bullet * must be -
         """
 
-    @local:moonlink
+    @local:cli/files/moonlink
     Scenario: a CLAUDE.md that links to nothing is named
       * > ln -s moon/nope.md CLAUDE.md
       * > eli CLAUDE.md
@@ -45,7 +45,7 @@ Feature: Target
 
   Rule: a walk skips .git, .trash and node_modules
 
-    @local:moonlink
+    @local:cli/files/moonlink
     Scenario: the folders that tools write are not walked
       * > cp -R moon .git
       * > cp -R moon .trash
@@ -57,7 +57,7 @@ Feature: Target
 
   Rule: a CLAUDE.md in the current folder is checked with no path
 
-    @local:moonlink
+    @local:cli/files/moonlink
     Scenario: a CLAUDE.md in the current folder is linted by its bare name
       * > cd moon
       * > eli CLAUDE.md

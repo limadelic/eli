@@ -1,0 +1,56 @@
+require_relative 'git'
+require_relative '../config/values'
+require_relative 'rules'
+require_relative 'branch'
+require_relative 'branches'
+require_relative 'refs'
+require_relative 'wip'
+require_relative 'done'
+require_relative 'size'
+
+module Eli
+  module Pr
+    class Run
+      Values = Config::Values
+      NOT_REPO = 'pr/repo is not a git repo'
+      NO_MAIN = 'pr/main is missing'
+
+      def self.check(dir, home)
+        new(Git.new(dir), Values.new(dir, home)).lines
+      end
+
+      def initialize(git, config, rules = Rules.new)
+        @git = git
+        @config = config
+        @rules = rules
+      end
+
+      def lines
+        extra = @config.branches
+        return [NOT_REPO] unless @git.repo?
+        return [NO_MAIN] unless refs.main?
+
+        Branch.new(@git).lines +
+          Branches.new(refs.names, extra, @rules).lines + sizes
+      end
+
+      private
+
+      def refs
+        Refs.new(@git)
+      end
+
+      def sizes
+        names = refs.names
+        Wip.new(names, size('wip'), @rules).lines +
+          Done.new(names, size('done'), @rules).lines
+      end
+
+      def size(name)
+        return Size.new('') unless refs.names.include?(name)
+
+        Size.new(@git.numstat(refs.base, refs.tip(name)))
+      end
+    end
+  end
+end

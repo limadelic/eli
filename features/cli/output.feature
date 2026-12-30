@@ -1,9 +1,9 @@
 Feature: Output
 
-  Rule: hits come out in line order
+  Rule: findings come out in line order
 
-    @local:lines/mixed
-    Scenario: hits from several rules come out in line order
+    @local:local/lines/mixed
+    Scenario: findings from several rules come out in line order
       * > cat CLAUDE.local.md
         """
         ## Rules
@@ -20,7 +20,7 @@ Feature: Output
 
   Rule: the path prints as typed
 
-    @local:notesdir
+    @local:cli/notesdir
     Scenario: a relative path prints as typed
       * > cat notes/CLAUDE.local.md
         """

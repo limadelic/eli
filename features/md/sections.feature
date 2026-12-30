@@ -2,7 +2,7 @@ Feature: Sections
 
   Rule: the config sets the most sections
 
-    @local:sections
+    @local:md/sections/sections
     Scenario: too many sections is reported
       * > cat .eli.yml
         """
@@ -25,7 +25,7 @@ Feature: Sections
 
   Rule: only the headings of depth 2 are sections
 
-    @local:depthsections
+    @local:md/sections/depthsections
     Scenario: headings of depth 3 and 4 are not counted
       * > cat .eli.yml
         """
@@ -43,9 +43,9 @@ Feature: Sections
         """
       * > eli deep
 
-  Rule: a section count at the limit is no fault
+  Rule: a section count at the limit is no finding
 
-    @local:limitsections
+    @local:md/sections/limitsections
     Scenario: exactly the limit of sections gives no sections line
       * > cat .eli.yml
         """
@@ -64,7 +64,7 @@ Feature: Sections
 
   Rule: a limit of 0 allows no section
 
-    @local:zerosections
+    @local:md/sections/zerosections
     Scenario: a limit of 0 reports the first section
       * > cat .eli.yml
         """

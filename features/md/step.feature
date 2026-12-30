@@ -2,7 +2,7 @@ Feature: Step
 
   Rule: the config sets the most characters in a step
 
-    @local:step
+    @local:md/step/step
     Scenario: a long step is reported
       * > cat .eli.yml
         """
@@ -23,7 +23,7 @@ Feature: Step
         long/SKILL.md:6 step 26 > 20, cut 6
         """
 
-    @local:tables
+    @local:md/step/tables
     Scenario: a table counts its cells joined by one space
       * > cat .eli.yml
         """
@@ -59,7 +59,7 @@ Feature: Step
 
   Rule: a step has 255 characters by default
 
-    @local:stepdefault
+    @local:md/step/stepdefault
     Scenario: a skill step of 256 characters is reported
       * > eli long
         """

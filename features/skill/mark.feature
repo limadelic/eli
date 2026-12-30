@@ -2,7 +2,7 @@ Feature: Mark
 
   Rule: a bullet of a skill has the mark of the config
 
-    @local:plusmark
+    @local:skill/mark/plusmark
     Scenario: a numbered and a star bullet under a plus mark are reported
       * > cat .eli.yml
         """
@@ -27,7 +27,7 @@ Feature: Mark
         plus/SKILL.md:10 bullet * must be +
         """
 
-    @local:starmark
+    @local:skill/mark/starmark
     Scenario: a plus bullet under a star mark is reported
       * > cat .eli.yml
         """
@@ -49,7 +49,7 @@ Feature: Mark
         star/SKILL.md:7 bullet + must be *
         """
 
-    @local:dashmark
+    @local:skill/mark/dashmark
     Scenario: a star bullet under a dash mark is reported, a dash one is not
       * > cat .eli.yml
         """

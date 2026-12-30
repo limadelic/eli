@@ -12,12 +12,12 @@ Feature: Global lines
     Scenario: no global CLAUDE.md is an error
       * > eli global
         """
-        no ~/.claude/CLAUDE.md
+        no global yet, write your rules in ~/.claude/CLAUDE.md
         """
 
   Rule: the global CLAUDE.md has the lines of the .eli.yml
 
-    @global:linesmax
+    @global:global/lines/linesmax
     Scenario: a global CLAUDE.md at the max of the .eli.yml gives nothing
       * > cat ../.eli.yml
         """
@@ -32,7 +32,7 @@ Feature: Global lines
         """
       * > eli global
 
-    @global:linesover
+    @global:global/lines/linesover
     Scenario: a global CLAUDE.md one line over the max of the .eli.yml fails
       * > cat ../.eli.yml
         """

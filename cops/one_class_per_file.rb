@@ -23,7 +23,21 @@ module RuboCop
         end
 
         def definition?(child)
-          child.class_type? || child.module_type?
+          child.class_type? || child.module_type? || link?(child)
+        end
+
+        def link?(child)
+          mixin?(child) || alias?(child)
+        end
+
+        def mixin?(child)
+          child.send_type? && child.receiver.nil? &&
+            %i[include extend].include?(child.method_name) &&
+            child.arguments.any? && child.arguments.all?(&:const_type?)
+        end
+
+        def alias?(child)
+          child.casgn_type? && child.children.last&.const_type?
         end
 
         def children(body)

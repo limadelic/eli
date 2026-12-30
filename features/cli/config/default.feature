@@ -2,7 +2,7 @@ Feature: Default
 
   Rule: with no config, a skill has 7 sections, 7 steps and a dash
 
-    @local:defaults
+    @local:cli/config/defaults
     Scenario: a skill over the defaults is reported
       * > cat bullet/SKILL.md
         """

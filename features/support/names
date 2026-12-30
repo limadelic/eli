@@ -1,0 +1,106 @@
+#!/usr/bin/env ruby
+
+require 'prism'
+
+module Names
+  module_function
+
+  def run(file)
+    error = load_error(file)
+    messages = error ? [error] : missing(file)
+    messages.each { |message| puts message }
+    exit 1 if messages.any?
+  end
+
+  def load_error(file)
+    require file
+    nil
+  rescue StandardError, LoadError => e
+    "#{file} LOAD #{e.class}: #{e.message}"
+  end
+
+  def missing(file)
+    found = []
+    walk(Prism.parse_file(file).value, [], found)
+    unresolved(found).map { |line, name, _| "#{file}:#{line} #{name}" }
+  end
+
+  PATH = /\A(::)?[A-Z]\w*(::[A-Z]\w*)*\z/
+
+  def walk(node, nest, out)
+    return unless node
+
+    return out << [node.location.start_line, node.slice, nest] if path?(node)
+
+    kids(node, nest).each { |kid, inner| walk(kid, inner, out) }
+  end
+
+  def path?(node)
+    %i[constant_read_node constant_path_node].include?(node.type) &&
+      node.slice.match?(PATH)
+  end
+
+  def kids(node, nest)
+    return [[node.parent, nest]] if node.type == :constant_path_node
+    return scope_kids(node, nest) if scope?(node)
+
+    node.compact_child_nodes.map { |kid| [kid, nest] }
+  end
+
+  def scope?(node)
+    %i[module_node class_node].include?(node.type)
+  end
+
+  def scope_kids(node, nest)
+    body = [node.body, nest + [node.constant_path.slice]]
+    return [body] if node.type == :module_node
+
+    [[node.superclass, nest], body]
+  end
+
+  def unresolved(found)
+    found.reject { |_, path, nest| resolves?(path, scopes(nest)) }
+  end
+
+  def scopes(nest)
+    nest.inject([]) { |objs, name| objs + [lookup(name, objs.last || Object)] }
+  end
+
+  def lookup(name, parent)
+    parts = name.split('::')
+    parts.inject(parent) { |scope, part| scope.const_get(part, false) }
+  end
+
+  def resolves?(path, objs)
+    head, *rest = path.delete_prefix('::').split('::')
+    scope = path.start_with?('::') ? [] : objs
+    nested?(owner(head, scope), head, rest)
+  end
+
+  def nested?(holder, name, rest)
+    return false unless holder
+    return true if rest.empty?
+
+    mod = holder.const_get(name, false)
+    nested?(inside(mod, rest.first), rest.first, rest.drop(1))
+  end
+
+  def owner(name, objs)
+    mods = objs.reverse + (objs.last || Object).ancestors + [Object]
+    mods.find { |m| m.const_defined?(name, false) }
+  end
+
+  def inside(mod, name)
+    return unless mod.is_a?(Module)
+
+    chain(mod).find { |m| m.const_defined?(name, false) }
+  end
+
+  def chain(mod)
+    return [Object] if mod == Object
+
+    mod.ancestors.take_while { |m| m != Object }
+  end
+end
+
+Names.run(ARGV.first)

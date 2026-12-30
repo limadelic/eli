@@ -135,7 +135,7 @@ eli solo moon
 moon solo/agent has no file .claude/agents/moon.md
 ```
 
-Your own word goes in `patterns` of `.eli.yml`, in the folder, a folder above it or `~/.claude/skills`. The nearest file with the word wins. A kind is `agent`, `claude`, `local` or `skill`, and its path is relative to the folder. `{name}` is the folder name, and `local` needs `{name}` one time. A path that starts with `~/` is in your home folder. The command words `global`, `help`, `local`, `pr`, `rules` and `skill` cannot be a word. Example:
+Your own word goes in `patterns` of `.eli.yml`, in the folder, a folder above it or `~/.claude/skills`. The nearest file with the word wins. eli knows four files: `agent`, `claude`, `local` and `skill`, and the path of each is relative to the folder. `{name}` is the folder name, and `local` needs `{name}` one time. A path that starts with `~/` is in your home folder. The command words `global`, `help`, `local`, `pr`, `rules` and `skill` cannot be a word. Example:
 
 ```yaml
 patterns:
@@ -153,7 +153,7 @@ moon sol/agent has no file .claude/agents/moon.md
 
 ## .eli.yml
 
-eli reads the `.eli.yml` of the folder where it runs, and those of the folders above it, and `~/.claude/skills`; not the one in the folder of a file that you name. The nearest value of a key wins: the nearest file with the key counts, and the lists are not joined. A key that is not listed here is named as an unknown rule, and exit 2.
+eli reads the `.eli.yml` of the folder where it runs, and those of the folders above it, and `~/.claude/skills`; not the one in the folder of a file that you name. The nearest value of a key wins: the nearest file with the key counts, and the lists are not joined. A key that is not listed here is named as an unknown key, and exit 2.
 
 - `sections`: `##` sections of a skill or agent. Default 7.
 - `steps`: steps in a section. Default 7.
@@ -179,9 +179,10 @@ All commands use the same codes:
 | 1 | a word with no folder | `usage: solo needs a folder` |
 | 1 | a word eli does not run | `eli does not run "skill"` |
 | 2 | a file that is missing | `no file moon.md` |
+| 2 | no global CLAUDE.md | `no global yet, write your rules in ~/.claude/CLAUDE.md` |
 | 2 | a file that cannot be read | `FILE cannot be read` |
 | 2 | a bad value in `.eli.yml` | `.eli.yml branches: invalid value 5` |
-| 2 | an unknown key in `.eli.yml` | `.eli.yml unknown rule colour` |
+| 2 | an unknown key in `.eli.yml` | `.eli.yml unknown key colour` |
 | 2 | an unknown name for `eli rules` | `unknown rules list moon, use core, fork or local` |
 
 ## Templates
@@ -213,3 +214,5 @@ global:
 ```
 
 - `regions`: when set, each heading must be a region of it, and `required: true` makes a region required. A region can set its own limit, which overrides the file's.
+
+A `max` of `bullets` that you set applies to every region, also to Shortcuts.

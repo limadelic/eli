@@ -1,9 +1,9 @@
 Feature: Solo
 
-  Rule: a present file of a solo is linted by its kind
+  Rule: a present file of a solo is linted by its rules
 
-    @local:solohit
-    Scenario: a hit comes after the missing files
+    @local:pattern/real/solohit
+    Scenario: a finding comes after the missing files
       * > cat moon/CLAUDE.md
         """
         # Moon
@@ -28,7 +28,7 @@ Feature: Solo
         usage: solo needs a folder
         """
 
-    @local:moon
+    @local:cli/files/moon
     Scenario: a missing folder and a file are named and a real folder is not
       * > eli solo nope moon notes.md
         """

@@ -2,7 +2,7 @@ Feature: Swear
 
   Rule: a ruling has no swear word
 
-    @local:rows/swears
+    @local:local/row/rows/swears
     Scenario: each line with a swear word is reported
       * > cat CLAUDE.local.md
         """
@@ -18,7 +18,7 @@ Feature: Swear
         CLAUDE.local.md:4 local/swear has a swear word, cut it
         """
 
-    @local:swear/words
+    @local:local/row/swear/words
     Scenario: each flagged word is reported and words inside other words are not
       * > cat CLAUDE.local.md
         """
@@ -43,7 +43,7 @@ Feature: Swear
         CLAUDE.local.md:10 local/swear has a swear word, cut it
         """
 
-    @local:swear/code
+    @local:local/row/swear/code
     Scenario: a swear word in code, a link label and bold is reported
       * > cat CLAUDE.local.md
         """
@@ -61,7 +61,7 @@ Feature: Swear
         CLAUDE.local.md:5 local/swear has a swear word, cut it
         """
 
-    @local:swear/wrap
+    @local:local/row/swear/wrap
     Scenario: a swear word on a wrapped second line is reported at the row line
       * > cat CLAUDE.local.md
         """
@@ -77,7 +77,7 @@ Feature: Swear
         CLAUDE.local.md:4 local/swear has a swear word, cut it
         """
 
-    @local:swear/nested
+    @local:local/row/swear/nested
     Scenario: a swear word in a nested row is not reported, only the keyed line is
       * > cat CLAUDE.local.md
         """

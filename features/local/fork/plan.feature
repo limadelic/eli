@@ -1,10 +1,10 @@
 Feature: Fork plan
 
-  Rule: a plan file is linted with the plan kind
+  Rule: a plan file is linted by the plan rules
 
-    @local:cleanplan
+    @local:local/fork/plan
     Scenario: a clean plan prints nothing
-      * > cat plans/mars/cut.md
+      * > cat plans/mars/clean.md
         """
         # Cut
 
@@ -17,13 +17,13 @@ Feature: Fork plan
         ## Done
         - flags are gone
         """
-      * > eli plans/mars/cut.md
+      * > eli plans/mars/clean.md
 
   Rule: a plan has the sections of plan.yml, each one time, in order
 
-    @local:planmissing
+    @local:local/fork/plan
     Scenario: a plan with no steps is reported
-      * > cat plans/mars/cut.md
+      * > cat plans/mars/missing.md
         """
         # Cut
 
@@ -33,14 +33,14 @@ Feature: Fork plan
         ## Done
         - flags are gone
         """
-      * > eli plans/mars/cut.md
+      * > eli plans/mars/missing.md
         """
-        plans/mars/cut.md:1 plan/shape a plan has no "## Steps"
+        plans/mars/missing.md:1 plan/shape a plan has no "## Steps"
         """
 
-    @local:planunknown
+    @local:local/fork/plan
     Scenario: a section that is not in plan.yml is reported
-      * > cat plans/mars/cut.md
+      * > cat plans/mars/unknown.md
         """
         # Cut
 
@@ -56,14 +56,14 @@ Feature: Fork plan
         ## Done
         - flags are gone
         """
-      * > eli plans/mars/cut.md
+      * > eli plans/mars/unknown.md
         """
-        plans/mars/cut.md:6 plan/shape "## Mars" is not a section, use "## Why", "## Steps" or "## Done"
+        plans/mars/unknown.md:6 plan/shape "## Mars" is not a section, use "## Why", "## Steps" or "## Done"
         """
 
-    @local:planorder
+    @local:local/fork/plan
     Scenario: steps before why is reported
-      * > cat plans/mars/cut.md
+      * > cat plans/mars/order.md
         """
         # Cut
 
@@ -76,14 +76,14 @@ Feature: Fork plan
         ## Done
         - flags are gone
         """
-      * > eli plans/mars/cut.md
+      * > eli plans/mars/order.md
         """
-        plans/mars/cut.md:6 plan/shape "## Why" must be before "## Steps"
+        plans/mars/order.md:6 plan/shape "## Why" must be before "## Steps"
         """
 
-    @local:plantwice
+    @local:local/fork/plan
     Scenario: a why used two times is reported
-      * > cat plans/mars/cut.md
+      * > cat plans/mars/twice.md
         """
         # Cut
 
@@ -99,14 +99,14 @@ Feature: Fork plan
         ## Done
         - flags are gone
         """
-      * > eli plans/mars/cut.md
+      * > eli plans/mars/twice.md
         """
-        plans/mars/cut.md:9 plan/shape "## Why" is already at line 3
+        plans/mars/twice.md:9 plan/shape "## Why" is already at line 3
         """
 
-    @local:planempty
+    @local:local/fork/plan
     Scenario: a section with no rows is reported
-      * > cat plans/mars/cut.md
+      * > cat plans/mars/empty.md
         """
         # Cut
 
@@ -118,16 +118,16 @@ Feature: Fork plan
         ## Done
         - flags are gone
         """
-      * > eli plans/mars/cut.md
+      * > eli plans/mars/empty.md
         """
-        plans/mars/cut.md:6 plan/shape "## Steps" is empty
+        plans/mars/empty.md:6 plan/shape "## Steps" is empty
         """
 
   Rule: a plan has at most the bullets of plan.yml, each 200 characters or fewer
 
-    @local:planbullets
+    @local:local/fork/plan
     Scenario: a fourth bullet in why is reported
-      * > cat plans/mars/cut.md
+      * > cat plans/mars/bullets.md
         """
         # Cut
 
@@ -143,14 +143,14 @@ Feature: Fork plan
         ## Done
         - flags are gone
         """
-      * > eli plans/mars/cut.md
+      * > eli plans/mars/bullets.md
         """
-        plans/mars/cut.md:7 plan/bullets over 3 bullets
+        plans/mars/bullets.md:7 plan/bullets over 3 bullets
         """
 
-    @local:planchars
+    @local:local/fork/plan
     Scenario: a why row of 201 characters is reported
-      * > cat plans/mars/cut.md
+      * > cat plans/mars/chars.md
         """
         # Cut
 
@@ -163,14 +163,14 @@ Feature: Fork plan
         ## Done
         - flags are gone
         """
-      * > eli plans/mars/cut.md
+      * > eli plans/mars/chars.md
         """
-        plans/mars/cut.md:4 plan/bullets over 200 characters, cut 1
+        plans/mars/chars.md:4 plan/bullets over 200 characters, cut 1
         """
 
-    @local:planmark
+    @local:local/fork/plan
     Scenario: a star bullet in why and done is reported
-      * > cat plans/mars/cut.md
+      * > cat plans/mars/mark.md
         """
         # Cut
 
@@ -183,17 +183,17 @@ Feature: Fork plan
         ## Done
         * flags are gone
         """
-      * > eli plans/mars/cut.md
+      * > eli plans/mars/mark.md
         """
-        plans/mars/cut.md:4 plan/bullets bullet * must be -
-        plans/mars/cut.md:10 plan/bullets bullet * must be -
+        plans/mars/mark.md:4 plan/bullets bullet * must be -
+        plans/mars/mark.md:10 plan/bullets bullet * must be -
         """
 
   Rule: a step is a checkbox, `- [ ] ` or `- [x] ` and then text
 
-    @local:planbox
+    @local:local/fork/plan
     Scenario: a step with no checkbox is reported
-      * > cat plans/mars/cut.md
+      * > cat plans/mars/box.md
         """
         # Cut
 
@@ -206,23 +206,23 @@ Feature: Fork plan
         ## Done
         - flags are gone
         """
-      * > eli plans/mars/cut.md
+      * > eli plans/mars/box.md
         """
-        plans/mars/cut.md:7 plan/steps a step is a checkbox, use "- [ ] "
+        plans/mars/box.md:7 plan/steps a step is a checkbox, use "- [ ] "
         """
 
   Rule: a plan has 100 lines or fewer
 
-    @local:planlong
+    @local:local/fork/plan
     Scenario: a plan of 101 lines is reported
-      * > eli plans/mars/cut.md
+      * > eli plans/mars/long.md
         """
-        plans/mars/cut.md:101 plan/size lines 101 > 100
+        plans/mars/long.md:101 plan/size lines 101 > 100
         """
 
   Rule: a plan file in the plans of its fork has a Plans row
 
-    @local:orphan
+    @local:local/fork/orphan
     Scenario: a plan file with no row is reported on the local
       * > cat CLAUDE.local.mars.md
         """

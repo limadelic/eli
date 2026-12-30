@@ -2,7 +2,7 @@ Feature: Steps
 
   Rule: the config sets the most steps in a section
 
-    @local:steps
+    @local:md/steps
     Scenario: too many steps is reported
       * > cat .eli.yml
         """
@@ -26,7 +26,7 @@ Feature: Steps
         few/SKILL.md:10 steps 3 > 2, cut 1 or split the section
         """
 
-    @local:threesteps
+    @local:pattern/threesteps
     Scenario: a section at the limit gives no steps line
       * > cat .eli.yml
         """
@@ -47,7 +47,7 @@ Feature: Steps
         """
       * > eli three
 
-    @local:threesteps
+    @local:pattern/threesteps
     Scenario: bullets, a paragraph, a table and a code block count as steps
       * > cat .eli.yml
         """

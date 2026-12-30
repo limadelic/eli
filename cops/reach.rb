@@ -20,7 +20,7 @@ module RuboCop
         end
 
         def self.open?(node, file)
-          superclass?(node) || spec?(file) && !declared?(node)
+          !superclass?(node) && spec?(file) && !declared?(node)
         end
 
         def self.described?(node, file)
@@ -35,9 +35,15 @@ module RuboCop
           return [] unless spec?(file)
           return [] if node.source.start_with?('::')
 
-          ancestors = node.each_ancestor(:module)
-          outer = ancestors.reject { |mod| mod.identifier.equal?(node) }
-          outer.flat_map { |mod| mod.identifier.source.split('::') }
+          words = outer_words(node)
+          (1..words.size).map { |size| words.take(size).join('::') }
+        end
+
+        def self.outer_words(node)
+          outer = node.each_ancestor(:module).reject do |mod|
+            mod.identifier.equal?(node)
+          end
+          outer.reverse.flat_map { |mod| mod.identifier.source.split('::') }
         end
 
         def self.mixin?(node)
@@ -85,10 +91,41 @@ module RuboCop
             %i[include extend module_function].include?(line.method_name)
         end
 
+        def self.short(path, mods)
+          full = expand(path.delete_prefix('::').split('::'), mods)
+          return unless full
+
+          cuts = (full.size - 1).downto(1).map { |size| cut(full, size, mods) }
+          best = cuts.compact.first
+          best unless best == path.delete_prefix('::')
+        end
+
+        def self.expand(parts, mods)
+          mod = deepest(parts.first, mods)
+          mod && mod.split('::') + parts.drop(1)
+        end
+
+        def self.deepest(word, mods)
+          named = mods.select { |mod| mod.split('::').last == word }
+          named.max_by { |mod| mod.split('::').size }
+        end
+
+        def self.cut(full, size, mods)
+          head, rest = full.take(size), full.drop(size)
+          name = head.join('::')
+          return unless mods.include?(name) && fits?(name, rest.first, mods)
+
+          rest.join('::')
+        end
+
+        def self.fits?(head, word, mods)
+          found = deepest(word, mods)
+          found.nil? || found.split('::').size <= head.split('::').size + 1
+        end
+
         def self.message(path, mods)
-          parts = path.delete_prefix('::').split('::')
-          parts.shift while parts.size > 1 && mods.include?(parts.first)
-          format(MESSAGE, path, parts.join('::'))
+          rest = short(path, mods)
+          format(MESSAGE, path, rest) if rest
         end
       end
     end

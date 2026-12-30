@@ -2,7 +2,7 @@ Feature: Core shape
 
   Rule: Locals is the first section of a core local
 
-    @local:shape/latelocals
+    @local:local/core/shape/latelocals
     Scenario: Locals after another section is reported
       * > cat CLAUDE.local.md
         """
@@ -17,7 +17,7 @@ Feature: Core shape
         CLAUDE.local.md:4 local/shape "## Locals" must be the first section
         """
 
-    @local:shape/h1locals
+    @local:local/core/shape/h1locals
     Scenario: a Locals title of one hash is reported
       * > cat CLAUDE.local.md
         """

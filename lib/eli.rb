@@ -1,98 +1,140 @@
+require_relative 'eli/output/error'
+require_relative 'eli/config/utf8'
+require_relative 'eli/config/disk'
+require_relative 'eli/pr/run'
+require_relative 'eli/claude/global/lint'
+require_relative 'eli/config/stack'
+require_relative 'eli/claude/md/walk'
+require_relative 'eli/claude/local/lint'
+require_relative 'eli/claude/local/run'
+require_relative 'eli/claude/files'
+require_relative 'eli/claude/run'
+require_relative 'eli/claude/patterns/word'
+require_relative 'eli/claude/patterns/table'
+require_relative 'eli/claude/local/rulebook'
+require_relative 'eli/output/terminal'
+
 module Eli
-  require_relative 'eli/error'
-  require_relative 'eli/ports/utf8'
-  require_relative 'eli/ports/yaml'
-  require_relative 'eli/settings/config'
-  require_relative 'eli/ports/git'
-  require_relative 'eli/kinds/pr'
-  require_relative 'eli/kinds/pr/branch'
-  require_relative 'eli/kinds/pr/refs'
-  require_relative 'eli/kinds/pr/strays'
-  require_relative 'eli/kinds/pr/rules'
-  require_relative 'eli/kinds/pr/diff'
-  require_relative 'eli/kinds/pr/wip'
-  require_relative 'eli/kinds/pr/done'
-  require_relative 'eli/schema/template'
-  require_relative 'eli/md/region'
-  require_relative 'eli/md/bullet'
-  require_relative 'eli/md/link'
-  require_relative 'eli/md/visible'
-  require_relative 'eli/md/document'
-  require_relative 'eli/md/link_scan'
-  require_relative 'eli/schema/fault'
-  require_relative 'eli/schema/checks'
-  require_relative 'eli/schema/checks/lines'
-  require_relative 'eli/schema/checks/bullets'
-  require_relative 'eli/schema/checks/regions'
-  require_relative 'eli/schema/checks/links'
-  require_relative 'eli/lint'
-  require_relative 'eli/settings/keys'
-  require_relative 'eli/settings/layer'
-  require_relative 'eli/settings/stack'
-  require_relative 'eli/kinds/kind'
-  require_relative 'eli/kinds/claude/shape'
-  require_relative 'eli/kinds/hit'
-  require_relative 'eli/kinds/walk'
-  require_relative 'eli/kinds/claude/lint'
-  require_relative 'eli/md/reader/text'
-  require_relative 'eli/md/reader/marks'
-  require_relative 'eli/md/reader/html'
-  require_relative 'eli/md/reader/targets'
-  require_relative 'eli/md/reader/inline'
-  require_relative 'eli/md/reader/flank'
-  require_relative 'eli/md/reader/closer'
-  require_relative 'eli/md/reader/block'
-  require_relative 'eli/md/reader/interrupts'
-  require_relative 'eli/md/reader/containers'
-  require_relative 'eli/md/reader/blocks'
-  require_relative 'eli/kinds/local/row'
-  require_relative 'eli/kinds/local/rows'
-  require_relative 'eli/kinds/local/hit'
-  require_relative 'eli/kinds/local/rules'
-  require_relative 'eli/kinds/local/checks/check'
-  require_relative 'eli/kinds/local/checks/row/keyed'
-  require_relative 'eli/kinds/local/checks/row/keylen'
-  require_relative 'eli/kinds/local/checks/row/dupkey'
-  require_relative 'eli/kinds/local/checks/nodate'
-  require_relative 'eli/kinds/local/key'
-  require_relative 'eli/kinds/local/checks/nohuman'
-  require_relative 'eli/kinds/local/checks/swear'
-  require_relative 'eli/kinds/local/checks/cap'
-  require_relative 'eli/kinds/local/checks/row/linelen'
-  require_relative 'eli/kinds/local/checks/row/bullet'
-  require_relative 'eli/kinds/local/heads'
-  require_relative 'eli/kinds/local/checks/row/index'
-  require_relative 'eli/kinds/local/checks/role'
-  require_relative 'eli/kinds/local/checks/gig'
-  require_relative 'eli/kinds/local/checks/need'
-  require_relative 'eli/kinds/local/checks/order'
-  require_relative 'eli/kinds/local/checks/once'
-  require_relative 'eli/kinds/local/checks/fork'
-  require_relative 'eli/kinds/local/checks/plan/plans'
-  require_relative 'eli/kinds/local/checks/shape'
-  require_relative 'eli/kinds/local/lists'
-  require_relative 'eli/kinds/local/scan'
-  require_relative 'eli/kinds/local/lint'
-  require_relative 'eli/kinds/order'
-  require_relative 'eli/kinds/local/run'
-  require_relative 'eli/kinds/claude/files'
-  require_relative 'eli/kinds/claude/run'
-  require_relative 'eli/kinds/claude/scan'
-  require_relative 'eli/kinds/claude/agent/shape'
-  require_relative 'eli/kinds/claude/agent/doc'
-  require_relative 'eli/kinds/claude/agent/field'
-  require_relative 'eli/kinds/claude/agent/naming'
-  require_relative 'eli/kinds/claude/agent/skill_name'
-  require_relative 'eli/kinds/claude/agent/front'
-  require_relative 'eli/kinds/claude/agent/refs'
-  require_relative 'eli/kinds/claude/agent/body'
-  require_relative 'eli/kinds/claude/agent/sections'
-  require_relative 'eli/kinds/claude/agent/steps'
-  require_relative 'eli/kinds/claude/agent/table'
-  require_relative 'eli/kinds/claude/agent/chars'
-  require_relative 'eli/kinds/claude/agent/mark'
-  require_relative 'eli/kinds/claude/skills'
-  require_relative 'eli/pattern/word'
-  require_relative 'eli/rulebook'
-  require_relative 'eli/cli'
+  class CLI
+    include Config
+    include Claude
+    include Patterns
+    include Output
+    Word = Patterns::Word
+    Lint = Global::Lint
+    LocalRun = Local::Run
+    LocalLint = Local::Lint
+    Rulebook = Local::Rulebook
+    PrRun = Pr::Run
+    Walk = Md::Walk
+    LOCAL = Walk::LOCAL
+
+    USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
+            'PATH...'
+
+    def initialize(argv, home = Disk.home, dir = Disk.cwd)
+      @argv = argv.map { |arg| Utf8.of(arg) }
+      @dir = Utf8.of(dir)
+      @home = home
+    end
+
+    def run
+      help? ? help : dispatch
+    rescue Error => e
+      Terminal.warn(e.message)
+      2
+    end
+
+    private
+
+    def dispatch
+      return Rulebook.new(@argv.drop(1)).code if rules?
+      return LocalRun.new(local_argv, @dir, @home).code if local?
+      return report if checks?
+
+      pattern? ? pattern : run_files
+    end
+
+    def run_files
+      files = Files.new(@argv)
+      list = files.list
+      return Run.new(list, @dir, @home, LocalLint).code if list && files.ruled?
+
+      unrun(files.unrun)
+    end
+
+    def unrun(words)
+      Terminal.warn(USAGE) if words.empty?
+      words.each { |word| Terminal.warn(%(eli does not run "#{word}")) }
+      1
+    end
+
+    def help?
+      @argv[0] == 'help'
+    end
+
+    def help
+      Terminal.say(USAGE)
+      0
+    end
+
+    def rules?
+      @argv[0] == 'rules'
+    end
+
+    def local?
+      @argv[0] == 'local' || local_files?
+    end
+
+    def local_argv
+      @argv[0] == 'local' ? @argv.drop(1) : @argv
+    end
+
+    def local_files?
+      @argv.any? && @argv.all? { |arg| arg.match?(LOCAL) }
+    end
+
+    def checks?
+      %w[pr global].include?(@argv[0])
+    end
+
+    def pattern?
+      Table.known?(@argv[0], names)
+    end
+
+    def names
+      Stack.new(@dir, @home).patterns
+    end
+
+    def pattern
+      Word.new(@argv[0], @argv.drop(1), @dir, @home).code
+    end
+
+    def report
+      return extra if @argv.size > 1
+
+      [settings, show(check)].max
+    end
+
+    def extra
+      noun = @argv[0] == 'pr' ? 'word' : 'path'
+      Terminal.warn("usage: #{@argv[0]} takes no #{noun}")
+      1
+    end
+
+    def settings
+      @argv[0] == 'pr' ? Stack.new(@dir, @home).check : 0
+    end
+
+    def show(lines)
+      lines.each { |line| Terminal.say(line) }
+      lines.empty? ? 0 : 1
+    end
+
+    def check
+      return PrRun.check(@dir, @home) if @argv[0] == 'pr'
+
+      Lint.new(@home, @dir).lines
+    end
+  end
 end

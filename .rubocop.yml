@@ -12,33 +12,33 @@ Eli/MethodName:
 Eli/RealObject:
   Ours: Eli
   Values:
-    - Eli::Schema::Fault
-    - Eli::Kinds::Local::Hit
-    - Eli::Kinds::Local::Row
-    - Eli::Kinds::Hit
-    - Eli::Md::Link
-    - Eli::Md::Region
-    - Eli::Md::Bullet
+    - Eli::Output::Finding
+    - Eli::Claude::Local::Offense
+    - Eli::Claude::Local::Row
+    - Eli::Claude::Md::Link
+    - Eli::Claude::Md::Region
+    - Eli::Claude::Md::Bullet
 
 Eli/Port:
   Adapters:
     commands:
-      - lib/eli/ports/git.rb
-      - spec/eli/ports/git_spec.rb
+      - lib/eli/pr/git.rb
+      - spec/eli/pr/git_spec.rb
     disk:
-      - lib/eli/ports/disk.rb
-      - spec/eli/ports/disk_spec.rb
+      - lib/eli/config/disk.rb
+      - spec/eli/config/disk_spec.rb
     terminal:
-      - lib/eli/ports/terminal.rb
+      - lib/eli/output/terminal.rb
+      - bin/eli
     home:
-      - lib/eli/cli.rb
+      - lib/eli/config/disk.rb
     yaml:
-      - lib/eli/ports/yaml.rb
-      - lib/eli/ports/scanner.rb
-    text:
-      - lib/eli/ports/utf8.rb
+      - lib/eli/config/yaml.rb
     specs:
       - spec/spec_helper.rb
+  Include:
+    - lib/**/*.rb
+    - bin/eli
 
 Eli/Colons:
   Enabled: true
@@ -62,19 +62,11 @@ Eli/FewFiles:
 Eli/FilesPerFolder:
   Roots:
     - lib
-    - spec
     - features
     - cops
-  Skip:
-    - "features/support/fixtures"
-    - "features/support/fixtures/*"
 
 Eli/FoldersPerFolder:
   Roots:
     - lib
-    - spec
     - features
     - cops
-  Skip:
-    - "features/support/fixtures"
-    - "features/support/fixtures/*"

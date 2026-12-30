@@ -6,8 +6,8 @@ module RuboCop
   module Cop
     module Eli
       describe Colons do
-        let(:file) { 'lib/eli/cli.rb' }
-        let(:cop_config) { { 'Outside' => %w[Errno File] } }
+        let(:file) { 'lib/eli.rb' }
+        let(:cop_config) { { 'Outside' => %w[Errno File Psych] } }
         let(:port_config) do
           { 'Adapters' => { 'commands' => ['lib/eli/git.rb'] } }
         end
@@ -31,12 +31,18 @@ module RuboCop
               'no ::, alias it at the top: Find = Dude::Job::Find'
             ],
             'colons root' => ['::File', 'no ::, ::File'],
+            'one name root in a call' => ['::Bar.new(x)', 'no ::, write Bar'],
+            'one name root as a superclass in a module' => [
+              'module Eli; class A < ::Bar; end; end', 'no ::, write Bar'
+            ],
             'superclass in a call' => [
               'class A < Struct.new(Dude::Base); end',
               'no ::, include Dude or alias it at the top: Base = Dude::Base'
             ],
             'Outside parent outside adapter' =>
               ['class A < Errno::ENOENT; end', 'no ::, Errno::ENOENT'],
+            'Outside psych parent outside adapter' =>
+              ['class X < Psych::Handler; end', 'no ::, Psych::Handler'],
             'class name' => [
               'class A::B; end',
               'no ::, include A or alias it at the top: B = A::B'
@@ -135,12 +141,45 @@ module RuboCop
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
         end
 
-        context 'accepts a parent class of ours' do
+        context 'finds a parent class of ours' do
           {
-            'parent in class' => 'class A < Dude::Base; end',
-            'parent in module' => 'module A; class B < Dude::Base; end; end',
-            'parent with three names' => 'class A < Dude::Job::Find; end'
-          }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
+            'parent in class' => [
+              'class A < Dude::Base; end',
+              'no ::, include Dude or alias it at the top: Base = Dude::Base'
+            ],
+            'parent in module' => [
+              'module A; class B < Dude::Base; end; end',
+              'no ::, include Dude or alias it at the top: Base = Dude::Base'
+            ],
+            'parent with three names' => [
+              'class A < Dude::Job::Find; end',
+              'no ::, alias it at the top: Find = Dude::Job::Find'
+            ]
+          }.each do |name, (source, *expected)|
+            it(name) { expect(found(source)).to eq(expected) }
+          end
+        end
+
+        context 'finds a parent named as the class' do
+          {
+            'same name' => [
+              'class Bullet < Row::Bullet; end',
+              'no ::, rename Bullet, then include Row or alias it at the top'
+            ],
+            'same name in a module' => [
+              'module A; class Bullet < Row::Bullet; end; end',
+              'no ::, rename Bullet, then include Row or alias it at the top'
+            ],
+            'same name with three names' => [
+              'class Bullet < Dude::Job::Bullet; end',
+              'no ::, rename Bullet, then alias it at the top'
+            ],
+            'same name with a leading colons' => [
+              'class Bar < ::Bar; end', 'no ::, write Bar'
+            ]
+          }.each do |name, (source, *expected)|
+            it(name) { expect(found(source)).to eq(expected) }
+          end
         end
 
         context 'accepts an alias at the top' do
@@ -211,7 +250,8 @@ module RuboCop
             'adapter Ruby default' => 'def go(x = File::SEPARATOR); end',
             'adapter colons root' => '::File',
             'adapter Outside assignment' => 'File::FOO = 1',
-            'adapter Outside alias' => "class A\n  Bad = Errno::ENOENT\nend"
+            'adapter Outside alias' => "class A\n  Bad = Errno::ENOENT\nend",
+            'adapter Outside parent' => 'class A < Errno::ENOENT; end'
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
 
           {
@@ -230,7 +270,7 @@ module RuboCop
         end
 
         context 'in a spec of modules' do
-          let(:file) { 'spec/eli/kinds/local/rows_spec.rb' }
+          let(:file) { 'spec/eli/claude/local/rows_spec.rb' }
 
           {
             'other folder is free' =>
@@ -239,12 +279,12 @@ module RuboCop
               'Local::Rows', 'no ::, Local::Rows is in reach: Rows'
             ],
             'long name in reach' => [
-              'Eli::Settings::Stack',
-              'no ::, Eli::Settings::Stack is in reach: Settings::Stack'
+              'Eli::Config::Stack',
+              'no ::, Eli::Config::Stack is in reach: Config::Stack'
             ],
             'full name in reach' => [
-              'Eli::Kinds::Local::Rows',
-              'no ::, Eli::Kinds::Local::Rows is in reach: Kinds::Local::Rows'
+              'Eli::Claude::Local::Rows',
+              'no ::, Eli::Claude::Local::Rows is in reach: Claude::Local::Rows'
             ],
             'leading colons stay' => [
               '::Local::Rows',
@@ -263,19 +303,86 @@ module RuboCop
         end
 
         context 'in a spec of a folder module' do
-          let(:file) { 'spec/eli/kinds/local/rows_spec.rb' }
+          let(:file) { 'spec/eli/claude/local/rows_spec.rb' }
 
           {
             'module with two names' => [
-              'module Eli::Kinds::Local; describe Rows do; ' \
+              'module Eli::Claude::Local; describe Rows do; ' \
                 'Local::Rows; end; end',
-              'no ::, alias it at the top: Local = Eli::Kinds::Local',
+              'no ::, alias it at the top: Local = Eli::Claude::Local',
               'no ::, Local::Rows is in reach: Rows'
             ],
             'module with two names, long path' => [
-              'module Eli::Kinds::Local; Eli::Settings::Stack; end',
-              'no ::, alias it at the top: Local = Eli::Kinds::Local',
-              'no ::, Eli::Settings::Stack is in reach: Settings::Stack'
+              'module Eli::Claude::Local; Eli::Config::Stack; end',
+              'no ::, alias it at the top: Local = Eli::Claude::Local',
+              'no ::, Eli::Config::Stack is in reach: Config::Stack'
+            ]
+          }.each do |name, (source, *expected)|
+            it(name) { expect(found(source)).to eq(expected) }
+          end
+        end
+
+        context 'in a spec of a sibling module' do
+          let(:file) { 'spec/eli/local/claude/chars_spec.rb' }
+
+          {
+            'a full name that a nearer module shadows is free' => [
+              "module Eli; module Local; module Claude\n" \
+              '  RSpec.describe Chars do; ' \
+              "Text = Eli::Claude::Md::Text; end\n" \
+              'end; end; end'
+            ]
+          }.each do |name, (source, *expected)|
+            it(name) { expect(found(source)).to eq(expected) }
+          end
+        end
+
+        context 'in a spec of the module of a full name' do
+          let(:file) { 'spec/eli/claude/md/text_spec.rb' }
+
+          {
+            'full name in its own module' => [
+              'module Eli; module Claude; RSpec.describe Md do; ' \
+              'Eli::Claude::Md::Text; end; end; end',
+              'no ::, Eli::Claude::Md::Text is in reach: ' \
+              'Md::Text'
+            ]
+          }.each do |name, (source, *expected)|
+            it(name) { expect(found(source)).to eq(expected) }
+          end
+        end
+
+        context 'in a spec of three modules' do
+          let(:file) { 'spec/eli/claude/run_spec.rb' }
+
+          {
+            'folder of the nest is in reach' => [
+              'module Eli; module Claude; ' \
+                'RSpec.describe Run do; Claude::Run; end; end; end',
+              'no ::, Claude::Run is in reach: Run'
+            ],
+            'module of the nest is in reach' => [
+              'module Eli; module Claude; module Md; RSpec.describe Text do; ' \
+                'Claude::Md::Text; end; end; end; end',
+              'no ::, Claude::Md::Text is in reach: Text'
+            ]
+          }.each do |name, (source, *expected)|
+            it(name) { expect(found(source)).to eq(expected) }
+          end
+        end
+
+        context 'in a spec of a module that repeats a name' do
+          let(:file) { 'spec/eli/local/rows_spec.rb' }
+
+          {
+            'an outer module does not shadow a nearer one' => [
+              'module Eli; module Local; module Claude; module Local; ' \
+              'Local::Claude::Rows; end; end; end; end',
+              'no ::, Local::Claude::Rows is in reach: Claude::Rows'
+            ],
+            'the shortest name past a real shadow is free' => [
+              'module Eli; module Local; module Md; module Claude; ' \
+              'Local::Claude::Rows; end; end; end; end'
             ]
           }.each do |name, (source, *expected)|
             it(name) { expect(found(source)).to eq(expected) }
@@ -294,7 +401,7 @@ module RuboCop
         end
 
         context 'in a spec with described_class' do
-          let(:file) { 'spec/eli/kinds/local/lists_spec.rb' }
+          let(:file) { 'spec/eli/claude/local/lists_spec.rb' }
 
           {
             'described_class name is free' =>
@@ -309,7 +416,7 @@ module RuboCop
         end
 
         context 'in a file that is not a spec' do
-          let(:file) { 'lib/eli/kinds/local/rows.rb' }
+          let(:file) { 'lib/eli/claude/local/rows.rb' }
 
           {
             'own name reported' => [
@@ -325,12 +432,37 @@ module RuboCop
           end
         end
 
-        context 'with a glob adapter of commands' do
+        context 'with a second file in lib of an adapter' do
+          let(:file) { 'lib/eli/hub.rb' }
           let(:port_config) do
-            { 'Adapters' => { 'commands' => ['lib/eli/*.rb'] } }
+            {
+              'Adapters' => {
+                'commands' => ['lib/eli/git.rb', 'lib/eli/hub.rb']
+              }
+            }
+          end
+
+          it('flags an Outside name') do
+            expect(found('Errno::ENOENT')).to eq(['no ::, Errno::ENOENT'])
+          end
+        end
+
+        context 'with a plain adapter of commands' do
+          let(:port_config) do
+            { 'Adapters' => { 'commands' => ['lib/eli.rb'] } }
           end
 
           it('frees the Ruby name') { expect(found('Errno::ENOENT')).to eq([]) }
+        end
+
+        context 'with a glob in lib of commands' do
+          let(:port_config) do
+            { 'Adapters' => { 'commands' => ['lib/*.rb'] } }
+          end
+
+          it('flags the Ruby name') do
+            expect(found('Errno::ENOENT')).to eq(['no ::, Errno::ENOENT'])
+          end
         end
       end
     end

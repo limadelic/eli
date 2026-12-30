@@ -2,7 +2,7 @@ Feature: Claude
 
   Rule: a CLAUDE.md is read as an md
 
-    @local:claudemd
+    @local:global/claude/claudemd
     Scenario: a CLAUDE.md obeys the md rules
       * > cat moon/CLAUDE.md
         """
@@ -16,7 +16,7 @@ Feature: Claude
         moon/CLAUDE.md:3 link pluto.md does not exist
         """
 
-    Scenario: a CLAUDE.md of 200 lines gives no size fault
+    Scenario: a CLAUDE.md of 200 lines gives no size finding
       * > yes x | head -n 200 > CLAUDE.md
       * > eli CLAUDE.md
 
@@ -43,6 +43,6 @@ Feature: Claude
 
   Rule: a clean global is silent
 
-    @global:cleanhome
+    @global:global/claude/cleanhome
     Scenario: a clean global is silent
       * > eli global

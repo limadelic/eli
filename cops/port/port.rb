@@ -2,6 +2,7 @@ require_relative 'ports'
 require_relative 'test_use'
 require_relative 'taken'
 require_relative 'row'
+require_relative 'adapters'
 
 module RuboCop
   module Cop
@@ -11,6 +12,7 @@ module RuboCop
 
         def on_new_investigation
           @own = nil
+          adapters
         end
 
         def on_send(node)
@@ -121,13 +123,20 @@ module RuboCop
         end
 
         def adapter?(port)
-          globs = Array(Hash(cop_config['Adapters'])[port])
-          Port.adapter?(config, processed_source.file_path, globs)
+          files = Hash(cop_config['Adapters'])[port]
+          Adapters.adapter?(config, processed_source.file_path, files)
         end
 
-        def self.adapter?(config, file, globs)
-          path = config.path_relative_to_config(file)
-          globs.any? { |glob| File.fnmatch?(glob, path, File::FNM_PATHNAME) }
+        def adapters
+          file = processed_source.file_path
+          messages = Adapters.messages(config, file, cop_config['Adapters'])
+          messages.each do |message|
+            add_offense(first_line, message: message)
+          end
+        end
+
+        def first_line
+          Parser::Source::Range.new(processed_source.buffer, 0, 0)
         end
       end
     end

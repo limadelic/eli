@@ -1,10 +1,10 @@
-require_relative 'folder_files'
+require_relative 'count'
 
 module RuboCop
   module Cop
     module Eli
       class FoldersPerFolder < RuboCop::Cop::Base
-        include FolderFiles
+        include Count
 
         private
 

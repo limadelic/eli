@@ -9,14 +9,16 @@ Feature: Gem
         README.md
         bin/eli
         cops/colons.rb
+        cops/folder/count.rb
         cops/folder/few_files.rb
         cops/folder/file_prefix.rb
         cops/folder/files_per_folder.rb
-        cops/folder/folder_files.rb
         cops/folder/folders_per_folder.rb
         cops/method_name.rb
         cops/one_class_per_file.rb
+        cops/port/adapters.rb
         cops/port/chain.rb
+        cops/port/expand.rb
         cops/port/port.rb
         cops/port/ports.rb
         cops/port/ports/clock.rb
@@ -40,5 +42,14 @@ Feature: Gem
         cops/spec/stub_target.rb
         cops/spec/unit_spec.rb
         cops/step_list.rb
+        cops/trivial_new.rb
         rubocop.yml
         """
+
+  Rule: each file of the gem requires what it uses
+
+    Scenario: each file of the gem loads alone
+      * > gem contents elint | grep 'lib/.*rb$' | xargs -n1 ruby -e 'require ARGV[0]'
+
+    Scenario: each name that a file uses resolves when it loads alone
+      * > gem contents elint | grep 'lib/.*rb$' | xargs -n1 names

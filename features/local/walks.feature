@@ -2,8 +2,8 @@ Feature: Walks
 
   Rule: a folder given with ./ keeps ./ before its paths
 
-    @local:lanes
-    Scenario: the hits of ./fork show the path with ./fork/ before it
+    @local:local/walks/lanes
+    Scenario: the findings of ./fork show the path with ./fork/ before it
       * > eli local ./fork
         """
         ./fork/CLAUDE.local.mars.md:7 local/nohuman names the human, cut the name
@@ -11,8 +11,8 @@ Feature: Walks
 
   Rule: a folder given with a slash has one slash in its paths
 
-    @local:lanes
-    Scenario: the hits of moon/ show one slash in the path
+    @local:local/walks/lanes
+    Scenario: the findings of moon/ show one slash in the path
       * > eli local moon/
         """
         moon/CLAUDE.local.mars.md:7 local/nohuman names the human, cut the name
@@ -20,7 +20,7 @@ Feature: Walks
 
   Rule: a file with .bak after the local name is not read
 
-    @local:shelf
+    @local:local/walks/shelf
     Scenario: a .bak local is not read and a local beside it is
       * > eli local .
         """
@@ -29,8 +29,8 @@ Feature: Walks
 
   Rule: a fork local in a folder is read
 
-    @local:pocket
-    Scenario: a folder with only a fork local gives its hits
+    @local:local/walks/pocket
+    Scenario: a folder with only a fork local gives its findings
       * > eli local .
         """
         CLAUDE.local.mars.md:7 local/nohuman names the human, cut the name

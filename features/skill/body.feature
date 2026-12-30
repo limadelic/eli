@@ -2,7 +2,7 @@ Feature: Body
 
   Rule: an agent obeys the body rules of a skill
 
-    @local:agentbody
+    @local:skill/agentbody
     Scenario: an agent obeys the body rules of a skill
       * > cat .eli.yml
         """

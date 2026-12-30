@@ -51,12 +51,12 @@ module RuboCop
             ],
             [
               'flags a plain def beside a class',
-              'module Reader; def helper; end; class Text; end; end',
+              'module Holder; def helper; end; class Text; end; end',
               [38, 4]
             ],
             [
               'flags an endless def with no self beside a class',
-              'module Reader; def lines(...) = Text.lines(...); ' \
+              'module Holder; def lines(...) = Text.lines(...); ' \
                 'class Text; end; end',
               [55, 4]
             ],
@@ -68,12 +68,46 @@ module RuboCop
             ],
             [
               'flags a multi-line endless def beside a class',
-              "module Reader; def self.x(...) =\n" \
+              "module Holder; def self.x(...) =\n" \
                 "  Text.x(...); class Text; end; end",
               [21, 4]
+            ],
+            [
+              'flags a constant with a value beside a class',
+              'module Config; MAX = 3; class Only; end; end',
+              [30, 4]
+            ],
+            [
+              'flags two classes beside an include',
+              'module Config; include Output; class First; end; ' \
+                'class Second; end; end',
+              [55, 6]
+            ],
+            [
+              'flags a class beside a bare include',
+              'module Config; include; class Only; end; end',
+              [30, 4]
+            ],
+            [
+              'flags a class beside an include with a receiver',
+              'module Config; Foo.include Bar; class Only; end; end',
+              [38, 4]
             ]
           ],
           accepts: [
+            [
+              'accepts an include above the class',
+              'module Config; include Output; class Only; end; end'
+            ],
+            [
+              'accepts an alias above the class',
+              'module Config; Error = Output::Error; class Only; end; end'
+            ],
+            [
+              'accepts an include and an alias above the class',
+              'module Config; include Output; Error = Output::Error; ' \
+                'class Only; end; end'
+            ],
             [
               'accepts one class in nested modules',
               'module Outer; module Inner; class Only; end; end; end'

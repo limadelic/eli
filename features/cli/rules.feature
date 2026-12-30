@@ -1,6 +1,6 @@
 Feature: Rules
 
-  Rule: eli rules prints the rules of a kind of local
+  Rule: eli rules prints one list of rules
 
     Scenario: a core gets the shared rules and the core lines
       * > eli rules core
@@ -38,7 +38,7 @@ Feature: Rules
         - An idol or core local has a gig line, a solo may, a fork never (eli local gig needs one).
         """
 
-    @local:badyml
+    @local:cli/config/file/badyml
     Scenario: a local gets its rules past a config that does not parse
       * > eli rules local
         """
@@ -58,7 +58,7 @@ Feature: Rules
         - An idol or core local has a gig line, a solo may, a fork never (eli local gig needs one).
         """
 
-    Scenario: an unknown kind is named
+    Scenario: an unknown list is named
       * > eli rules moon
         """
         unknown rules list moon, use core, fork or local

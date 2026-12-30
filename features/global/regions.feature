@@ -2,7 +2,7 @@ Feature: Global regions
 
   Rule: the global CLAUDE.md has the regions of the .eli.yml
 
-    @global:regions
+    @global:global/regions/regions
     Scenario: a heading that is not a region is reported
       * > cat ../.eli.yml
         """
@@ -21,7 +21,7 @@ Feature: Global regions
         ~/.claude/CLAUDE.md:2 Mars is not a region
         """
 
-    @global:regionmiss
+    @global:global/regions/regionmiss
     Scenario: a required region the file does not have is reported
       * > cat ../.eli.yml
         """
@@ -39,7 +39,7 @@ Feature: Global regions
         ~/.claude/CLAUDE.md:1 Mars is missing
         """
 
-    @global:regioncase
+    @global:global/regions/regioncase
     Scenario: a heading in other case matches a required region
       * > cat ../.eli.yml
         """
@@ -53,8 +53,8 @@ Feature: Global regions
         """
       * > eli global
 
-    @global:regiontext
-    Scenario: bullets before the first heading are no region fault
+    @global:global/regions/regiontext
+    Scenario: bullets before the first heading are no region finding
       * > cat ../.eli.yml
         """
         global:
@@ -69,8 +69,8 @@ Feature: Global regions
         """
       * > eli global
 
-    @global:regionnames
-    Scenario: headings named 1 and true are no region fault
+    @global:global/regions/regionnames
+    Scenario: headings named 1 and true are no region finding
       * > cat ../.eli.yml
         """
         global:

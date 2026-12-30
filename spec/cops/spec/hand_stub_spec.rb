@@ -45,7 +45,7 @@ module RuboCop
           'accepts a describe in a module' =>
             'module Eli; RSpec.describe Blocks do; end; end',
           'accepts a describe in nested modules' =>
-            'module Eli; module Reader; RSpec.describe Blocks do; ' \
+            'module Eli; module Holder; RSpec.describe Blocks do; ' \
               'end; end; end',
           'accepts two describes in a module' =>
             'module Eli; RSpec.describe A do; end; ' \
@@ -67,8 +67,8 @@ module RuboCop
           ],
           'finds a module inside a describe' => [
             'module Eli; RSpec.describe Blocks do; ' \
-              'module Reader; end; end; end',
-            'module Reader'
+              'module Holder; end; end; end',
+            'module Holder'
           ],
           'finds a class inside a describe' => [
             'RSpec.describe Pr do; class Mars; ' \

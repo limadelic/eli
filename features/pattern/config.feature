@@ -2,7 +2,7 @@ Feature: Pattern config
 
   Rule: patterns merge per name, the nearest config wins
 
-    @local:patternmerge
+    @local:pattern/config/patternmerge
     Scenario: the nearest pattern hides the one above it
       * > cat .eli.yml
         """
@@ -29,7 +29,7 @@ Feature: Pattern config
 
   Rule: a bad patterns block names every fault in one real command
 
-    @local:patternbad
+    @local:pattern/config/patternbad
     Scenario: a config with bad patterns names each fault
       * > cat .eli.yml
         """
@@ -44,7 +44,7 @@ Feature: Pattern config
         """
       * > eli duo moon
         """
-        .eli.yml patterns: duo unknown kind "bogus", use agent, claude, local or skill
+        .eli.yml patterns: duo unknown file "bogus", use agent, claude, local or skill
         .eli.yml patterns: duo.claude is not a path
         .eli.yml patterns: duo.local must have {name} one time
         .eli.yml patterns: skill is a command word
