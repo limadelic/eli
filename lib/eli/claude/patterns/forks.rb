@@ -1,8 +1,8 @@
 require_relative '../../config/disk'
 require_relative 'folder'
 require_relative 'index'
+require_relative 'mask'
 require_relative 'orphans'
-require_relative 'pattern'
 
 module Eli
   module Claude
@@ -68,7 +68,7 @@ module Eli
 
         def skip
           @rows.reject { |file, _| file == :local }
-            .map { |_, rel| Pattern.new(rel).regex }
+            .map { |_, rel| Mask.new(rel).regex }
         end
 
         def local

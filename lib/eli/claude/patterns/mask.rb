@@ -3,7 +3,7 @@ require_relative '../../config/disk'
 module Eli
   module Claude
     module Patterns
-      class Pattern
+      class Mask
         Disk = Config::Disk
         def initialize(rel)
           @rel = rel

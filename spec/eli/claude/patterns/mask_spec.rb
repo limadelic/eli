@@ -3,7 +3,7 @@ require_relative '../../../spec_helper'
 module Eli
   module Claude
     module Patterns
-      RSpec.describe Pattern do
+      RSpec.describe Mask do
         def pattern(rel = '{name}.md')
           described_class.new(rel)
         end

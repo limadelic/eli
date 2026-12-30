@@ -1,6 +1,6 @@
 require_relative '../../config/disk'
 require_relative 'index'
-require_relative 'pattern'
+require_relative 'mask'
 
 module Eli
   module Claude
@@ -12,7 +12,7 @@ module Eli
         def initialize(folder, rel, skip)
           @folder = folder
           @rel = rel
-          @pattern = Pattern.new(rel)
+          @pattern = Mask.new(rel)
           @skip = skip
         end
 
