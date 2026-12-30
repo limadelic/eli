@@ -9,8 +9,6 @@ module RuboCop
     module Eli
       class Port < RuboCop::Cop::Base
         MESSAGE = '%s port: %s outside its adapter.'
-        DOUBLE = 'port %s has two adapters in lib, keep one'
-
         def on_new_investigation
           @own = nil
           doubled
@@ -130,8 +128,9 @@ module RuboCop
 
         def doubled
           file = processed_source.file_path
-          Adapters.doubled(config, file, cop_config['Adapters']).each do |port|
-            add_offense(first_line, message: format(DOUBLE, port))
+          messages = Adapters.messages(config, file, cop_config['Adapters'])
+          messages.each do |message|
+            add_offense(first_line, message: message)
           end
         end
 

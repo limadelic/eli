@@ -2,7 +2,8 @@
 
 ## 0.1.2
 
-- `Eli/Port` takes one adapter in `lib` for each port, the first one in the list; a second one is an offense
+- `Eli/Port` takes one adapter in `lib` for each port, a plain file; a second one is an offense
+- A glob in `lib` of `Adapters` is an offense: its files are no adapter, and each says `port X has a glob in lib, name one file`
 
 ## 0.1.1
 

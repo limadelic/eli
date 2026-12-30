@@ -407,12 +407,22 @@ module RuboCop
           end
         end
 
-        context 'with a glob adapter of commands' do
+        context 'with a plain adapter of commands' do
+          let(:port_config) do
+            { 'Adapters' => { 'commands' => ['lib/eli.rb'] } }
+          end
+
+          it('frees the Ruby name') { expect(found('Errno::ENOENT')).to eq([]) }
+        end
+
+        context 'with a glob in lib of commands' do
           let(:port_config) do
             { 'Adapters' => { 'commands' => ['lib/*.rb'] } }
           end
 
-          it('frees the Ruby name') { expect(found('Errno::ENOENT')).to eq([]) }
+          it('flags the Ruby name') do
+            expect(found('Errno::ENOENT')).to eq(['no ::, Errno::ENOENT'])
+          end
         end
       end
     end
