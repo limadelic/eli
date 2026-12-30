@@ -14,8 +14,7 @@ module Eli
       Template = Config::Template
       include Output
       include Config
-      Lint = Project::Lint
-      Shape = Project::Shape
+      include Project
       Skills = Agent::Skills
       Walk = Md::Walk
       PATH = File.expand_path('project/claude.yml', __dir__)
