@@ -7,10 +7,10 @@
 - `eli global` with no `~/.claude/CLAUDE.md` says where to write it
 - `Eli/Colons` finds a shorter name that an outer module does not hide, and leaves a path free when it is already the shortest
 - `Eli::Schema::Template` is now `Eli::Config::Template`, `require 'eli/config/template'`, `new` takes `path, rules`, and `sections` takes a path, not a name
+- `Eli::Pattern::*` is now `Eli::Claude::Patterns::*`
 - `Eli::Pattern::Index` is now `Eli::Claude::Patterns::Index`, `require 'eli/claude/patterns/index'`
 - `Eli::Pattern::Orphans` is now `Eli::Claude::Patterns::Orphans`, `require 'eli/claude/patterns/orphans'`
 - `Eli::Pattern::Forks` is now `Eli::Claude::Patterns::Forks`, `require 'eli/claude/patterns/forks'`
-- `Eli::Pattern::*` is now `Eli::Claude::Patterns::*`
 - `Eli::Pattern::Template` is now `Eli::Claude::Patterns::Pattern`
 - `Eli::Md::*` is now `Eli::Claude::Md::*`
 - `Eli::Md::Reader::{Block, Containers, Html, Interrupts, Marks}` are now `Eli::Claude::Md::Blocks::{Block, Containers, Html, Interrupts, Marks}`
@@ -19,27 +19,27 @@
 - `Eli::Md::Reader::Inline` is now `Eli::Claude::Md::Inline`
 - `Eli::Md::Reader::Text` is now `Eli::Claude::Md::Text`
 - `Eli::Kinds::Claude::*` is now `Eli::Claude::*`
-- `Eli::Kinds::Claude::Agent` is now `Eli::Claude::Agent`, `require 'eli/claude/agent/naming'`
 - `Eli::Kinds::Claude::Agent::*` is now `Eli::Claude::Skill::*`
+- `Eli::Kinds::Claude::Agent` is now `Eli::Claude::Agent`, `require 'eli/claude/agent/naming'`
 - `Eli::Kinds::Claude::Agent::Naming` is now `Eli::Claude::Agent::Naming`
 - `Eli::Kinds::Claude::Agent::Front` is now `Eli::Claude::Skill::Front`, `new` takes `text, template, names`
 - `Eli::Kinds::Claude::{Lint, Scan, Shape}` are now `Eli::Claude::Project::{Lint, Scan, Shape}`
 - `Eli::Kinds::Claude::Skills` is now `Eli::Claude::Agent::Skills`
 - `Eli::Kinds::Claude::Run` is now `Eli::Claude::Run`, `require 'eli/claude/run'`
 - `Eli::Kinds::Local::*` is now `Eli::Claude::Local::*`
-- `Eli::Kinds::Local::Checks::*` is now `Eli::Claude::Local::Rules::*`
+- `Eli::Kinds::Local::Checks::*` is now `Eli::Claude::Local::Rules::*`, `hits` is now `offenses`
 - `Eli::Kinds::Local::Rules` is now `Eli::Claude::Local::Texts`
 - `Eli::Kinds::Local::Hit` is now `Eli::Claude::Local::Offense`, `at` is now `cite`
 - `Eli::Kinds::Local::Lint` is now `Eli::Claude::Local::Lint`, `require 'eli/claude/local/lint'`, `new` takes `path, file`
-- `Eli::Kinds::Local::Scan` is now `Eli::Claude::Local::Scan`, `new` takes `text, texts, path:, mode:, file:`
+- `Eli::Kinds::Local::Scan` is now `Eli::Claude::Local::Scan`, `new` takes `text, texts, path:, mode:, file:`, `hits` is now `offenses`
 - `Eli::Kinds::Local::Checks::Check` is now `Eli::Claude::Local::Rules::Check`, `new` takes `template, file, path`
 - `Eli::Kinds::Local::Checks::{Once, Order}` are now `Eli::Claude::Local::Rules::{Once, Order}`, `new` takes `sections, file`
 - `Eli::Kinds::Local::Checks::Picks` is now `Eli::Claude::Local::Rules::Picks`, `new` takes `texts, file, path, text, mode`
 - `Eli::Kinds::Local::Checks::Plan::{Bullet, Cap, Linelen, Steps}` are now `Eli::Claude::Local::Rules::Plan::{Bullet, Cap, Linelen, Steps}`, `new` takes `texts, file, path`
 - `Eli::Kinds::Local::Checks::Plan::Outline` is now `Eli::Claude::Local::Rules::Plan::Outline`, `new` takes `path`
 - `Eli::Kinds::Local::Checks::Plan::Picks` is now `Eli::Claude::Local::Rules::Plan::Picks`, `new` takes `texts, file, path, text`
-- `Eli::Kinds::Pr` is now `Eli::Pr::Run`, `require 'eli/pr/run'`
 - `Eli::Kinds::Pr::*` is now `Eli::Pr::*`
+- `Eli::Kinds::Pr` is now `Eli::Pr::Run`, `require 'eli/pr/run'`
 - `Eli::Kinds::Pr::Strays` is now `Eli::Pr::Branches`
 - `Eli::Kinds::Pr::Diff` is now `Eli::Pr::Size`
 - `Eli::Kinds::Kind` is now `Eli::Claude::Path`, `.of` is now `.file`
@@ -61,6 +61,12 @@
 - `Eli::Error` is now `Eli::Output::Error`
 - `Eli::Wide` is now `Eli::Config::Wide`
 - `Eli::Rulebook` is now `Eli::Claude::Local::Rulebook`
+- `eli/schema/templates/{agent,global,skill}.yml` is now `eli/claude/{agent,global,skill}/{agent,global,skill}.yml`
+- `eli/schema/templates/local.yml` is now `eli/claude/local/local.yml`
+- `eli/schema/templates/plan.yml` is now `eli/claude/local/plan.yml`
+- `eli/schema/templates/claude.yml` is now `eli/claude/project/claude.yml`
+- `eli/schema/templates/pr.yml` is now `eli/pr/pr.yml`
+- `Eli::CLI` is in `require 'eli'`, `eli/cli` is gone
 
 ## 0.1.0
 
