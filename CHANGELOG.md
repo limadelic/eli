@@ -5,6 +5,8 @@
 - `eli pr` names a file that git does not pair as a move of a deleted file, with the old path, its score, and the advice to put the move and the edit in different PRs
 - `cops/` is now `checks/`
 - `Eli::Sections` gives the names of the sections of a global and a local
+- A section with `bullets` is a list: `local/list` finds a line that is not an item
+- A paragraph in Todo or Rules is now `local/list`, not `local/keyed`
 
 ## 0.1.2
 

@@ -12,6 +12,7 @@ module Eli
             let(:owner) { '## Rules' }
             let(:text) { '- moon: main lane' }
             let(:block) { nil }
+            let(:item) { nil }
             let(:row) { Object.new }
             let(:second) { Object.new }
             let(:rows) { [row] }
@@ -30,11 +31,13 @@ module Eli
               stub(row).text { text }
               stub(row).owner { owner }
               stub(row).block { block }
+              stub(row).item { item }
               stub(row).ruled? { !block }
               stub(second).line { 5 }
               stub(second).text { '' }
               stub(second).owner { owner }
               stub(second).block { true }
+              stub(second).item { item }
               stub(second).ruled? { false }
             end
 
@@ -97,35 +100,54 @@ module Eli
               it('flags it') { expect(offenses).to eq([flag]) }
             end
 
-            context 'with a block under todo' do
+            context 'with a nested item under todo' do
               let(:owner) { '## Todo' }
               let(:text) { '' }
               let(:block) { true }
+              let(:item) { true }
 
               it('flags it') { expect(offenses).to eq([flag]) }
             end
 
-            context 'with a block under todo in a fork' do
+            context 'with a nested item under todo in a fork' do
               let(:file) { 'fork' }
               let(:owner) { '## Todo' }
               let(:text) { '' }
               let(:block) { true }
+              let(:item) { true }
 
               it('flags it') { expect(offenses).to eq([flag]) }
             end
 
-            context 'with a block under rules' do
+            context 'with a block that is not an item under todo' do
+              let(:owner) { '## Todo' }
               let(:text) { '' }
               let(:block) { true }
 
+              it('leaves it to list') { expect(offenses).to eq([]) }
+            end
+
+            context 'with a nested item under rules' do
+              let(:text) { '' }
+              let(:block) { true }
+              let(:item) { true }
+
               it('flags it') { expect(offenses).to eq([flag]) }
             end
 
-            context 'with a block under plans in a fork' do
+            context 'with a block that is not an item under rules' do
+              let(:text) { '' }
+              let(:block) { true }
+
+              it('leaves it to list') { expect(offenses).to eq([]) }
+            end
+
+            context 'with a nested item under plans in a fork' do
               let(:file) { 'fork' }
               let(:owner) { '## Plans' }
               let(:text) { '' }
               let(:block) { true }
+              let(:item) { true }
 
               it('flags it') { expect(offenses).to eq([flag]) }
             end
@@ -162,10 +184,11 @@ module Eli
               it('leaves it') { expect(offenses).to eq([]) }
             end
 
-            context 'with two blocks under todo' do
+            context 'with two nested items under todo' do
               let(:owner) { '## Todo' }
               let(:text) { '' }
               let(:block) { true }
+              let(:item) { true }
               let(:rows) { [row, second] }
 
               it('flags each at its line') do

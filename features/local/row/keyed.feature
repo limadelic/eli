@@ -43,9 +43,9 @@ Feature: Keyed
       * > eli local
         """
         $HOME/.claude/skills/CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
-        $HOME/.claude/skills/CLAUDE.local.md:6 local/keyed must be "- <key>: <words>"
-        $HOME/.claude/skills/CLAUDE.local.md:8 local/keyed must be "- <key>: <words>"
-        $HOME/.claude/skills/CLAUDE.local.md:11 local/keyed must be "- <key>: <words>"
+        $HOME/.claude/skills/CLAUDE.local.md:6 local/list "Rules" is a list, this line is not an item
+        $HOME/.claude/skills/CLAUDE.local.md:8 local/list "Rules" is a list, this line is not an item
+        $HOME/.claude/skills/CLAUDE.local.md:11 local/list "Rules" is a list, this line is not an item
         """
 
     @local:wrapped

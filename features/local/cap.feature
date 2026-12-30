@@ -188,7 +188,7 @@ Feature: Cap
         """
       * > eli local
         """
-        $HOME/.claude/skills/CLAUDE.local.md:27 local/keyed must be "- <key>: <words>"
+        $HOME/.claude/skills/CLAUDE.local.md:27 local/list "Todo" is a list, this line is not an item
         $HOME/.claude/skills/CLAUDE.local.md:32 bullet * must be -
         """
 

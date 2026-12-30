@@ -6,6 +6,7 @@ Feature: Rules
       * > eli rules core
         """
         - Each ruling is one line: "- <key>: <clean words>".
+        - A line in a list section is an item.
         - A key is 1 to 3 words.
         - A row in Todo or Plans or Cards or Rules has 200 characters or fewer.
         - A ruling has no date.
@@ -24,6 +25,7 @@ Feature: Rules
       * > eli rules fork
         """
         - Each ruling is one line: "- <key>: <clean words>".
+        - A line in a list section is an item.
         - A key is 1 to 3 words.
         - A row in Todo or Plans or Cards or Rules has 200 characters or fewer.
         - A ruling has no date.
@@ -43,6 +45,7 @@ Feature: Rules
       * > eli rules local
         """
         - Each ruling is one line: "- <key>: <clean words>".
+        - A line in a list section is an item.
         - A key is 1 to 3 words.
         - A row in Todo or Plans or Cards or Rules has 200 characters or fewer.
         - A ruling has no date.

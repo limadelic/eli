@@ -63,11 +63,13 @@ module Eli
         end
 
         def loose(node)
-          return [block(node.line)] if LOOSE.include?(node.kind)
+          return [block(node.line, false)] if LOOSE.include?(node.kind)
           return [] unless node.kind == :item
 
           first = parts(node).last.first
-          first ? [block(node.line + first.line - 1)] : []
+          return [] unless first
+
+          [block(node.line + first.line - 1, first.kind == :item)]
         end
 
         def parts(node)
@@ -77,8 +79,8 @@ module Eli
           ['', kids]
         end
 
-        def block(line)
-          Row.new(line:, text: '', owner: @owner, block: true)
+        def block(line, item)
+          Row.new(line:, text: '', owner: @owner, block: true, item:)
         end
       end
     end
