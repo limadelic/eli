@@ -65,7 +65,7 @@ jobs:
           json: reports/specs.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@stable
+        uses: limadelic/badge/make@wip
         with:
           label: specs
           message: ${{ steps.specs.outputs.message }}
