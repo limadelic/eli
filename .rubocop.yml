@@ -39,6 +39,9 @@ Eli/Port:
       - lib/eli/config/utf8.rb
     specs:
       - spec/spec_helper.rb
+  Include:
+    - lib/**/*.rb
+    - bin/eli
 
 Eli/Colons:
   Enabled: true
