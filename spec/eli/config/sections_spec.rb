@@ -11,6 +11,22 @@ module Eli
         end
 
         it('is closed') { expect(sections.open?).to be(false) }
+
+        it 'gives the bullets of a list section' do
+          expect(sections.bullets('Todo')).to include('max' => 10)
+        end
+
+        it 'gives the max of the Rules list' do
+          expect(sections.bullets('Rules')).to include('max' => 50)
+        end
+
+        it 'is nil for a section that is not a list' do
+          expect(sections.bullets('Riley')).to be_nil
+        end
+
+        it 'is nil for a name the template does not have' do
+          expect(sections.bullets('Nope')).to be_nil
+        end
       end
 
       describe '.global' do
@@ -32,6 +48,36 @@ module Eli
           end
 
           it('is open') { expect(sections.open?).to be(true) }
+
+          it 'gives the bullets of a region' do
+            expect(sections.bullets('Shortcuts')).to include('max' => 20)
+          end
+
+          it 'gives the chars of the whole file to a region' do
+            expect(sections.bullets('Shortcuts')).to include('chars' => 255)
+          end
+        end
+
+        context 'with own bullets in a region' do
+          let(:user) do
+            { 'regions' => { 'Mars' => { 'bullets' => { 'max' => 3 } } } }
+          end
+
+          it 'gives its own max' do
+            expect(sections.bullets('Mars')).to include('max' => 3)
+          end
+
+          it 'keeps the chars of the whole file' do
+            expect(sections.bullets('Mars')).to include('chars' => 255)
+          end
+        end
+
+        context 'with a region that has only required' do
+          let(:user) { { 'regions' => { 'Mars' => { 'required' => true } } } }
+
+          it 'is nil' do
+            expect(sections.bullets('Mars')).to be_nil
+          end
         end
 
         context 'with an own region' do

@@ -8,6 +8,7 @@
 - A section with `bullets` is a list: `local/list` finds a line that is not an item
 - A region of the global with its own `bullets` is a list too
 - A paragraph in Todo or Rules is now `local/list`, not `local/keyed`
+- `Eli::Sections` gives the mark, max and chars of a section that is a list
 
 ## 0.1.2
 
