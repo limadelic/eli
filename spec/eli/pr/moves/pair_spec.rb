@@ -45,6 +45,15 @@ module Eli
       end
     end
 
+    context 'with two empty files' do
+      let(:old_lines) { [] }
+      let(:new_lines) { [] }
+
+      it 'scores 0' do
+        expect(pair.score).to eq(0.0)
+      end
+    end
+
     context 'with repeated lines' do
       let(:old_lines) { %w[end end end end } } } } x y] }
       let(:new_lines) { %w[end end end end } } } } p q] }

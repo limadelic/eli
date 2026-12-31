@@ -127,6 +127,15 @@ module Eli
         it { expect { run.code }.to output(found).to_stdout }
         it('returns 1') { expect(run.code).to eq(1) }
       end
+
+      context 'with a file in no repo' do
+        let(:argv) { ['a.md'] }
+        let(:repo_ok) { false }
+        let(:warned) { "not a git repo: a.md\n" }
+
+        it { expect { run.code }.to output(warned).to_stderr }
+        it('returns 1') { expect(run.code).to eq(1) }
+      end
     end
   end
 end

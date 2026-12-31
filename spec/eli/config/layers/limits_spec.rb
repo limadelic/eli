@@ -14,6 +14,7 @@ module Eli
         let(:flags) { { 'local.Rules.chars' => 300, 'local.Rules.max' => 60 } }
         let(:wrong) { { 'local.Locals.max' => 'x' } }
         let(:plain) { { 'Rules' => 40 } }
+        let(:near_plain) { { 'Rules' => 30 } }
         let(:mixed) { { 'Rules' => { 'mark' => '*', 'max' => 20 } } }
         let(:far) { { 'Rules' => { 'chars' => 40 } } }
         let(:near) { { 'Rules' => { 'max' => 20 } } }
@@ -48,6 +49,9 @@ module Eli
         end
         it('joins the limits of two layers') do
           expect(described_class.join(far, near)).to eq(joined)
+        end
+        it('takes the nearest of two plain limits') do
+          expect(described_class.join(plain, near_plain)).to eq('Rules' => 30)
         end
         it('takes the nearest when the far one is no map') do
           expect(described_class.join(40, near)).to eq(near)
