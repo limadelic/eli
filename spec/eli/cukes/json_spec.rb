@@ -36,6 +36,29 @@ module Eli
         end
       end
 
+      context 'when JSON starts after lines of text' do
+        let(:lines) { [out(7, 'Result'), out(8, '{'), out(9, '"ok": true')] }
+
+        it 'gives one finding at the line where the JSON starts' do
+          expect(found).to eq([[8, json]])
+        end
+      end
+
+      context 'when brackets start lines of text and a ruby hash' do
+        let(:lines) do
+          [
+            out(7, '[ok] done'),
+            out(8, '{name}'),
+            out(9, '- item'),
+            out(10, '{ "a" => 1 }')
+          ]
+        end
+
+        it 'gives no finding' do
+          expect(found).to eq([])
+        end
+      end
+
       context 'when an output starts with a key but no bracket' do
         let(:lines) { [out(7, 'status'), out(8, '"ok": true')] }
 
