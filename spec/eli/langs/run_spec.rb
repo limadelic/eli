@@ -72,7 +72,7 @@ module Eli
 
       context 'with a missing path' do
         let(:argv) { ['nope'] }
-        let(:warned) { "no folder nope\n" }
+        let(:warned) { "no file nope\n" }
 
         before do
           stub(Config::Disk).directory?('/dir/nope') { false }
@@ -100,6 +100,19 @@ module Eli
         let(:name) { 'run.py' }
         let(:text) { "x\0" }
         let(:found) { "run.py:1 python, write it in ruby\n" }
+
+        it { expect { run.code }.to output(found).to_stdout }
+      end
+
+      context 'with a file in a folder as the path' do
+        let(:argv) { ['nested/n.sh'] }
+        let(:name) { 'nested/n.sh' }
+        let(:found) { "nested/n.sh:1 perl, write it in ruby\n" }
+        let(:text) { "#{perl} -e 1\n" }
+
+        before do
+          stub(Pr::Git).new('/dir/nested') { repo }
+        end
 
         it { expect { run.code }.to output(found).to_stdout }
       end

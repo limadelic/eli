@@ -6,6 +6,15 @@ module Eli
       EXTS = { 'pl' => 'perl', 'pm' => 'perl', 'py' => 'python' }.freeze
       NOT = /\b(?:no|not|never|forbid|ban|don't|do\s+not)\b/i
       SPLIT = /[;&|]|\.\s/
+      CODE = /(?:`|\$\(|%x[(\[{]?|['"])\z/
+      LINK = %r{://\S*\z}
+      PACKAGE = /\b(?:install|add)\s+\z/
+      TABLE = /\A\s*\|/
+      PIPE = /\|\s*(?<t>#{WORD})\s*(?:\z|[-"'$<])/
+      CALLER = 'system|exec|spawn|popen'.freeze
+      START = /\A|[=;&|`(]|\$\(/
+      CALL = /\b(?:#{CALLER})\s*\(\s*['"](?<t>#{WORD})['"]/
+      BARE = /(?:#{START})\s*(?:#{CALLER})\s+['"](?<t>#{WORD})['"]/
       RUNS = [
         /\b(?<t>#{WORD})\s+-\w/,
         /\b(?<t>#{WORD})\s+-(?:\s|\z)/,
@@ -13,15 +22,16 @@ module Eli
         /\b(?<t>#{WORD})\s+["']?#{SCRIPT}/,
         /\b(?<t>#{WORD})\s+["']?\$/,
         /\b(?<t>#{WORD})['"]\s*,\s*['"](?:-\w|#{SCRIPT})/,
-        /\b(?:system|exec|spawn|popen)\s*\(?\s*['"](?<t>#{WORD})['"]/,
-        /\|\s*(?<t>#{WORD})\s*(?:\z|[-"'$<])/,
+        CALL,
+        BARE,
+        PIPE,
         /\b(?:uv|poetry|pipx) run\s+(?:-\S+\s+)*(?<t>#{WORD})\b/,
         %r{#!\S*/(?:env\s+(?:-\S+\s+)*)?(?<t>#{WORD})\b},
         %r{/(?<t>#{WORD})(?=['"\s`]|\z)}
       ].freeze
 
       def self.of_line(line)
-        hit = hits(line).find { |found| !negated?(line[0...found.begin(:t)]) }
+        hit = hits(line).find { |found| counts?(line[0...found.begin(:t)]) }
         hit && kind(hit[:t])
       end
 
@@ -30,11 +40,21 @@ module Eli
       end
 
       def self.hits(line)
-        RUNS.flat_map do |run|
+        runs(line).flat_map do |run|
           found = []
           line.scan(run) { found << Regexp.last_match }
           found
         end
+      end
+
+      def self.runs(line)
+        line.match?(TABLE) ? RUNS - [PIPE] : RUNS
+      end
+
+      def self.counts?(prefix)
+        return true if prefix.match?(CODE)
+
+        !(prefix.match?(LINK) || prefix.match?(PACKAGE) || negated?(prefix))
       end
 
       def self.negated?(text)
