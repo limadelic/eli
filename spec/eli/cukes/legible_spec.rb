@@ -18,7 +18,11 @@ module Eli
       end
 
       def scenario(line, steps)
-        node(line, '').tap { |object| stub(object).steps { steps } }
+        node(line, '').tap do |object|
+          stub(object).steps { steps }
+          stub(object).background { false }
+          stub(object).examples { [] }
+        end
       end
 
       def step(line, text, output = [])

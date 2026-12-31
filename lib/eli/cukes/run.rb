@@ -69,6 +69,8 @@ module Eli
       end
 
       def findings(file)
+        return ["#{file} cannot be read"] unless Disk.readable?(full(file))
+
         scenarios = Reader.new(Disk.read(full(file)).lines).scenarios
         Legible.new(scenarios).findings.map { |found| found.at(file).to_s }
       end

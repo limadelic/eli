@@ -28,10 +28,27 @@ module Eli
       before do
         stub(Config::Disk).exist?('/dir/a.feature') { true }
         stub(Config::Disk).file?('/dir/a.feature') { true }
+        stub(Config::Disk).readable?('/dir/a.feature') { true }
         mock(Config::Disk).read('/dir/a.feature') { 'Feature: Clean' }
       end
 
       it('reads only that file and returns 0') { expect(run.code).to eq(0) }
+    end
+
+    context 'with a feature that cannot be read' do
+      let(:argv) { ['a.feature'] }
+
+      before do
+        stub(Config::Disk).exist?('/dir/a.feature') { true }
+        stub(Config::Disk).file?('/dir/a.feature') { true }
+        stub(Config::Disk).readable?('/dir/a.feature') { false }
+      end
+
+      it 'names the file and returns 1' do
+        expect { run.code }.to output("a.feature cannot be read\n").to_stdout
+      end
+
+      it('returns 1') { expect(run.code).to eq(1) }
     end
 
     context 'with skipped folders in the features folder' do
@@ -43,6 +60,7 @@ module Eli
         end
         stub(Config::Disk).symlink?('/dir/features/a.feature') { false }
         stub(Config::Disk).directory?('/dir/features/a.feature') { false }
+        stub(Config::Disk).readable?('/dir/features/a.feature') { true }
         mock(Config::Disk).read('/dir/features/a.feature') { 'Feature: Clean' }
       end
 

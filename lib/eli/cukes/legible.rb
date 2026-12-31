@@ -1,6 +1,7 @@
 require_relative '../config/template'
 require_relative 'row'
 require_relative 'code'
+require_relative 'json'
 require_relative 'long'
 require_relative 'silent'
 require_relative 'twin'
@@ -18,8 +19,9 @@ module Eli
       end
 
       def findings
-        code = Code.new(rows).findings
-        long = Long.new(plain(code), @max).findings
+        json = Json.new(@scenarios)
+        code = json.findings + Code.new(plain(json.lines)).findings
+        long = Long.new(plain(code.map(&:line)), @max).findings
         (code + long + others).sort_by(&:line)
       end
 
@@ -27,8 +29,7 @@ module Eli
 
       def rows = Row.all(@scenarios)
 
-      def plain(code)
-        lines = code.map(&:line)
+      def plain(lines)
         rows.reject { |row| lines.include?(row.line) }
       end
 

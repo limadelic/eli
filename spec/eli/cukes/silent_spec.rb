@@ -15,8 +15,11 @@ module Eli
         end
       end
 
-      def scenario(line, steps)
-        node(line, '').tap { |object| stub(object).steps { steps } }
+      def scenario(line, steps, background = false)
+        node(line, '').tap do |object|
+          stub(object).steps { steps }
+          stub(object).background { background }
+        end
       end
 
       def step(line, text, output = [])
@@ -48,6 +51,14 @@ module Eli
         let(:steps) do
           [step(5, '> dude minion', [shown(6, 'ok')]), step(8, '> ls')]
         end
+
+        it 'gives no finding' do
+          expect(found).to eq([])
+        end
+      end
+
+      context 'when a background has a command with no output' do
+        let(:scenarios) { [scenario(4, [step(5, '> dude minion')], true)] }
 
         it 'gives no finding' do
           expect(found).to eq([])

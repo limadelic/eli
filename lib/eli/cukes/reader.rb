@@ -6,7 +6,7 @@ module Eli
   module Cukes
     class Reader
       HEAD = /\A(?:Scenario(?: Outline| Template)?|Example):\s*(.*)\z/
-      RESET = /\A(?:Feature|Rule|Background|Examples):/
+      SECTION = /\A(Feature|Rule|Background|Examples):/
       STEP = /\A(?:\*|Given|When|Then|And|But) (.*)\z/
       ROW = /\A\|(.*)\|\z/
       MARKS = ['"""', '```'].freeze
@@ -35,9 +35,17 @@ module Eli
 
       def read_text(text, number)
         if (match = HEAD.match(text)) then start(number, match[1])
-        elsif RESET.match?(text) then reset
+        elsif (match = SECTION.match(text)) then section(number, match[1])
         elsif (match = STEP.match(text)) then step(number, match[1])
         elsif (match = ROW.match(text)) then row(number, match[1].strip)
+        end
+      end
+
+      def section(number, word)
+        case word
+        when 'Background' then start(number, 'Background', true)
+        when 'Examples' then @step = nil
+        else reset
         end
       end
 
@@ -54,8 +62,8 @@ module Eli
         @output = @step ? @step.output : []
       end
 
-      def start(number, name)
-        @scenario = Scenario.new(number, name, [])
+      def start(number, name, background = false)
+        @scenario = Scenario.new(number, name, [], [], background)
         @scenarios << @scenario
         @step = nil
       end
@@ -71,7 +79,11 @@ module Eli
       end
 
       def row(number, text)
-        @step.output << Line.new(number, text) if @step
+        if @step
+          @step.output << Line.new(number, text)
+        elsif @scenario
+          @scenario.examples << text
+        end
       end
     end
   end
