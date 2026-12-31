@@ -11,5 +11,5 @@ Feature: Unknown
     Scenario: no word prints the usage
       * > eli
         """
-        usage: eli global [spec] | pr | local | rules | solo | idol | fork | PATH...
+        usage: eli global [spec] | pr | local | rules | cukes | solo | idol | fork | PATH...
         """

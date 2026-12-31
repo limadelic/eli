@@ -23,7 +23,7 @@ See it in use in [The Dude's Guide to Extreme Vibe Coding](https://xvcd.org/), C
 
 Ruby 3.3 or later. The gem installs the command `eli`.
 
-`eli help` prints `usage: eli global [spec] | pr | local | rules | solo | idol | fork | PATH...`.
+`eli help` prints `usage: eli global [spec] | pr | local | rules | cukes | solo | idol | fork | PATH...`.
 
 ## eli global
 
