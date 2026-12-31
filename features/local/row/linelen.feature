@@ -2,49 +2,78 @@ Feature: Linelen
 
   Rule: a row is short
 
-    @local:longrows
+    @local:rowlimit
     Scenario: a long row is reported
+      * > cat .eli.yml
+        """
+        local:
+          Rules:
+            chars: 40
+        """
       * > cat CLAUDE.local.md
         """
         ## Rules
 
-        - kld: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
-        - sol: word word word word word word word word word word word word word word word word word word word word word word word word word word word word word
-          word word word word word word word word word word word
+        - kld: word word word word word word word word word
+        - sol: word word word word word word
+          word word word
         - moon: main lane
         """
       * > eli local
         """
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/linelen over 40 characters, cut 9
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/linelen over 40 characters, cut 9
+        """
+
+    @local:rowdefault
+    Scenario: with no local key a row over 200 characters is reported
+      * > grep -c '.\{201\}' CLAUDE.local.md
+        """
+        1
+        """
+      * > eli local
+        """
         $HOME/.claude/skills/CLAUDE.local.md:3 local/linelen over 200 characters, cut 4
-        $HOME/.claude/skills/CLAUDE.local.md:4 local/linelen over 200 characters, cut 4
         """
 
   Rule: a link counts by its label only
 
-    @local:links
+    @local:linklimit
     Scenario: a long target is not counted and a long label is cut
+      * > cat .eli.yml
+        """
+        local:
+          Rules:
+            chars: 40
+        """
       * > cat CLAUDE.local.md
         """
         ## Rules
 
-        - kld: [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx](https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
-        - sol: [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx](https://example.com/moon)
+        - kld: [xxxxxxxxxx](https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
+        - sol: [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx](https://example.com/moon)
         """
       * > eli local
         """
-        $HOME/.claude/skills/CLAUDE.local.md:4 local/linelen over 200 characters, cut 21
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/linelen over 40 characters, cut 5
         """
 
   Rule: a nested row is not measured
 
-    @local:nested
-    Scenario: a nested row over 200 characters is not reported
+    @local:nestlimit
+    Scenario: a nested row over the limit is not reported
+      * > cat .eli.yml
+        """
+        local:
+          Rules:
+            chars: 40
+        """
       * > cat CLAUDE.local.md
         """
         ## Rules
 
         - kld: main lane
-          - sol: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+          - sol: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
         """
       * > eli local
         """

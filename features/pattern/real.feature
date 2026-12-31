@@ -12,6 +12,10 @@ Feature: Pattern with real files
         """
         mars.md
         """
+      * > cat mars/CLAUDE.md
+        """
+        - See [mars](.claude/agents/mars.md).
+        """
       * > eli idol mars
 
     @local:idolagent
@@ -43,6 +47,10 @@ Feature: Pattern with real files
       * > ls moon/.claude/skills/moon
         """
         SKILL.md
+        """
+      * > cat moon/CLAUDE.md
+        """
+        - See [moon](.claude/skills/moon/SKILL.md).
         """
       * > eli solo moon
 

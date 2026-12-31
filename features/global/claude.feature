@@ -18,7 +18,7 @@ Feature: Claude
 
     @local:twohundred
     Scenario: a CLAUDE.md of 200 lines gives no size finding
-      * > grep -c x CLAUDE.md
+      * > grep -c '' CLAUDE.md
         """
         200
         """
@@ -58,5 +58,6 @@ Feature: Claude
       * > cat ../CLAUDE.md
         """
         # Moon
+        - See [notes](notes.md).
         """
       * > eli global

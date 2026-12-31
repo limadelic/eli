@@ -4,6 +4,10 @@ Feature: Global shortcuts
 
     @global:over
     Scenario: Shortcuts with 21 bullets is reported
+      * > grep -c '^- ' ../CLAUDE.md
+        """
+        21
+        """
       * > eli global
         """
         ~/.claude/CLAUDE.md:22 Shortcuts bullets 21 > 20

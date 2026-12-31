@@ -9,4 +9,4 @@
 - mars7: /moon/mars7.md
 - mars8: /moon/mars8.md
 - mars9: /moon/mars9.md
-- mars10: /moon/abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijab.md
+- mars10: /moon/abcdefghijabcdefghija.md
