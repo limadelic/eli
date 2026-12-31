@@ -29,6 +29,10 @@ module Eli
 
             private
 
+            def rulings(rows)
+              rows.select(&:ruled?)
+            end
+
             def limit(row)
               @template.bulleted.dig(row.owner, 'chars')
             end
