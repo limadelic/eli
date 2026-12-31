@@ -35,7 +35,6 @@ module Eli
 
       def marks(lines)
         found = lines.map { |line| Tongue.of_line(line) }
-        found = [nil] if found.empty?
         found[0] ||= Tongue.of_file(@file)
         found
       end
