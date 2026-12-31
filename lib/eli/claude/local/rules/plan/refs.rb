@@ -10,8 +10,8 @@ module Eli
           class Refs < Check
             Disk = Config::Disk
             ID = 'local/plans'.freeze
-            RULE = "- Each [key] in the riley or todo needs a Plans row, " \
-                   "and each row's file is under plans/<fork>/."
+            RULE = '- Each [key] in riley or todo has a Plans row: ' \
+                   'a file in plans/<fork>/ or ~/.claude/plans/.'
             USED = /\[([a-z]+)\](?!\()/
             BOX = /\A- \[x\]/
             PLAN = /\A- ([a-z]+): (\S.*)/
