@@ -11,7 +11,7 @@ Feature: Global shortcuts
 
     @global:full
     Scenario: Shortcuts with 20 bullets is silent
-      * > grep -c a ../CLAUDE.md
+      * > grep -c '^- ' ../CLAUDE.md
         """
         20
         """
