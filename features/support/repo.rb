@@ -59,7 +59,7 @@ class Repo
 
   def commit(path, text)
     File.write(File.join(@dir, path), text)
-    save('config', path)
+    save('edit', path)
   end
 
   def move(from, to, text = nil)

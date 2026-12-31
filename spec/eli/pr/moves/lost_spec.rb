@@ -6,10 +6,7 @@ module Eli
 
     let(:git) { Object.new }
     let(:rows) { [] }
-    let(:note) do
-      'but git shows it as new: ' \
-        'put the move and the edit in different PRs'
-    end
+    let(:note) { 'put the move and the edit in different PRs' }
 
     before do
       stub(git).status('base', 'tip', 50) { rows }
@@ -25,7 +22,7 @@ module Eli
       end
 
       it 'reports the add as a move of the delete' do
-        expect(lines).to eq(["new.rb is old.rb moved, 100% the same, #{note}"])
+        expect(lines).to eq(["pr/move new.rb is old.rb moved, #{note}"])
       end
     end
 
@@ -60,7 +57,7 @@ module Eli
       end
 
       it 'reads only the deletes and the adds' do
-        expect(lines).to eq(["new.rb is old.rb moved, 100% the same, #{note}"])
+        expect(lines).to eq(["pr/move new.rb is old.rb moved, #{note}"])
       end
     end
 
@@ -68,8 +65,8 @@ module Eli
       let(:rows) { [%w[D d2.rb], %w[D d1.rb], %w[A a2.rb], %w[A a1.rb]] }
       let(:want) do
         [
-          "a1.rb is d1.rb moved, 100% the same, #{note}",
-          "a2.rb is d2.rb moved, 66% the same, #{note}"
+          "pr/move a1.rb is d1.rb moved, #{note}",
+          "pr/move a2.rb is d2.rb moved, #{note}"
         ]
       end
 

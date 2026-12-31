@@ -13,7 +13,7 @@ module Eli
         end
 
         def lines
-          moves.sort_by(&:last).map { |score, old, new| text(score, old, new) }
+          moves.sort_by(&:last).map { |_, old, new| text(old, new) }
         end
 
         private
@@ -57,10 +57,9 @@ module Eli
           @status ||= @git.status(@base, @tip, @limit)
         end
 
-        def text(score, old, new)
-          "#{new} is #{old} moved, #{score.floor}% the same, " \
-            'but git shows it as new: put the move and the edit in ' \
-            'different PRs'
+        def text(old, new)
+          "pr/move #{new} is #{old} moved, " \
+            'put the move and the edit in different PRs'
         end
       end
     end
