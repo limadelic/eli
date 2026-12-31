@@ -7,8 +7,6 @@ module Eli
         RSpec.describe Shape do
           include_context 'with headings'
 
-          fork = '"## Riley", "## Todo", "## Plans", "## Cards" or "## Rules"'
-          core = %("## Locals", #{fork})
           single = '"# Locals" is not a section, use "## Locals"'
 
           let(:texts) do
@@ -78,11 +76,11 @@ module Eli
             ],
             'flags a row under no section once' => [
               ['- mars: moon', '- sol: moon'],
-              [[1, 'local/shape', "row is under no section, use #{core}"]]
+              [[1, 'local/shape', "row is under no section, see eli rules"]]
             ],
             'flags a row under a title' => [
               ['# mars', '- sol: moon'],
-              [[2, 'local/shape', "row is under no section, use #{core}"]]
+              [[2, 'local/shape', "row is under no section, see eli rules"]]
             ],
             'leaves rules with a row' => [['## Rules', '- kld: say it'], []],
             'leaves all six sections in order' => [
@@ -121,7 +119,7 @@ module Eli
             'leaves an unknown heading in a fork' => [['## Zebra'], []],
             'flags a row under no section in a fork' => [
               ['- mars: moon'],
-              [[1, 'local/shape', "row is under no section, use #{fork}"]]
+              [[1, 'local/shape', "row is under no section, see eli rules"]]
             ],
             'leaves riley, a row, plans, cards, todo and rules' => [
               [

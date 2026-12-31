@@ -51,18 +51,13 @@ module Eli
           def strays(heads, rows)
             loose = rows.select { |row| row.ruled? && bare?(heads, row) }
             loose.first(1).map do |row|
-              [row.line, cue('row is under no section')]
+              [row.line, 'row is under no section, see eli rules']
             end
           end
 
           def bare?(heads, row)
             owner = Heads.owner(heads, row)
             owner.nil? || Heads.titled(heads).first.equal?(owner)
-          end
-
-          def cue(text)
-            names = @file == 'core' ? sections : sections.drop(1)
-            "#{text}, use #{choice(names)}"
           end
 
           def forks(heads)
