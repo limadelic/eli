@@ -155,6 +155,26 @@ module Eli
         expect(of("uv run #{py} x")).to eq('python')
       end
 
+      it 'names a uv run past an option with no in it' do
+        expect(of("uv run --no-sync #{py} x.py")).to eq('python')
+      end
+
+      it 'names a docker run past an option with no in it' do
+        expect(of("docker run --no-deps img #{py} x.py")).to eq('python')
+      end
+
+      it 'names a python after a pipe with no spaces after a link' do
+        expect(of("curl https://x/y.sh|#{py} -")).to eq('python')
+      end
+
+      it 'leaves a no word before a python word' do
+        expect(of("no #{py} here")).to be_nil
+      end
+
+      it 'leaves a link with python in its path' do
+        expect(of("curl https://x/#{py}/y.sh")).to be_nil
+      end
+
       it 'names a capital file by its extension' do
         expect(described_class.of_file('UP.PY')).to eq('python')
       end
