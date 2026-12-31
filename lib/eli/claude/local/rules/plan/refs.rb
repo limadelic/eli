@@ -68,10 +68,15 @@ module Eli
             def judge(plan)
               key, path, row = plan
               full = locate(path)
-              return [row, "#{key} is not in plans/#{fork}/"] \
-                unless inside?(full)
+              text = fault(key, path, full)
+              [row, text] if text
+            end
 
-              [row, "#{key} has no file #{path}"] unless Disk.file?(full)
+            def fault(key, path, full)
+              return "#{key} is not in plans/#{fork}/" unless inside?(full)
+              return "#{key} has a name too long for a file" if Disk.long?(full)
+
+              "#{key} has no file #{path}" unless Disk.file?(full)
             end
 
             def orphans(rows, plans)
