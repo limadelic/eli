@@ -2,21 +2,28 @@ Feature: Langs
 
   Rule: eli langs names a tracked line that runs perl or python
 
-    @repo:tongues
-    Scenario: a script with perl in a string and python in a heredoc names both lines
+    @repo:perlstring
+    Scenario: a script that runs perl is named
       * > eli langs
         """
         run.sh:1 perl, write it in ruby
-        run.sh:2 python, write it in ruby
+        """
+
+    @repo:heredoc
+    Scenario: a heredoc that runs python is named
+      * > eli langs
+        """
+        run.sh:1 python, write it in ruby
         """
 
   Rule: eli langs names no line that only names a language
 
     @repo:rules
     Scenario: a rule that forbids python is silent
-      * > cat CLAUDE.md
+      * > ls
         """
-        - No python, use node or ruby
+        CLAUDE.md
+        README.md
         """
       * > eli langs
 
