@@ -4,10 +4,10 @@ module Eli
       WORD = 'perl|python\d*(?:\.\d+)?'.freeze
       SCRIPT = '\S*\.(?:pl|pm|py)\b'.freeze
       EXTS = { 'pl' => 'perl', 'pm' => 'perl', 'py' => 'python' }.freeze
-      NOT = /\b(?:no|not|never|forbid|ban|don't|do\s+not)\b/i
+      NOT = /(?<![\w-])(?:no|not|never|forbid|ban|don't|do\s+not)(?![\w-])/i
       SPLIT = /[;&|]|\.\s/
       CODE = /(?:`|\$\(|%x[(\[{]?|['"])\z/
-      LINK = %r{://\S*\z}
+      LINK = %r{://[^\s|;&'"]*\z}
       PACKAGE = /\b(?:install|add)\s+\z/
       TABLE = /\A\s*\|/
       PIPE = /\|\s*(?<t>#{WORD})\s*(?:\z|[-"'$<])/
