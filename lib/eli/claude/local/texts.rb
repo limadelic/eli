@@ -26,7 +26,7 @@ module Eli
         end
 
         def self.for(stack)
-          new(local: stack.merged['local'].to_h)
+          new(local: stack.local)
         end
 
         def initialize(template = Template.new(PATH, Texts), local: {})

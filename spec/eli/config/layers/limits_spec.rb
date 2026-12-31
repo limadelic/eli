@@ -14,6 +14,7 @@ module Eli
         let(:flags) { { 'local.Rules.chars' => 300, 'local.Rules.max' => 60 } }
         let(:wrong) { { 'local.Locals.max' => 'x' } }
         let(:plain) { { 'Rules' => 40 } }
+        let(:mixed) { { 'Rules' => { 'mark' => '*', 'max' => 20 } } }
 
         it('names an unknown section') do
           expect(described_class.unknown(moon)).to eq(['local.Moon.chars'])
@@ -41,6 +42,9 @@ module Eli
         end
         it('does not name that section unknown') do
           expect(described_class.unknown(plain)).to eq([])
+        end
+        it('keeps only the known limits') do
+          expect(described_class.known(mixed)).to eq('Rules' => { 'max' => 20 })
         end
         it('reads no block') { expect(described_class.unknown(nil)).to eq([]) }
       end

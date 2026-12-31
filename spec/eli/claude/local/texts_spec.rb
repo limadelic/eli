@@ -90,6 +90,18 @@ module Eli
           end
         end
 
+        context 'when built from a stack' do
+          subject(:texts) { described_class.for(stack) }
+
+          let(:stack) { Object.new }
+
+          before { stub(stack).local { { 'Todo' => { 'chars' => 40 } } } }
+
+          it('lowers the chars') do
+            expect(texts.bulleted['## Todo']['chars']).to eq(40)
+          end
+        end
+
         context 'when scanning a text' do
           subject(:texts) { described_class.new }
 

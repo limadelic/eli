@@ -237,6 +237,15 @@ module Eli
           it('halts and names both') { expect(got).to eq([want, true]) }
         end
 
+        context 'with an unknown limit in local' do
+          let(:local) { { 'Rules' => { 'mark' => '*', 'max' => 20 } } }
+          let(:files) { { near => { map: { 'local' => local } } } }
+
+          it('keeps only the known limits') do
+            expect(stack.local).to eq('Rules' => { 'max' => 20 })
+          end
+        end
+
         context 'with unknown keys and a pattern fault' do
           let(:files) do
             { near => { map: { 'moon' => 1 }, bad_patterns: [fault] } }
