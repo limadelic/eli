@@ -2,18 +2,25 @@ Feature: Cukes
 
   Rule: eli cukes names the cuke lines that a person cannot read
 
-    @local:json
+    @local:json/json
     Scenario: a step with raw JSON is named
       * > eli cukes
         """
         features/json.feature:6 raw JSON, write the words that the user reads
         """
 
-    @local:jsoncode
+    @local:json/jsoncode
     Scenario: raw JSON that holds code is named as raw JSON
       * > eli cukes
         """
         features/jsoncode.feature:6 raw JSON, write the words that the user reads
+        """
+
+    @local:json/jsonlines
+    Scenario: raw JSON over more lines is named
+      * > eli cukes
+        """
+        features/jsonlines.feature:6 raw JSON, write the words that the user reads
         """
 
     @local:program
@@ -42,6 +49,14 @@ Feature: Cukes
       * > eli cukes
         """
         features/long.feature:6 line 101 > 100, write a shorter one
+        """
+
+    @local:order
+    Scenario: two findings in one file are named in line order
+      * > eli cukes
+        """
+        features/order.feature:3 nothing is shown, add the output that proves it
+        features/order.feature:9 line 101 > 100, write a shorter one
         """
 
     @local:clean
