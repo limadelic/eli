@@ -102,21 +102,6 @@ module Eli
               expect(texts.bulleted['## Todo']['chars']).to eq(40)
             end
           end
-
-          context 'when scanning a text' do
-            subject(:texts) { described_class.new }
-
-            let(:scan) { Object.new }
-
-            before do
-              stub(Scan).new('text', texts, path: 'a.md', mode: 'role') { scan }
-              stub(scan).offenses { [:found] }
-            end
-
-            let(:found) { texts.scan('text', path: 'a.md', mode: 'role') }
-
-            it('scans it with its own texts') { expect(found).to eq [:found] }
-          end
         end
       end
     end

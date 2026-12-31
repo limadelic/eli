@@ -55,14 +55,8 @@ module Eli
           def swears
             @template.value('swears')
           end
-
-          def scan(text, path:, mode:)
-            Scan.new(text, self, path: path, mode: mode).offenses
-          end
         end
       end
     end
   end
 end
-
-require_relative '../scan'

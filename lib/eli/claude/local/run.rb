@@ -1,4 +1,5 @@
 require_relative '../../config/layers/stack'
+require_relative 'scan'
 require_relative '../../config/disk'
 require_relative '../../output/terminal'
 require_relative '../../output/order'
@@ -82,7 +83,7 @@ module Eli
         end
 
         def scan(path)
-          @texts.scan(Disk.read(path), path: path, mode: @targets.mode)
+          Scan.new(Disk.read(path), @texts, path:, mode: @targets.mode).offenses
         rescue Utf16
           @wide << path
           []

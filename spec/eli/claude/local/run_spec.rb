@@ -80,8 +80,14 @@ module Eli
         def lay(path, *offenses, modes: [nil])
           src = "text of #{path}"
           stub(described_class::Disk).read(path) { src }
+          scan_text(src, path, offenses, modes)
+        end
+
+        def scan_text(src, path, found, modes)
           modes.each do |mode|
-            stub(texts).scan(src, path:, mode:) { offenses }
+            stub(Scan).new(src, texts, path:, mode:) do
+              stub!.offenses { found }
+            end
           end
         end
 
