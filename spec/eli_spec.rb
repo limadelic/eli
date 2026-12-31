@@ -211,7 +211,7 @@ module Eli
         stub(files).list { words }
         stub(files).ruled? { true }
         stub(Claude::Run)
-          .new(words, 'mars', 'home', Claude::Local::Lint) do
+          .new(words, 'mars', 'home', Claude::Local::Files::Lint) do
           stub!.code { 3 }
         end
       end

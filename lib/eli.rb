@@ -5,7 +5,7 @@ require_relative 'eli/pr/run'
 require_relative 'eli/claude/global/lint'
 require_relative 'eli/config/layers/stack'
 require_relative 'eli/claude/md/walk'
-require_relative 'eli/claude/local/lint'
+require_relative 'eli/claude/local/files/lint'
 require_relative 'eli/claude/local/run'
 require_relative 'eli/claude/files'
 require_relative 'eli/claude/run'
@@ -37,7 +37,7 @@ module Eli
     Word = Patterns::Word
     Lint = Global::Lint
     LocalRun = Local::Run
-    LocalLint = Local::Lint
+    LocalLint = Local::Files::Lint
     Rulebook = Local::Rulebook
     PrRun = Pr::Run
     Walk = Md::Walk

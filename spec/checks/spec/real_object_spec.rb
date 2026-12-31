@@ -265,7 +265,7 @@ module RuboCop
               ],
             'short name of the second describe' =>
               [
-                two('Lint.new(x)'), ['Eli::Claude::Local::Lint'],
+                two('Scan.new(x)'), ['Eli::Claude::Local::Scan'],
                 'Eli::Claude::Local::Rows'
               ],
             'described class of the second describe' =>

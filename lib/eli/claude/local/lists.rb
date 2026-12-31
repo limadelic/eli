@@ -1,11 +1,12 @@
 require_relative 'rules'
-require_relative 'texts'
+require_relative 'files/texts'
 
 module Eli
   module Claude
     module Local
       module Lists
         include Rules
+        Texts = Files::Texts
 
         SHARED = [
           Keyed, List, Keylen, Linelen,
