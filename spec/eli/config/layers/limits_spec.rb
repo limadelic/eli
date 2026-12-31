@@ -13,6 +13,7 @@ module Eli
         let(:text) { { 'Locals' => { 'max' => 'x' } } }
         let(:flags) { { 'local.Rules.chars' => 300, 'local.Rules.max' => 60 } }
         let(:wrong) { { 'local.Locals.max' => 'x' } }
+        let(:plain) { { 'Rules' => 40 } }
 
         it('names an unknown section') do
           expect(described_class.unknown(moon)).to eq(['local.Moon.chars'])
@@ -34,6 +35,12 @@ module Eli
         end
         it('flags a limit that is not a number') do
           expect(described_class.invalid(text)).to eq(wrong)
+        end
+        it('flags a section that is not a map') do
+          expect(described_class.invalid(plain)).to eq('local.Rules' => 40)
+        end
+        it('does not name that section unknown') do
+          expect(described_class.unknown(plain)).to eq([])
         end
         it('reads no block') { expect(described_class.unknown(nil)).to eq([]) }
       end

@@ -7,7 +7,7 @@ module Eli
         LIMITS = %w[chars max].freeze
 
         def self.unknown(block)
-          pairs(block).reject { |name, limit, _| known?(name, limit) }
+          pairs(block).reject { |name, limit, _| ok?(name, limit) }
             .map { |name, limit, _| path(name, limit) }
         end
 
@@ -17,7 +17,17 @@ module Eli
         end
 
         def self.bad?(name, limit, value)
+          return bodied?(name, limit) if limit.nil?
+
           known?(name, limit) && !fits?(name, limit, value)
+        end
+
+        def self.ok?(name, limit)
+          known?(name, limit) || bodied?(name, limit)
+        end
+
+        def self.bodied?(name, limit)
+          limit.nil? && !Sections.local.bullets(name).nil?
         end
 
         def self.pairs(block)

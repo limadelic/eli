@@ -222,6 +222,21 @@ module Eli
           it('lists them in file order') { expect(stack.notes).to eq(want) }
         end
 
+        context 'with a local section that is no map and an unknown one' do
+          let(:local) do
+            { 'Rules' => 40, 'Moon' => { 'chars' => 4 } }
+          end
+          let(:files) { { near => { map: { 'local' => local } } } }
+          let(:want) do
+            [
+              "#{near} local.Rules: invalid value 40",
+              "#{near} unknown key local.Moon.chars"
+            ]
+          end
+
+          it('halts and names both') { expect(got).to eq([want, true]) }
+        end
+
         context 'with unknown keys and a pattern fault' do
           let(:files) do
             { near => { map: { 'moon' => 1 }, bad_patterns: [fault] } }
