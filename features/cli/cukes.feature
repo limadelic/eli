@@ -16,6 +16,13 @@ Feature: Cukes
         features/jsoncode.feature:6 raw JSON, write the words that the user reads
         """
 
+    @local:program
+    Scenario: a step with program code is named
+      * > eli cukes
+        """
+        features/program.feature:4 program code, write a command with a plain name
+        """
+
     @local:silent
     Scenario: a scenario with no output is named
       * > eli cukes

@@ -1,0 +1,7 @@
+Feature: Program
+
+  Scenario: a sorted answer
+    * > moon | sort
+      """
+      up
+      """
