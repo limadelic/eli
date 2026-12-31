@@ -60,9 +60,12 @@ Feature: PR
 
     @repo:staledone
     Scenario: a stale local done at main is not the size of origin done
-      * > git branch -r
+      * > git diff --stat done origin/done
         """
-          origin/done
+         done/0.md | 1 +
+         done/1.md | 1 +
+         done/2.md | 1 +
+         3 files changed, 3 insertions(+)
         """
       * > eli pr
         """
@@ -148,7 +151,7 @@ Feature: PR
         """
       * > eli pr
         """
-        pr/move b/new.rb is old.rb moved, put the move and the edit in different PRs
+        pr/move old.rb moved to b/new.rb, put the move and the edit in different PRs
         """
 
     @repo:twosteps
@@ -160,11 +163,18 @@ Feature: PR
         """
       * > eli pr
         """
-        pr/move b/new.rb is old.rb moved, put the move and the edit in different PRs
+        pr/move old.rb moved to b/new.rb, put the move and the edit in different PRs
         """
 
     @repo:twoprs
     Scenario: a move already on main, then only the edit on wip, is not named
+      * > git show --stat --format=%s main
+        """
+        move
+
+         old.rb => b/new.rb | 0
+         1 file changed, 0 insertions(+), 0 deletions(-)
+        """
       * > git diff --stat main
         """
          b/new.rb | 42 ++++++++++++++++++++++--------------------

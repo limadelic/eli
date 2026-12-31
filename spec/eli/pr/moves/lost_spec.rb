@@ -22,7 +22,7 @@ module Eli
       end
 
       it 'reports the add as a move of the delete' do
-        expect(lines).to eq(["pr/move new.rb is old.rb moved, #{note}"])
+        expect(lines).to eq(["pr/move old.rb moved to new.rb, #{note}"])
       end
     end
 
@@ -57,7 +57,7 @@ module Eli
       end
 
       it 'reads only the deletes and the adds' do
-        expect(lines).to eq(["pr/move new.rb is old.rb moved, #{note}"])
+        expect(lines).to eq(["pr/move old.rb moved to new.rb, #{note}"])
       end
     end
 
@@ -65,8 +65,8 @@ module Eli
       let(:rows) { [%w[D d2.rb], %w[D d1.rb], %w[A a2.rb], %w[A a1.rb]] }
       let(:want) do
         [
-          "pr/move a1.rb is d1.rb moved, #{note}",
-          "pr/move a2.rb is d2.rb moved, #{note}"
+          "pr/move d1.rb moved to a1.rb, #{note}",
+          "pr/move d2.rb moved to a2.rb, #{note}"
         ]
       end
 

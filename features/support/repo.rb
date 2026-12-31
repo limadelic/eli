@@ -9,7 +9,8 @@ class Repo
   ].freeze
   GIT_ENV = {
     'GIT_CONFIG_GLOBAL' => File::NULL,
-    'GIT_CONFIG_NOSYSTEM' => '1'
+    'GIT_CONFIG_NOSYSTEM' => '1',
+    'COLUMNS' => nil
   }.freeze
 
   def initialize(dir)

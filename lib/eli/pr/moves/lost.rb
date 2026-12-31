@@ -58,7 +58,7 @@ module Eli
         end
 
         def text(old, new)
-          "pr/move #{new} is #{old} moved, " \
+          "pr/move #{old} moved to #{new}, " \
             'put the move and the edit in different PRs'
         end
       end
