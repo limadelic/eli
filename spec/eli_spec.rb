@@ -3,7 +3,7 @@ module Eli
     subject(:code) { described_class.new(words, 'home', 'mars').run }
 
     let(:usage) do
-      "usage: eli global | pr | local | rules | solo | idol | fork | PATH...\n"
+      "usage: eli global | pr | local | rules | cukes | solo | idol | fork | PATH...\n"
     end
 
     before do

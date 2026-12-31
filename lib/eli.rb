@@ -21,6 +21,7 @@ require_relative 'eli/cukes/long'
 require_relative 'eli/cukes/silent'
 require_relative 'eli/cukes/twin'
 require_relative 'eli/cukes/legible'
+require_relative 'eli/cukes/run'
 
 module Eli
   Sections = Config::Sections
@@ -36,11 +37,12 @@ module Eli
     LocalLint = Local::Lint
     Rulebook = Local::Rulebook
     PrRun = Pr::Run
+    CukesRun = Cukes::Run
     Walk = Md::Walk
     LOCAL = Walk::LOCAL
 
-    USAGE = 'usage: eli global | pr | local | rules | solo | idol | fork | ' \
-            'PATH...'
+    USAGE = 'usage: eli global | pr | local | rules | cukes | solo | idol | ' \
+            'fork | PATH...'
 
     def initialize(argv, home = Disk.home, dir = Disk.cwd)
       @argv = argv.map { |arg| Utf8.of(arg) }
@@ -49,6 +51,8 @@ module Eli
     end
 
     def run
+      return CukesRun.new(@argv.drop(1), @dir).code if @argv[0] == 'cukes'
+
       help? ? help : dispatch
     rescue Error => e
       Terminal.warn(e.message)
@@ -88,9 +92,7 @@ module Eli
       0
     end
 
-    def rules?
-      @argv[0] == 'rules'
-    end
+    def rules? = @argv[0] == 'rules'
 
     def local?
       @argv[0] == 'local' || local_files?
