@@ -31,7 +31,7 @@ module Eli
         end
 
         def merged
-          ok.reverse.reduce({}) { |map, layer| map.merge(layer.map) }
+          ok.reverse.reduce({}) { |map, layer| join(map, layer.map) }
         end
 
         def local
@@ -92,6 +92,12 @@ module Eli
 
         def unknown
           ok.flat_map { |layer| unknown_of(layer) }
+        end
+
+        def join(map, layer)
+          map.merge(layer) do |key, far, near|
+            key == 'local' ? Limits.join(far, near) : near
+          end
         end
       end
     end

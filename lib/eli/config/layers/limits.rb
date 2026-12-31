@@ -30,6 +30,14 @@ module Eli
           limit.nil? && !Sections.local.bullets(name).nil?
         end
 
+        def self.join(far, near)
+          return near unless far.is_a?(Hash) && near.is_a?(Hash)
+
+          far.merge(near) do |_, old, new|
+            old.is_a?(Hash) && new.is_a?(Hash) ? old.merge(new) : new
+          end
+        end
+
         def self.known(block)
           pairs(block).each_with_object({}) do |(name, limit, value), map|
             next unless known?(name, limit)

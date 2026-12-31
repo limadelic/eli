@@ -95,6 +95,35 @@ module Eli
           it('reads home last, cwd wins') { expect(got).to eq(want) }
         end
 
+        context 'with local limits of two layers in one section' do
+          let(:files) do
+            {
+              skills => {
+                map: { 'local' => { 'Rules' => { 'chars' => 40 } } }
+              },
+              near => { map: { 'local' => { 'Rules' => { 'max' => 20 } } } }
+            }
+          end
+          let(:want) { { 'Rules' => { 'chars' => 40, 'max' => 20 } } }
+
+          it('joins the limits') { expect(stack.merged['local']).to eq(want) }
+        end
+
+        context 'with the same local limit in two layers' do
+          let(:files) do
+            {
+              skills => {
+                map: { 'local' => { 'Rules' => { 'chars' => 40 } } }
+              },
+              near => { map: { 'local' => { 'Rules' => { 'chars' => 20 } } } }
+            }
+          end
+
+          it('nearest wins') do
+            expect(stack.merged['local']).to eq('Rules' => { 'chars' => 20 })
+          end
+        end
+
         context 'with a parent and a cwd layer' do
           let(:files) do
             {

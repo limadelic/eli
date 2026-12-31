@@ -239,4 +239,4 @@ global:
 
 A `max` of `bullets` that you set applies to every region, also to Shortcuts.
 
-A `local` key in `.eli.yml` lowers a limit of `CLAUDE.local.md` for one section, for example `local: {Rules: {chars: 40}}`. The value is `chars` or `max`, and it can only be lower than the shipped limit.
+A `local` key in `.eli.yml` lowers a limit of `CLAUDE.local.md` for one section, for example `local: {Rules: {chars: 40}}`. The value is `chars` or `max`, and it can only be lower than or equal to the shipped limit. Layers join by section and limit: the nearest layer wins for each limit.
