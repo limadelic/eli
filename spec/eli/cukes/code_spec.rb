@@ -33,7 +33,8 @@ module Eli
       end
 
       context 'when a step runs perl with a flag' do
-        let(:text) { 'we run perl -e "print 1"' }
+        let(:tongue) { 'perl' }
+        let(:text) { "we run #{tongue} -e \"print 1\"" }
 
         it 'reads it as program code' do
           expect(found).to eq([[3, program]])
@@ -65,7 +66,8 @@ module Eli
       end
 
       context 'when an output runs python with -c' do
-        let(:text) { 'python -c "print(1)"' }
+        let(:tongue) { 'python' }
+        let(:text) { "#{tongue} -c \"print(1)\"" }
 
         it 'reads it as program code' do
           expect(found).to eq([[3, program]])

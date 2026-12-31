@@ -5,5 +5,5 @@ Feature: Help
     Scenario: the usage line
       * > eli help
         """
-        usage: eli global [spec] | pr | local | rules | cukes | solo | idol | fork | PATH...
+        usage: eli global [spec] | pr | local | rules | cukes | langs | solo | idol | fork | PATH...
         """

@@ -4,6 +4,7 @@ require 'fileutils'
 require 'tmpdir'
 require_relative 'nest'
 require_relative 'repo'
+require_relative 'tongues'
 
 module Repos
   TAG = '@repo:'
@@ -76,7 +77,7 @@ module Repos
         .on('wip')
     },
     'nomain' => ->(r) { r.init('wip') }
-  }.freeze
+  }.merge(Tongues::STATES).freeze
 
   def self.install(home, tags)
     tag = tags.find { |name| name.start_with?(TAG) }

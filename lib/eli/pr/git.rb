@@ -50,6 +50,10 @@ module Eli
         rows(Utf8.of(text).split("\0"))
       end
 
+      def tracked
+        git('ls-files', '-z').split("\0")
+      end
+
       def base(main, tip)
         text, err, status = capture('merge-base', main, tip)
         raise Error, "git merge-base: #{reason(err)}" unless status.success?
