@@ -117,5 +117,38 @@ module Eli
         expect(code).to eq(0)
       end
     end
+
+    context 'with global spec and a path' do
+      let(:words) { %w[global spec x.md] }
+      let(:lint) { Claude::Global::Lint }
+
+      before do
+        dont_allow(lint).new
+      end
+
+      it 'returns 1' do
+        expect(code).to eq(1)
+      end
+
+      it 'names the extra path on stderr' do
+        expect { code }.to output("usage: global takes no path\n").to_stderr
+      end
+    end
+
+    context 'with pr and an error' do
+      let(:words) { %w[pr] }
+      let(:error) { Output::Error }
+      let(:stack) { Config::Layers::Stack }
+      let(:checker) { Pr::Run }
+
+      before do
+        stub(stack).new('mars', 'home') { stub!.check { 0 } }
+        stub(checker).check('mars', 'home') { raise error, 'bad pr' }
+      end
+
+      it 'raises the error' do
+        expect { code }.to raise_error(error, 'bad pr')
+      end
+    end
   end
 end

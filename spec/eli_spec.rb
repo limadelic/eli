@@ -71,6 +71,19 @@ module Eli
       end
     end
 
+    context 'with global' do
+      let(:words) { %w[global] }
+      let(:report) { Output::Report }
+
+      before do
+        mock(report).new(%w[global], 'mars', 'home') { stub!.code { 3 } }
+      end
+
+      it 'returns the code of the report' do
+        expect(code).to eq(3)
+      end
+    end
+
     context 'with a report that raises an error' do
       let(:words) { %w[pr] }
 
