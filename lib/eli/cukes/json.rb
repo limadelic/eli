@@ -4,6 +4,7 @@ module Eli
   module Cukes
     class Json
       Finding = Output::Finding
+      START = /\A\s*[{\[](?:\s*["{\[]|\s*\z)/
       KEY = /"[^"]*"\s*:/
       TEXT = 'raw JSON, write the words that the user reads'
 
@@ -12,7 +13,7 @@ module Eli
       end
 
       def findings
-        raw.map { |lines| Finding.new(head(lines).line, nil, TEXT) }
+        raw.map { |lines| Finding.new(start(lines).line, nil, TEXT) }
       end
 
       def lines
@@ -22,24 +23,22 @@ module Eli
       private
 
       def raw
-        outputs.select { |lines| raw?(lines) }
+        outputs.select { |lines| start(lines) }
       end
 
       def outputs
         @scenarios.flat_map { |scenario| scenario.steps.map(&:output) }
       end
 
-      def raw?(lines)
-        first = head(lines)
-        first && first.text.start_with?('{', '[') && keyed?(lines)
+      def start(lines)
+        index = lines.each_index.find do |i|
+          START.match?(lines[i].text) && keyed?(lines.drop(i + 1))
+        end
+        index && lines[index]
       end
 
       def keyed?(lines)
         lines.any? { |line| KEY.match?(line.text) }
-      end
-
-      def head(lines)
-        lines.find { |line| !line.text.empty? }
       end
     end
   end
