@@ -143,6 +143,9 @@ module Eli
             [alias_key_yaml, 'skills', 3],
           'gives line 1 for a key that is not there' => ["a: 1\n", 'b', 1],
           'gives the line of a quoted key' => ["a: 1\n\"b\": 2\n", 'b', 3],
+          'gives the line of a key after a key that is not plain text' => [
+            "? [a, b]\n: c\nb: 2\n", 'b', 4
+          ],
           'gives the line of a key with a space before its colon' => [
             "name: moon\ndescription : [mars]\n", 'description', 3
           ]

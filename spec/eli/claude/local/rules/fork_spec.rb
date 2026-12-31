@@ -70,7 +70,14 @@ module Eli
               ['## Rules', '## Riley'],
               [[2, '"## Riley" must be the first section of a fork']]
             ],
-            'leaves riley after cards' => [['## Cards', '## Riley'], []]
+            'leaves riley after cards' => [['## Cards', '## Riley'], []],
+            'flags plans as the first heading of a file' => [
+              ['## Plans'],
+              [
+                [1, 'a fork has no "## Riley"'],
+                [1, '"## Plans" must come right after "## Riley"']
+              ]
+            ]
           }.each do |title, (texts, found)|
             it(title) { expect(pairs(texts)).to eq(found) }
           end
