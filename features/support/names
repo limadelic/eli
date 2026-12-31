@@ -48,7 +48,7 @@ module Names
   def load_error(file)
     require file
     nil
-  rescue StandardError, LoadError => e
+  rescue StandardError, ScriptError => e
     "#{file} LOAD #{e.class}: #{e.message}"
   end
 
