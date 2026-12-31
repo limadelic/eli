@@ -73,6 +73,8 @@ module Eli
 
         scenarios = Reader.new(Disk.read(full(file)).lines).scenarios
         Legible.new(scenarios).findings.map { |found| found.at(file).to_s }
+      rescue Utf16
+        ["#{file} is not UTF-8"]
       end
     end
   end

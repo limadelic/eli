@@ -17,13 +17,26 @@ module Eli
 
       def code
         return extra if @argv.size > 1
+        return single if Disk.file?(full)
         return missing unless Disk.directory?(full)
+
+        folder
+      end
+
+      private
+
+      def folder
         return outside unless git.repo?
 
         say(git.tracked.sort.flat_map { |file| Scan.new(full, file).findings })
       end
 
-      private
+      def single
+        dir = Disk.dirname(full)
+        return outside unless Git.new(dir).repo?
+
+        say(Scan.new(dir, Disk.basename(full)).findings)
+      end
 
       def path
         @argv.first || '.'

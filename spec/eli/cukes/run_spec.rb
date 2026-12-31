@@ -66,5 +66,19 @@ module Eli
 
       it('reads only the feature and returns 0') { expect(run.code).to eq(0) }
     end
+
+    context 'with a feature that is not UTF-8' do
+      let(:argv) { ['a.feature'] }
+
+      before do
+        stub(Config::Disk).exist?('/dir/a.feature') { true }
+        stub(Config::Disk).file?('/dir/a.feature') { true }
+        stub(Config::Disk).readable?('/dir/a.feature') { true }
+        stub(Config::Disk).read('/dir/a.feature') { raise Config::Utf16, 'x' }
+      end
+
+      it { expect { run.code }.to output("a.feature is not UTF-8\n").to_stdout }
+      it('returns 1') { expect(run.code).to eq(1) }
+    end
   end
 end
