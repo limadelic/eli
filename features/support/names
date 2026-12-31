@@ -3,13 +3,27 @@
 require 'prism'
 
 module Names
+  include Gem
+
   module_function
 
   def run(file)
+    file ? check(file) : installed
+  end
+
+  def check(file)
     error = load_error(file)
     messages = error ? [error] : missing(file)
     messages.each { |message| puts message }
     exit 1 if messages.any?
+  end
+
+  def installed
+    dir = Specification.find_by_name('elint').full_gem_path
+    lib = Dir.glob('lib/**/*.rb', base: dir).map { |file| File.join(dir, file) }
+    results = lib.map { |file| system(RbConfig.ruby, __FILE__, file) }
+    exit 1 unless results.all?
+    puts 'each file loads alone, all names resolve'
   end
 
   def load_error(file)
