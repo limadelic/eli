@@ -12,7 +12,7 @@ module Eli
           end
 
           names = '"## Riley", "## Todo", "## Plans", "## Cards" or "## Rules"'
-          locked = %("## Locals" is not for a fork, use #{names})
+          locked = '"## Locals" is not for a fork, see eli rules'
 
           {
             'leaves riley and rules' => [['## Riley', '## Rules'], []],
@@ -43,7 +43,7 @@ module Eli
             ],
             'flags a single hash locals heading' => [
               ['## Riley', '', '', '# Locals'],
-              [[4, %("# Locals" is not for a fork, use #{names})]]
+              [[4, '"# Locals" is not for a fork, see eli rules']]
             ],
             'flags a heading that is not a section' => [
               ['## Riley', '', '## Mars'],

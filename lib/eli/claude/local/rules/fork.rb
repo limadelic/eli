@@ -35,7 +35,7 @@ module Eli
           end
 
           def say(head, reason)
-            %("#{head.shown}" #{reason}, use #{choice(@sections.drop(1))})
+            %("#{head.shown}" #{reason}, see eli rules)
           end
 
           def missing(heads)
