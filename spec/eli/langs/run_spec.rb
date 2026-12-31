@@ -15,6 +15,7 @@ module Eli
       let(:warned) { '' }
 
       before do
+        stub(Config::Disk).file?(anything) { false }
         stub(repo).repo? { repo_ok }
         stub(repo).tracked { files }
         stub(Pr::Git).new('/dir') { repo }
@@ -86,6 +87,29 @@ module Eli
         let(:warned) { "usage: langs takes one path\n" }
 
         it { expect { run.code }.to output(warned).to_stderr }
+      end
+
+      context 'with a python file in capitals' do
+        let(:name) { 'UP.PY' }
+        let(:found) { "UP.PY:1 python, write it in ruby\n" }
+
+        it { expect { run.code }.to output(found).to_stdout }
+      end
+
+      context 'with a binary python file' do
+        let(:name) { 'run.py' }
+        let(:text) { "x\0" }
+        let(:found) { "run.py:1 python, write it in ruby\n" }
+
+        it { expect { run.code }.to output(found).to_stdout }
+      end
+
+      context 'with a file as the path' do
+        let(:argv) { ['a.md'] }
+        let(:text) { "#{perl} -e 1\n" }
+
+        it { expect { run.code }.to output(found).to_stdout }
+        it('returns 1') { expect(run.code).to eq(1) }
       end
     end
   end

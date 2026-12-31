@@ -125,6 +125,86 @@ module Eli
       it 'leaves a markdown file' do
         expect(described_class.of_file('a.md')).to be_nil
       end
+
+      it 'names a system list with a perl word' do
+        expect(of(%(system("#{perl}", file)))).to eq('perl')
+      end
+
+      it 'names an exec with a python word' do
+        expect(of("exec '#{py}'")).to eq('python')
+      end
+
+      it 'names a python script in quotes' do
+        expect(of(%(#{py} "x.py"))).to eq('python')
+      end
+
+      it 'names a python run of a variable' do
+        expect(of(%(#{py} "$file"))).to eq('python')
+      end
+
+      it 'names a python read from stdin' do
+        expect(of("#{py} -")).to eq('python')
+      end
+
+      it 'names a pipe into python' do
+        expect(of("cat x | #{py}")).to eq('python')
+      end
+
+      it 'names a uv run of python' do
+        expect(of("uv run #{py} x")).to eq('python')
+      end
+
+      it 'names a capital file by its extension' do
+        expect(described_class.of_file('UP.PY')).to eq('python')
+      end
+
+      it 'names a capital perl file by its extension' do
+        expect(described_class.of_file('x.PL')).to eq('perl')
+      end
+
+      it 'leaves a capital word in prose' do
+        expect(of('Perl is not allowed - write ruby')).to be_nil
+      end
+
+      it 'leaves a rule that never runs python' do
+        expect(of("never run #{py} -c here")).to be_nil
+      end
+
+      it 'leaves a rule that does not run perl' do
+        expect(of("do not run #{perl} -e 1")).to be_nil
+      end
+
+      it 'names a run after a bracket test' do
+        expect(of(%([ ! -f x ] && #{py} x.py))).to eq('python')
+      end
+
+      it 'names a run after a no in quotes' do
+        expect(of(%(echo "no file" && #{py} x.py))).to eq('python')
+      end
+
+      it 'names a run after a semicolon' do
+        expect(of("do_not_stop; #{perl} -e 1")).to eq('perl')
+      end
+
+      it 'names a run after a negated clause' do
+        expect(of("never x; #{py} -c 1")).to eq('python')
+      end
+
+      it 'leaves a setup action' do
+        expect(of('uses: actions/setup-python@v5')).to be_nil
+      end
+
+      it 'leaves a pip install' do
+        expect(of('pip install x')).to be_nil
+      end
+
+      it 'leaves a fence with the word' do
+        expect(of('```python')).to be_nil
+      end
+
+      it 'leaves a no python rule' do
+        expect(of("No #{py}")).to be_nil
+      end
     end
   end
 end

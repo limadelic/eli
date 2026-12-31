@@ -14,7 +14,7 @@ module Eli
 
       def findings
         bytes = bytes_of
-        return [] if bytes.nil? || bytes.include?("\0")
+        return [] if skip?(bytes)
 
         marks(Utf8.of(bytes).lines).each_with_index.filter_map do |found, i|
           "#{@file}:#{i + 1} #{found}, write it in ruby" if found
@@ -22,6 +22,10 @@ module Eli
       end
 
       private
+
+      def skip?(bytes)
+        bytes.nil? || (bytes.include?("\0") && Tongue.of_file(@file).nil?)
+      end
 
       def bytes_of
         local = Disk.join(@base, @file)
