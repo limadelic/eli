@@ -121,5 +121,46 @@ module Eli
         expect(outline.steps[0].output).to eq([])
       end
     end
+
+    context 'with a doc and no step before it' do
+      let(:text) do
+        <<~'FEATURE'
+          Feature: odd
+            Scenario: doc with no step
+              """
+              Scenario: not a scenario
+              """
+        FEATURE
+      end
+
+      it('drops the doc and keeps no step') { expect(one.steps).to eq([]) }
+    end
+
+    context 'with a step before any scenario' do
+      let(:text) do
+        <<~'FEATURE'
+          Feature: odd
+            Given a step before any scenario
+            Scenario: after
+              Given a step in a scenario
+        FEATURE
+      end
+      let(:texts) { scenarios.flat_map { |found| found.steps.map(&:text) } }
+
+      it('drops the step') { expect(texts).to eq(['a step in a scenario']) }
+    end
+
+    context 'with a table row before any step and scenario' do
+      let(:text) do
+        <<~'FEATURE'
+          Feature: odd
+            | a | b |
+            Scenario: after
+              Given a step
+        FEATURE
+      end
+
+      it('drops the row') { expect(one.examples).to eq([]) }
+    end
   end
 end

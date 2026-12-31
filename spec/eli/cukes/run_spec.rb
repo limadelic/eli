@@ -84,5 +84,35 @@ module Eli
       it { expect { run.code }.to output("a.feature is not UTF-8\n").to_stdout }
       it('returns 1') { expect(run.code).to eq(1) }
     end
+
+    context 'with a folder in the features folder' do
+      before do
+        stub(Disk).exist?('/dir/features') { true }
+        stub(Disk).file?('/dir/features') { false }
+        stub(Disk).children('/dir/features') { %w[sub] }
+        stub(Disk).symlink?('/dir/features/sub') { false }
+        stub(Disk).directory?('/dir/features/sub') { true }
+        stub(Disk).file?('/dir/features/sub') { false }
+        stub(Disk).children('/dir/features/sub') { %w[x.feature] }
+        stub(Disk).symlink?('/dir/features/sub/x.feature') { false }
+        stub(Disk).directory?('/dir/features/sub/x.feature') { false }
+        stub(Disk).readable?('/dir/features/sub/x.feature') { true }
+        mock(Disk).read('/dir/features/sub/x.feature') { 'Feature: Clean' }
+      end
+
+      it('reads the folder') { expect(run.code).to eq(0) }
+    end
+
+    context 'with a file that is not a feature in the features folder' do
+      before do
+        stub(Disk).exist?('/dir/features') { true }
+        stub(Disk).file?('/dir/features') { false }
+        stub(Disk).children('/dir/features') { %w[README.md] }
+        stub(Disk).symlink?('/dir/features/README.md') { false }
+        stub(Disk).directory?('/dir/features/README.md') { false }
+      end
+
+      it('skips the file and returns 0') { expect(run.code).to eq(0) }
+    end
   end
 end
