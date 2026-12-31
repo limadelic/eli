@@ -12,7 +12,7 @@ module Eli
 
         before do
           stub(config).check { check }
-          stub(config).merged { {} }
+          stub(config).local { {} }
           stub(Texts).new(local: {}) { texts }
           stub(Config::Layers::Stack).new(stack, '/home') { config }
           stub(described_class::Walk).new { walk }
