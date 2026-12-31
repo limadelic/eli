@@ -35,7 +35,7 @@ module Eli
         dir = Disk.dirname(full)
         return outside unless Git.new(dir).repo?
 
-        say(Scan.new(dir, Disk.basename(full)).findings)
+        say(Scan.new(dir, Disk.basename(full), path).findings)
       end
 
       def path
@@ -56,7 +56,7 @@ module Eli
       end
 
       def missing
-        Terminal.warn("no folder #{path}")
+        Terminal.warn("no file #{path}")
         1
       end
 

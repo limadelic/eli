@@ -7,9 +7,10 @@ module Eli
     class Scan
       include Config
 
-      def initialize(base, file)
+      def initialize(base, file, name = file)
         @base = base
         @file = file
+        @name = name
       end
 
       def findings
@@ -17,7 +18,7 @@ module Eli
         return [] if skip?(bytes)
 
         marks(Utf8.of(bytes).lines).each_with_index.filter_map do |found, i|
-          "#{@file}:#{i + 1} #{found}, write it in ruby" if found
+          "#{@name}:#{i + 1} #{found}, write it in ruby" if found
         end
       end
 

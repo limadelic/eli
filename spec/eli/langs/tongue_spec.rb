@@ -5,6 +5,7 @@ module Eli
       let(:py) { 'python3' }
       let(:py2) { 'python2.7' }
       let(:kind) { 'python' }
+      let(:bare) { 'python' }
 
       def of(line) = described_class.of_line(line)
 
@@ -204,6 +205,66 @@ module Eli
 
       it 'leaves a no python rule' do
         expect(of("No #{py}")).to be_nil
+      end
+
+      it 'names a system call after a ban' do
+        expect(of(%(ban = system("#{perl}", f)))).to eq('perl')
+      end
+
+      it 'names a backtick run after a no' do
+        expect(of("no = `#{perl} -e 1`")).to eq('perl')
+      end
+
+      it 'names a backtick run in a string after a no' do
+        expect(of("puts \"no, \#{`#{py} x.py`}\"")).to eq('python')
+      end
+
+      it 'names a backtick run after a not in a sum' do
+        expect(of("ok = \"Not found: \" + `#{py} x.py`")).to eq('python')
+      end
+
+      it 'names a dollar run after a no' do
+        expect(of("no = $(#{py} x.py)")).to eq('python')
+      end
+
+      it 'names a percent run after a never' do
+        expect(of("never %x(#{py} x.py)")).to eq('python')
+      end
+
+      it 'names a quoted run after a not' do
+        expect(of(%(not "#{py} x.py"))).to eq('python')
+      end
+
+      it 'names a spawn after a ban' do
+        expect(of("ban spawn('#{perl}')")).to eq('perl')
+      end
+
+      it 'leaves an exec in prose' do
+        expect(of("use exec '#{py}' never")).to be_nil
+      end
+
+      it 'leaves a package after install' do
+        expect(of("sudo apt install #{py} -y")).to be_nil
+      end
+
+      it 'leaves a package with a flag after brew install' do
+        expect(of("brew install #{py} -v")).to be_nil
+      end
+
+      it 'leaves a package after apk add' do
+        expect(of("apk add #{py} --no-cache")).to be_nil
+      end
+
+      it 'leaves a table row that ends with a python cell' do
+        expect(of("| lang | #{bare}")).to be_nil
+      end
+
+      it 'leaves a table row with a python cell' do
+        expect(of("| lang | #{bare} |")).to be_nil
+      end
+
+      it 'leaves a link to a python page' do
+        expect(of("https://github.com/#{bare}")).to be_nil
       end
     end
   end
