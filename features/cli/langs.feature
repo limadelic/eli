@@ -16,6 +16,14 @@ Feature: Langs
         run.sh:1 python, write it in ruby
         """
 
+    @repo:twolines
+    Scenario: two lines of one script are named
+      * > eli langs
+        """
+        run.sh:1 perl, write it in ruby
+        run.sh:2 python, write it in ruby
+        """
+
   Rule: eli langs names no line that only names a language
 
     @repo:rules
