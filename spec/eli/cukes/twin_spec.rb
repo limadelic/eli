@@ -15,8 +15,12 @@ module Eli
         end
       end
 
-      def scenario(line, steps)
-        node(line, '').tap { |object| stub(object).steps { steps } }
+      def scenario(line, steps, background = false, rows = [])
+        node(line, '').tap do |object|
+          stub(object).steps { steps }
+          stub(object).background { background }
+          stub(object).examples { rows }
+        end
       end
 
       def step(line, text, output = [])
@@ -65,6 +69,32 @@ module Eli
 
         it 'gives each later one the line of the first' do
           expect(found).to eq([[9, text], [14, text]])
+        end
+      end
+
+      context 'when two outlines have the same steps and other examples' do
+        let(:scenarios) do
+          [
+            scenario(4, [step(5, 'Given <x>', shown)], false, ['1']),
+            scenario(9, [step(10, 'Given <x>', shown)], false, ['2'])
+          ]
+        end
+
+        it 'gives no finding' do
+          expect(found).to eq([])
+        end
+      end
+
+      context 'when a background has the same steps as a scenario' do
+        let(:scenarios) do
+          [
+            scenario(4, [step(5, '> dude', shown)]),
+            scenario(9, [step(10, '> dude', shown)], true)
+          ]
+        end
+
+        it 'gives no finding' do
+          expect(found).to eq([])
         end
       end
 

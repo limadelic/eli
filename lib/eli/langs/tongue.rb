@@ -9,7 +9,7 @@ module Eli
         /\b(?<t>#{WORD})\s+(?:-\s+)?<</,
         /\b(?<t>#{WORD})\s+#{SCRIPT}/,
         /\b(?<t>#{WORD})['"]\s*,\s*['"](?:-\w|#{SCRIPT})/,
-        /#!.*\b(?<t>#{WORD})\b/,
+        %r{#!\S*/(?:env\s+(?:-\S+\s+)*)?(?<t>#{WORD})\b},
         %r{/(?<t>#{WORD})(?=['"\s`]|\z)}
       ].freeze
 

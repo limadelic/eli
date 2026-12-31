@@ -20,9 +20,17 @@ module Eli
 
       private
 
-      def live = @scenarios.reject { |scenario| Silent.silent?(scenario) }
+      def live
+        @scenarios.reject do |scenario|
+          scenario.background || Silent.silent?(scenario)
+        end
+      end
 
       def key(scenario)
+        [steps(scenario), scenario.examples]
+      end
+
+      def steps(scenario)
         scenario.steps.map { |step| [step.text, step.output.map(&:text)] }
       end
 

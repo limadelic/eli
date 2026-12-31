@@ -7,6 +7,8 @@ module Eli
       TEXT = 'nothing is shown, add the output that proves it'
 
       def self.silent?(scenario)
+        return false if scenario.background
+
         commands = scenario.steps.select(&:command?)
         commands.any? && commands.none? { |step| step.output.any? }
       end

@@ -88,12 +88,25 @@ module Eli
                 | 1 |
         FEATURE
       end
-      let(:rows) { scenarios[0] }
-      let(:outline) { scenarios[1] }
+      let(:names) { scenarios.map(&:name) }
+      let(:named) { ['Background', 'rows and doc', 'outline'] }
+      let(:background) { scenarios[0] }
+      let(:rows) { scenarios[1] }
+      let(:outline) { scenarios[2] }
       let(:doc) { rows.steps[1].output.map(&:text) }
 
-      it 'leaves out the background and the doc lines' do
-        expect(scenarios.map(&:name)).to eq(['rows and doc', 'outline'])
+      it 'keeps the background as a scenario of its own' do
+        expect(background.steps.map(&:text)).to eq(['a base'])
+      end
+
+      it 'marks the background' do
+        expect(background.background).to be(true)
+      end
+
+      it('names each scenario') { expect(names).to eq(named) }
+
+      it 'reads the rows of examples apart from the steps' do
+        expect(outline.examples).to eq(['x', '1'])
       end
 
       it 'reads a table row without the outer pipes' do

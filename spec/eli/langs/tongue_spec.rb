@@ -56,6 +56,14 @@ module Eli
         expect(of("#!/usr/bin/env #{py}")).to eq(kind)
       end
 
+      it 'names a shebang with env and an option' do
+        expect(of("#!/usr/bin/env -S #{py} -u")).to eq(kind)
+      end
+
+      it 'leaves a shebang of another command that names a word in prose' do
+        expect(of("#!/bin/sh # #{perl} is the old way")).to be_nil
+      end
+
       it 'names a path' do
         expect(of("/usr/bin/#{py}")).to eq('python')
       end
