@@ -33,6 +33,16 @@ Feature: Global bullets
 
     @global:bulletmax
     Scenario: bullets at the max, per region and nested under one top give no finding
+      * > grep -n "#" ../CLAUDE.md
+        """
+        1:# Mars
+        9:# Moon
+        17:# Pluto
+        """
+      * > grep -c b ../CLAUDE.md
+        """
+        10
+        """
       * > eli global
 
     @global:bulletnohead
@@ -53,4 +63,17 @@ Feature: Global bullets
 
     @global:marsreq
     Scenario: a paragraph under a region with no bullets is silent
+      * > cat ../.eli.yml
+        """
+        global:
+          regions:
+            Mars:
+              required: true
+        """
+      * > cat ../CLAUDE.md
+        """
+        # Mars
+
+        A paragraph here.
+        """
       * > eli global
