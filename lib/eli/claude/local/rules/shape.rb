@@ -40,7 +40,7 @@ module Eli
             return not_section(head, %("#{LOCALS}")) if head.text == SINGLE
             return if sections.include?(head.text)
 
-            not_section(head, choice(sections))
+            not_section(head)
           end
 
           def order(heads)
