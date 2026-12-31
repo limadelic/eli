@@ -14,6 +14,7 @@ require_relative 'eli/claude/patterns/table'
 require_relative 'eli/claude/local/rulebook'
 require_relative 'eli/output/terminal'
 require_relative 'eli/config/sections'
+require_relative 'eli/cukes/reader'
 
 module Eli
   Sections = Config::Sections

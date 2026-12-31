@@ -1,0 +1,112 @@
+module Eli
+  RSpec.describe Cukes::Reader do
+    subject(:reader) { described_class.new(text.lines) }
+
+    let(:text) do
+      <<~'FEATURE'
+        Feature: A minion and its shell in the background
+
+          @roster:stops @hook:bash_background_of_minion @jobs:new_minion
+          Scenario: A minion asks for a Bash in the background and is refused
+            * > dude minion
+              """
+              {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"no shell in the background for a minion: run it in the foreground, or report"}}
+              """
+
+          @roster:stops @hook:foreground_of_minion @jobs:new_minion
+          Scenario: A minion asks for a Bash in the foreground
+            * > dude minion
+
+          @roster:stops @hook:bypass_foreground_of_minion
+          Scenario: A minion in bypass mode gets its Bash wrapped with the time left
+            * > dude minion
+              """
+              {"hookSpecificOutput":{"hookEventName":"PreToolUse","updatedInput":{"command":"(perl -MTime::HiRes -e 'my($n,$s)=@ARGV;setpgrp(0,0);my$t=Time::HiRes::time()+$n;while(Time::HiRes::time()<$t){select(undef,undef,undef,0.05);exit unless kill(0,$s)}exit unless getpgrp($s)==$s;print STDERR \"time is up for this command, take a smaller one\\n\";close STDERR;close STDOUT;kill \"TERM\",-$s;select(undef,undef,undef,0.5);kill \"KILL\",-$s' 119 $$ &)\nls","run_in_background":false}}}
+              """
+      FEATURE
+    end
+    let(:scenarios) { reader.scenarios }
+    let(:one) { scenarios[0] }
+    let(:two) { scenarios[1] }
+    let(:three) { scenarios[2] }
+
+    it 'has the three scenarios' do
+      expect(scenarios.map(&:line)).to eq([4, 11, 15])
+    end
+
+    it 'names the second scenario' do
+      expect(two.name).to eq('A minion asks for a Bash in the foreground')
+    end
+
+    it 'keeps the step of a scenario' do
+      expect(one.steps.map(&:line)).to eq([5])
+    end
+
+    it 'reads the step text without the keyword' do
+      expect(one.steps.first.text).to eq('> dude minion')
+    end
+
+    it 'knows a command step' do
+      expect(one.steps.first.command?).to be(true)
+    end
+
+    it 'reads the doc string as output' do
+      expect(one.steps.first.output.map(&:line)).to eq([7])
+    end
+
+    it 'reads the doc string text without indent' do
+      expect(one.steps.first.output.first.text).to start_with('{"hook')
+    end
+
+    it 'has no output without a doc string' do
+      expect(two.steps.first.output).to eq([])
+    end
+
+    it 'reads the last doc string' do
+      expect(three.steps.first.output.map(&:line)).to eq([18])
+    end
+
+    context 'with a background, rows, examples and doc lines' do
+      let(:text) do
+        <<~'FEATURE'
+          Feature: rules
+            Background:
+              Given a base
+            Scenario: rows and doc
+              Given a table
+                | a | b |
+                | c | d |
+              Given a doc
+                """
+                Scenario: not a scenario
+                | not | a row |
+                """
+            Scenario Outline: outline
+              Given <x>
+              Examples:
+                | x |
+                | 1 |
+        FEATURE
+      end
+      let(:rows) { scenarios[0] }
+      let(:outline) { scenarios[1] }
+      let(:doc) { rows.steps[1].output.map(&:text) }
+
+      it 'leaves out the background and the doc lines' do
+        expect(scenarios.map(&:name)).to eq(['rows and doc', 'outline'])
+      end
+
+      it 'reads a table row without the outer pipes' do
+        expect(rows.steps[0].output.map(&:text)).to eq(['a | b', 'c | d'])
+      end
+
+      it 'reads a doc line that looks like a header as text' do
+        expect(doc).to eq(['Scenario: not a scenario', '| not | a row |'])
+      end
+
+      it 'does not read the rows under examples' do
+        expect(outline.steps[0].output).to eq([])
+      end
+    end
+  end
+end
