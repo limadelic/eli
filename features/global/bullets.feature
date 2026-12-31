@@ -39,9 +39,9 @@ Feature: Global bullets
         9:# Moon
         17:# Pluto
         """
-      * > grep -c b ../CLAUDE.md
+      * > grep -c '^- ' ../CLAUDE.md
         """
-        10
+        15
         """
       * > eli global
 
