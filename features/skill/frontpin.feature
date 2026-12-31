@@ -31,6 +31,15 @@ Feature: Front matter findings at their lines
 
     @local:agentmerge
     Scenario: a merge key gives its fields and no finding
+      * > cat agents/mergekey.md
+        """
+        ---
+        base: &b
+          name: mars
+          description: Fixture.
+        <<: *b
+        ---
+        """
       * > eli agents
 
   Rule: a line end, a byte order mark and a tag keep the line and hide no field
