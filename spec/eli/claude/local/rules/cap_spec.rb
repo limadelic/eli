@@ -105,6 +105,35 @@ module Eli
             it('gives each its own sentence') { expect(rule).to eq(want) }
           end
 
+          context 'with three regions of one max' do
+            let(:sections) do
+              {
+                '## Todo' => { 'max' => 10 },
+                '## Plans' => { 'max' => 10 },
+                '## Cards' => { 'max' => 10 }
+              }
+            end
+            let(:want) { '- Todo, Plans and Cards have 10 rows or fewer.' }
+
+            it('joins them in one sentence') { expect(rule).to eq(want) }
+          end
+
+          context 'with three regions of three maxes' do
+            let(:sections) do
+              {
+                '## Todo' => { 'max' => 10 },
+                '## Rules' => { 'max' => 50 },
+                '## Plans' => { 'max' => 5 }
+              }
+            end
+            let(:want) do
+              '- Todo has 10 rows or fewer. Rules has 50 rows or fewer. ' \
+                'Plans has 5 rows or fewer.'
+            end
+
+            it('gives each max its own sentence') { expect(rule).to eq(want) }
+          end
+
           context 'with one region' do
             let(:sections) { { '## Rules' => { 'max' => 50 } } }
             let(:want) { '- Rules has 50 rows or fewer.' }
