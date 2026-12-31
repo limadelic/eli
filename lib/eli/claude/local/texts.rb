@@ -1,4 +1,5 @@
 require_relative '../../config/template'
+require_relative 'scan'
 
 module Eli
   module Claude
@@ -24,13 +25,22 @@ module Eli
           }
         end
 
-        def initialize(template = Template.new(PATH, Texts))
+        def self.for(stack)
+          new(local: stack.merged['local'].to_h)
+        end
+
+        def initialize(template = Template.new(PATH, Texts), local: {})
           @template = template
+          @local = local
+        end
+
+        def limits(title, bullets)
+          bullets.merge(@local.fetch(title, {}))
         end
 
         def bulleted
           @template.value('sections').filter_map do |title, body|
-            ["## #{title}", body['bullets']] if body['bullets']
+            ["## #{title}", limits(title, body['bullets'])] if body['bullets']
           end.to_h
         end
 
@@ -44,6 +54,10 @@ module Eli
 
         def swears
           @template.value('swears')
+        end
+
+        def scan(text, path:, mode:)
+          Scan.new(text, self, path: path, mode: mode).offenses
         end
       end
     end

@@ -24,7 +24,7 @@ module Eli
       stub(described_class::Template)
         .new(yml, Claude::Global::Rules) { first }
       stub(first).file { '~/moon.md' }
-      stub(Config::Values).new('/mars', '/mars', 'mars') { config }
+      stub(Config::Layers::Values).new('/mars', '/mars', 'mars') { config }
       stub(config).section('global') { {} }
       stub(config).label { '.eli.yml' }
       stub(described_class::Template)

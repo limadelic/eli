@@ -238,3 +238,5 @@ global:
 - `regions`: when set, each heading must be a region of it, and `required: true` makes a region required. A region can set its own limit, which overrides the file's.
 
 A `max` of `bullets` that you set applies to every region, also to Shortcuts.
+
+A `local` key in `.eli.yml` lowers a limit of `CLAUDE.local.md` for one section, for example `local: {Rules: {chars: 40}}`. The value is `chars` or `max`, and it can only be lower than the shipped limit.

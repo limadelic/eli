@@ -4,12 +4,17 @@ module Eli
       RSpec.describe Run do
         let(:error) { Output::Error }
         let(:walk) { Object.new }
+        let(:config) { Object.new }
+        let(:texts) { Object.new }
         let(:check) { 0 }
         let(:stack) { anything }
         let(:msg) { '.eli.yml does not parse' }
 
         before do
-          stub(Config::Stack).new(stack, '/home') { stub!.check { check } }
+          stub(config).check { check }
+          stub(config).merged { {} }
+          stub(Texts).new(local: {}) { texts }
+          stub(Config::Layers::Stack).new(stack, '/home') { config }
           stub(described_class::Walk).new { walk }
           lay('notes.md', offense(2, 'local/keyed', 'x'))
           lay('/sol/a.md', offense(2, 'local/keyed', 'x'))
@@ -83,11 +88,11 @@ module Eli
           stub(walk).targets([path]) { [path] }
         end
 
-        def scan_text(path, found, modes)
+        def scan_text(path, hits, modes)
           src = "text of #{path}"
           stub(described_class::Disk).read(path) { src }
           modes.each do |mode|
-            stub(Scan).new(src, path: path, mode:) { stub!.offenses { found } }
+            stub(texts).scan(src, path:, mode:) { hits }
           end
         end
 

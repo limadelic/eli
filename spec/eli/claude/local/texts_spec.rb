@@ -64,6 +64,19 @@ module Eli
             it('titles the sections') { expect(texts.sections).to eq(titles) }
           end
 
+          context 'with a local limit' do
+            subject(:texts) { described_class.new(template, local: local) }
+
+            let(:local) { { 'Todo' => { 'chars' => 40 } } }
+            let(:todo) { texts.bulleted['## Todo'] }
+            let(:sections) { { 'Todo' => { 'bullets' => bullets } } }
+
+            before { stub(template).value('sections') { sections } }
+
+            it('lowers the chars') { expect(todo['chars']).to eq(40) }
+            it('keeps the other limits') { expect(todo['max']).to eq(10) }
+          end
+
           context 'with a words count' do
             before { stub(template).value('key', 'words') { 2 } }
 
@@ -75,6 +88,21 @@ module Eli
 
             it('passes the swears') { expect(texts.swears).to eq(%w[shit]) }
           end
+        end
+
+        context 'when scanning a text' do
+          subject(:texts) { described_class.new }
+
+          let(:scan) { Object.new }
+
+          before do
+            stub(Scan).new('text', texts, path: 'a.md', mode: 'role') { scan }
+            stub(scan).offenses { [:found] }
+          end
+
+          let(:found) { texts.scan('text', path: 'a.md', mode: 'role') }
+
+          it('scans it with its own texts') { expect(found).to eq [:found] }
         end
       end
     end

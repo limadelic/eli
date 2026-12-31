@@ -3,7 +3,7 @@ require_relative 'eli/config/utf8'
 require_relative 'eli/config/disk'
 require_relative 'eli/pr/run'
 require_relative 'eli/claude/global/lint'
-require_relative 'eli/config/stack'
+require_relative 'eli/config/layers/stack'
 require_relative 'eli/claude/md/walk'
 require_relative 'eli/claude/local/lint'
 require_relative 'eli/claude/local/run'
@@ -42,6 +42,7 @@ module Eli
     PrRun = Pr::Run
     Walk = Md::Walk
     LOCAL = Walk::LOCAL
+    Stack = Config::Layers::Stack
 
     USAGE = 'usage: eli global [spec] | pr | local | rules | cukes | langs | ' \
             'solo | idol | fork | PATH...'
@@ -115,11 +116,7 @@ module Eli
     end
 
     def pattern?
-      Table.known?(@argv[0], names)
-    end
-
-    def names
-      Stack.new(@dir, @home).patterns
+      Table.known?(@argv[0], Stack.new(@dir, @home).patterns)
     end
 
     def pattern

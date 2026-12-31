@@ -1,9 +1,9 @@
-require_relative '../../config/stack'
+require_relative '../../config/layers/stack'
 require_relative '../../config/disk'
 require_relative '../../output/terminal'
 require_relative '../../output/order'
 require_relative '../../claude/md/walk'
-require_relative 'scan'
+require_relative 'texts'
 
 module Eli
   module Claude
@@ -11,6 +11,7 @@ module Eli
       class Run
         include Config
         include Output
+        Stack = Config::Layers::Stack
         Walk = Md::Walk
         LOCAL = Walk::LOCAL
         MODES = %w[role gig].freeze
@@ -23,9 +24,11 @@ module Eli
         end
 
         def code
-          config = Stack.new(@dir, @home).check
+          @stack = Stack.new(@dir, @home)
+          config = @stack.check
           return absent if bare? && missing.any?
 
+          @texts = Texts.for(@stack)
           [config, clean(report(offenses)), absent].max
         end
 
@@ -74,7 +77,7 @@ module Eli
         end
 
         def scan(path)
-          Scan.new(Disk.read(path), path: path, mode: mode).offenses
+          @texts.scan(Disk.read(path), path: path, mode: mode)
         rescue Utf16
           @wide << path
           []
@@ -121,18 +124,14 @@ module Eli
           fork? || paths.empty?
         end
 
-        def fork?
-          @argv[0] == 'fork'
-        end
+        def fork? = @argv[0] == 'fork'
 
         def file_name
           parts = ['CLAUDE.local', fork? ? @argv[1] : nil, 'md']
           parts.compact.reject(&:empty?).join('.')
         end
 
-        def mode
-          MODES.include?(@argv[0]) ? @argv[0] : nil
-        end
+        def mode = MODES.include?(@argv[0]) ? @argv[0] : nil
 
         def paths
           mode ? @argv.drop(1) : @argv

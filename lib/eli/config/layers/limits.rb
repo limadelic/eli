@@ -1,0 +1,49 @@
+require_relative '../sections'
+
+module Eli
+  module Config
+    module Layers
+      module Limits
+        LIMITS = %w[chars max].freeze
+
+        def self.unknown(block)
+          pairs(block).reject { |name, limit, _| known?(name, limit) }
+            .map { |name, limit, _| path(name, limit) }
+        end
+
+        def self.invalid(block)
+          pairs(block).select { |name, limit, value| bad?(name, limit, value) }
+            .to_h { |name, limit, value| [path(name, limit), value] }
+        end
+
+        def self.bad?(name, limit, value)
+          known?(name, limit) && !fits?(name, limit, value)
+        end
+
+        def self.pairs(block)
+          return [] unless block.is_a?(Hash)
+
+          block.flat_map do |name, body|
+            next [[name, nil, body]] unless body.is_a?(Hash)
+
+            body.map { |limit, value| [name, limit, value] }
+          end
+        end
+
+        def self.known?(name, limit)
+          LIMITS.include?(limit) && Sections.local.bullets(name)&.key?(limit)
+        end
+
+        def self.fits?(name, limit, value)
+          return false unless value.is_a?(Integer)
+
+          value.between?(0, Sections.local.bullets(name)[limit])
+        end
+
+        def self.path(name, limit)
+          ['local', name, limit].compact.join('.')
+        end
+      end
+    end
+  end
+end

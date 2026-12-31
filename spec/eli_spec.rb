@@ -8,7 +8,7 @@ module Eli
     end
 
     before do
-      stub(Config::Stack).new('mars', 'home') { stub!.patterns { {} } }
+      stub(Config::Layers::Stack).new('mars', 'home') { stub!.patterns { {} } }
     end
 
     shared_examples 'a word that does not run' do
@@ -63,9 +63,10 @@ module Eli
       let(:words) { %w[pr] }
       let(:lines) { [] }
       let(:fault) { 0 }
+      let(:stack) { Config::Layers::Stack }
 
       before do
-        stub(Config::Stack).new('mars', 'home') { stub!.check { fault } }
+        stub(stack).new('mars', 'home') { stub!.check { fault } }
         stub(Pr::Run).check('mars', 'home') { lines }
       end
 
