@@ -118,7 +118,7 @@ Feature: Run
 
   Rule: a SKILL.md in its own folder does not check its skills
 
-    @local:needyskill
+    @local:needy/skill
     Scenario: a SKILL.md in its own folder with a missing skill is silent
       * > cat moon/SKILL.md
         """
@@ -143,7 +143,7 @@ Feature: Run
 
   Rule: an agent is run from its own folder and checks its skills
 
-    @local:needyagent
+    @local:needy/agent
     Scenario: an agent given by its name from its own folder checks its skills
       * > cd moon/.claude/agents
       * > cat mars.md
