@@ -1,8 +1,6 @@
 require_relative 'eli/output/error'
 require_relative 'eli/config/utf8'
 require_relative 'eli/config/disk'
-require_relative 'eli/pr/run'
-require_relative 'eli/claude/global/lint'
 require_relative 'eli/config/layers/stack'
 require_relative 'eli/claude/md/walk'
 require_relative 'eli/claude/local/files/lint'
@@ -23,6 +21,7 @@ require_relative 'eli/cukes/twin'
 require_relative 'eli/cukes/legible'
 require_relative 'eli/cukes/run'
 require_relative 'eli/langs/run'
+require_relative 'eli/output/report'
 
 module Eli
   Sections = Config::Sections
@@ -35,11 +34,10 @@ module Eli
     include Patterns
     include Output
     Word = Patterns::Word
-    Lint = Global::Lint
     LocalRun = Local::Run
     LocalLint = Local::Files::Lint
     Rulebook = Local::Rulebook
-    PrRun = Pr::Run
+    Report = Output::Report
     Walk = Md::Walk
     LOCAL = Walk::LOCAL
     Stack = Config::Layers::Stack
@@ -69,7 +67,7 @@ module Eli
     def dispatch
       return Rulebook.new(@argv.drop(1)).code if rules?
       return LocalRun.new(local_argv, @dir, @home).code if local?
-      return report if checks?
+      return Report.new(@argv, @dir, @home).code if checks?
 
       pattern? ? pattern : run_files
     end
@@ -116,46 +114,15 @@ module Eli
     end
 
     def pattern?
-      Table.known?(@argv[0], Stack.new(@dir, @home).patterns)
+      Table.known?(@argv[0], names)
+    end
+
+    def names
+      Stack.new(@dir, @home).patterns
     end
 
     def pattern
       Word.new(@argv[0], @argv.drop(1), @dir, @home).code
-    end
-
-    def report
-      return spec if spec?
-      return extra if @argv.size > 1
-
-      [settings, show(check)].max
-    end
-
-    def spec? = @argv == %w[global spec]
-
-    def spec
-      Terminal.say(Lint.new(@home, @dir).spec)
-      0
-    end
-
-    def extra
-      noun = @argv[0] == 'pr' ? 'word' : 'path'
-      Terminal.warn("usage: #{@argv[0]} takes no #{noun}")
-      1
-    end
-
-    def settings
-      @argv[0] == 'pr' ? Stack.new(@dir, @home).check : 0
-    end
-
-    def show(lines)
-      lines.each { |line| Terminal.say(line) }
-      lines.empty? ? 0 : 1
-    end
-
-    def check
-      return PrRun.check(@dir, @home) if @argv[0] == 'pr'
-
-      Lint.new(@home, @dir).lines
     end
   end
 end

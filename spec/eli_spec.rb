@@ -59,131 +59,33 @@ module Eli
       end
     end
 
-    context 'with pr' do
+    context 'with a report' do
       let(:words) { %w[pr] }
-      let(:lines) { [] }
-      let(:fault) { 0 }
-      let(:stack) { Config::Layers::Stack }
 
       before do
-        stub(stack).new('mars', 'home') { stub!.check { fault } }
-        stub(Pr::Run).check('mars', 'home') { lines }
+        mock(Output::Report).new(%w[pr], 'mars', 'home') { stub!.code { 3 } }
       end
 
-      context 'with lines' do
-        let(:lines) { ['pr/x is bad'] }
-
-        it 'returns 1' do
-          expect(code).to eq(1)
-        end
-
-        it 'prints the lines' do
-          expect { code }.to output("pr/x is bad\n").to_stdout
-        end
-      end
-
-      context 'with no lines' do
-        it 'returns 0' do
-          expect(code).to eq(0)
-        end
-      end
-
-      context 'with a settings fault' do
-        let(:fault) { 3 }
-
-        it 'returns the code of the settings' do
-          expect(code).to eq(3)
-        end
-      end
-
-      context 'with an error' do
-        let(:lines) { raise Output::Error, 'bad config' }
-
-        it 'returns 2' do
-          expect(code).to eq(2)
-        end
-
-        it 'prints the error' do
-          expect { code }.to output("bad config\n").to_stderr
-        end
+      it 'returns the code of the report' do
+        expect(code).to eq(3)
       end
     end
 
-    context 'with pr and an extra word' do
-      let(:words) { %w[pr main] }
+    context 'with a report that raises an error' do
+      let(:words) { %w[pr] }
 
       before do
-        dont_allow(Pr::Run).check
-      end
-
-      it 'returns 1' do
-        expect(code).to eq(1)
-      end
-
-      it 'names the extra word on stderr' do
-        expect { code }.to output("usage: pr takes no word\n").to_stderr
-      end
-    end
-
-    context 'with global' do
-      let(:words) { %w[global] }
-      let(:lines) { [] }
-
-      before do
-        stub(Claude::Global::Lint).new('home', 'mars') { stub!.lines { lines } }
-      end
-
-      context 'with lines' do
-        let(:lines) { ['~/.claude/CLAUDE.md:201 lines 201 > 200'] }
-
-        it 'returns 1' do
-          expect(code).to eq(1)
-        end
-
-        let(:printed) { "~/.claude/CLAUDE.md:201 lines 201 > 200\n" }
-        it 'prints the lines' do
-          expect { code }.to output(printed).to_stdout
+        mock(Output::Report).new(%w[pr], 'mars', 'home') do
+          stub!.code { raise Output::Error, 'bad config' }
         end
       end
 
-      context 'with no lines' do
-        it 'returns 0' do
-          expect(code).to eq(0)
-        end
-      end
-    end
-
-    context 'with global and a path' do
-      let(:words) { %w[global x.md] }
-
-      before do
-        dont_allow(Claude::Global::Lint).new
+      it 'returns 2' do
+        expect(code).to eq(2)
       end
 
-      it 'returns 1' do
-        expect(code).to eq(1)
-      end
-
-      it 'names the extra path on stderr' do
-        expect { code }.to output("usage: global takes no path\n").to_stderr
-      end
-    end
-
-    context 'with global spec' do
-      let(:words) { %w[global spec] }
-
-      before do
-        stub(Claude::Global::Lint).new('home', 'mars') do
-          stub!.spec { 'the spec' }
-        end
-      end
-
-      it 'prints the text of the lint' do
-        expect { code }.to output("the spec\n").to_stdout
-      end
-
-      it 'returns 0' do
-        expect(code).to eq(0)
+      it 'prints the error' do
+        expect { code }.to output("bad config\n").to_stderr
       end
     end
 
