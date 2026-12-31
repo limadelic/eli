@@ -4,6 +4,7 @@ module Eli
       let(:perl) { 'perl' }
       let(:py) { 'python3' }
       let(:py2) { 'python2.7' }
+      let(:kind) { 'python' }
 
       def of(line) = described_class.of_line(line)
 
@@ -52,7 +53,7 @@ module Eli
       end
 
       it 'names a shebang' do
-        expect(of("#!/usr/bin/env #{py}")).to eq('python')
+        expect(of("#!/usr/bin/env #{py}")).to eq(kind)
       end
 
       it 'names a path' do
