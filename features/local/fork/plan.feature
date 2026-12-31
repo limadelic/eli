@@ -150,12 +150,12 @@ Feature: Fork plan
 
     @local:plan
     Scenario: a why row of 201 characters is reported
-      * > cat plans/mars/chars.md
+      * > cut -c 1-60 plans/mars/chars.md
         """
         # Cut
 
         ## Why
-        - moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon x
+        - moon moon moon moon moon moon moon moon moon moon moon moo
 
         ## Steps
         - [ ] cut it
