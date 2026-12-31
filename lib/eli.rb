@@ -22,9 +22,12 @@ require_relative 'eli/cukes/silent'
 require_relative 'eli/cukes/twin'
 require_relative 'eli/cukes/legible'
 require_relative 'eli/cukes/run'
+require_relative 'eli/langs/run'
 
 module Eli
   Sections = Config::Sections
+  CukesRun = Cukes::Run
+  LangsRun = Langs::Run
 
   class CLI
     include Config
@@ -37,12 +40,11 @@ module Eli
     LocalLint = Local::Lint
     Rulebook = Local::Rulebook
     PrRun = Pr::Run
-    CukesRun = Cukes::Run
     Walk = Md::Walk
     LOCAL = Walk::LOCAL
 
-    USAGE = 'usage: eli global | pr | local | rules | cukes | solo | idol | ' \
-            'fork | PATH...'
+    USAGE = 'usage: eli global | pr | local | rules | cukes | langs | ' \
+            'solo | idol | fork | PATH...'
 
     def initialize(argv, home = Disk.home, dir = Disk.cwd)
       @argv = argv.map { |arg| Utf8.of(arg) }
@@ -51,7 +53,7 @@ module Eli
     end
 
     def run
-      return CukesRun.new(@argv.drop(1), @dir).code if @argv[0] == 'cukes'
+      return sub.new(@argv.drop(1), @dir).code if sub
 
       help? ? help : dispatch
     rescue Error => e
@@ -60,6 +62,8 @@ module Eli
     end
 
     private
+
+    def sub = { 'cukes' => CukesRun, 'langs' => LangsRun }[@argv[0]]
 
     def dispatch
       return Rulebook.new(@argv.drop(1)).code if rules?

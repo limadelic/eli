@@ -1,0 +1,61 @@
+require_relative '../config/disk'
+require_relative '../output/terminal'
+require_relative '../pr/git'
+require_relative 'scan'
+
+module Eli
+  module Langs
+    class Run
+      include Config
+      include Output
+      Git = Pr::Git
+
+      def initialize(argv, dir)
+        @argv = argv
+        @dir = dir
+      end
+
+      def code
+        return extra if @argv.size > 1
+        return missing unless Disk.directory?(full)
+        return outside unless git.repo?
+
+        say(git.tracked.sort.flat_map { |file| Scan.new(full, file).findings })
+      end
+
+      private
+
+      def path
+        @argv.first || '.'
+      end
+
+      def full
+        Disk.expand(path, @dir)
+      end
+
+      def git
+        @git ||= Git.new(full)
+      end
+
+      def say(lines)
+        lines.each { |line| Terminal.say(line) }
+        lines.empty? ? 0 : 1
+      end
+
+      def missing
+        Terminal.warn("no folder #{path}")
+        1
+      end
+
+      def outside
+        Terminal.warn("not a git repo: #{path}")
+        1
+      end
+
+      def extra
+        Terminal.warn('usage: langs takes one path')
+        1
+      end
+    end
+  end
+end

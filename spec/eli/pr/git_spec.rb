@@ -200,6 +200,15 @@ module Eli
       end
     end
 
+    describe '#tracked' do
+      let(:words) { ['ls-files', '-z'] }
+      let(:text) { "a.md\0lib/b.rb\0" }
+
+      it 'gives the tracked paths' do
+        expect(git.tracked).to eq(%w[a.md lib/b.rb])
+      end
+    end
+
     describe '#show' do
       let(:words) { ['show', 'wip:moon.md'] }
 
