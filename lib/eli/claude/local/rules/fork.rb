@@ -29,9 +29,7 @@ module Eli
           def aliens(untitled)
             known = [*@sections, SINGLE, PLANS]
             heads = untitled.reject { |head| known.include?(head.text) }
-            heads.map do |head|
-              [head.line, not_section(head, choice(@sections.drop(1)))]
-            end
+            heads.map { |head| [head.line, not_section(head)] }
           end
 
           def say(head, reason)
