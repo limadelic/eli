@@ -84,20 +84,15 @@ Feature: Cukes
         features/call.feature:4 Agent(...) is not a command, > runs a command
         """
 
-    @local:clean
+    @local:newstep
     Scenario: a step that is not in the DSL is named
-      * > printf 'When(/^> (.+)$/) do\nend\nThen(/^the output is (.+)$/) do\nend\n' > features/steps.rb
-      * > printf 'Feature: x\n  Scenario: y\n' > features/x.feature
-      * > printf '    * > eli\n      """\n      a\n      """\n' >> features/x.feature
       * > eli cukes
         """
         features/steps.rb:3 ^the output is (.+)$ is a new step, type: eli dsl
         """
 
-    @local:clean
+    @local:dsltxt
     Scenario: a step that dsl.txt has is not named
-      * > printf 'When(/^> (.+)$/) do\nend\nThen(/^the output is (.+)$/) do\nend\n' > features/steps.rb
-      * > printf '^the output is (.+)$\n' > features/dsl.txt
       * > ls features
         """
         clean.feature
@@ -106,9 +101,8 @@ Feature: Cukes
         """
       * > eli cukes
 
-    @local:clean
+    @local:nodsl
     Scenario: a project with no DSL step is not checked for new steps
-      * > printf "Given('the output is') do\nend\n" > features/steps.rb
       * > ls features
         """
         clean.feature

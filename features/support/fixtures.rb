@@ -8,7 +8,7 @@ module Fixtures
   FEATURES = "#{File.expand_path('..', __dir__)}/"
   TAG = '@local:'
   GLOBAL = '@global:'
-  FEATURE_TXT = /\.feature\.txt\z/
+  FEATURE_TXT = /\.(feature|rb)\.txt\z/
 
   def self.install(home, tags, file)
     tag = tags.find { |name| name.start_with?(TAG) }
@@ -54,7 +54,7 @@ module Fixtures
     Dir.glob('**/*', File::FNM_DOTMATCH, base: dir).each do |rel|
       next unless File.file?(File.join(dir, rel))
 
-      target = File.join(base, rel.sub(FEATURE_TXT, '.feature'))
+      target = File.join(base, rel.sub(FEATURE_TXT, '.\1'))
       put(home, File.join(dir, rel), target)
     end
   end
