@@ -19,10 +19,17 @@ module Eli
 
         def gone(path) = stub(described_class::Disk).directory?(path) { false }
 
+        def names(folder: 'moon/listed', rel: 'CLAUDE.local.{name}.md')
+          described_class.new(folder, rel).names
+        end
+
         before do
           dir('moon/locked/.', readable: false)
           dir('moon/cell/locked', readable: false)
           dir('moon/listed/.')
+          stub(described_class::Disk).children('moon/listed/.') do
+            %w[b.md a.md]
+          end
           gone('moon/gone/.')
           gone("moon/nova/sub\0/CLAUDE.local.{name}.md")
         end
@@ -48,6 +55,8 @@ module Eli
             expect(locked(**input)).to eq(public_send(want))
           end
         end
+
+        it('sorts names') { expect(names).to eq(%w[a.md b.md]) }
       end
     end
   end

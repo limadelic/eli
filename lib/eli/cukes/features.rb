@@ -34,7 +34,7 @@ module Eli
       end
 
       def children(dir)
-        Disk.children(full(dir)).sort.map do |name|
+        Disk.children(full(dir)).map do |name|
           "#{dir.sub(%r{/+\z}, '')}/#{name}"
         end
       end

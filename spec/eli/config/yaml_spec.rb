@@ -39,6 +39,15 @@ module Eli
       }.each do |title, text|
         it(title) { expect { yaml.load(text) }.to raise_error(Broken) }
       end
+
+      fault = lambda do |text|
+        yaml.load(text)
+      rescue Broken => error
+        error.line
+      end
+      block = "a: 1\nb:\n  c: 1\n d: 2\n"
+
+      it('finds the line of a block fault') { expect(fault[block]).to eq 4 }
     end
   end
 end
