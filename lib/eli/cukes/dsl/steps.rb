@@ -13,6 +13,7 @@ module Eli
         COMMAND = '^> (.+)$'
         FILE = 'dsl.txt'
         TEXT = 'is a new step, type: eli dsl'
+        PLAIN_TEXT = 'is not plain text, write the pattern out'
 
         def initialize(dir, path)
           @dir = dir
@@ -21,9 +22,17 @@ module Eli
         end
 
         def findings
-          news.map do |hit|
-            Finding.new(hit.line, nil, "#{hit.pattern} #{TEXT}", hit.file)
-          end
+          news.map { |hit| finding(hit, TEXT) } + red_findings
+        end
+
+        def red_findings
+          unplain.map { |hit| finding(hit, PLAIN_TEXT) }
+        end
+
+        def unplain
+          return [] unless command?
+
+          definitions.reject(&:plain)
         end
 
         def wide
@@ -44,7 +53,7 @@ module Eli
         end
 
         def news
-          found = definitions
+          found = definitions.select(&:plain)
           taught = known + [COMMAND]
           return [] unless command?
 
@@ -64,6 +73,10 @@ module Eli
         end
 
         private
+
+        def finding(hit, text)
+          Finding.new(hit.line, nil, "#{hit.pattern} #{text}", hit.file)
+        end
 
         def explain(file) = Disk.unread(file, @files.full(file))
 

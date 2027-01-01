@@ -206,7 +206,7 @@ A clean file prints nothing. Where eli checks nothing, it says `nothing to check
 
 Where a cuke has a `> ` line, each other step in a `.rb` file under the features folder is named as a new step, unless its pattern is a line of `dsl.txt` in that folder.
 
-`eli dsl [PATH]` asks the human, in a terminal, `y/n` for each new step, and only `y` adds its pattern to `dsl.txt`; with no terminal it refuses and exits 1.
+`eli dsl [PATH]` asks the human, in a terminal, `y/n` for each new step, and only `y` adds its pattern to `dsl.txt`; with no terminal it refuses and exits 1. A regex is a line of `dsl.txt` with its flags (`/x/i`), a string is in double quotes (`"x"`), and a pattern that is not plain text is named in red and never added.
 
 Only a person answers y/n, never an agent and never a script, except on a made-up sample.
 

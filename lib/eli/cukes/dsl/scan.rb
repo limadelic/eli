@@ -8,7 +8,7 @@ module Eli
         Regex = Prism::RegularExpressionNode
         Self = Prism::SelfNode
         Str = Prism::StringNode
-        Definition = Struct.new(:file, :line, :pattern)
+        Definition = Struct.new(:file, :line, :pattern, :plain)
         STEPS = %i[Given When Then And But].freeze
         PLAIN = [Regex, Str].freeze
 
@@ -40,13 +40,25 @@ module Eli
 
         def definition(node)
           arg = node.arguments.arguments.first
-          Definition.new(@file, node.location.start_line, pattern(arg))
+          line = node.location.start_line
+          Definition.new(@file, line, pattern(arg), PLAIN.include?(arg.class))
         end
 
         def pattern(arg)
-          text = PLAIN.include?(arg.class) ? arg.content_loc.slice : arg.slice
-          text.lines.map(&:chomp).join(' ')
+          case arg
+          when Regex then regex(arg)
+          when Str then "\"#{text(arg.content_loc.slice)}\""
+          else text(arg.slice)
+          end
         end
+
+        def regex(arg)
+          flags = arg.closing[1..]
+          body = text(arg.content_loc.slice)
+          flags.empty? ? body : "/#{body}/#{flags}"
+        end
+
+        def text(source) = source.lines.map(&:chomp).join(' ')
       end
     end
   end

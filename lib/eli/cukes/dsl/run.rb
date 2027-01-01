@@ -62,10 +62,16 @@ module Eli
         end
 
         def ask_all
+          bad = steps.red_findings
+          bad.each { |finding| Terminal.say(finding.to_s) }
+          ask_news(bad)
+        end
+
+        def ask_news(bad)
           found = steps.news.uniq(&:pattern)
-          Terminal.say('no new step') if found.empty?
+          Terminal.say('no new step') if found.empty? && bad.empty?
           found.each_with_index { |hit, i| ask(hit, i) }
-          0
+          bad.empty? ? 0 : 1
         end
 
         def ask(hit, i)

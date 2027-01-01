@@ -2,6 +2,7 @@
 
 ## 0.1.4
 
+- `eli dsl` keys a regex with its flags (`/x/i`) and a string in double quotes (`"x"`); a pattern that is not plain text is named in red and never added to `dsl.txt`
 - `.eli.yml` has a `local` key that lowers a limit of `CLAUDE.local.md` for one section, for example `local: {Rules: {chars: 40}}`; the value is `chars` or `max` and can only be lower than or equal to the shipped limit
 - A `local` key with an unknown section or key, or a value over the shipped limit, is named in one line
 - `Locals` in a local has 10 rows or fewer, and each row has 200 characters or fewer

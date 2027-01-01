@@ -15,6 +15,7 @@ module Eli
         subject(:run) { described_class.new(argv, '/dir') }
 
         let(:argv) { [] }
+        let(:red) { 'X is not plain text, write the pattern out' }
         let(:hit) { Definition.new('features/s.rb', 3, Name) }
         let(:cukes) { [] }
         let(:answer) { "y\n" }
@@ -26,18 +27,19 @@ module Eli
         end
         let(:three) { four.first(3).map { |cuke| "#{cuke}\n" }.join }
 
-        def steps_double(news, problem: nil)
+        def steps_double(news, problem: nil, bad: [])
           Object.new.tap do |object|
             stub(object).news { news }
             stub(object).dsl_problem { problem }
-            dsl_stubs(object)
+            dsl_stubs(object, bad)
           end
         end
 
-        def dsl_stubs(object)
+        def dsl_stubs(object, bad)
           stub(object).folder { 'features' }
           stub(object).dsl_path { 'features/dsl.txt' }
           stub(object).dsl_file { '/dir/features/dsl.txt' }
+          stub(object).red_findings { bad }
         end
 
         def said(text) = expect { run.code }.to output(text).to_stdout
@@ -107,6 +109,46 @@ module Eli
           it('says no new step') { said("no new step\n") }
 
           it('returns 0') { expect(run.code).to eq(0) }
+        end
+
+        context 'with a pattern that is not plain text' do
+          let(:bad) do
+            Finding.new(3, nil, red, 's.rb')
+          end
+
+          before do
+            stub(Steps).new('/dir', 'features') do
+              steps_double([], bad: [bad])
+            end
+            dont_allow(Terminal).ask
+          end
+
+          it('names the line on stdout') do
+            said("s.rb:3 X is not plain text, write the pattern out\n")
+          end
+
+          it('returns 1') { expect(run.code).to eq(1) }
+        end
+
+        context 'with a new step and a pattern that is not plain text' do
+          let(:bad) do
+            Finding.new(3, nil, red, 's.rb')
+          end
+          let(:cukes) { [Finding.new(7, nil, 'x 1', 'features/a.feature')] }
+
+          before do
+            stub(Steps).new('/dir', 'features') do
+              steps_double([hit], bad: [bad])
+            end
+            stub(Uses).new('/dir', 'features') { stub!.of(Name) { cukes } }
+            stub(Terminal).ask('add it? y/n: ') { 'n' }
+          end
+
+          it('names the line, then asks the new step') do
+            said("s.rb:3 X is not plain text, write the pattern out\n#{shown}")
+          end
+
+          it('returns 1') { expect(run.code).to eq(1) }
         end
 
         context 'with a dsl.txt that cannot be read' do

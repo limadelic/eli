@@ -52,6 +52,10 @@ module Eli
           [file, line, "#{pattern} #{tail}"]
         end
 
+        def red(pattern, line = 3)
+          [file, line, "#{pattern} is not plain text, write the pattern out"]
+        end
+
         context 'with a regex step that no cuke has' do
           it('names the pattern') { expect(found).to eq(hits) }
         end
@@ -72,9 +76,9 @@ module Eli
 
         context 'with a %r flag' do
           let(:text) { command + "When(%r[x]i) do\nend\n" }
-          let(:hits) { [new_step('x')] }
+          let(:hits) { [new_step('/x/i')] }
 
-          it('names the source') { expect(found).to eq(hits) }
+          it('names the source with its flag') { expect(found).to eq(hits) }
         end
 
         context 'with an escaped slash' do
@@ -93,16 +97,47 @@ module Eli
 
         context 'with quotes in a string' do
           let(:text) { command + %q(Given "the \"q\" is" do) + "\nend\n" }
-          let(:hits) { [new_step('the \\"q\\" is')] }
+          let(:hits) { [new_step('"the \\"q\\" is"')] }
 
           it('names the string') { expect(found).to eq(hits) }
         end
 
         context 'with a string step' do
           let(:text) { command + "Given 'the output is' do\nend\n" }
-          let(:hits) { [new_step('the output is')] }
+          let(:hits) { [new_step('"the output is"')] }
 
-          it('names the string') { expect(found).to eq(hits) }
+          it('names the string in quotes') { expect(found).to eq(hits) }
+        end
+
+        context 'with a flag in dsl.txt for the same regex text' do
+          let(:text) { command + "When(/x/i) do\nend\n" }
+          let(:dsl) { "x\n" }
+          let(:hits) { [new_step('/x/i')] }
+
+          it('names it again') { expect(found).to eq(hits) }
+        end
+
+        context 'with a string and a regex of one text' do
+          let(:text) { command + "When('x') do\nend\n" }
+          let(:dsl) { "x\n" }
+          let(:hits) { [new_step('"x"')] }
+
+          it('names the string again') { expect(found).to eq(hits) }
+        end
+
+        context 'with a string in dsl.txt' do
+          let(:text) { command + "When(\"x\") do\nend\n" }
+          let(:dsl) { "\"x\"\n" }
+
+          it('names nothing') { expect(found).to eq([]) }
+        end
+
+        context 'with a pattern that is not plain text in dsl.txt' do
+          let(:text) { command + "When(X) {}\n" }
+          let(:dsl) { "X\n" }
+          let(:hits) { [red('X')] }
+
+          it('names it red anyway') { expect(found).to eq(hits) }
         end
 
         context 'with a step without parens' do
@@ -128,30 +163,30 @@ module Eli
 
         context 'with a constant' do
           let(:text) { command + "When(X) {}\n" }
-          let(:hits) { [new_step('X')] }
+          let(:hits) { [red('X')] }
 
-          it('names the source') { expect(found).to eq(hits) }
+          it('names it red') { expect(found).to eq(hits) }
         end
 
         context 'with Regexp.new' do
           let(:text) { command + %q(When(Regexp.new("y")) {}) + "\n" }
-          let(:hits) { [new_step('Regexp.new("y")')] }
+          let(:hits) { [red('Regexp.new("y")')] }
 
-          it('names the source') { expect(found).to eq(hits) }
+          it('names it red') { expect(found).to eq(hits) }
         end
 
         context 'with a multi line argument' do
           let(:text) { command + "When(Regexp.new(\n  \"y\"\n)) {}\n" }
-          let(:hits) { [new_step('Regexp.new(   "y" )')] }
+          let(:hits) { [red('Regexp.new(   "y" )')] }
 
-          it('names it on one line') { expect(found).to eq(hits) }
+          it('names it red on one line') { expect(found).to eq(hits) }
         end
 
         context 'with an interpolated regex' do
           let(:text) { command + "When(/a\#{b}/) do\nend\n" }
-          let(:hits) { [new_step('/a#{b}/')] }
+          let(:hits) { [red('/a#{b}/')] }
 
-          it('names the source') { expect(found).to eq(hits) }
+          it('names it red') { expect(found).to eq(hits) }
         end
 
         context 'with a heredoc' do
