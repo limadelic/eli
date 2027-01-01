@@ -4,19 +4,18 @@ module Eli
       module Files
         RSpec.describe Targets do
           let(:walk) { Object.new }
+          let(:asked) do
+            %w[
+              notes.md /moon/notes.md CLAUDE.local.md /moon/CLAUDE.local.md
+              /r/CLAUDE.local.md beside/CLAUDE.local.md sun/CLAUDE.local.md
+              silent/CLAUDE.local.mars.md vault/CLAUDE.local.md
+            ]
+          end
 
           before do
             stub(described_class::Walk).new { walk }
-            ask('notes.md')
-            ask('/moon/notes.md')
-            ask('CLAUDE.local.md')
-            ask('/moon/CLAUDE.local.md')
-            ask('/r/CLAUDE.local.md')
-            ask('beside/CLAUDE.local.md')
-            ask('sun/CLAUDE.local.md')
-            ask('silent/CLAUDE.local.mars.md')
+            asked.each { |path| ask(path) }
             ask('locked.md', open: false)
-            ask('vault/CLAUDE.local.md')
             gone('nope.md')
             gone('CLAUDE.local.md/')
             gone('/moon/CLAUDE.local.nope.md')

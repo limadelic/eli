@@ -44,9 +44,9 @@ module Eli
         def printed(lines) = lines.map { |line| "#{line}\n" }.join
 
         def fake(answers)
-          obj = Object.new
-          answers.each { |meth, value| stub(obj).__send__(meth) { value } }
-          obj
+          answer = Object.new
+          answers.each { |meth, value| stub(answer).__send__(meth) { value } }
+          answer
         end
 
         def folder(path)
@@ -56,10 +56,12 @@ module Eli
         end
 
         def run_obj
-          obj = fake(patterns:, wide:, 'halted?': halted, 'unknown?': unknown)
-          stub(obj).findings(pairs) { findings }
-          stub(obj).warn_notes { warned.concat(notes) }
-          obj
+          answer = fake(
+            patterns:, wide:, 'halted?': halted, 'unknown?': unknown
+          )
+          stub(answer).findings(pairs) { findings }
+          stub(answer).warn_notes { warned.concat(notes) }
+          answer
         end
 
         def finding(file)
@@ -374,14 +376,14 @@ module Eli
           def printed(lines) = lines.map { |line| "#{line}\n" }.join
 
           def fake(answers)
-            obj = Object.new
-            answers.each { |name, value| stub(obj).__send__(name) { value } }
-            obj
+            answer = Object.new
+            answers.each { |name, value| stub(answer).__send__(name) { value } }
+            answer
           end
 
           def usage(folders, lines = [], word = 'fork')
-            obj = fake(lines:)
-            stub(Usage).new(word, folders) { obj }
+            answer = fake(lines:)
+            stub(Usage).new(word, folders) { answer }
           end
 
           def bad(folders, lines)
@@ -397,26 +399,26 @@ module Eli
           end
 
           def run(dir, pairs: [], findings: [], note: nil, **answers)
-            obj = fake(
+            answer = fake(
               patterns: [:pat], wide: [], halted?: false,
               unknown?: false, **answers
             )
-            stub(obj).findings(pairs) { findings }
-            stub(obj).warn_notes { warned << note if note }
-            stub(Run).new([], dir, '/h', Local::Files::Lint) { obj }
+            stub(answer).findings(pairs) { findings }
+            stub(answer).warn_notes { warned << note if note }
+            stub(Run).new([], dir, '/h', Local::Files::Lint) { answer }
           end
 
           def folder(name, word: 'fork', rows: local, **answers)
-            obj = fake({ lines: [], locked: [], files: [] }.merge(answers))
-            stub(Forks).new(word, name, rows, '/h') { obj }
-            stub(Folder).new(word, name, rows, '/h') { obj }
+            answer = fake({ lines: [], locked: [], files: [] }.merge(answers))
+            stub(Forks).new(word, name, rows, '/h') { answer }
+            stub(Folder).new(word, name, rows, '/h') { answer }
           end
 
           def finding(disk, label)
             text = fake(to_s: "#{label}:1 is wrong")
-            obj = fake(file: disk)
-            stub(obj).at(label) { text }
-            obj
+            answer = fake(file: disk)
+            stub(answer).at(label) { text }
+            answer
           end
         end
       end

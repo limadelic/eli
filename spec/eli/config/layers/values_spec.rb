@@ -29,10 +29,10 @@ module Eli
         end
 
         def layer(path)
-          data = { notes: [], map: {} }.merge(layers.fetch(path, {}))
+          answers = { notes: [], map: {} }.merge(layers.fetch(path, {}))
           item = Object.new
-          stub(item).ok? { data[:notes].empty? }
-          data.each { |name, value| stub(item).__send__(name) { value } }
+          stub(item).ok? { answers[:notes].empty? }
+          answers.each { |name, value| stub(item).__send__(name) { value } }
           item
         end
 

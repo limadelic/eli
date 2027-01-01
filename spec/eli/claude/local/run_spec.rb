@@ -10,6 +10,12 @@ module Eli
         let(:check) { 0 }
         let(:stack) { anything }
         let(:msg) { '.eli.yml does not parse' }
+        let(:keyed) do
+          %w[
+            notes.md /sol/a.md short/SKILL.md /moon/notes.md B.md a.md
+            beside/CLAUDE.local.md vault/CLAUDE.local.md
+          ]
+        end
 
         before do
           stub(config).check { check }
@@ -17,17 +23,12 @@ module Eli
           stub(Texts).new(local: {}) { texts }
           stub(Config::Layers::Stack).new(stack, '/home') { config }
           stub(described_class::Targets).new { targets }
-          lay('notes.md', offense(2, 'local/keyed', 'x'))
-          lay('/sol/a.md', offense(2, 'local/keyed', 'x'))
+          keyed.each { |path| lay(path, offense(2, 'local/keyed', 'x')) }
           lay('CLAUDE.local.md', offense(3, 'bullet', 'x'))
-          lay('short/SKILL.md', offense(2, 'local/keyed', 'x'))
-          lay('/moon/notes.md', offense(2, 'local/keyed', 'x'))
           lay(
             'lines.md',
             offense(5, 'bullet', 'y'), offense(2, 'local/keyed', 'x')
           )
-          lay('B.md', offense(2, 'local/keyed', 'x'))
-          lay('a.md', offense(2, 'local/keyed', 'x'))
           lay(
             'pair.md',
             offense(3, 'local/shape', 'x'), offense(3, 'local/keyed', 'x')
@@ -40,9 +41,7 @@ module Eli
           lay('/g/CLAUDE.local.md', gig, modes: ['gig'])
           lay('/moon/CLAUDE.local.mars.md', offense(5, 'local/nohuman', 'x'))
           lay('silent/CLAUDE.local.mars.md')
-          lay('beside/CLAUDE.local.md', offense(2, 'local/keyed', 'x'))
           lay('sun/CLAUDE.local.md', offense(2, 'bullet', 'x'))
-          lay('vault/CLAUDE.local.md', offense(2, 'local/keyed', 'x'))
           stub(described_class::Disk).read('wide.md') { raise Config::Utf16 }
         end
 

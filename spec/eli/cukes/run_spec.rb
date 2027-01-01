@@ -118,10 +118,10 @@ module Eli
 
       it('reads the folder') { expect(run.code).to eq(0) }
 
+      let(:expected) { "nothing to check in features/sub/x.feature\n" }
+
       it 'names the feature with no scenario' do
-        expect { run.code }
-          .to output("nothing to check in features/sub/x.feature\n")
-          .to_stderr
+        expect { run.code }.to output(expected).to_stderr
       end
     end
 
@@ -138,9 +138,10 @@ module Eli
 
       it('skips the file and returns 0') { expect(run.code).to eq(0) }
 
+      let(:expected) { "nothing to check in features\n" }
+
       it 'names the features folder with no feature' do
-        expect { run.code }
-          .to output("nothing to check in features\n").to_stderr
+        expect { run.code }.to output(expected).to_stderr
       end
     end
 
@@ -154,9 +155,10 @@ module Eli
         stub(Disk).read('/dir/a.feature') { 'Fearure: Typo' }
       end
 
+      let(:expected) { "nothing to check in a.feature\n" }
+
       it 'names the feature' do
-        expect { run.code }
-          .to output("nothing to check in a.feature\n").to_stderr
+        expect { run.code }.to output(expected).to_stderr
       end
 
       it('returns 0') { expect(run.code).to eq(0) }
