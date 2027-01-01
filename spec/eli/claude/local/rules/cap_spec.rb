@@ -16,8 +16,8 @@ module Eli
           let(:todos) { rows('## Todo', 10) }
           let(:eleven) { rows('## Todo', 11) }
           let(:riley) { rows('## Riley', 11) }
-          let(:starred) { fifty + [row(52, owner: '## Rules', ruled: false)] }
-          let(:star) { todos + [row(12, owner: '## Todo', ruled: false)] }
+          let(:starred) { fifty + [row(52, owner: '## Rules', mark: '*')] }
+          let(:star) { todos + [row(12, owner: '## Todo', mark: '*')] }
           let(:bare) { todos + [row(12, owner: '## Todo')] }
 
           before { stub(texts).bulleted { sections } }

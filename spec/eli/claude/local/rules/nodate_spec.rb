@@ -130,9 +130,9 @@ module Eli
           end
 
           context 'with a star item' do
-            let(:star) { row(3, '* sol: on 12 dec', ruled: false) }
+            let(:star) { row(3, '* sol: on 12 dec') }
 
-            it('leaves it') { expect(found(mars, star)).to eq(want) }
+            it('flags it') { expect(found(mars, star)).to eq([flag(3, dated)]) }
           end
 
           context 'with a day of three digits' do
