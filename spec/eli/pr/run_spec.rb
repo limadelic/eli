@@ -107,6 +107,14 @@ module Eli
       it('raises') { expect { lines }.to raise_error(error, no_base) }
     end
 
+    context 'with another git error in a shallow clone' do
+      let(:shallow) { true }
+      let(:corrupt) { 'git diff: loose object is corrupt' }
+      let(:wip_numstat) { raise error, corrupt }
+
+      it('raises') { expect { lines }.to raise_error(error, corrupt) }
+    end
+
     context 'with a diff that works in a shallow clone' do
       let(:shallow) { true }
 

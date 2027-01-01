@@ -18,6 +18,7 @@ module Eli
       Error = Output::Error
       NOT_REPO = 'pr/repo is not a git repo'
       NO_MAIN = 'pr/main is missing'
+      NO_BASE = 'no merge base'
       SHALLOW = 'pr/repo is shallow, run git fetch --unshallow origin ' \
                 "'+refs/heads/*:refs/remotes/origin/*'"
 
@@ -53,7 +54,7 @@ module Eli
       def diffs
         sizes + moves
       rescue Error => error
-        raise error unless @git.shallow?
+        raise error unless @git.shallow? && error.message.include?(NO_BASE)
 
         [SHALLOW]
       end
