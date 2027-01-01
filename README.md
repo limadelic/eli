@@ -23,7 +23,7 @@ See it in use in [The Dude's Guide to Extreme Vibe Coding](https://xvcd.org/), C
 
 Ruby 3.3 or later. The gem installs the command `eli`.
 
-`eli help` prints `usage: eli global [spec] | pr | local | rules | cukes | langs | solo | idol | fork | PATH...`.
+`eli help` prints `usage: eli global [spec] | pr | local | rules | cukes | dsl | langs | solo | idol | fork | PATH...`.
 
 ## eli global
 
@@ -205,6 +205,8 @@ features/bad.feature:7 raw JSON, write the words that the user reads
 A clean file prints nothing. Where eli checks nothing, it says `nothing to check in PATH` on stderr. Exit 0 when clean, 1 for a finding.
 
 Where the features folder has a `^> (.+)$` step, each other step in a `.rb` file under it is named as a new step, unless its pattern is a line of `dsl.txt` in that folder.
+
+`eli dsl [PATH]` asks the human, in a terminal, `y/n` for each new step, and only `y` adds its pattern to `dsl.txt`; with no terminal it refuses and exits 1.
 
 ## eli langs
 

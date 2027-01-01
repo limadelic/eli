@@ -133,6 +133,12 @@ module Eli
         Utf8.of(data)
       end
 
+      def self.append(path, line)
+        old = file?(path) ? bytes(path) : ''
+        gap = old.empty? || old.end_with?("\n") ? '' : "\n"
+        File.write(path, gap + line, mode: 'a')
+      end
+
       def self.same?(path, other)
         File.realpath(path) == File.realpath(other)
       end

@@ -5,6 +5,30 @@ module Eli
         expect { described_class.say('moon') }.to output("moon\n").to_stdout
       end
 
+      context 'with stdin and stdout as terminals' do
+        before do
+          stub($stdin).tty? { true }
+          stub($stdout).tty? { true }
+        end
+
+        it('is a terminal') { expect(described_class.tty?).to eq(true) }
+      end
+
+      context 'with stdin not a terminal' do
+        before { stub($stdin).tty? { false } }
+
+        it('is no terminal') { expect(described_class.tty?).to eq(false) }
+      end
+
+      context 'with a line on stdin' do
+        before { stub($stdin).gets { "y\n" } }
+
+        it 'asks the line and gives the answer' do
+          expect { expect(described_class.ask('add it? ')).to eq("y\n") }
+            .to output('add it? ').to_stdout
+        end
+      end
+
       it('warns a line on stderr') do
         expect { described_class.warn('moon') }.to output("moon\n").to_stderr
       end

@@ -11,6 +11,13 @@ module Eli
         $stderr.puts(show(text))
       end
 
+      def self.tty? = $stdin.tty? && $stdout.tty?
+
+      def self.ask(text)
+        $stdout.print(show(text))
+        $stdin.gets
+      end
+
       def self.nothing(path)
         warn("nothing to check in #{path}")
       end

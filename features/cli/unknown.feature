@@ -11,7 +11,7 @@ Feature: Unknown
     Scenario: no word prints the usage
       * > eli
         """
-        usage: eli global [spec] | pr | local | rules | cukes | langs | solo | idol | fork | PATH...
+        usage: eli global [spec] | pr | local | rules | cukes | dsl | langs | solo | idol | fork | PATH...
         """
 
     @local:badsol
@@ -24,7 +24,7 @@ Feature: Unknown
         """
       * > eli
         """
-        usage: eli global [spec] | pr | local | rules | cukes | langs | solo | idol | fork | PATH...
+        usage: eli global [spec] | pr | local | rules | cukes | dsl | langs | solo | idol | fork | PATH...
         """
 
     @local:badsol

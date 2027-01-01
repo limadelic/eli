@@ -4,7 +4,7 @@ module Eli
     Utf16 = Config::Utf16
     Legible = Cukes::Legible
     Features = Cukes::Features
-    Steps = Cukes::Steps
+    Steps = Cukes::Dsl::Steps
     Finding = Output::Finding
 
     subject(:run) { described_class.new(argv, '/dir') }

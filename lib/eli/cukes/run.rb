@@ -4,7 +4,7 @@ require_relative 'features'
 require_relative 'reader'
 require_relative 'legible'
 require_relative 'runs'
-require_relative 'steps'
+require_relative 'dsl/steps'
 
 module Eli
   module Cukes
@@ -13,6 +13,7 @@ module Eli
       include Output
 
       NoBash = Runs::NoBash
+      Steps = Dsl::Steps
 
       def initialize(argv, dir)
         @argv = argv
