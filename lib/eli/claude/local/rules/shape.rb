@@ -51,7 +51,7 @@ module Eli
           def strays(heads, rows)
             loose = rows.select { |row| row.ruled? && bare?(heads, row) }
             loose.first(1).map do |row|
-              [row.line, 'row is under no section, see eli rules']
+              [row.line, 'row is under no section, see eli rules local']
             end
           end
 

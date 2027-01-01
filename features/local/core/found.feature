@@ -25,12 +25,12 @@ Feature: Found
     Scenario: a folder with no local is reported
       * > eli local
         """
-        no file $HOME/.claude/skills/CLAUDE.local.md
+        no file $HOME/.claude/skills/CLAUDE.local.md, check the path
         """
 
     Scenario: a named folder with no local is reported
       * > mkdir moon
       * > eli local moon
         """
-        no file moon/CLAUDE.local.md
+        no file moon/CLAUDE.local.md, check the path
         """

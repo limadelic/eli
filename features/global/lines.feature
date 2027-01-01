@@ -15,6 +15,13 @@ Feature: Global lines
         no global yet, write your rules in ~/.claude/CLAUDE.md
         """
 
+    Scenario: an empty global CLAUDE.md has nothing to check
+      * > touch ../CLAUDE.md
+      * > eli global
+        """
+        nothing to check in ~/.claude/CLAUDE.md
+        """
+
   Rule: the global CLAUDE.md has the lines of the .eli.yml
 
     @global:linesmax

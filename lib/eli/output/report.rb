@@ -19,8 +19,9 @@ module Eli
       def code
         return spec if spec?
         return extra if @argv.size > 1
+        return blank if blank?
 
-        [settings, show(check)].max
+        [show(check), settings].max
       end
 
       private
@@ -29,8 +30,21 @@ module Eli
         @argv == %w[global spec]
       end
 
+      def lint
+        @lint ||= Lint.new(@home, @dir)
+      end
+
+      def blank?
+        @argv == ['global'] && lint.blank?
+      end
+
+      def blank
+        Terminal.nothing(lint.file)
+        keys
+      end
+
       def spec
-        Terminal.say(Lint.new(@home, @dir).spec)
+        Terminal.say(lint.spec)
         0
       end
 
@@ -40,7 +54,15 @@ module Eli
       end
 
       def settings
-        @argv[0] == 'pr' ? Stack.new(@dir, @home).check : 0
+        return Stack.new(@dir, @home).check if @argv[0] == 'pr'
+
+        keys
+      end
+
+      def keys
+        notes = lint.unknown
+        notes.each { |note| Terminal.warn(note) }
+        notes.empty? ? 0 : 2
       end
 
       def show(lines)
@@ -51,7 +73,7 @@ module Eli
       def check
         return PrRun.check(@dir, @home) if @argv[0] == 'pr'
 
-        Lint.new(@home, @dir).lines
+        lint.lines
       end
     end
   end

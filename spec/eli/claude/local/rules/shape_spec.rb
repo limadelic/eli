@@ -8,6 +8,11 @@ module Eli
           include_context 'with headings'
 
           single = '"# Locals" is not a section, use "## Locals"'
+          none = 'row is under no section, see eli rules local'
+
+          section = lambda do |head|
+            "\"#{head}\" is not a section, see eli rules local"
+          end
 
           let(:texts) do
             Object.new.tap { |found| stub(found).sections { sections } }
@@ -51,7 +56,7 @@ module Eli
           {
             'flags a heading that is not a section' => [
               ['## Zebra'],
-              [[1, 'local/shape', '"## Zebra" is not a section, see eli rules']]
+              [[1, 'local/shape', section.call('## Zebra')]]
             ],
             'flags a single hash locals heading' => [
               ['# Locals'],
@@ -64,23 +69,23 @@ module Eli
             'leaves a title above rules' => [['# Mars', '## Rules'], []],
             'flags a title lower down' => [
               ['some text', '# Moon', '## Rules', '- kld: say it'],
-              [[2, 'local/shape', '"# Moon" is not a section, see eli rules']]
+              [[2, 'local/shape', section.call('# Moon')]]
             ],
             'flags a second title' => [
               ['# mars', '# sol', '## Rules', '- kld: say it'],
-              [[2, 'local/shape', '"# sol" is not a section, see eli rules']]
+              [[2, 'local/shape', section.call('# sol')]]
             ],
             'flags a title after rules' => [
               ['## Rules', '- kld: say it', '', '# sol'],
-              [[4, 'local/shape', '"# sol" is not a section, see eli rules']]
+              [[4, 'local/shape', section.call('# sol')]]
             ],
             'flags a row under no section once' => [
               ['- mars: moon', '- sol: moon'],
-              [[1, 'local/shape', "row is under no section, see eli rules"]]
+              [[1, 'local/shape', none]]
             ],
             'flags a row under a title' => [
               ['# mars', '- sol: moon'],
-              [[2, 'local/shape', "row is under no section, see eli rules"]]
+              [[2, 'local/shape', none]]
             ],
             'leaves rules with a row' => [['## Rules', '- kld: say it'], []],
             'leaves all six sections in order' => [
@@ -119,7 +124,7 @@ module Eli
             'leaves an unknown heading in a fork' => [['## Zebra'], []],
             'flags a row under no section in a fork' => [
               ['- mars: moon'],
-              [[1, 'local/shape', "row is under no section, see eli rules"]]
+              [[1, 'local/shape', none]]
             ],
             'leaves riley, a row, plans, cards, todo and rules' => [
               [
@@ -153,14 +158,14 @@ module Eli
 
           {
             'shows a bare hash head' => [
-              '##', '##', '"##" is not a section, see eli rules'
+              '##', '##', section.call('##')
             ],
             'shows markup as written' => [
-              '##', '## *Todo*', '"## *Todo*" is not a section, see eli rules'
+              '##', '## *Todo*', section.call('## *Todo*')
             ],
             'shows a line break as a space' => [
               "## To\u2028do", '## To do',
-              '"## To do" is not a section, see eli rules'
+              '"## To do" is not a section, see eli rules local'
             ]
           }.each do |title, (text, shown, message)|
             it(title) do

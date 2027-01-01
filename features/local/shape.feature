@@ -20,7 +20,7 @@ Feature: Shape
         """
       * > eli local
         """
-        $HOME/.claude/skills/CLAUDE.local.md:5 local/shape "## Lanes" is not a section, see eli rules
+        $HOME/.claude/skills/CLAUDE.local.md:5 local/shape "## Lanes" is not a section, see eli rules local
         $HOME/.claude/skills/CLAUDE.local.md:9 local/shape "## Riley" must be before "## Rules"
         """
 
@@ -46,7 +46,7 @@ Feature: Shape
         """
       * > eli local
         """
-        $HOME/.claude/skills/CLAUDE.local.md:13 local/shape "## Zebra" is not a section, see eli rules
+        $HOME/.claude/skills/CLAUDE.local.md:13 local/shape "## Zebra" is not a section, see eli rules local
         """
 
     @local:crlf

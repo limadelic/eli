@@ -38,6 +38,19 @@ module Eli
           expect(code).to eq(3)
         end
       end
+
+      context 'with a config that cannot be read' do
+        before do
+          stub(Pr::Run).check('mars', 'home') do
+            raise Output::Error, 'x cannot be read'
+          end
+          dont_allow(stack).new
+        end
+
+        it 'raises the error before the settings print' do
+          expect { code }.to raise_error(Output::Error, 'x cannot be read')
+        end
+      end
     end
 
     context 'with pr and an extra word' do
@@ -59,9 +72,28 @@ module Eli
     context 'with global' do
       let(:words) { %w[global] }
       let(:lines) { [] }
+      let(:unknown) { [] }
+      let(:lint) { Object.new }
 
       before do
-        stub(Claude::Global::Lint).new('home', 'mars') { stub!.lines { lines } }
+        stub(lint).blank? { false }
+        stub(lint).lines { lines }
+        stub(lint).unknown { unknown }
+        stub(Claude::Global::Lint).new('home', 'mars') { lint }
+      end
+
+      context 'with an unknown key' do
+        let(:unknown) { ['~/.claude/.eli.yml unknown key globl'] }
+
+        it 'returns 2' do
+          expect(code).to eq(2)
+        end
+
+        let(:named) { "~/.claude/.eli.yml unknown key globl\n" }
+
+        it 'names the key on stderr' do
+          expect { code }.to output(named).to_stderr
+        end
       end
 
       context 'with lines' do
@@ -80,6 +112,42 @@ module Eli
       context 'with no lines' do
         it 'returns 0' do
           expect(code).to eq(0)
+        end
+      end
+    end
+
+    context 'with global and an empty file' do
+      let(:words) { %w[global] }
+      let(:unknown) { [] }
+      let(:lint) { Object.new }
+
+      let(:message) { "nothing to check in ~/.claude/CLAUDE.md\n" }
+
+      before do
+        stub(lint).blank? { true }
+        stub(lint).file { '~/.claude/CLAUDE.md' }
+        stub(lint).unknown { unknown }
+        stub(Claude::Global::Lint).new('home', 'mars') { lint }
+      end
+
+      it 'names the empty file on stderr' do
+        expect { code }.to output(message).to_stderr
+      end
+
+      it 'returns 0' do
+        expect(code).to eq(0)
+      end
+
+      context 'with an unknown key' do
+        let(:unknown) { ['~/.claude/.eli.yml unknown key nope'] }
+        let(:named) { "#{message}~/.claude/.eli.yml unknown key nope\n" }
+
+        it 'returns 2' do
+          expect(code).to eq(2)
+        end
+
+        it 'names the key on stderr' do
+          expect { code }.to output(named).to_stderr
         end
       end
     end

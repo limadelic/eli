@@ -29,7 +29,7 @@ Feature: Fork shape
         """
       * > eli CLAUDE.local.mars.md
         """
-        CLAUDE.local.mars.md:4 local/shape "## Locals" is not for a fork, see eli rules
+        CLAUDE.local.mars.md:4 local/shape "## Locals" is not for a fork, see eli rules local
         CLAUDE.local.mars.md:7 local/shape "## Riley" is already at line 1
         """
 
@@ -45,5 +45,5 @@ Feature: Fork shape
         """
       * > eli CLAUDE.local.venus.md
         """
-        CLAUDE.local.venus.md:4 local/shape "## Mars" is not a section, see eli rules
+        CLAUDE.local.venus.md:4 local/shape "## Mars" is not a section, see eli rules local
         """

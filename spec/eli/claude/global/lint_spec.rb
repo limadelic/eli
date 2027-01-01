@@ -4,10 +4,12 @@ module Eli
     subject(:lines) { described_class.new(home, 'mars').lines }
 
     let(:home) { '/mars' }
+    let(:unread) { '~/moon.md cannot be read, check its permissions' }
     let(:yml) { described_class::PATH }
     let(:path) { '/mars/moon.md' }
     let(:text) { "# Moon\n" }
     let(:exists) { true }
+    let(:blind) { false }
     let(:file) { true }
     let(:readable) { true }
     let(:read) { text }
@@ -33,6 +35,7 @@ module Eli
       stub(template).file { '~/moon.md' }
       stub(template).checks { checks }
       stub(described_class::Disk).exist?(path) { exists }
+      stub(described_class::Disk).blind?(path) { blind }
       stub(described_class::Disk).file?(path) { file }
       stub(described_class::Disk).readable?(path) { readable }
       stub(described_class::Disk).read(path) { read }
@@ -46,6 +49,34 @@ module Eli
 
     it 'gives no lines when the file is clean' do
       expect(lines).to eq([])
+    end
+
+    describe '#blank?' do
+      subject(:blank) { described_class.new(home, 'mars').blank? }
+
+      before { stub(described_class::Disk).bytes(path) { read } }
+
+      context 'with an empty file' do
+        let(:read) { '' }
+
+        it('is blank') { expect(blank).to be(true) }
+      end
+
+      context 'with text' do
+        it('is not blank') { expect(blank).to be(false) }
+      end
+    end
+
+    describe '#unknown' do
+      subject(:unknown) { described_class.new(home, 'mars').unknown }
+
+      before do
+        stub(config).unknown { ['~/moon.md unknown key globl'] }
+      end
+
+      it('gives the unknown keys of the config') do
+        expect(unknown).to eq(['~/moon.md unknown key globl'])
+      end
     end
 
     describe '#spec' do
@@ -69,19 +100,54 @@ module Eli
       end
     end
 
+    context 'when the folder cannot be searched' do
+      let(:exists) { false }
+      let(:blind) { true }
+
+      before do
+        mock(described_class::Disk).unread('~/moon.md', path) { unread }
+      end
+
+      it 'raises that the file cannot be read' do
+        expect { lines }.to raise_error(error, unread)
+      end
+    end
+
     context 'when the path is a folder' do
       let(:file) { false }
 
+      before do
+        mock(described_class::Disk).unread('~/moon.md', path) { unread }
+      end
+
       it 'raises that the file cannot be read' do
-        expect { lines }.to raise_error(error, '~/moon.md cannot be read')
+        expect { lines }.to raise_error(error, unread)
       end
     end
 
     context 'when the file cannot be read' do
       let(:readable) { false }
 
+      before do
+        mock(described_class::Disk).unread('~/moon.md', path) { unread }
+      end
+
       it 'raises that the file cannot be read' do
-        expect { lines }.to raise_error(error, '~/moon.md cannot be read')
+        expect { lines }.to raise_error(error, unread)
+      end
+    end
+
+    context 'when the link is dead' do
+      let(:file) { false }
+      let(:dead) { '~/moon.md cannot be read, its link is dead' }
+
+      before do
+        stub(described_class::Disk).present?(path) { true }
+        mock(described_class::Disk).unread('~/moon.md', path) { dead }
+      end
+
+      it 'raises that the link is dead' do
+        expect { lines }.to raise_error(error, dead)
       end
     end
 
@@ -95,9 +161,10 @@ module Eli
 
     context 'when the file is wide' do
       let(:read) { raise Config::Utf16, '/mars/moon.md is not UTF-8' }
+      let(:wide) { '~/moon.md is not UTF-8, save it as UTF-8' }
 
       it 'raises that the file is not UTF-8' do
-        expect { lines }.to raise_error(error, '~/moon.md is not UTF-8')
+        expect { lines }.to raise_error(error, wide)
       end
     end
 

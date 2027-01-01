@@ -61,7 +61,15 @@ module Eli
     end
 
     context 'with no list name' do
-      it('prints nothing') { expect([code, text]).to eq([0, '']) }
+      let(:raised) do
+        code
+      rescue Output::Error => e
+        e.message
+      end
+
+      let(:give) { ['give a rules list, core, fork or local', []] }
+
+      it('raises the list names to give') { expect([raised, out]).to eq(give) }
     end
 
     context 'with an unknown list' do

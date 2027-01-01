@@ -39,7 +39,7 @@ module Eli
           end
 
           def not_section(head, use = nil)
-            hint = use ? "use #{use}" : 'see eli rules'
+            hint = use ? "use #{use}" : 'see eli rules local'
             %("#{head.shown}" is not a section, #{hint})
           end
 

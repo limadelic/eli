@@ -28,8 +28,8 @@ module Eli
         end
 
         def lines
-          raise Error, missing unless Disk.exist?(path)
-          raise Error, "#{@template.file} cannot be read" unless readable?
+          raise Error, absent unless here?
+          raise Error, Disk.unread(@template.file, path) unless readable?
 
           document = Document.new(source, File.dirname(path))
           sorted(findings(document)).map { |finding| text(finding) }
@@ -39,16 +39,33 @@ module Eli
           @template.text
         end
 
+        def file
+          @template.file
+        end
+
+        def blank?
+          readable? && Disk.bytes(path).empty?
+        end
+
+        def unknown
+          config.unknown
+        end
+
         private
 
-        def missing
-          "no global yet, write your rules in #{@template.file}"
+        def absent
+          words = "no global yet, write your rules in #{@template.file}"
+          Disk.absent(@template.file, path, words)
+        end
+
+        def here?
+          Disk.present?(path)
         end
 
         def source
           Disk.read(path)
         rescue Utf16
-          raise Error, "#{@template.file} is not UTF-8"
+          raise Error, "#{@template.file} #{Disk.wide}"
         end
 
         def findings(document)

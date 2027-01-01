@@ -96,7 +96,7 @@ Feature: Fork
       * > eli fork moon
         """
         moon/L-nova.md:1 local/shape a fork has no "## Riley"
-        moon/L-nova.md:3 local/shape "## Locals" is not for a fork, see eli rules
+        moon/L-nova.md:3 local/shape "## Locals" is not for a fork, see eli rules local
         """
 
     @local:forkslot

@@ -35,7 +35,7 @@ module Eli
           end
 
           def say(head, reason)
-            %("#{head.shown}" #{reason}, see eli rules)
+            %("#{head.shown}" #{reason}, see eli rules local)
           end
 
           def missing(heads)

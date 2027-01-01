@@ -23,6 +23,12 @@ module Eli
           stub(Texts).new(local: {}) { texts }
           stub(Config::Layers::Stack).new(stack, '/home') { config }
           stub(described_class::Targets).new { targets }
+          stub(described_class::Disk).unread('vault/cell', 'vault/cell') do
+            'vault/cell cannot be read, check its permissions'
+          end
+          stub(described_class::Disk).unread('locked.md', 'locked.md') do
+            'locked.md cannot be read, check its permissions'
+          end
           keyed.each { |path| lay(path, offense(2, 'local/keyed', 'x')) }
           lay('CLAUDE.local.md', offense(3, 'bullet', 'x'))
           lay(
@@ -153,12 +159,12 @@ module Eli
           ],
           'an offense and a missing path' => [
             %w[nope.md CLAUDE.local.md], 2, "CLAUDE.local.md:3 bullet x\n",
-            "no file nope.md\n", nil,
+            "no file nope.md, check the path\n", nil,
             { good: %w[CLAUDE.local.md], missing: %w[nope.md] }
           ],
           'an offense beside an empty folder' => [
             %w[dry sun], 2, "sun/CLAUDE.local.md:2 bullet x\n",
-            "no file dry/CLAUDE.local.md\n", nil,
+            "no file dry/CLAUDE.local.md, check the path\n", nil,
             {
               good: %w[sun/CLAUDE.local.md], missing: %w[dry],
               shown: { 'dry' => 'dry/CLAUDE.local.md' }
@@ -166,7 +172,7 @@ module Eli
           ],
           'a folder in a folder' => [
             %w[vault], 2, "vault/CLAUDE.local.md:2 local/keyed x\n",
-            "vault/cell cannot be read\n", nil,
+            "vault/cell cannot be read, check its permissions\n", nil,
             { good: %w[vault/CLAUDE.local.md], unread: %w[vault/cell] }
           ],
           'a bare local' => [
@@ -195,65 +201,90 @@ module Eli
             { good: %w[silent/CLAUDE.local.mars.md] }
           ],
           'a missing path' => [
-            %w[nope.md], 2, '', "no file nope.md\n", nil,
+            %w[nope.md], 2, '', "no file nope.md, check the path\n", nil,
             { missing: %w[nope.md] }
           ],
           'a missing path with a slash' => [
-            %w[CLAUDE.local.md/], 2, '', "no file CLAUDE.local.md/\n", nil,
+            %w[CLAUDE.local.md/], 2, '',
+            "no file CLAUDE.local.md/, check the path\n", nil,
             { missing: %w[CLAUDE.local.md/] }
           ],
           'a missing fork' => [
-            %w[fork nope], 2, '', "no file /moon/CLAUDE.local.nope.md\n", nil,
+            %w[fork nope], 2, '',
+            "no file /moon/CLAUDE.local.nope.md, check the path\n", nil,
             { bare: true, missing: %w[/moon/CLAUDE.local.nope.md] }
           ],
           'a missing bare local' => [
-            [], 2, '', "no file /bare/CLAUDE.local.md\n", '/bare',
+            [], 2, '',
+            "no file /bare/CLAUDE.local.md, check the path\n", '/bare',
             { bare: true, missing: %w[/bare/CLAUDE.local.md] }
           ],
           'a folder named like a local' => [
-            [], 2, '', "no file /shelf/CLAUDE.local.md\n", '/shelf',
+            [], 2, '',
+            "no file /shelf/CLAUDE.local.md, check the path\n", '/shelf',
             { bare: true, missing: %w[/shelf/CLAUDE.local.md] }
           ],
           'an empty folder' => [
-            %w[dry], 2, '', "no file dry/CLAUDE.local.md\n", nil,
+            %w[dry], 2, '',
+            "no file dry/CLAUDE.local.md, check the path\n", nil,
             { missing: %w[dry], shown: { 'dry' => 'dry/CLAUDE.local.md' } }
           ],
           'a slash folder' => [
-            %w[slash/], 2, '', "no file slash/CLAUDE.local.md\n", nil,
+            %w[slash/], 2, '',
+            "no file slash/CLAUDE.local.md, check the path\n", nil,
             {
               missing: %w[slash/],
               shown: { 'slash/' => 'slash/CLAUDE.local.md' }
             }
           ],
           'a folder with only a .bak' => [
-            %w[bak], 2, '', "no file bak/CLAUDE.local.md\n", nil,
+            %w[bak], 2, '',
+            "no file bak/CLAUDE.local.md, check the path\n", nil,
             { missing: %w[bak], shown: { 'bak' => 'bak/CLAUDE.local.md' } }
           ],
           'a folder with only a CLAUDE.md' => [
-            %w[claude], 2, '', "no file claude/CLAUDE.local.md\n", nil,
+            %w[claude], 2, '',
+            "no file claude/CLAUDE.local.md, check the path\n", nil,
             {
               missing: %w[claude],
               shown: { 'claude' => 'claude/CLAUDE.local.md' }
             }
           ],
           'a folder with only a SKILL.md' => [
-            %w[skill], 2, '', "no file skill/CLAUDE.local.md\n", nil,
+            %w[skill], 2, '',
+            "no file skill/CLAUDE.local.md, check the path\n", nil,
             {
               missing: %w[skill],
               shown: { 'skill' => 'skill/CLAUDE.local.md' }
             }
           ],
           'a file that cannot be read' => [
-            %w[locked.md], 2, '', "locked.md cannot be read\n", nil,
+            %w[locked.md], 2, '',
+            "locked.md cannot be read, check its permissions\n", nil,
             { unread: %w[locked.md] }
           ],
           'a file that is not UTF-8' => [
-            %w[wide.md], 2, '', "wide.md is not UTF-8\n", nil,
+            %w[wide.md], 2, '', "wide.md is not UTF-8, save it as UTF-8\n", nil,
             { good: %w[wide.md] }
           ]
         }.each do |name, (argv, code, stdout, stderr, dir, files)|
           it name do
             expect(run(*argv, dir:, files:)).to eq([code, stdout, stderr])
+          end
+        end
+
+        context 'with a path that Disk cannot find' do
+          let(:out) { run('dead.md', files: { missing: %w[dead.md] }) }
+          let(:stderr) { "dead.md cannot be read, its link is dead\n" }
+
+          before do
+            mock(described_class::Disk).absent('dead.md', 'dead.md') do
+              'dead.md cannot be read, its link is dead'
+            end
+          end
+
+          it 'shows the sentence of Disk and returns 2' do
+            expect(out).to eq([2, '', stderr])
           end
         end
 

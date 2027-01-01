@@ -61,6 +61,12 @@ Feature: Rules
         - An idol or core local has a gig line, a solo may, a fork never (eli local gig needs one).
         """
 
+    Scenario: a rules with no list name gives the list names
+      * > eli rules
+        """
+        give a rules list, core, fork or local
+        """
+
     Scenario: an unknown list is named
       * > eli rules moon
         """

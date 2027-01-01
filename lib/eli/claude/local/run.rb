@@ -42,16 +42,18 @@ module Eli
 
         def notes
           @targets.unread.each do |path|
-            Terminal.warn("#{path} cannot be read")
+            Terminal.warn(Disk.unread(path, path))
           end
-          @wide.each { |path| Terminal.warn("#{path} is not UTF-8") }
+          @wide.each { |path| Terminal.warn("#{path} #{Disk.wide}") }
         end
 
         def absent
-          @targets.missing.each do |name|
-            Terminal.warn("no file #{@targets.shown(name)}")
-          end
+          @targets.missing.each { |name| Terminal.warn(gone(name)) }
           @targets.missing.any? ? 2 : 0
+        end
+
+        def gone(name)
+          Disk.absent(@targets.shown(name), name)
         end
 
         def clean(config, code)

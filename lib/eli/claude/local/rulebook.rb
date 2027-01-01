@@ -13,7 +13,7 @@ module Eli
         end
 
         def code
-          return 0 unless @name
+          raise Error, missing unless @name
           raise Error, unknown unless Lists.known?(@name)
 
           Lists.rules(@name).each { |line| Terminal.say(line) }
@@ -21,6 +21,10 @@ module Eli
         end
 
         private
+
+        def missing
+          'give a rules list, core, fork or local'
+        end
 
         def unknown
           "unknown rules list #{@name}, use core, fork or local"

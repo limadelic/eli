@@ -7,5 +7,5 @@ Feature: Accent
       * > LC_ALL=C eli local CLAUDE.local.café.md
         """
         CLAUDE.local.café.md:1 local/shape a fork has no "## Riley"
-        CLAUDE.local.café.md:5 local/shape "## Locals" is not for a fork, see eli rules
+        CLAUDE.local.café.md:5 local/shape "## Locals" is not for a fork, see eli rules local
         """
