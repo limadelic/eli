@@ -19,6 +19,7 @@
 - `eli pr` sizes `wip` when `done` is empty or merged into `main`, squash merges too until `main` changes the same lines
 - In a folder that is gone, eli names it in one line and exits 2, with no backtrace; `help` still prints
 - A `~/.claude/CLAUDE.md` that is a folder says `FILE cannot be read`, not `no global yet`; a gone folder raises the same line in a library call
+- eli has no flags: a word that starts with `-` gets `eli has no flags, type eli help` and exit 1; `global` and `pr` with an extra word name the usage, `usage: eli global [spec]` or `usage: eli pr`
 
 ## 0.1.3
 

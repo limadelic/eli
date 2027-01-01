@@ -52,6 +52,8 @@ module Eli
     end
 
     def run
+      return flag if flags?
+
       help? ? help : go
     rescue Error => e
       Terminal.warn(e.message)
@@ -87,6 +89,15 @@ module Eli
     def unrun(words)
       Terminal.warn(USAGE) if words.empty?
       words.each { |word| Terminal.warn(%(eli does not run "#{word}")) }
+      1
+    end
+
+    def flags?
+      @argv.any? { |arg| arg.start_with?('-') }
+    end
+
+    def flag
+      Terminal.warn('eli has no flags, type eli help')
       1
     end
 

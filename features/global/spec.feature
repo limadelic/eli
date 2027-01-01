@@ -67,5 +67,5 @@ Feature: Global spec
     Scenario: a third word gives the usage error
       * > eli global spec x
         """
-        usage: global takes no path
+        usage: eli global [spec]
         """

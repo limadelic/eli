@@ -35,8 +35,7 @@ module Eli
       end
 
       def extra
-        noun = @argv[0] == 'pr' ? 'word' : 'path'
-        Terminal.warn("usage: #{@argv[0]} takes no #{noun}")
+        Terminal.warn("usage: eli #{@argv[0] == 'pr' ? 'pr' : 'global [spec]'}")
         1
       end
 

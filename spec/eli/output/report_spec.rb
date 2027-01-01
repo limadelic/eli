@@ -52,7 +52,7 @@ module Eli
       end
 
       it 'names the extra word on stderr' do
-        expect { code }.to output("usage: pr takes no word\n").to_stderr
+        expect { code }.to output("usage: eli pr\n").to_stderr
       end
     end
 
@@ -96,7 +96,7 @@ module Eli
       end
 
       it 'names the extra path on stderr' do
-        expect { code }.to output("usage: global takes no path\n").to_stderr
+        expect { code }.to output("usage: eli global [spec]\n").to_stderr
       end
     end
 
@@ -131,7 +131,7 @@ module Eli
       end
 
       it 'names the extra path on stderr' do
-        expect { code }.to output("usage: global takes no path\n").to_stderr
+        expect { code }.to output("usage: eli global [spec]\n").to_stderr
       end
     end
 

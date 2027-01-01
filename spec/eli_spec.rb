@@ -33,6 +33,20 @@ module Eli
       end
     end
 
+    context 'with a flag after a command' do
+      let(:words) { %w[global --help] }
+      let(:text) { "eli has no flags, type eli help\n" }
+
+      include_examples 'a word that does not run'
+    end
+
+    context 'with a flag alone' do
+      let(:words) { %w[-h] }
+      let(:text) { "eli has no flags, type eli help\n" }
+
+      include_examples 'a word that does not run'
+    end
+
     context 'with rules' do
       let(:words) { %w[rules core] }
 
