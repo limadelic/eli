@@ -19,6 +19,8 @@ module Eli
 
       def self.cwd
         Dir.pwd
+      rescue Errno::ENOENT
+        nil
       end
 
       def self.nul?(path)

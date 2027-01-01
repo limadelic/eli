@@ -128,6 +128,27 @@ module Eli
       end
     end
 
+    context 'with a folder that is gone' do
+      let(:gone) { "this folder is gone, cd to a folder that exists\n" }
+      subject(:code) { described_class.new(%w[global], 'home', nil).run }
+
+      it 'returns 2' do
+        expect(code).to eq(2)
+      end
+
+      it 'prints the gone folder on stderr' do
+        expect { code }.to output(gone).to_stderr
+      end
+    end
+
+    context 'with help and a folder that is gone' do
+      subject(:code) { described_class.new(%w[help], 'home', nil).run }
+
+      it 'prints the usage' do
+        expect { code }.to output(usage).to_stdout
+      end
+    end
+
     context 'with a pattern word' do
       let(:words) { %w[solo moon] }
 

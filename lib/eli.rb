@@ -44,23 +44,28 @@ module Eli
 
     USAGE = 'usage: eli global [spec] | pr | local | rules | cukes | langs | ' \
             'solo | idol | fork | PATH...'
+    GONE = 'this folder is gone, cd to a folder that exists'
 
     def initialize(argv, home = Disk.home, dir = Disk.cwd)
       @argv = argv.map { |arg| Utf8.of(arg) }
-      @dir = Utf8.of(dir)
+      @dir = dir && Utf8.of(dir)
       @home = home
     end
 
     def run
-      return sub.new(@argv.drop(1), @dir).code if sub
-
-      help? ? help : dispatch
+      help? ? help : go
     rescue Error => e
       Terminal.warn(e.message)
       2
     end
 
     private
+
+    def go
+      raise Error, GONE unless @dir
+
+      sub ? sub.new(@argv.drop(1), @dir).code : dispatch
+    end
 
     def sub = { 'cukes' => CukesRun, 'langs' => LangsRun }[@argv[0]]
 

@@ -17,6 +17,7 @@
 - `eli pr` counts a moved file once, also with `diff.renames` off in your git config
 - `eli pr` names a shallow clone with no `main` or no merge base, and the `git fetch --unshallow` command to run
 - `eli pr` sizes `wip` when `done` is empty or merged into `main`, squash merges too until `main` changes the same lines
+- In a folder that is gone, eli names it in one line and exits 2, with no backtrace; `help` still prints
 
 ## 0.1.3
 

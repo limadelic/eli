@@ -38,6 +38,12 @@ module Eli
         it('gives the cwd') { expect(described_class.cwd).to eq('/sun') }
       end
 
+      describe 'cwd when the folder is gone' do
+        before { stub(Dir).pwd { raise Errno::ENOENT } }
+
+        it('gives no cwd') { expect(described_class.cwd).to eq(nil) }
+      end
+
       it 'finds a NUL in a path' do
         expect(described_class.nul?("plans/a\0b.md")).to eq(true)
       end
