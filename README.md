@@ -90,7 +90,7 @@ Checks the session local `CLAUDE.local.md` of the current folder, or the files a
 - keys: each ruling is `- <key>: <words>`, and a key has 3 words at most. A nested row under `## Todo`, `## Rules` or a fork's `## Plans` gives `local/keyed`.
 - lists: a section with bullets (`## Todo`, `## Plans`, `## Cards`, `## Rules`) has only items. Plain text, a table, a code block, a quote or a comment there gives `local/list`.
 - todo: the `## Todo` section has 10 rows at most, and 200 characters at most per row. The mark is `-`.
-- plans and cards: `## Plans` and `## Cards` are optional, after `## Todo`, in that order. Each has 10 rows at most, and 200 characters at most per row. The mark is `-`. A fork's plan file is in `plans/<fork>/` beside the local, or in `~/.claude/plans/`.
+- plans and cards: `## Plans` and `## Cards` are optional, after `## Todo` in a core local, in that order. Each has 10 rows at most, and 200 characters at most per row. The mark is `-`. A fork's plan file is in `plans/<fork>/` beside the local, or in `~/.claude/plans/`.
 - rules: the `## Rules` section has 50 rows at most, and 200 characters at most per row. The mark is `-`.
 - swears: a row has no swear word of the list.
 - dates: a row has no date.
@@ -110,7 +110,7 @@ sol/CLAUDE.local.md:5 local/keyed must be "- <key>: <words>"
 `eli PATH...` checks each file or folder you name. A file is checked by its name: `SKILL.md` is a skill, `agents/*.md` is an agent, `CLAUDE.md` is a Claude file and `CLAUDE.local*.md` is a session local. A folder is walked for these files.
 
 - skill: `name` and `description` in the frontmatter, not empty. `name` is the folder name, with only a-z, 0-9 and dash. `name` has 64 characters at most, `description` 1024.
-- skill body: 7 `##` sections at most, 7 steps at most in a section, 255 characters at most in a step. A step is a block under a `##` heading, such as a list item. A table counts its cells as step text. A bullet mark is `-`. A relative link must exist.
+- skill body: 7 `##` sections at most, 7 steps at most in a section, 255 characters at most in a step. A step is a block under a `##` heading, such as a list item. A table counts its cells as step text, header too, with one space between cells. A bullet mark is `-`. A relative link must exist.
 - agent: `name` and `description` in the frontmatter, not empty. `name` has no colon and does not start with a dash, and has 256 characters at most. The body rules are the same as for a skill. In `.claude/agents/`, each skill in `skills` must exist as `.claude/skills/NAME/SKILL.md` in the project, in a folder above it, or in `~/.claude/skills`.
 - CLAUDE.md: 200 lines at most, bullet mark `-`, and relative links that exist.
 
@@ -173,7 +173,7 @@ moon sol/agent has no file .claude/agents/moon.md
 
 ## .eli.yml
 
-eli reads the `.eli.yml` of the folder where it runs, and those of the folders above it, and `~/.claude/skills`; not the one in the folder of a file that you name. The nearest value of a key wins: the nearest file with the key counts, and the lists are not joined. A key that is not listed here is named as an unknown key, and exit 2.
+eli reads the `.eli.yml` of the folder where it runs, and those of the folders above it, and `~/.claude/skills`; not the one in the folder of a file that you name. `eli global` also reads `~/.claude/.eli.yml` for its `global` key, and names an unknown key in it. The nearest value of a key wins: the nearest file with the key counts, and the lists are not joined. A key that is not listed here is named as an unknown key, and exit 2.
 
 - `sections`: `##` sections of a skill or agent. Default 7.
 - `steps`: steps in a section. Default 7.
@@ -186,7 +186,7 @@ eli reads the `.eli.yml` of the folder where it runs, and those of the folders a
 
 ## eli rules
 
-Prints the rule texts of a list, one line each: `eli rules core`, `eli rules fork` or `eli rules local`. `eli rules` with no name prints nothing. An unknown name is an error, exit 2. The bullet mark is checked by `eli local` too, but is not in the texts.
+Prints the rule texts of a list, one line each: `eli rules core`, `eli rules fork` or `eli rules local`. `eli rules` with no name is an error, exit 2: `give a rules list, core, fork or local`. An unknown name is an error, exit 2. The bullet mark is checked by `eli local` too, but is not in the texts.
 
 ## eli cukes
 
@@ -206,7 +206,7 @@ A clean file prints nothing. Where eli checks nothing, it says `nothing to check
 
 ## eli langs
 
-Checks the tracked files of a git repo, and needs one. Run it inside a git repo when it says `not a git repo`. It names each line that runs `perl` or `python` and says to write it in ruby. A comment does not count, and a command in a string does. A `.pl` or `.py` file is always named, on line 1 when no line runs it. It takes one path, a file or a folder. The default folder is the current one.
+Checks the tracked files of a git repo, and needs one. Run it inside a git repo when it says `not a git repo`. It names each line that runs `perl` or `python` and says to write it in ruby. A comment does not count, and a command in a string does. A `.pl` or `.py` file is always named on line 1, also when a later line has a find. It takes one path, a file or a folder. A file named as the path is checked also when git does not track it. The default folder is the current one.
 
 ```sh
 eli langs
@@ -232,18 +232,21 @@ All commands use the same codes:
 | 1 | a word with no folder | `usage: solo needs a folder` |
 | 1 | a folder that is missing in `solo` or `fork` | `usage: nope is not a folder` |
 | 1 | a word eli does not run | `eli does not run "skill"` |
-| 2 | a file that is missing | `no file moon.md` |
+| 2 | a file that is missing | `no file moon.md, check the path` |
 | 2 | no global CLAUDE.md | `no global yet, write your rules in ~/.claude/CLAUDE.md` |
-| 2 | a file that cannot be read | `FILE cannot be read` |
+| 2 | a file that cannot be read | `FILE cannot be read` and one end: `, check its permissions`, `, its link is dead` or `, it is a folder` |
+| 2 | a file that is not UTF-8 | `FILE is not UTF-8, save it as UTF-8` |
 | 2 | a bad value in `.eli.yml` | `.eli.yml branches: invalid value 5` |
+| 2 | a `.eli.yml` that does not parse | `.eli.yml:3 does not parse, repair the yaml` |
 | 2 | an unknown key in `.eli.yml` | `.eli.yml unknown key colour` |
-| 2 | an unknown name for `eli rules` | `unknown rules list moon, use core, fork or local` |
+| 2 | no name or an unknown name for `eli rules` | `give a rules list, core, fork or local`, `unknown rules list moon, use core, fork or local` |
+
+Notes go to stderr, findings go to stdout.
 
 Other messages:
 
 - `eli has no flags, type eli help`, exit 1, for a word that starts with `-`.
 - `usage: eli rules [core|fork|local]`, `usage: eli cukes [PATH]` and `usage: eli langs [PATH]`, exit 1, for too many words.
-- `.eli.yml:3 does not parse`, exit 2, when Psych gives the line.
 - `.eli.yml unknown key local.Moon.chars`, exit 2, for a `local` key with a section that is not listed.
 
 ## Templates
@@ -270,7 +273,7 @@ regions:
 - `open`: `true` lets any heading be a region. `regions` only sets the limits of the headings it names.
 - `regions`: the headings with their own limits. `Shortcuts` has 20 bullets at most.
 
-The templates are in the gem; you cannot give your own. To be strict, add a `global` key to `~/.claude/.eli.yml`. It has the same keys as the template, except `file`, and goes on top of it. Only the keys you set change:
+The templates are in the gem; you cannot give your own. To be strict, add a `global` key to `~/.claude/.eli.yml`. It has the same keys as the template, except `file`, and goes on top of it. Only the keys you set change, except `regions` and `bullets` `max`: each takes out the regions of the template (Shortcuts with its 20), and `regions` also turns off `open`:
 
 ```yaml
 global:
@@ -286,6 +289,6 @@ global:
 
 - `regions`: when set, each heading must be a region of it, and `required: true` makes a region required. A region can set its own limit, which overrides the file's.
 
-A `max` of `bullets` that you set applies to every region, also to Shortcuts.
+A `max` of `bullets` that you set applies to every region.
 
 A `local` key in `.eli.yml` lowers a limit of `CLAUDE.local.md` for one section, for example `local: {Rules: {chars: 40}}`. The value is `chars` or `max`, and it can only be lower than or equal to the shipped limit. Layers join by section and limit: the nearest layer wins for each limit.
