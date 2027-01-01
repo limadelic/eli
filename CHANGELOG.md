@@ -5,7 +5,7 @@
 - `.eli.yml` has a `local` key that lowers a limit of `CLAUDE.local.md` for one section, for example `local: {Rules: {chars: 40}}`; the value is `chars` or `max` and can only be lower than or equal to the shipped limit
 - A `local` key with an unknown section or key, or a value over the shipped limit, is named in one line
 - `Locals` in a local has 10 rows or fewer, and each row has 200 characters or fewer
-- `eli cukes PATH` names the cuke lines a person cannot read: raw JSON, program code, nothing shown, a line over 100 characters, and two scenarios with the same steps and output; it takes one path
+- `eli cukes PATH` names the cuke lines a person cannot read: raw JSON, program code, nothing shown, a line over 100 characters, and two scenarios with the same steps and output, and a `> ` line that no shell parses; it takes one path
 - `eli langs` names each tracked line that runs perl or python, in a script or a heredoc; it needs a git repo
 - `eli global spec` prints the template of the global, mixed with `~/.claude/.eli.yml`, as block yaml; it writes nothing
 - `eli help` prints `usage: eli global [spec] | pr | local | rules | cukes | langs | solo | idol | fork | PATH...`

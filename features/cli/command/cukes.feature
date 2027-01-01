@@ -77,6 +77,13 @@ Feature: Cukes
         """
       * > eli cukes
 
+    @local:shellred
+    Scenario: a step that is no shell line is named
+      * > eli cukes
+        """
+        features/call.feature:4 Agent(...) is not a command, > runs a command
+        """
+
   Rule: eli cukes needs a features folder or a path that exists, and one path
 
     Scenario: a folder with no features is named

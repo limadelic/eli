@@ -1,10 +1,13 @@
-require_relative 'line'
-require_relative 'scenario'
-require_relative 'step'
+require_relative 'model/line'
+require_relative 'model/scenario'
+require_relative 'model/step'
 
 module Eli
   module Cukes
     class Reader
+      Line = Model::Line
+      Scenario = Model::Scenario
+      Step = Model::Step
       HEAD = /\A(?:Scenario(?: Outline| Template)?|Example):\s*(.*)\z/
       SECTION = /\A(Feature|Rule|Background|Examples):/
       STEP = /\A(?:\*|Given|When|Then|And|But) (.*)\z/
@@ -44,7 +47,7 @@ module Eli
       def section(number, word)
         case word
         when 'Background' then start(number, 'Background', true)
-        when 'Examples' then @step = nil
+        when 'Examples' then table
         else reset
         end
       end
@@ -63,9 +66,16 @@ module Eli
       end
 
       def start(number, name, background = false)
-        @scenario = Scenario.new(number, name, [], [], background)
+        @scenario = Scenario.new(number, name, [], [], background, [])
         @scenarios << @scenario
         @step = nil
+        @table = []
+      end
+
+      def table
+        @step = nil
+        @table = []
+        @scenario.tables << @table if @scenario
       end
 
       def reset
@@ -78,12 +88,21 @@ module Eli
         @scenario.steps << @step if @scenario
       end
 
+      def cells(text)
+        text.split(/(?<!\\)\|/).map { |cell| cell.strip.gsub('\|', '|') }
+      end
+
       def row(number, text)
         if @step
           @step.output << Line.new(number, text)
         elsif @scenario
-          @scenario.examples << text
+          example(number, text)
         end
+      end
+
+      def example(number, text)
+        @scenario.examples << text
+        @table << Line.new(number, cells(text))
       end
     end
   end

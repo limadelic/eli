@@ -63,7 +63,8 @@ module Eli
       end
 
       context 'with no git' do
-        let(:reply) { raise Errno::ENOENT }
+        let(:missing) { ['', '', Output::Command::Missing.new('git')] }
+        before { stub(Output::Command).run([*base, *words], env) { missing } }
 
         it { expect { ref }.to raise_error(error, 'git is not installed') }
       end

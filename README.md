@@ -190,7 +190,7 @@ Prints the rule texts of a list, one line each: `eli rules core`, `eli rules for
 
 ## eli cukes
 
-Checks the `.feature` files that a person reads. It finds raw JSON, program code, a scenario that runs a command and shows no output, a line over 100 characters, and two scenarios with the same steps and output. It takes one path, a file or a folder. The default folder is `features`.
+Checks the `.feature` files that a person reads. It finds raw JSON, program code, a scenario that runs a command and shows no output, a line over 100 characters, two scenarios with the same steps and output, and a `> ` line that no shell parses, checked with `bash -n` on each example row of an outline; the line is never run. It takes one path, a file or a folder. The default folder is `features`.
 
 ```sh
 eli cukes

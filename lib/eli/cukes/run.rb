@@ -3,6 +3,7 @@ require_relative '../output/terminal'
 require_relative 'features'
 require_relative 'reader'
 require_relative 'legible'
+require_relative 'runs'
 
 module Eli
   module Cukes
@@ -74,11 +75,14 @@ module Eli
       def findings(file)
         return notice(Disk.unread(file, full(file))) if unreadable?(file)
 
-        Legible.new(scenarios(file)).findings
-          .map { |found| found.at(file).to_s }
+        checks(scenarios(file)).sort_by(&:line).map { |hit| hit.at(file).to_s }
       rescue Utf16
         @wide << file
         notice("#{file} #{Disk.wide}")
+      end
+
+      def checks(scenes)
+        Legible.new(scenes).findings + Runs.new(scenes).findings
       end
 
       def notice(line)

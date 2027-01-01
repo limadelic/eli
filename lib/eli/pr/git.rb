@@ -1,4 +1,4 @@
-require 'open3'
+require_relative '../output/command'
 require_relative '../config/utf8'
 require_relative '../output/error'
 
@@ -7,6 +7,8 @@ module Eli
     class Git
       Error = Output::Error
       Utf8 = Config::Utf8
+      Command = Output::Command
+      Missing = Command::Missing
 
       def initialize(dir)
         @dir = dir
@@ -93,9 +95,11 @@ module Eli
       end
 
       def capture(*args)
-        Open3.capture3({ 'LC_ALL' => 'C' }, 'git', '-C', @dir, *args)
-      rescue Errno::ENOENT
-        raise Error, 'git is not installed'
+        result = Command.run(['git', '-C', @dir, *args], { 'LC_ALL' => 'C' })
+
+        raise Error, 'git is not installed' if result.last.is_a?(Missing)
+
+        result
       end
 
       def reason(err)

@@ -320,5 +320,30 @@ module Eli
         expect { run.code }.to output(folder).to_stderr
       end
     end
+
+    context 'with a call that no shell can run' do
+      let(:argv) { ['a.feature'] }
+      let(:status) { Object.new }
+      let(:text) { "Feature: A\n  Scenario: a\n    * > Agent(x)\n" }
+      let(:reason) { 'is not a command, > runs a command' }
+      let(:out) { a_string_including("a.feature:3 Agent(...) #{reason}\n") }
+
+      before do
+        stub(Disk).exist?('/dir/a.feature') { true }
+        stub(Disk).file?('/dir/a.feature') { true }
+        stub(Disk).readable?('/dir/a.feature') { true }
+        stub(Disk).read('/dir/a.feature') { text }
+        stub(status).success? { false }
+        words = ['bash', '-n', '-c', 'Agent(x)']
+        stub(Output::Command).run(words) { ['', '', status] }
+        stub(Legible).new(anything) { stub!.findings { [] } }
+      end
+
+      it 'names the call with its line' do
+        expect { run.code }.to output(out).to_stdout
+      end
+
+      it('returns 1') { expect(run.code).to eq(1) }
+    end
   end
 end
