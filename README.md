@@ -186,6 +186,38 @@ eli reads the `.eli.yml` of the folder where it runs, and those of the folders a
 
 Prints the rule texts of a list, one line each: `eli rules core`, `eli rules fork` or `eli rules local`. `eli rules` with no name prints nothing. An unknown name is an error, exit 2. The bullet mark is checked by `eli local` too, but is not in the texts.
 
+## eli cukes
+
+Checks the `.feature` files that a person reads. It finds raw JSON, program code, a scenario that runs a command and shows no output, a line over 100 characters, and two scenarios with the same steps and output. It takes one path, a file or a folder. The default folder is `features`.
+
+```sh
+eli cukes
+```
+
+Sample output for `features/bad.feature`, a file with raw JSON in its output.
+
+```text
+features/bad.feature:7 raw JSON, write the words that the user reads
+```
+
+A clean file prints nothing. Exit 0 when clean, 1 for a finding.
+
+## eli langs
+
+Checks the tracked files of a git repo, and needs one. It names each line that runs `perl` or `python` and says to write it in ruby. It takes one path, a file or a folder. The default folder is the current one.
+
+```sh
+eli langs
+```
+
+Sample output for a tracked `run.sh` with `python3 -c` on line 2.
+
+```text
+run.sh:2 python, write it in ruby
+```
+
+A clean file prints nothing. Exit 0 when clean, 1 for a finding.
+
 ## Exit codes
 
 All commands use the same codes:
