@@ -195,6 +195,46 @@ module Eli
       end
     end
 
+    describe '#merged?' do
+      let(:words) do
+        ['merge-tree', '--write-tree', 'origin/main', 'heads/done']
+      end
+      let(:main_tree) { "same\n" }
+
+      subject(:merged) { git.merged?('origin/main', 'heads/done') }
+
+      before do
+        stub(Open3).capture3(env, *base, 'rev-parse', 'origin/main^{tree}') do
+          [main_tree, '', status]
+        end
+      end
+
+      context 'with a merge that gives the main tree' do
+        let(:text) { "same\n" }
+
+        it { expect(merged).to be(true) }
+      end
+
+      context 'with a merge that gives another tree' do
+        let(:text) { "other\n" }
+
+        it { expect(merged).to be(false) }
+      end
+
+      context 'with a conflict' do
+        let(:ok) { false }
+        let(:text) { "same\n" }
+
+        it { expect(merged).to be(false) }
+      end
+
+      context 'with a git too old for merge-tree' do
+        let(:ok) { false }
+
+        it { expect(merged).to be(false) }
+      end
+    end
+
     describe '#base' do
       let(:words) { ['merge-base', 'origin/main', 'wip'] }
 

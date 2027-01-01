@@ -67,7 +67,7 @@ Checks the git repo of the current folder. Run it on the `wip` branch. It expect
 - branch: `wip`. A detached HEAD is a finding.
 - shallow: a shallow clone with no `main` or no merge base gives `pr/repo is shallow, run git fetch --unshallow origin '+refs/heads/*:refs/remotes/origin/*'`, exit 1.
 - branches: each is `main`, `wip`, `done`, or a name in `branches` of `.eli.yml`.
-- size: `wip` has 100 files and 5000 added lines at most against `origin/main`, else `main`, unless there is a `done` with a difference from `main`; an empty or merged `done` counts as no `done`. `done` has 100 files and 5000 added lines at most, and is a finding unless it has more than 50 files or more than 2000 added lines.
+- size: `wip` has 100 files and 5000 added lines at most against `origin/main`, else `main`, unless there is a `done` with a difference from `main`; an empty or merged `done`, squash merges too, counts as no `done`. `done` has 100 files and 5000 added lines at most, and is a finding unless it has more than 50 files or more than 2000 added lines.
 - repo: a `main` branch and a work tree are needed.
 - move: a file added in `wip` that is a move of a deleted file, at 50% or more similar, but not paired by git at 50%, is a finding. Its line gives the old path and says to put the `git mv` and the edit in different PRs.
 

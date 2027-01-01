@@ -65,6 +65,13 @@ module Eli
         Utf8.of(text).chomp
       end
 
+      def merged?(main, tip)
+        text, _err, status = capture('merge-tree', '--write-tree', main, tip)
+        return false unless status.success?
+
+        Utf8.of(text).strip == git('rev-parse', "#{main}^{tree}").strip
+      end
+
       def show(rev, path)
         text, err, status = capture('show', "#{rev}:#{path}")
         raise Error, "git show: #{reason(err)}" unless status.success?
