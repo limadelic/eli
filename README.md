@@ -204,6 +204,8 @@ features/bad.feature:7 raw JSON, write the words that the user reads
 
 A clean file prints nothing. Where eli checks nothing, it says `nothing to check in PATH` on stderr. Exit 0 when clean, 1 for a finding.
 
+Where the features folder has a `^> (.+)$` step, each other step in a `.rb` file under it is named as a new step, unless its pattern is a line of `dsl.txt` in that folder.
+
 ## eli langs
 
 Checks the tracked files of a git repo, and needs one. Run it inside a git repo when it says `not a git repo`. It names each line that runs `perl` or `python` and says to write it in ruby. A comment does not count, and a command in a string does. A `.pl` or `.py` file is always named on line 1, also when a later line has a find. It takes one path, a file or a folder. A file named as the path is checked also when git does not track it. The default folder is the current one.

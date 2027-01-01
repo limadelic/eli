@@ -3,12 +3,28 @@ module Eli
     Disk = Config::Disk
     Utf16 = Config::Utf16
     Legible = Cukes::Legible
+    Features = Cukes::Features
+    Steps = Cukes::Steps
+    Finding = Output::Finding
 
     subject(:run) { described_class.new(argv, '/dir') }
 
     let(:argv) { [] }
+    let(:steps_found) { [] }
+    let(:steps_wide) { [] }
+
+    def steps_double(found, wide)
+      Object.new.tap do |object|
+        stub(object).findings { found }
+        stub(object).wide { wide }
+      end
+    end
 
     before do
+      stub(Steps).new('/dir', 'features') do
+        steps_double(steps_found, steps_wide)
+      end
+      stub(Steps).new('/dir', 'a.feature') { steps_double([], []) }
       stub(Legible).new([]) { stub!.findings { [] } }
     end
 
@@ -365,6 +381,41 @@ module Eli
       end
 
       it('returns 1') { expect(run.code).to eq(1) }
+    end
+
+    context 'with a new step in the features folder' do
+      let(:step) { Finding.new(3, nil, '^x is new', 'features/s.rb') }
+      let(:line) { "features/s.rb:3 ^x is new\n" }
+      let(:steps_found) { [step] }
+
+      before do
+        stub(Disk).exist?('/dir/features') { true }
+        stub(Features).new('/dir') { stub!.files('features') { [] } }
+      end
+
+      it 'names the new step' do
+        expect { run.code }.to output(line).to_stdout
+      end
+
+      it('returns 1') { expect(run.code).to eq(1) }
+    end
+
+    context 'with a ruby step file that is not UTF-8' do
+      let(:steps_wide) { ['features/s.rb'] }
+      let(:shown) do
+        "nothing to check in features\n" + "features/s.rb #{Disk.wide}\n"
+      end
+
+      before do
+        stub(Disk).exist?('/dir/features') { true }
+        stub(Features).new('/dir') { stub!.files('features') { [] } }
+      end
+
+      it 'names the file' do
+        expect { run.code }.to output(shown).to_stderr
+      end
+
+      it('returns 2') { expect(run.code).to eq(2) }
     end
   end
 end

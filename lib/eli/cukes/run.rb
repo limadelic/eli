@@ -4,6 +4,7 @@ require_relative 'features'
 require_relative 'reader'
 require_relative 'legible'
 require_relative 'runs'
+require_relative 'steps'
 
 module Eli
   module Cukes
@@ -40,12 +41,19 @@ module Eli
       end
 
       def report(list)
-        out = found(list)
+        out = found(list) + new_steps
         out.each { |line| Terminal.say(line) }
 
         return 2 if @wide.any? || list.any? { |file| unreadable?(file) }
 
         out.empty? ? 0 : 1
+      end
+
+      def new_steps
+        dsl = Steps.new(@dir, path)
+        @wide.concat(dsl.wide)
+        dsl.wide.each { |file| notice("#{file} #{Disk.wide}") }
+        dsl.findings.map(&:to_s)
       end
 
       def found(list)

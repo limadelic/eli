@@ -84,6 +84,36 @@ Feature: Cukes
         features/call.feature:4 Agent(...) is not a command, > runs a command
         """
 
+    @local:clean
+    Scenario: a step that is not in the DSL is named
+      * > printf 'When(/^> (.+)$/) do\nend\nThen(/^the output is (.+)$/) do\nend\n' > features/steps.rb
+      * > eli cukes
+        """
+        features/steps.rb:3 ^the output is (.+)$ is a new step, only the human adds one with eli dsl
+        """
+
+    @local:clean
+    Scenario: a step that dsl.txt has is not named
+      * > printf 'When(/^> (.+)$/) do\nend\nThen(/^the output is (.+)$/) do\nend\n' > features/steps.rb
+      * > printf '^the output is (.+)$\n' > features/dsl.txt
+      * > ls features
+        """
+        clean.feature
+        dsl.txt
+        steps.rb
+        """
+      * > eli cukes
+
+    @local:clean
+    Scenario: a project with no DSL step is not checked for new steps
+      * > printf "Given('the output is') do\nend\n" > features/steps.rb
+      * > ls features
+        """
+        clean.feature
+        steps.rb
+        """
+      * > eli cukes
+
   Rule: eli cukes needs a features folder or a path that exists, and one path
 
     Scenario: a folder with no features is named
