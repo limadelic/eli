@@ -44,7 +44,6 @@ module Eli
 
     USAGE = 'usage: eli global [spec] | pr | local | rules | cukes | langs | ' \
             'solo | idol | fork | PATH...'
-    GONE = 'this folder is gone, cd to a folder that exists'
 
     def initialize(argv, home = Disk.home, dir = Disk.cwd)
       @argv = argv.map { |arg| Utf8.of(arg) }
@@ -62,7 +61,7 @@ module Eli
     private
 
     def go
-      raise Error, GONE unless @dir
+      raise Error, Disk.gone unless @dir
 
       sub ? sub.new(@argv.drop(1), @dir).code : dispatch
     end

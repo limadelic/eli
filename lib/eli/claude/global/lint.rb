@@ -19,6 +19,8 @@ module Eli
         attr_reader :template
 
         def initialize(home, cwd)
+          raise Error, Disk.gone unless cwd
+
           @name = File.basename(PATH, '.yml')
           @home = Utf8.of(home)
           @cwd = cwd
@@ -26,7 +28,7 @@ module Eli
         end
 
         def lines
-          raise Error, missing unless Disk.file?(path)
+          raise Error, missing unless Disk.exist?(path)
           raise Error, "#{@template.file} cannot be read" unless readable?
 
           document = Document.new(source, File.dirname(path))
@@ -81,7 +83,7 @@ module Eli
         end
 
         def readable?
-          Disk.readable?(path)
+          Disk.file?(path) && Disk.readable?(path)
         end
 
         def expand(file)

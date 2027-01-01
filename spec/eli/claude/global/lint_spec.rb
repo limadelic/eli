@@ -8,6 +8,7 @@ module Eli
     let(:path) { '/mars/moon.md' }
     let(:text) { "# Moon\n" }
     let(:exists) { true }
+    let(:file) { true }
     let(:readable) { true }
     let(:read) { text }
     let(:findings) { [] }
@@ -31,7 +32,8 @@ module Eli
         .new(yml, Claude::Global::Rules, {}, '.eli.yml') { template }
       stub(template).file { '~/moon.md' }
       stub(template).checks { checks }
-      stub(described_class::Disk).file?(path) { exists }
+      stub(described_class::Disk).exist?(path) { exists }
+      stub(described_class::Disk).file?(path) { file }
       stub(described_class::Disk).readable?(path) { readable }
       stub(described_class::Disk).read(path) { read }
       stub(Claude::Md::Document).new(text, '/mars') { document }
@@ -67,11 +69,27 @@ module Eli
       end
     end
 
+    context 'when the path is a folder' do
+      let(:file) { false }
+
+      it 'raises that the file cannot be read' do
+        expect { lines }.to raise_error(error, '~/moon.md cannot be read')
+      end
+    end
+
     context 'when the file cannot be read' do
       let(:readable) { false }
 
       it 'raises that the file cannot be read' do
         expect { lines }.to raise_error(error, '~/moon.md cannot be read')
+      end
+    end
+
+    context 'when the folder is gone' do
+      let(:gone) { 'this folder is gone, cd to a folder that exists' }
+
+      it 'raises that the folder is gone' do
+        expect { described_class.new(home, nil) }.to raise_error(error, gone)
       end
     end
 

@@ -18,6 +18,7 @@
 - `eli pr` names a shallow clone with no `main` or no merge base, and the `git fetch --unshallow` command to run
 - `eli pr` sizes `wip` when `done` is empty or merged into `main`, squash merges too until `main` changes the same lines
 - In a folder that is gone, eli names it in one line and exits 2, with no backtrace; `help` still prints
+- A `~/.claude/CLAUDE.md` that is a folder says `FILE cannot be read`, not `no global yet`; a gone folder raises the same line in a library call
 
 ## 0.1.3
 

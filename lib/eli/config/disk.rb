@@ -23,6 +23,10 @@ module Eli
         nil
       end
 
+      def self.gone
+        'this folder is gone, cd to a folder that exists'
+      end
+
       def self.nul?(path)
         path.include?("\0")
       end
