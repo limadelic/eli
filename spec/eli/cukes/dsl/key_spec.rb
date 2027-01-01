@@ -29,41 +29,29 @@ module Eli
             expect(hit?('the count is -3')).to be(true)
           end
 
-          it 'matches no word' do
-            expect(hit?('the count is x')).to be(false)
-          end
+          it('matches no word') { expect(hit?('the count is x')).to be(false) }
         end
 
         context 'with a float' do
           let(:key) { '"the cost is {float}"' }
 
-          it 'matches a float' do
-            expect(hit?('the cost is 2.5')).to be(true)
-          end
+          it('matches a float') { expect(hit?('the cost is 2.5')).to be(true) }
 
-          it 'matches no word' do
-            expect(hit?('the cost is x')).to be(false)
-          end
+          it('matches no word') { expect(hit?('the cost is x')).to be(false) }
         end
 
         context 'with a word and an anonymous parameter' do
           let(:key) { '"{word} is {} ok"' }
 
-          it 'matches a word' do
-            expect(hit?('x is a ok')).to be(true)
-          end
+          it('matches a word') { expect(hit?('x is a ok')).to be(true) }
         end
 
         context 'with an optional part' do
           let(:key) { '"it(s) ok"' }
 
-          it 'matches it without s' do
-            expect(hit?('it ok')).to be(true)
-          end
+          it('matches it without s') { expect(hit?('it ok')).to be(true) }
 
-          it 'matches it with s' do
-            expect(hit?('its ok')).to be(true)
-          end
+          it('matches it with s') { expect(hit?('its ok')).to be(true) }
         end
 
         context 'with an optional text inside a word' do
@@ -81,53 +69,37 @@ module Eli
         context 'with an optional text with a space' do
           let(:key) { '"(a )page"' }
 
-          it 'matches the page without a' do
-            expect(hit?('page')).to be(true)
-          end
+          it('matches the page without a') { expect(hit?('page')).to be(true) }
 
-          it 'matches no other word' do
-            expect(hit?('x page')).to be(false)
-          end
+          it('matches no other word') { expect(hit?('x page')).to be(false) }
         end
 
         context 'with an optional part in an alternation' do
           let(:key) { '"item(s)/thing"' }
 
-          it 'matches items' do
-            expect(hit?('items')).to be(true)
-          end
+          it('matches items') { expect(hit?('items')).to be(true) }
 
-          it 'matches no things' do
-            expect(hit?('things')).to be(false)
-          end
+          it('matches no things') { expect(hit?('things')).to be(false) }
         end
 
         context 'with one of two words' do
           let(:key) { '"a/b"' }
 
-          it 'matches the first' do
-            expect(hit?('a')).to be(true)
-          end
+          it('matches the first') { expect(hit?('a')).to be(true) }
 
-          it 'matches no third' do
-            expect(hit?('c')).to be(false)
-          end
+          it('matches no third') { expect(hit?('c')).to be(false) }
         end
 
         context 'with a dot' do
           let(:key) { '"a.b"' }
 
-          it 'matches no other char' do
-            expect(hit?('axb')).to be(false)
-          end
+          it('matches no other char') { expect(hit?('axb')).to be(false) }
         end
 
         context 'with an escaped paren' do
           let(:key) { '"a\\(b\\)"' }
 
-          it 'matches the paren text' do
-            expect(hit?('a(b)')).to be(true)
-          end
+          it('matches the paren text') { expect(hit?('a(b)')).to be(true) }
 
           it 'matches no text without parens' do
             expect(hit?('ab')).to be(false)
@@ -137,21 +109,15 @@ module Eli
         context 'with an escaped slash' do
           let(:key) { '"a\\/b"' }
 
-          it 'matches the slash text' do
-            expect(hit?('a/b')).to be(true)
-          end
+          it('matches the slash text') { expect(hit?('a/b')).to be(true) }
 
-          it 'matches no a' do
-            expect(hit?('a')).to be(false)
-          end
+          it('matches no a') { expect(hit?('a')).to be(false) }
         end
 
         context 'with an escaped brace' do
           let(:key) { '"\\{x}"' }
 
-          it 'matches the brace text' do
-            expect(hit?('{x}')).to be(true)
-          end
+          it('matches the brace text') { expect(hit?('{x}')).to be(true) }
         end
 
         context 'with a regex with a flag' do
@@ -165,29 +131,21 @@ module Eli
         context 'with a regex without a flag' do
           let(:key) { 'x' }
 
-          it 'matches in the middle' do
-            expect(hit?('a x b')).to be(true)
-          end
+          it('matches in the middle') { expect(hit?('a x b')).to be(true) }
         end
 
         context 'with a regex whose body starts with a quote' do
           let(:key) { '/"x"/' }
 
-          it 'matches the quoted text' do
-            expect(hit?('"x"')).to be(true)
-          end
+          it('matches the quoted text') { expect(hit?('"x"')).to be(true) }
 
-          it 'matches no plain x' do
-            expect(hit?('x')).to be(false)
-          end
+          it('matches no plain x') { expect(hit?('x')).to be(false) }
         end
 
         context 'with a regex whose body starts with a slash' do
           let(:key) { '//x/i/' }
 
-          it 'matches the slashed text' do
-            expect(hit?('/x/i')).to be(true)
-          end
+          it('matches the slashed text') { expect(hit?('/x/i')).to be(true) }
 
           it 'matches no text in other case' do
             expect(hit?('/X/I')).to be(false)
