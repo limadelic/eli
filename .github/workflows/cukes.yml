@@ -24,12 +24,12 @@ jobs:
 
       - id: cukes
         if: ${{ !cancelled() }}
-        uses: limadelic/badge/cukes@wip
+        uses: limadelic/badge/cukes@stable
         with:
           json: reports/cucumber.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@wip
+        uses: limadelic/badge/make@stable
         with:
           label: cukes
           message: ${{ steps.cukes.outputs.message }}
