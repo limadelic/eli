@@ -23,7 +23,7 @@ module Eli
         expect { run.code }.to output("no file nope\n").to_stderr
       end
 
-      it('returns 1') { expect(run.code).to eq(1) }
+      it('returns 2') { expect(run.code).to eq(2) }
     end
 
     context 'with two paths' do
@@ -58,11 +58,11 @@ module Eli
         stub(Disk).readable?('/dir/a.feature') { false }
       end
 
-      it 'names the file and returns 1' do
+      it 'names the file and returns 2' do
         expect { run.code }.to output("a.feature cannot be read\n").to_stdout
       end
 
-      it('returns 1') { expect(run.code).to eq(1) }
+      it('returns 2') { expect(run.code).to eq(2) }
     end
 
     context 'with skipped folders in the features folder' do

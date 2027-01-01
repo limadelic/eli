@@ -66,6 +66,16 @@ module Eli
         it('returns 0') { expect(run.code).to eq(0) }
       end
 
+      context 'with a file that cannot be read' do
+        let(:text) { "#{perl} -e 1\n" }
+
+        before do
+          stub(Disk).readable?("/dir/#{name}") { false }
+        end
+
+        it('returns 2') { expect(run.code).to eq(2) }
+      end
+
       context 'with a path that is no repo' do
         let(:repo_ok) { false }
         let(:warned) { "not a git repo: .\n" }
@@ -83,7 +93,7 @@ module Eli
         end
 
         it { expect { run.code }.to output(warned).to_stderr }
-        it('returns 1') { expect(run.code).to eq(1) }
+        it('returns 2') { expect(run.code).to eq(2) }
       end
 
       context 'with two paths' do

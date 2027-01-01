@@ -25,6 +25,7 @@
 - A folder with no read or no enter right says `PATH cannot be read` and exits 2, with no backtrace, in `eli cukes`, `eli fork`, `eli solo` and `eli idol`
 - Where eli checks nothing, it says `nothing to check in PATH` on stderr and exits 0, in `eli cukes`, `eli fork` and `eli PATH`
 - `eli langs` leaves a comment line, and names a `#!` shebang only on line 1
+- `eli cukes` and `eli langs` exit 2 for a missing file and for a file that cannot be read, and print all findings first
 
 ## 0.1.3
 

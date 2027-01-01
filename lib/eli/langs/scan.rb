@@ -22,6 +22,10 @@ module Eli
         marked(bytes)
       end
 
+      def unreadable?
+        Disk.file?(local) && !Disk.symlink?(local) && !Disk.readable?(local)
+      end
+
       private
 
       def marked(bytes)
@@ -32,10 +36,6 @@ module Eli
 
       def skip?(bytes)
         bytes.nil? || (bytes.include?("\0") && Tongue.of_file(@file).nil?)
-      end
-
-      def unreadable?
-        Disk.file?(local) && !Disk.symlink?(local) && !Disk.readable?(local)
       end
 
       def bytes_of

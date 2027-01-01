@@ -19,9 +19,7 @@ module Eli
         return extra if @argv.size > 1
         return missing unless Disk.exist?(full(path))
 
-        out = found
-        out.each { |line| Terminal.say(line) }
-        out.empty? ? 0 : 1
+        report(files(path).sort)
       end
 
       private
@@ -30,8 +28,16 @@ module Eli
         @argv.first || 'features'
       end
 
-      def found
-        list = files(path).sort
+      def report(list)
+        out = found(list)
+        out.each { |line| Terminal.say(line) }
+
+        return 2 if list.any? { |file| unreadable?(file) }
+
+        out.empty? ? 0 : 1
+      end
+
+      def found(list)
         Terminal.nothing(path) if list.empty?
         list.flat_map { |file| findings(file) }
       end
@@ -40,9 +46,13 @@ module Eli
         Disk.expand(file, @dir)
       end
 
+      def unreadable?(file)
+        !Disk.readable?(full(file))
+      end
+
       def missing
         Terminal.warn("no file #{path}")
-        1
+        2
       end
 
       def extra
@@ -80,7 +90,7 @@ module Eli
       end
 
       def findings(file)
-        return ["#{file} cannot be read"] unless Disk.readable?(full(file))
+        return ["#{file} cannot be read"] if unreadable?(file)
 
         Legible.new(scenarios(file)).findings
           .map { |found| found.at(file).to_s }

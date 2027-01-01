@@ -28,14 +28,14 @@ module Eli
       def folder
         return outside unless git.repo?
 
-        say(git.tracked.sort.flat_map { |file| Scan.new(full, file).findings })
+        say(git.tracked.sort.map { |file| Scan.new(full, file) })
       end
 
       def single
         dir = Disk.dirname(full)
         return outside unless Git.new(dir).repo?
 
-        say(Scan.new(dir, Disk.basename(full), path).findings)
+        say([Scan.new(dir, Disk.basename(full), path)])
       end
 
       def path
@@ -50,14 +50,17 @@ module Eli
         @git ||= Git.new(full)
       end
 
-      def say(lines)
+      def say(scans)
+        lines = scans.flat_map(&:findings)
         lines.each { |line| Terminal.say(line) }
+        return 2 if scans.any?(&:unreadable?)
+
         lines.empty? ? 0 : 1
       end
 
       def missing
         Terminal.warn("no file #{path}")
-        1
+        2
       end
 
       def outside
