@@ -17,16 +17,16 @@ Feature: File
         """
       * > eli short
         """
-        .eli.yml does not parse
+        .eli.yml:1 does not parse
         """
 
     @local:brokenyml
     Scenario: a config that does not parse stops local and solo
       * > eli CLAUDE.local.md
         """
-        .eli.yml does not parse
+        .eli.yml:1 does not parse
         """
       * > eli solo moon
         """
-        .eli.yml does not parse
+        .eli.yml:1 does not parse
         """

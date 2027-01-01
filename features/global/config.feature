@@ -10,7 +10,7 @@ Feature: Global config
         """
       * > eli global
         """
-        ~/.claude/.eli.yml does not parse
+        ~/.claude/.eli.yml:1 does not parse
         """
 
     @global:taggedhome
