@@ -27,7 +27,8 @@ module Eli
       private
 
       def merged?
-        @git.merged?(base, tip('done'))
+        @merged = @git.merged?(base, tip('done')) unless defined?(@merged)
+        @merged
       end
 
       def done

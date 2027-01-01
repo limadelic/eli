@@ -85,6 +85,20 @@ module Eli
 
         it { expect(refs.names).to eq(%w[main sol]) }
       end
+
+      context 'with origin done not merged, read three times' do
+        let(:origin_done) { true }
+        let(:asks) { [] }
+
+        before do
+          stub(git).merged? do
+            asks << true
+            false
+          end
+        end
+
+        it { expect { 3.times { refs.names } }.to change(asks, :size).by(1) }
+      end
     end
 
     describe '#base' do

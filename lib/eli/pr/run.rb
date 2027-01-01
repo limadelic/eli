@@ -44,7 +44,7 @@ module Eli
       private
 
       def refs
-        Refs.new(@git)
+        @refs ||= Refs.new(@git)
       end
 
       def no_main
