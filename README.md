@@ -154,7 +154,7 @@ eli solo moon
 moon solo/agent has no file .claude/agents/moon.md
 ```
 
-Your own word goes in `patterns` of `.eli.yml`, in the folder, a folder above it or `~/.claude/skills`. The nearest file with the word wins. eli knows four files: `agent`, `claude`, `local` and `skill`, and the path of each is relative to the folder. `{name}` is the folder name, and `local` needs `{name}` one time. A path that starts with `~/` is in your home folder. The command words `global`, `help`, `local`, `pr`, `rules` and `skill` cannot be a word. Example:
+Your own word goes in `patterns` of `.eli.yml`, in the folder, a folder above it or `~/.claude/skills`. The nearest file with the word wins. eli knows four files: `agent`, `claude`, `local` and `skill`, and the path of each is relative to the folder. `{name}` is the folder name, and `local` needs `{name}` one time. A path that starts with `~/` is in your home folder. The command words `cukes`, `global`, `help`, `langs`, `local`, `pr`, `rules` and `skill` cannot be a word. Example:
 
 ```yaml
 patterns:

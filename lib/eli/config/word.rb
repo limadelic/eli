@@ -2,7 +2,7 @@ module Eli
   module Config
     class Word
       FILES = %w[agent claude local skill].freeze
-      WORDS = %w[global help local pr rules skill].freeze
+      WORDS = %w[cukes global help langs local pr rules skill].freeze
       HINT = 'use agent, claude, local or skill'.freeze
 
       def initialize(name, entry)
