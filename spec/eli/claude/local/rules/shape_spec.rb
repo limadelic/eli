@@ -8,7 +8,7 @@ module Eli
           include_context 'with headings'
 
           single = '"# Locals" is not a section, use "## Locals"'
-          none = 'row is under no section, see eli rules local'
+          none = 'row is under no section, put it under a "## " section'
 
           section = lambda do |head|
             "\"#{head}\" is not a section, see eli rules local"

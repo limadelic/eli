@@ -9,7 +9,10 @@ module Eli
           let(:text) { '- role: idol' }
           let(:ruled) { true }
           let(:row) { Object.new }
-          let(:msg) { 'a role line needs eli local role' }
+          let(:msg) do
+            'only an idol or core has a role line, ' \
+              'check it with eli local role'
+          end
           let(:found) do
             role.offenses([row]).map(&:to_a)
           end

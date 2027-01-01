@@ -53,7 +53,7 @@ module Eli
       def self.guard(text)
         yield
       rescue Psych::SyntaxError => error
-        raise Broken.new(error.message, line(text, error))
+        raise Broken.new(error.problem, line(text, error))
       rescue Psych::Exception => error
         raise Broken, error.message
       end
@@ -106,19 +106,28 @@ module Eli
       end
 
       def self.check(node)
+        raise Psych::Exception, 'key written two times' if repeat(node)
+      end
+
+      def self.repeat(node)
         return unless node.is_a?(Psych::Nodes::Node)
 
-        names = keys(node)
-        raise Psych::Exception, 'key written two times' if names.uniq != names
+        twice(keys(node)) || inside(node)
+      end
 
-        Array(node.children).each { |child| check(child) }
+      def self.twice(keys)
+        values = keys.map(&:value)
+        keys.find.with_index { |key, i| values.first(i).include?(key.value) }
+      end
+
+      def self.inside(node)
+        Array(node.children).filter_map { |child| repeat(child) }.first
       end
 
       def self.keys(node)
         return [] unless node.is_a?(Psych::Nodes::Mapping)
 
-        node.children.each_slice(2).map(&:first)
-          .grep(Psych::Nodes::Scalar).map(&:value)
+        node.children.each_slice(2).map(&:first).grep(Psych::Nodes::Scalar)
       end
     end
   end

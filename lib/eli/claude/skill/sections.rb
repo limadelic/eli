@@ -15,7 +15,8 @@ module Eli
           heads = @body.headings
           return [] unless heads.size > @max
 
-          text = "sections #{heads.size} > #{@max}"
+          over = heads.size - @max
+          text = "sections #{heads.size} > #{@max}, cut or merge #{over}"
           [Finding.new(heads[@max].line, nil, text)]
         end
       end

@@ -38,5 +38,5 @@ Feature: Gig
         """
       * > eli local CLAUDE.local.mars.md
         """
-        CLAUDE.local.mars.md:4 local/gig a fork has no gig
+        CLAUDE.local.mars.md:4 local/gig a fork has no gig line, cut it
         """

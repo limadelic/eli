@@ -62,7 +62,8 @@ module Eli
           count = Document.new(text).size
           return [] unless count > limit
 
-          [Finding.new(limit + 1, nil, "size #{count} > #{limit}")]
+          cut = count - limit
+          [Finding.new(limit + 1, nil, "size #{count} > #{limit}, cut #{cut}")]
         end
       end
     end

@@ -63,6 +63,6 @@ Feature: Default
       * > eli .
         """
         bullet/SKILL.md:7 bullet * must be -
-        sections/SKILL.md:19 sections 8 > 7
+        sections/SKILL.md:19 sections 8 > 7, cut or merge 1
         steps/SKILL.md:21 steps 8 > 7, cut 1 or split the section
         """

@@ -24,10 +24,14 @@ module Eli
         let(:foo_a) { row(2, '- foo: /moon/foo.md', '## Locals') }
         let(:foo_b) { row(3, '- foo: /moon/bar.md', '## Locals') }
         let(:exit_found) do
-          [4, 'local/dupkey', 'repeats key error exit, keep one']
+          [4, 'local/dupkey', 'repeats key error exit, cut the old one']
         end
-        let(:moon_found) { [4, 'local/dupkey', 'repeats key moon, keep one'] }
-        let(:foo_found) { [3, 'local/dupkey', 'repeats key foo, keep one'] }
+        let(:moon_found) do
+          [4, 'local/dupkey', 'repeats key moon, cut the old one']
+        end
+        let(:foo_found) do
+          [3, 'local/dupkey', 'repeats key foo, cut the old one']
+        end
 
         def row(line, text, owner = '## Rules')
           Row.new(line:, text:, owner:)

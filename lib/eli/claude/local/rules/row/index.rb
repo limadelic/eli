@@ -8,7 +8,7 @@ module Eli
             ID = 'local/index'.freeze
             ABSOLUTE = %r{\A/.*\.md\z}
             FORM = 'row must be "- <fork name>: <abs path>"'.freeze
-            PATH = 'must be the full path of an .md file'.freeze
+            PATH = 'must be a full .md path, from / and not ~'.freeze
             RULE = '- Each "## Locals" row is ' \
                    '"- <fork name>: <absolute path to an .md>".'
 

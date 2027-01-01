@@ -34,7 +34,7 @@ Feature: Claude
         """
       * > eli CLAUDE.md
         """
-        CLAUDE.md:201 size 201 > 200
+        CLAUDE.md:201 size 201 > 200, cut 1
         """
 
     Scenario: a front pair is read in full

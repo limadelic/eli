@@ -9,6 +9,7 @@ module Eli
         let(:text) { "---\nname: mars\ndescription: Fixture.\n---\n" }
         let(:body) { "name: mars\ndescription: Fixture." }
         let(:broken) { false }
+        let(:fault) { nil }
         let(:tagged) { false }
         let(:tags) { [] }
         let(:name_found) { [] }
@@ -41,13 +42,31 @@ module Eli
           stub(name_field).findings { name_found }
           stub(desc_field).findings { desc_found }
           stub(check).call(doc) { names }
+          stub(doc).broken { fault }
         end
 
         context 'with a document that does not parse' do
           let(:broken) { true }
+          let(:fault) { Object.new }
+          let(:fault_line) { 2 }
+          let(:problem) { 'mapping values are not allowed in this context' }
+          let(:report) { "frontmatter does not parse: #{problem}" }
 
-          it 'reports it at line 1' do
-            expect(lines).to eq([[1, 'frontmatter does not parse']])
+          before do
+            stub(fault).line { fault_line }
+            stub(fault).message { problem }
+          end
+
+          it 'reports the line of the fault with the parser problem' do
+            expect(lines).to eq([[3, report]])
+          end
+
+          context 'with a fault that has no line' do
+            let(:fault_line) { nil }
+
+            it 'reports it at line 1' do
+              expect(lines).to eq([[1, report]])
+            end
           end
         end
 

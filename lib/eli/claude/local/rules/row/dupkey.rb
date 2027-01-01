@@ -14,7 +14,7 @@ module Eli
               keyed.each_with_index.filter_map do |(row, key), at|
                 next unless seen?(keyed.first(at), row, key)
 
-                offense(row, "repeats key #{key}, keep one")
+                offense(row, "repeats key #{key}, cut the old one")
               end
             end
 

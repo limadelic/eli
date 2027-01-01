@@ -12,6 +12,8 @@ module Eli
           ID = 'local/shape'.freeze
           RULE = '- A core: "## Locals" for its forks, then ' \
                  '"## Riley", "## Todo" and "## Rules".'
+          NONE = 'row is under no section, ' \
+                 'put it under a "## " section'.freeze
 
           def offenses(rows)
             heads = rows.select(&:heading?)
@@ -51,7 +53,7 @@ module Eli
           def strays(heads, rows)
             loose = rows.select { |row| row.ruled? && bare?(heads, row) }
             loose.first(1).map do |row|
-              [row.line, 'row is under no section, see eli rules local']
+              [row.line, NONE]
             end
           end
 
