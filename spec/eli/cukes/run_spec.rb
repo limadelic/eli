@@ -30,7 +30,7 @@ module Eli
       let(:argv) { %w[a.feature b.feature] }
 
       it 'names the usage' do
-        expect { run.code }.to output("usage: cukes takes one path\n").to_stderr
+        expect { run.code }.to output("usage: eli cukes [PATH]\n").to_stderr
       end
 
       it('returns 1') { expect(run.code).to eq(1) }

@@ -28,7 +28,10 @@ module Eli
       def folder
         return outside unless git.repo?
 
-        say(git.tracked.sort.map { |file| Scan.new(full, file) })
+        files = git.tracked
+        return none if files.empty?
+
+        say(files.sort.map { |file| Scan.new(full, file) })
       end
 
       def single
@@ -68,8 +71,13 @@ module Eli
         1
       end
 
+      def none
+        Terminal.nothing(path)
+        0
+      end
+
       def extra
-        Terminal.warn('usage: langs takes one path')
+        Terminal.warn('usage: eli langs [PATH]')
         1
       end
     end

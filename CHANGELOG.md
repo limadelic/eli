@@ -23,10 +23,12 @@
 - A `.eli.yml` that does not parse names its line, `.eli.yml:3 does not parse`, when Psych gives a line; a wrong class, like a symbol, stays `.eli.yml does not parse`
 - A folder where eli reads a file, like `CLAUDE.md`, `SKILL.md` or `CLAUDE.local.NAME.md`, says `PATH cannot be read` and exits 2, with no backtrace
 - A folder with no read or no enter right says `PATH cannot be read` and exits 2, with no backtrace, in `eli cukes`, `eli fork`, `eli solo` and `eli idol`
-- Where eli checks nothing, it says `nothing to check in PATH` on stderr and exits 0, in `eli cukes`, `eli fork` and `eli PATH`
+- Where eli checks nothing, it says `nothing to check in PATH` on stderr and exits 0, in `eli cukes`, `eli langs`, `eli fork` and `eli PATH`
 - `eli langs` leaves a comment line, and names a `#!` shebang only on line 1
 - `eli cukes` and `eli langs` exit 2 for a missing file and for a file that cannot be read, and print all findings first
 - `eli rules` with a word too many, like `eli rules core fork`, names the usage, `usage: eli rules [core|fork|local]`, and exits 1
+- `eli cukes` and `eli langs` with two paths name the usage, `usage: eli cukes [PATH]` and `usage: eli langs [PATH]`, and exit 1
+- A `.eli.yml` that does not parse at the end of the file names the last line, not the line after it
 
 ## 0.1.3
 

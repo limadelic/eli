@@ -78,7 +78,7 @@ module Eli
 
       def self.line(text, error)
         block = error.context == 'while parsing a block mapping'
-        block ? Trail.new.run(text) : error.line
+        block ? Trail.new.run(text) : [error.line, text.lines.size].min
       end
 
       def self.revive(tree)

@@ -46,7 +46,6 @@ module Eli
 
       def marks(lines)
         found = lines.each_with_index.map { |line, i| mark(line, i) }
-        first = lines.first.to_s
         found[0] ||= Tongue.of_file(@file)
         found
       end

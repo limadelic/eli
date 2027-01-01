@@ -84,5 +84,5 @@ Feature: Cukes
     Scenario: more than one path prints the usage
       * > eli cukes a b
         """
-        usage: cukes takes one path
+        usage: eli cukes [PATH]
         """

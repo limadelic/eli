@@ -56,7 +56,7 @@ module Eli
       end
 
       def extra
-        Terminal.warn('usage: cukes takes one path')
+        Terminal.warn('usage: eli cukes [PATH]')
         1
       end
 

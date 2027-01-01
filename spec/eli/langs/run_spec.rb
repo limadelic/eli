@@ -31,6 +31,15 @@ module Eli
 
       context 'with a clean file' do
         it('returns 0') { expect(run.code).to eq(0) }
+        it { expect { run.code }.not_to output.to_stderr }
+      end
+
+      context 'with no tracked file' do
+        let(:files) { [] }
+        let(:warned) { "nothing to check in .\n" }
+
+        it { expect { run.code }.to output(warned).to_stderr }
+        it('returns 0') { expect(run.code).to eq(0) }
       end
 
       context 'with a perl line' do
@@ -98,7 +107,7 @@ module Eli
 
       context 'with two paths' do
         let(:argv) { %w[a b] }
-        let(:warned) { "usage: langs takes one path\n" }
+        let(:warned) { "usage: eli langs [PATH]\n" }
 
         it { expect { run.code }.to output(warned).to_stderr }
       end
