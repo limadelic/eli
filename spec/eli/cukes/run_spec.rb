@@ -366,5 +366,34 @@ module Eli
 
       it('returns 1') { expect(run.code).to eq(1) }
     end
+
+    context 'with finds of both checks out of line order' do
+      let(:argv) { ['a.feature'] }
+      let(:out) do
+        "a.feature:2 runs\na.feature:3 legible\n" \
+          "a.feature:3 runs\na.feature:5 legible\n"
+      end
+
+      def find(line, text)
+        Output::Finding.new(line, nil, text)
+      end
+
+      before do
+        stub(Disk).exist?('/dir/a.feature') { true }
+        stub(Disk).file?('/dir/a.feature') { true }
+        stub(Disk).readable?('/dir/a.feature') { true }
+        stub(Disk).read('/dir/a.feature') { 'Feature: Clean' }
+        stub(Legible).new([]) do
+          stub!.findings { [find(5, 'legible'), find(3, 'legible')] }
+        end
+        stub(Cukes::Runs).new(anything) do
+          stub!.findings { [find(2, 'runs'), find(3, 'runs')] }
+        end
+      end
+
+      it 'shows the finds by line, the checks in order on one line' do
+        expect { run.code }.to output(out).to_stdout
+      end
+    end
   end
 end
