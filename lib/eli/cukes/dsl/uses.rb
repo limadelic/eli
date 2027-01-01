@@ -2,6 +2,7 @@ require_relative '../../config/disk'
 require_relative '../../output/finding'
 require_relative '../features'
 require_relative '../reader'
+require_relative 'key'
 
 module Eli
   module Cukes
@@ -15,8 +16,8 @@ module Eli
           @path = path
         end
 
-        def of(pattern)
-          rx = Regexp.new(pattern)
+        def of(key)
+          rx = Key.new(key).regexp
           cukes.select { |hit| rx.match?(hit.text) }
         rescue RegexpError
           []

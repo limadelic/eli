@@ -41,6 +41,37 @@ module Eli
 
           it('names nothing') { expect(found).to eq([]) }
         end
+
+        context 'with a string with a parameter' do
+          let(:text) do
+            "Feature: a\n\n  Scenario: b\n    Then the count is 3\n"
+          end
+          let(:pattern) { '"the count is {int}"' }
+
+          it('names the cuke line') do
+            expect(found).to eq([['features/a.feature', 4, 'the count is 3']])
+          end
+        end
+
+        context 'with a string that is a part of a line' do
+          let(:text) do
+            "Feature: a\n\n  Scenario: b\n    Then the page shows x\n"
+          end
+          let(:pattern) { '"the page"' }
+
+          it('names nothing') { expect(found).to eq([]) }
+        end
+
+        context 'with a regex with a flag' do
+          let(:text) do
+            "Feature: a\n\n  Scenario: b\n    Then THE OUTPUT IS ok\n"
+          end
+          let(:pattern) { '/the output is (.+)$/i' }
+
+          it 'names the cuke line' do
+            expect(found).to eq([['features/a.feature', 4, 'THE OUTPUT IS ok']])
+          end
+        end
       end
     end
   end
