@@ -5,9 +5,9 @@ require_relative '../output/error'
 module Eli
   module Pr
     class Git
-      Error = Output::Error
+      include Output
+
       Utf8 = Config::Utf8
-      Command = Output::Command
       Missing = Command::Missing
 
       def initialize(dir)
