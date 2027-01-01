@@ -85,3 +85,13 @@ Feature: Claude config
         """
         CLAUDE.md:3 bullet * must be -
         """
+
+  Rule: the config sample of the README is clean
+
+    @local:sample
+    Scenario: the config sample of the README is clean
+      * > cat .eli.yml
+        """
+        branches: [mars, moon]
+        """
+      * > eli CLAUDE.md
