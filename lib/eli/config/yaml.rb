@@ -6,14 +6,14 @@ module Eli
   module Config
     module Yaml
       def self.load(text, **options)
-        guard do
+        guard(text) do
           check(Psych.parse(text))
           Psych.safe_load(text, **options)
         end
       end
 
       def self.parse(text)
-        guard { Psych.parse(text) }
+        guard(text) { Psych.parse(text) }
       end
 
       def self.dump(data)
@@ -27,7 +27,7 @@ module Eli
       end
 
       def self.settings(text)
-        guard do
+        guard(text) do
           tree = Psych.parse(text)
           check(tree)
           revive(tree) if tree
@@ -50,10 +50,35 @@ module Eli
         node.is_a?(Psych::Nodes::Sequence)
       end
 
-      def self.guard
+      def self.guard(text)
         yield
+      rescue Psych::SyntaxError => error
+        raise Broken.new(error.message, line(text, error))
       rescue Psych::Exception => error
         raise Broken, error.message
+      end
+
+      Trail = Class.new(Psych::Handler) do
+        attr_reader :line
+
+        def initialize
+          @parser = Psych::Parser.new(self)
+        end
+
+        def run(text)
+          @parser.parse(text)
+        rescue Psych::SyntaxError
+          @line
+        end
+
+        def scalar(*)
+          @line = @parser.mark.line + 1
+        end
+      end
+
+      def self.line(text, error)
+        block = error.context == 'while parsing a block mapping'
+        block ? Trail.new.run(text) : error.line
       end
 
       def self.revive(tree)
@@ -63,7 +88,9 @@ module Eli
       end
 
       def self.tags(text)
-        guard { tagged(Psych.parse(text)).map { |node| written(node.tag) } }
+        guard(text) do
+          tagged(Psych.parse(text)).map { |node| written(node.tag) }
+        end
       end
 
       def self.tagged(node)

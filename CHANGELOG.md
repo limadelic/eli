@@ -20,6 +20,7 @@
 - In a folder that is gone, eli names it in one line and exits 2, with no backtrace; `help` still prints
 - A `~/.claude/CLAUDE.md` that is a folder says `FILE cannot be read`, not `no global yet`; a gone folder raises the same line in a library call
 - eli has no flags: a word that starts with `-` gets `eli has no flags, type eli help` and exit 1; `global` and `pr` with an extra word name the usage, `usage: eli global [spec]` or `usage: eli pr`
+- A `.eli.yml` that does not parse names its line, `.eli.yml:3 does not parse`, when Psych gives a line; a wrong class, like a symbol, stays `.eli.yml does not parse`
 
 ## 0.1.3
 

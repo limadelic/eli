@@ -70,8 +70,8 @@ module Eli
 
         def read
           body
-        rescue Broken
-          ["#{rel} does not parse"]
+        rescue Broken => error
+          ["#{rel}#{at(error)} does not parse"]
         rescue Utf16
           ["#{rel} is not UTF-8"]
         end
@@ -88,6 +88,10 @@ module Eli
 
           @map = Keys.plain(data.to_h)
           []
+        end
+
+        def at(error)
+          error.line ? ":#{error.line}" : ''
         end
 
         def tagged(tag)

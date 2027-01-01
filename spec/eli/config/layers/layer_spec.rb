@@ -99,12 +99,22 @@ module Eli
             'plain text' => "sol\n"
           },
           '.eli.yml does not parse' => {
-            'a config that does not parse' => "a: [\n",
-            'a key written two times' => "sections: 2\nsections: 3\n",
-            'a file that does not parse, tag or not' => "x: !foo [\n"
+            'a key written two times' => "sections: 2\nsections: 3\n"
           },
           '.eli.yml is not UTF-8' => {
             'a file that is UTF-16' => "\uFEFFa: 1\n".encode('UTF-16LE').b
+          },
+          '.eli.yml:2 does not parse' => {
+            'a config that does not parse' => "a: [\n",
+            'a file that does not parse, tag or not' => "x: !foo [\n",
+            'a quote never closed on line 2' => "a: 1\nb: \"abc\nc: 3\n"
+          },
+          '.eli.yml:3 does not parse' => {
+            'a tab as indent on line 3' => "a: 1\nb:\n\tc: 2\n"
+          },
+          '.eli.yml:4 does not parse' => {
+            'a too deep indent on line 4' => "a:\n  b: 1\n  c: 2\n      d: 3\n",
+            'a too shallow indent on line 4' => "a:\n  b: 1\n  c: 2\n d: 3\n"
           }
         }.each do |note, rows|
           rows.each do |name, input|
