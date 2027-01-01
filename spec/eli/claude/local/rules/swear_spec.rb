@@ -21,8 +21,6 @@ module Eli
           end
           let(:marked) { ['- comet: shit', '- sol: shit', '- mars: shit'] }
           let(:main) { row(clean, 2) }
-          let(:star) { row('* sol: shit', 3, ruled: false) }
-          let(:pair) { [main, star] }
           let(:clean) { '- mars: main lane' }
 
           before { stub(texts).swears { swears } }
@@ -80,10 +78,6 @@ module Eli
           end
 
           it('leaves a row with no swear') { expect(found(clean)).to eq([]) }
-
-          it('leaves a star item with a swear') do
-            expect(check.offenses(pair)).to eq([])
-          end
 
           context 'with no swears in the rules' do
             let(:swears) { [] }

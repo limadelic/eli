@@ -143,3 +143,17 @@ Feature: Locals
         """
         $HOME/.claude/skills/CLAUDE.local.md:8 local/cap over 5 locals
         """
+
+    @local:starpath
+    Scenario: a star Locals row with a path that is not full is reported
+      * > cat CLAUDE.local.md
+        """
+        ## Locals
+
+        * fork: ~/x.md
+        """
+      * > eli local
+        """
+        $HOME/.claude/skills/CLAUDE.local.md:3 bullet * must be -
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/index must be a full .md path, from / and not ~
+        """
