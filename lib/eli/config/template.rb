@@ -1,4 +1,5 @@
 require_relative '../output/error'
+require_relative 'fault'
 require_relative 'template_file'
 
 module Eli
@@ -6,10 +7,6 @@ module Eli
     class Template
       Error = Output::Error
       NESTED = %w[regions sections].freeze
-      WORDS = {
-        number: 'a number', text: 'a text',
-        bool: 'true or false', list: 'a list'
-      }
 
       def self.sections(path) = table(TemplateFile.data(path)).keys
 
@@ -68,7 +65,7 @@ module Eli
       def reset?(user) = user.key?('regions') || user.dig('bullets', 'max')
 
       def check(label, data, shape, path = nil)
-        bad = wrong(data, shape, path)
+        bad = Fault.new(data, shape, path).text
         raise Error, "#{label} #{bad}" if bad
       end
 
@@ -88,45 +85,6 @@ module Eli
         return data unless data[key].is_a?(Hash)
 
         data.merge(key => data[key].transform_values { |v| v.nil? ? {} : v })
-      end
-
-      def wrong(data, shape, path = nil)
-        data.map { |key, value| bad(key, value, shape, path) }.compact.first
-      end
-
-      def bad(key, value, shape, path)
-        where = [path, label(key)].compact.join('.')
-        kind = shape.fetch(key) { return "#{where}: unknown key" }
-        return "#{where}: wants #{word(kind)}" unless ok?(value, kind)
-
-        wrong(value, kind, where) if kind.is_a?(Hash)
-      end
-
-      def label(key)
-        key.to_s.empty? ? '""' : key.to_s
-      end
-
-      def ok?(value, kind)
-        case kind
-        when Hash then value.is_a?(Hash)
-        when String then value == kind
-        else scalar?(value, kind)
-        end
-      end
-
-      def scalar?(value, kind)
-        return value.is_a?(Integer) && value >= 0 if kind == :number
-        return value.is_a?(String) if kind == :text
-        return [true, false].include?(value) if kind == :bool
-
-        value.is_a?(Array)
-      end
-
-      def word(kind)
-        return 'a map' if kind.is_a?(Hash)
-        return kind if kind.is_a?(String)
-
-        WORDS.fetch(kind)
       end
 
       def override(name)
