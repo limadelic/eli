@@ -55,7 +55,9 @@ module Eli
         def regex(arg)
           flags = arg.closing[1..]
           body = text(arg.content_loc.slice)
-          flags.empty? ? body : "/#{body}/#{flags}"
+          return body if flags.empty? && !body.start_with?('"', '/')
+
+          "/#{body}/#{flags}"
         end
 
         def text(source) = source.lines.map(&:chomp).join(' ')

@@ -66,6 +66,42 @@ module Eli
           end
         end
 
+        context 'with an optional text inside a word' do
+          let(:key) { '"the box(es) is red"' }
+
+          it 'matches the plural' do
+            expect(hit?('the boxes is red')).to be(true)
+          end
+
+          it 'matches no other word' do
+            expect(hit?('the boxer is red')).to be(false)
+          end
+        end
+
+        context 'with an optional text with a space' do
+          let(:key) { '"(a )page"' }
+
+          it 'matches the page without a' do
+            expect(hit?('page')).to be(true)
+          end
+
+          it 'matches no other word' do
+            expect(hit?('x page')).to be(false)
+          end
+        end
+
+        context 'with an optional part in an alternation' do
+          let(:key) { '"item(s)/thing"' }
+
+          it 'matches items' do
+            expect(hit?('items')).to be(true)
+          end
+
+          it 'matches no things' do
+            expect(hit?('things')).to be(false)
+          end
+        end
+
         context 'with one of two words' do
           let(:key) { '"a/b"' }
 
@@ -83,6 +119,30 @@ module Eli
 
           it 'matches no other char' do
             expect(hit?('axb')).to be(false)
+          end
+        end
+
+        context 'with an escaped paren' do
+          let(:key) { '"a\\(b\\)"' }
+
+          it 'matches the paren text' do
+            expect(hit?('a(b)')).to be(true)
+          end
+
+          it 'matches no text without parens' do
+            expect(hit?('ab')).to be(false)
+          end
+        end
+
+        context 'with an escaped slash' do
+          let(:key) { '"a\\/b"' }
+
+          it 'matches the slash text' do
+            expect(hit?('a/b')).to be(true)
+          end
+
+          it 'matches no a' do
+            expect(hit?('a')).to be(false)
           end
         end
 
@@ -107,6 +167,30 @@ module Eli
 
           it 'matches in the middle' do
             expect(hit?('a x b')).to be(true)
+          end
+        end
+
+        context 'with a regex whose body starts with a quote' do
+          let(:key) { '/"x"/' }
+
+          it 'matches the quoted text' do
+            expect(hit?('"x"')).to be(true)
+          end
+
+          it 'matches no plain x' do
+            expect(hit?('x')).to be(false)
+          end
+        end
+
+        context 'with a regex whose body starts with a slash' do
+          let(:key) { '//x/i/' }
+
+          it 'matches the slashed text' do
+            expect(hit?('/x/i')).to be(true)
+          end
+
+          it 'matches no text in other case' do
+            expect(hit?('/X/I')).to be(false)
           end
         end
       end

@@ -132,6 +132,22 @@ module Eli
           it('names nothing') { expect(found).to eq([]) }
         end
 
+        context 'with a regex of a quoted text and a string in dsl.txt' do
+          let(:text) { command + "When(/\"x\"/) do\nend\n" }
+          let(:dsl) { "\"x\"\n" }
+          let(:hits) { [new_step('/"x"/')] }
+
+          it('names it again') { expect(found).to eq(hits) }
+        end
+
+        context 'with a regex of a flagged regex and its key in dsl.txt' do
+          let(:text) { command + "When(%r{/x/i}) do\nend\n" }
+          let(:dsl) { "/x/i\n" }
+          let(:hits) { [new_step('//x/i/')] }
+
+          it('names it again') { expect(found).to eq(hits) }
+        end
+
         context 'with a pattern that is not plain text in dsl.txt' do
           let(:text) { command + "When(X) {}\n" }
           let(:dsl) { "X\n" }
