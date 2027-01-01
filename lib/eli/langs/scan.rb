@@ -14,24 +14,35 @@ module Eli
       end
 
       def findings
+        return ["#{@name} cannot be read"] if unreadable?
+
         bytes = bytes_of
         return [] if skip?(bytes)
 
+        marked(bytes)
+      end
+
+      private
+
+      def marked(bytes)
         marks(Utf8.of(bytes).lines).each_with_index.filter_map do |found, i|
           "#{@name}:#{i + 1} #{found}, write it in ruby" if found
         end
       end
 
-      private
-
       def skip?(bytes)
         bytes.nil? || (bytes.include?("\0") && Tongue.of_file(@file).nil?)
       end
 
+      def unreadable?
+        Disk.file?(local) && !Disk.symlink?(local) && !Disk.readable?(local)
+      end
+
       def bytes_of
-        local = Disk.join(@base, @file)
         Disk.file?(local) && !Disk.symlink?(local) ? Disk.bytes(local) : nil
       end
+
+      def local = Disk.join(@base, @file)
 
       def marks(lines)
         found = lines.map { |line| Tongue.of_line(line) }
