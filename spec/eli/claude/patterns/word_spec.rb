@@ -27,6 +27,12 @@ module Eli
         let(:warned) { [] }
         let(:result) { [checked.code, printed(said), printed(warned)] }
 
+        def locked(path)
+          stub(Config::Disk).unread(path, path) do
+            "#{path} cannot be read, check its permissions"
+          end
+        end
+
         before do
           stub(Usage).new(name, folders) { fake(lines: usage) }
           stub(Checker)
@@ -216,14 +222,28 @@ module Eli
 
         context 'with a locked path' do
           let(:found) { { 'moon' => { locked: ['moon/CLAUDE.local.md'] } } }
-          let(:want) { [2, '', "moon/CLAUDE.local.md cannot be read\n"] }
+          let(:want) do
+            [
+              2, '', "moon/CLAUDE.local.md cannot be read, " \
+                     "check its permissions\n"
+            ]
+          end
+
+          before { locked('moon/CLAUDE.local.md') }
 
           it('refuses it') { expect(result).to eq(want) }
         end
 
         context 'with a control character in a locked path' do
           let(:found) { { 'moon' => { locked: ["moon/a\x07.md"] } } }
-          let(:want) { [2, '', "moon/a\x07.md cannot be read\n"] }
+          let(:want) do
+            [
+              2, '', "moon/a\x07.md cannot be read, " \
+                     "check its permissions\n"
+            ]
+          end
+
+          before { locked("moon/a\x07.md") }
 
           it('gives Terminal the raw locked path') do
             expect(result).to eq(want)
@@ -232,7 +252,9 @@ module Eli
 
         context 'with a wide file' do
           let(:wide) { ['moon/CLAUDE.md'] }
-          let(:want) { [2, '', "moon/CLAUDE.md is not UTF-8\n"] }
+          let(:want) do
+            [2, '', "moon/CLAUDE.md is not UTF-8, save it as UTF-8\n"]
+          end
 
           it('refuses it') { expect(result).to eq(want) }
         end
@@ -240,7 +262,14 @@ module Eli
         context 'with a locked path and a wide file' do
           let(:found) { { 'moon' => { locked: ['moon/a'] } } }
           let(:wide) { ['moon/b'] }
-          let(:want) { [2, '', "moon/a cannot be read\nmoon/b is not UTF-8\n"] }
+          let(:want) do
+            [
+              2, '', "moon/a cannot be read, check its permissions\n" \
+                     "moon/b is not UTF-8, save it as UTF-8\n"
+            ]
+          end
+
+          before { locked('moon/a') }
 
           it('prints locked paths before wide ones') do
             expect(result).to eq(want)
@@ -257,6 +286,11 @@ module Eli
             stub(described_class::Terminal).warn { |text| warned << text }
             stub(Table).of('fork', [:pat]) { local }
             stub(Table).of('solo', [:pat]) { [[:claude, 'CLAUDE.md']] }
+            locked('ice/CLAUDE.local.md')
+            locked('fog/CLAUDE.local.md')
+            locked('locked/CLAUDE.local.md')
+            locked('both/a')
+            locked("ctl2/a\x07.md")
             bad([], ['usage: fork needs a folder'])
             bad(%w[ctl3], ["usage: fork needs a\x07"])
             state('clean')
@@ -319,8 +353,8 @@ module Eli
               %w[ice fog],
               [
                 2, '',
-                "ice/CLAUDE.local.md cannot be read\n" \
-                "fog/CLAUDE.local.md cannot be read\n"
+                "ice/CLAUDE.local.md cannot be read, check its permissions\n" \
+                "fog/CLAUDE.local.md cannot be read, check its permissions\n"
               ]
             ],
             'prints the findings of two folders after all the missing lines' =>
@@ -337,19 +371,30 @@ module Eli
               %w[unknown], [2, "unknown has no file a\n", '']
             ],
             'refuses a locked path' => [
-              %w[locked], [2, '', "locked/CLAUDE.local.md cannot be read\n"]
+              %w[locked], [
+                2, '', "locked/CLAUDE.local.md cannot be read, " \
+                       "check its permissions\n"
+              ]
             ],
             'refuses a file that is not UTF-8' => [
-              %w[wide], [2, '', "wide/CLAUDE.md is not UTF-8\n"]
+              %w[wide], [
+                2, '', "wide/CLAUDE.md is not UTF-8, save it as UTF-8\n"
+              ]
             ],
             'prints locked paths before wide ones' => [
-              %w[both], [2, '', "both/a cannot be read\nboth/b is not UTF-8\n"]
+              %w[both], [
+                2, '', "both/a cannot be read, check its permissions\n" \
+                       "both/b is not UTF-8, save it as UTF-8\n"
+              ]
             ],
             'gives Terminal the raw line' => [
               %w[ctl], [1, "ctl has no file a\x07\n", '']
             ],
             'gives Terminal the raw locked path' => [
-              %w[ctl2], [2, '', "ctl2/a\x07.md cannot be read\n"]
+              %w[ctl2], [
+                2, '', "ctl2/a\x07.md cannot be read, " \
+                       "check its permissions\n"
+              ]
             ],
             'gives Terminal the raw usage line' => [
               %w[ctl3], [1, '', "usage: fork needs a\x07\n"]

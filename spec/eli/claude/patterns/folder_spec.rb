@@ -24,13 +24,16 @@ module Eli
           stat('unread/shut/unread.md')
           stat('/g', dir: true)
           stat('/g/CLAUDE.md', exist: true, read: false)
-          stub(File).expand_path('isdir', nil) { '/r/isdir' }
+          stub(File).expand_path('isdir', cwd) { '/r/isdir' }
           stat('isdir', dir: true)
           stat('isdir/CLAUDE.md', dir: true)
           { '/h/CLAUDE.md' => false, '/h' => true, '/' => true }
             .each { |path, dir| stat(path, dir:) }
         end
 
+        let(:cwd) { '/w' }
+
+        before { stub(described_class::Disk).cwd { cwd } }
         let(:none) { [] }
         let(:empty) { missing('empty') }
         let(:noskill) { [skill_gone('noskill')] }
@@ -59,7 +62,7 @@ module Eli
         end
 
         def tree(name, real = name, have: [], dir: true, open: true, read: true)
-          stub(File).expand_path(name, nil) { "/r/#{real}" }
+          stub(File).expand_path(name, cwd) { "/r/#{real}" }
           stat(name, dir: dir, open: open)
           subs(name, real).each { |path| stat(path, dir: dir) }
           files(name, real).each { |k, p| regular(p, have.include?(k), read) }

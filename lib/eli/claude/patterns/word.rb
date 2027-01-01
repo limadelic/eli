@@ -1,4 +1,5 @@
 require_relative '../../output/terminal'
+require_relative '../../config/disk'
 require_relative '../checker'
 require_relative '../local/files/lint'
 require_relative 'folder'
@@ -10,6 +11,7 @@ module Eli
   module Claude
     module Patterns
       class Word
+        include Config
         Terminal = Output::Terminal
         Checker = Claude::Checker
         LocalLint = Claude::Local::Files::Lint
@@ -59,7 +61,7 @@ module Eli
 
         def report(found)
           found.each { |line| Terminal.say(line) }
-          faults.each { |path, why| Terminal.warn("#{path} #{why}") }
+          faults.each { |line| Terminal.warn(line) }
           return 2 if faults.any? || @checker.unknown?
 
           nothing
@@ -67,8 +69,8 @@ module Eli
         end
 
         def faults
-          locked.map { |path| [path, 'cannot be read'] } +
-            @checker.wide.map { |path| [path, 'is not UTF-8'] }
+          locked.map { |path| Disk.unread(path, path) } +
+            @checker.wide.map { |path| "#{path} #{Disk.wide}" }
         end
 
         def missing

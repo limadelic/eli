@@ -154,9 +154,41 @@ module Eli
         let(:absent) { [paths[0]] }
         let(:notes) { ['note'] }
         let(:found) { { paths[1] => [two] } }
-        let(:err) { shown("no file #{paths[0]}") }
+        let(:err) { shown("no file #{paths[0]}, check the path") }
 
         it 'names the file, lints none' do
+          expect(result).to eq([2, '', err])
+        end
+      end
+
+      context 'with a file behind a folder that cannot be searched' do
+        let(:absent) { [paths[0]] }
+        let(:found) { { paths[1] => [two] } }
+        let(:err) { shown("#{paths[0]} cannot be read, check its permissions") }
+
+        before do
+          mock(Config::Disk).absent(paths[0], paths[0]) do
+            "#{paths[0]} cannot be read, check its permissions"
+          end
+        end
+
+        it 'names the file as unreadable, lints none' do
+          expect(result).to eq([2, '', err])
+        end
+      end
+
+      context 'with a dead link' do
+        let(:absent) { [paths[0]] }
+        let(:found) { { paths[1] => [two] } }
+        let(:err) { shown("#{paths[0]} cannot be read, its link is dead") }
+
+        before do
+          mock(Config::Disk).absent(paths[0], paths[0]) do
+            "#{paths[0]} cannot be read, its link is dead"
+          end
+        end
+
+        it 'names the link, lints none' do
           expect(result).to eq([2, '', err])
         end
       end
@@ -165,7 +197,25 @@ module Eli
         let(:unreadable) { [paths[0]] }
         let(:found) { { paths[0] => [one], paths[1] => [two] } }
         let(:out) { shown(two.to_s) }
-        let(:err) { shown("#{paths[0]} cannot be read") }
+        let(:err) { shown("#{paths[0]} cannot be read, check its permissions") }
+
+        before do
+          mock(Config::Disk).unread(paths[0], paths[0]) do
+            "#{paths[0]} cannot be read, check its permissions"
+          end
+        end
+
+        it('gives 2, finding, name') { expect(result).to eq([2, out, err]) }
+      end
+
+      context 'with a name that is not UTF-8 beside a file' do
+        let(:paths) { ["bad\uFFFD.md", 'moon/SKILL.md'] }
+        let(:unreadable) { [paths[0]] }
+        let(:found) { { paths[1] => [two] } }
+        let(:out) { shown(two.to_s) }
+        let(:err) do
+          shown("bad\uFFFD.md cannot be read, its name is not UTF-8")
+        end
 
         it('gives 2, finding, name') { expect(result).to eq([2, out, err]) }
       end
@@ -174,7 +224,7 @@ module Eli
         let(:wide) { [paths[0]] }
         let(:found) { { paths[0] => [one], paths[1] => [two] } }
         let(:out) { shown(two.to_s) }
-        let(:err) { shown("#{paths[0]} is not UTF-8") }
+        let(:err) { shown("#{paths[0]} is not UTF-8, save it as UTF-8") }
 
         it('gives 2, finding, name') { expect(result).to eq([2, out, err]) }
       end
@@ -213,7 +263,13 @@ module Eli
       context 'with an unknown key and an unreadable file' do
         let(:unknown) { true }
         let(:unreadable) { [paths[0]] }
-        let(:err) { shown("#{paths[0]} cannot be read") }
+        let(:err) { shown("#{paths[0]} cannot be read, check its permissions") }
+
+        before do
+          mock(Config::Disk).unread(paths[0], paths[0]) do
+            "#{paths[0]} cannot be read, check its permissions"
+          end
+        end
 
         it 'gives 2 and names the file' do
           expect(result).to eq([2, '', err])
@@ -322,7 +378,7 @@ module Eli
 
         context 'with a missing CLAUDE.md' do
           let(:present) { false }
-          let(:want) { [2, '', row('no file CLAUDE.md')] }
+          let(:want) { [2, '', row('no file CLAUDE.md, check the path')] }
 
           it('names the file and lints none') { expect(result).to eq(want) }
         end
@@ -330,14 +386,25 @@ module Eli
         context 'with an unreadable CLAUDE.md' do
           let(:found) { [bullet] }
           let(:readable) { false }
-          let(:want) { [2, '', row('CLAUDE.md cannot be read')] }
+          let(:want) do
+            [2, '', row('CLAUDE.md cannot be read, check its permissions')]
+          end
+
+          before do
+            stub(File).readable?('CLAUDE.md') { false }
+            stub(Config::Disk).unread('CLAUDE.md', 'CLAUDE.md') do
+              'CLAUDE.md cannot be read, check its permissions'
+            end
+          end
 
           it('gives 2 and names the file') { expect(result).to eq(want) }
         end
 
         context 'with a file that is not UTF-8' do
           let(:wide) { true }
-          let(:want) { [2, '', row('CLAUDE.md is not UTF-8')] }
+          let(:want) do
+            [2, '', row('CLAUDE.md is not UTF-8, save it as UTF-8')]
+          end
 
           it('gives 2 and names the file') { expect(result).to eq(want) }
         end

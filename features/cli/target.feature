@@ -40,7 +40,7 @@ Feature: Target
       * > ln -s moon/nope.md CLAUDE.md
       * > eli CLAUDE.md
         """
-        CLAUDE.md cannot be read
+        CLAUDE.md cannot be read, its link is dead
         """
 
   Rule: a walk skips .git, .trash and node_modules

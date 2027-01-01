@@ -1,4 +1,5 @@
 require_relative '../output/terminal'
+require_relative '../config/disk'
 require_relative 'path'
 require_relative 'md/walk'
 require_relative 'checker'
@@ -7,6 +8,7 @@ module Eli
   module Claude
     class Run
       include Output
+      include Config
       Walk = Md::Walk
 
       def initialize(files, dir, home, locals)
@@ -42,14 +44,18 @@ module Eli
       end
 
       def locked
-        unreadable.each { |path| Terminal.warn("#{path} cannot be read") }
-        @checker.wide.each { |path| Terminal.warn("#{path} is not UTF-8") }
+        unreadable.each { |path| Terminal.warn(Disk.unread(path, path)) }
+        @checker.wide.each { |path| Terminal.warn("#{path} #{Disk.wide}") }
         2
       end
 
       def absent(paths)
-        paths.each { |path| Terminal.warn("no file #{path}") }
+        paths.each { |path| Terminal.warn(gone(path)) }
         2
+      end
+
+      def gone(path)
+        Disk.absent(path, path)
       end
     end
   end
