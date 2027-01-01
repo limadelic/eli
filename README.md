@@ -110,7 +110,7 @@ sol/CLAUDE.local.md:5 local/keyed must be "- <key>: <words>"
 `eli PATH...` checks each file or folder you name. A file is checked by its name: `SKILL.md` is a skill, `agents/*.md` is an agent, `CLAUDE.md` is a Claude file and `CLAUDE.local*.md` is a session local. A folder is walked for these files.
 
 - skill: `name` and `description` in the frontmatter, not empty. `name` is the folder name, with only a-z, 0-9 and dash. `name` has 64 characters at most, `description` 1024.
-- skill body: 7 `##` sections at most, 7 steps at most in a section, 255 characters at most in a step. A step is a block under a `##` heading, such as a list item. A table counts its cells as step text, header too, with one space between cells. A bullet mark is `-`. A relative link must exist.
+- skill body: 7 `##` sections at most, 7 steps at most in a section, 255 characters at most in a step. A step is a block under a `##` heading, such as a list item. A table counts its cells as step text, header too, with one space between cells. A bullet mark is `-`. A relative link must exist. A link may start with `${CLAUDE_SKILL_DIR}` (the folder of the SKILL.md) or `${CLAUDE_PLUGIN_ROOT}` (the folder with `.claude-plugin`), and eli looks there.
 - agent: `name` and `description` in the frontmatter, not empty. `name` has no colon and does not start with a dash, and has 256 characters at most. The body rules are the same as for a skill. In `.claude/agents/`, each skill in `skills` must exist as `.claude/skills/NAME/SKILL.md` in the project, in a folder above it, or in `~/.claude/skills`.
 - CLAUDE.md: 200 lines at most, bullet mark `-`, and relative links that exist.
 
