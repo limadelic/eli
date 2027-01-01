@@ -212,7 +212,7 @@ Checks the tracked files of a git repo, and needs one. Run it inside a git repo 
 eli langs
 ```
 
-Sample output for a tracked `run.sh` with `python3 -c` on line 2.
+Sample output for a tracked `run.sh` that runs python on line 2.
 
 ```text
 run.sh:2 python, write it in ruby
