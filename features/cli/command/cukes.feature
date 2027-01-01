@@ -87,7 +87,8 @@ Feature: Cukes
     @local:clean
     Scenario: a step that is not in the DSL is named
       * > printf 'When(/^> (.+)$/) do\nend\nThen(/^the output is (.+)$/) do\nend\n' > features/steps.rb
-      * > printf 'Feature: x\n  Scenario: y\n    Given the output is a\n    * > eli\n      """\n      a\n      """\n' > features/x.feature
+      * > printf 'Feature: x\n  Scenario: y\n' > features/x.feature
+      * > printf '    * > eli\n      """\n      a\n      """\n' >> features/x.feature
       * > eli cukes
         """
         features/steps.rb:3 ^the output is (.+)$ is a new step, only the human adds one with eli dsl
