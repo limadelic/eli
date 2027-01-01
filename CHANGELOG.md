@@ -14,6 +14,7 @@
 - `cukes` and `langs` are command words: a pattern in `.eli.yml` with one of these names is a fault
 - `eli local` does not say that a file is clean after a fault in `.eli.yml`
 - The README has `eli cukes`, `eli langs` and the `local` key
+- `eli pr` counts a moved file once, also with `diff.renames` off in your git config
 
 ## 0.1.3
 

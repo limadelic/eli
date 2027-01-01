@@ -36,7 +36,7 @@ module Eli
 
       def numstat(base, tip)
         range = "#{base}...#{tip}"
-        text, err, status = capture('diff', '--numstat', range)
+        text, err, status = capture('diff', '--numstat', '-M', range)
         raise Error, "git diff: #{reason(err)}" unless status.success?
 
         Utf8.of(text)

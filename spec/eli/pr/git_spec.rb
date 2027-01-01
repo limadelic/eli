@@ -120,7 +120,7 @@ module Eli
 
     describe '#numstat' do
       let(:from) { 'origin/main' }
-      let(:words) { ['diff', '--numstat', "#{from}...wip"] }
+      let(:words) { ['diff', '--numstat', '-M', "#{from}...wip"] }
 
       subject(:diff) { git.numstat(from, 'wip') }
 
