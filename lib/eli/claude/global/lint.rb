@@ -32,6 +32,10 @@ module Eli
           sorted(findings(document)).map { |finding| text(finding) }
         end
 
+        def spec
+          @template.text
+        end
+
         private
 
         def missing

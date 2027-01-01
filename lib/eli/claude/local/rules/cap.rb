@@ -7,6 +7,7 @@ module Eli
           ID = 'local/cap'.freeze
 
           WORDS = {
+            '## Locals' => 'locals',
             '## Todo' => 'todos',
             '## Plans' => 'plans',
             '## Cards' => 'cards',

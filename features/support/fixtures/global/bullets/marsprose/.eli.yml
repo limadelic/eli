@@ -1,3 +1,5 @@
 global:
   regions:
-    Mars: { bullets: { max: 3 } }
+    Mars:
+      bullets:
+        max: 3

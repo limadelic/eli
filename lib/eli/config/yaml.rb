@@ -16,6 +16,16 @@ module Eli
         guard { Psych.parse(text) }
       end
 
+      def self.dump(data)
+        Psych.dump(blank(data)).delete_prefix("---\n")
+      end
+
+      def self.blank(value)
+        return if value == {}
+
+        value.is_a?(Hash) ? value.transform_values { |v| blank(v) } : value
+      end
+
       def self.settings(text)
         guard do
           tree = Psych.parse(text)

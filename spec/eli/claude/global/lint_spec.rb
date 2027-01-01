@@ -46,6 +46,18 @@ module Eli
       expect(lines).to eq([])
     end
 
+    describe '#spec' do
+      subject(:block) { described_class.new(home, 'mars').spec }
+
+      let(:exists) { false }
+
+      before { stub(template).text { 'file: ~/moon.md' } }
+
+      it('gives the template text with no file') do
+        expect(block).to eq('file: ~/moon.md')
+      end
+    end
+
     context 'when the file is missing' do
       let(:exists) { false }
       let(:message) { 'no global yet, write your rules in ~/moon.md' }

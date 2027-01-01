@@ -1,0 +1,10 @@
+global:
+  lines: 150
+  bullets:
+    max: 5
+  regions:
+    Mars:
+      required: true
+    Moon:
+      bullets:
+        max: 2

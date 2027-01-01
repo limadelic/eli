@@ -1,0 +1,71 @@
+Feature: Global spec
+
+  Rule: eli global spec prints the template of the global, mixed with the .eli.yml
+
+    @global:cleanhome
+    Scenario: no .eli.yml prints the shipped template
+      * > eli global spec
+        """
+        file: "~/.claude/CLAUDE.md"
+        lines: 200
+        bullets:
+          mark: "-"
+          max: 7
+          chars: 255
+        links: exist
+        regions:
+          Shortcuts:
+            bullets:
+              max: 20
+        open: true
+        """
+
+    @global:specmix
+    Scenario: a .eli.yml with regions and limits prints the mixed template
+      * > eli global spec
+        """
+        file: "~/.claude/CLAUDE.md"
+        lines: 150
+        bullets:
+          mark: "-"
+          max: 5
+          chars: 255
+        links: exist
+        regions:
+          Mars:
+            required: true
+          Moon:
+            bullets:
+              max: 2
+        """
+
+    @global:badkey
+    Scenario: a wrong .eli.yml gives its error line
+      * > eli global spec
+        """
+        ~/.claude/.eli.yml global.bogus: unknown key
+        """
+
+    @global:speclines
+    Scenario: no CLAUDE.md yet prints the template with the .eli.yml lines
+      * > eli global spec
+        """
+        file: "~/.claude/CLAUDE.md"
+        lines: 3
+        bullets:
+          mark: "-"
+          max: 7
+          chars: 255
+        links: exist
+        regions:
+          Shortcuts:
+            bullets:
+              max: 20
+        open: true
+        """
+
+    Scenario: a third word gives the usage error
+      * > eli global spec x
+        """
+        usage: global takes no path
+        """

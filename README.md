@@ -23,7 +23,7 @@ See it in use in [The Dude's Guide to Extreme Vibe Coding](https://xvcd.org/), C
 
 Ruby 3.3 or later. The gem installs the command `eli`.
 
-`eli help` prints `usage: eli global | pr | local | rules | cukes | solo | idol | fork | PATH...`.
+`eli help` prints `usage: eli global [spec] | pr | local | rules | cukes | langs | solo | idol | fork | PATH...`.
 
 ## eli global
 
@@ -43,6 +43,23 @@ Sample output, for a file with a bullet mark `*` and a missing link:
 
 Be strict with regions: a `global` key in `~/.claude/.eli.yml` sets the regions and the limits. Without it, any heading is a region and no region is required. See Templates.
 
+`eli global spec` prints the template of the global, mixed with `~/.claude/.eli.yml`, as block yaml. It writes nothing.
+
+```text
+file: "~/.claude/CLAUDE.md"
+lines: 200
+bullets:
+  mark: "-"
+  max: 7
+  chars: 255
+links: exist
+regions:
+  Shortcuts:
+    bullets:
+      max: 20
+open: true
+```
+
 ## eli pr
 
 Checks the git repo of the current folder. Run it on the `wip` branch. It expects one flow: work on `wip`, merge into `main`.
@@ -51,7 +68,7 @@ Checks the git repo of the current folder. Run it on the `wip` branch. It expect
 - branches: each is `main`, `wip`, `done`, or a name in `branches` of `.eli.yml`.
 - size: `wip` has 100 files and 5000 added lines at most against `origin/main`, else `main`, unless there is a `done`. `done` has 100 files and 5000 added lines at most, and is a finding unless it has more than 50 files or more than 2000 added lines.
 - repo: a `main` branch and a work tree are needed.
-- move: a file added in `wip` that is a move of a deleted file, at 50% or more similar, but not paired by git at 50%, is a finding. Its line gives the score and says to put the `git mv` and the edit in different PRs.
+- move: a file added in `wip` that is a move of a deleted file, at 50% or more similar, but not paired by git at 50%, is a finding. Its line gives the old path and says to put the `git mv` and the edit in different PRs.
 
 Sample output, for a repo with a `wip` of 101 files and no `done`:
 
@@ -221,3 +238,5 @@ global:
 - `regions`: when set, each heading must be a region of it, and `required: true` makes a region required. A region can set its own limit, which overrides the file's.
 
 A `max` of `bullets` that you set applies to every region, also to Shortcuts.
+
+A `local` key in `.eli.yml` lowers a limit of `CLAUDE.local.md` for one section, for example `local: {Rules: {chars: 40}}`. The value is `chars` or `max`, and it can only be lower than or equal to the shipped limit. Layers join by section and limit: the nearest layer wins for each limit.
