@@ -26,6 +26,7 @@
 - Where eli checks nothing, it says `nothing to check in PATH` on stderr and exits 0, in `eli cukes`, `eli fork` and `eli PATH`
 - `eli langs` leaves a comment line, and names a `#!` shebang only on line 1
 - `eli cukes` and `eli langs` exit 2 for a missing file and for a file that cannot be read, and print all findings first
+- `eli rules` with a word too many, like `eli rules core fork`, names the usage, `usage: eli rules [core|fork|local]`, and exits 1
 
 ## 0.1.3
 

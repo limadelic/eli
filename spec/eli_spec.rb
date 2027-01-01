@@ -59,6 +59,13 @@ module Eli
       end
     end
 
+    context 'with rules and a word too many' do
+      let(:words) { %w[rules core fork] }
+      let(:text) { "usage: eli rules [core|fork|local]\n" }
+
+      include_examples 'a word that does not run'
+    end
+
     context 'with cukes' do
       let(:words) { %w[cukes] }
 

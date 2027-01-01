@@ -71,7 +71,7 @@ module Eli
     def sub = { 'cukes' => CukesRun, 'langs' => LangsRun }[@argv[0]]
 
     def dispatch
-      return Rulebook.new(@argv.drop(1)).code if rules?
+      return rules if rules?
       return LocalRun.new(local_argv, @dir, @home).code if local?
       return Report.new(@argv, @dir, @home).code if checks?
 
@@ -116,6 +116,13 @@ module Eli
     end
 
     def rules? = @argv[0] == 'rules'
+
+    def rules
+      return Rulebook.new(@argv.drop(1)).code if @argv.size < 3
+
+      Terminal.warn('usage: eli rules [core|fork|local]')
+      1
+    end
 
     def local?
       @argv[0] == 'local' || local_files?
