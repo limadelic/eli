@@ -30,3 +30,17 @@ Feature: Role
         """
         CLAUDE.local.md:3 local/role only an idol or core has a role line, check it with eli local role
         """
+
+    @local:starrole
+    Scenario: a star role line is reported without the role check
+      * > cat CLAUDE.local.md
+        """
+        ## Rules
+
+        * role: idol
+        """
+      * > eli local CLAUDE.local.md
+        """
+        CLAUDE.local.md:3 bullet * must be -
+        CLAUDE.local.md:3 local/role only an idol or core has a role line, check it with eli local role
+        """

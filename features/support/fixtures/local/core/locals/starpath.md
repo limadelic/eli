@@ -1,0 +1,3 @@
+## Locals
+
+* fork: ~/x.md

@@ -79,3 +79,11 @@ Feature: Linelen
         """
         $HOME/.claude/skills/CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
         """
+
+    @local:starlong
+    Scenario: a star row over the limit is reported
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:3 bullet * must be -
+        CLAUDE.local.md:3 local/linelen over 200 characters, cut 4
+        """
