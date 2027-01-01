@@ -5,9 +5,8 @@ require_relative 'model/step'
 module Eli
   module Cukes
     class Reader
-      Line = Model::Line
-      Scenario = Model::Scenario
-      Step = Model::Step
+      include Model
+
       HEAD = /\A(?:Scenario(?: Outline| Template)?|Example):\s*(.*)\z/
       SECTION = /\A(Feature|Rule|Background|Examples):/
       STEP = /\A(?:\*|Given|When|Then|And|But) (.*)\z/
