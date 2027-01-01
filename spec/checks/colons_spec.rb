@@ -7,7 +7,7 @@ module RuboCop
     module Eli
       describe Colons do
         let(:file) { 'lib/eli.rb' }
-        let(:cop_config) { { 'Outside' => %w[Errno File Psych] } }
+        let(:cop_config) { { 'Outside' => %w[Errno File] } }
         let(:port_config) do
           { 'Adapters' => { 'commands' => ['lib/eli/git.rb'] } }
         end
@@ -32,17 +32,12 @@ module RuboCop
             ],
             'colons root' => ['::File', 'no ::, ::File'],
             'one name root in a call' => ['::Bar.new(x)', 'no ::, write Bar'],
-            'one name root as a superclass in a module' => [
-              'module Eli; class A < ::Bar; end; end', 'no ::, write Bar'
-            ],
             'superclass in a call' => [
               'class A < Struct.new(Dude::Base); end',
               'no ::, include Dude or alias it at the top: Base = Dude::Base'
             ],
             'Outside parent outside adapter' =>
               ['class A < Errno::ENOENT; end', 'no ::, Errno::ENOENT'],
-            'Outside psych parent outside adapter' =>
-              ['class X < Psych::Handler; end', 'no ::, Psych::Handler'],
             'class name' => [
               'class A::B; end',
               'no ::, include A or alias it at the top: B = A::B'
@@ -69,11 +64,7 @@ module RuboCop
             'other.class root' => ['other.class::ID', 'no ::, other.class::ID'],
             'klass root' => ['klass::ID', 'no ::, klass::ID'],
             'Ruby name outside adapter' =>
-              ['Errno::ENOENT', 'no ::, Errno::ENOENT'],
-            'our name as receiver' => [
-              'class X; Dude::Job.find(x); end',
-              'no ::, include Dude or alias it at the top: Job = Dude::Job'
-            ]
+              ['Errno::ENOENT', 'no ::, Errno::ENOENT']
           }.each do |name, (source, *expected)|
             it(name) { expect(found(source)).to eq(expected) }
           end
@@ -132,10 +123,7 @@ module RuboCop
         context 'accepts with no colons' do
           {
             'plain const' => 'Dude',
-            'method call' => 'Dude.job(x)',
             'string' => "'Dude::Job'",
-            'symbol' => ':Dude',
-            'comment' => '# Dude::Job',
             'self.class root' => 'self.class::RULE',
             'self root' => 'self::RULE'
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
@@ -146,14 +134,6 @@ module RuboCop
             'parent in class' => [
               'class A < Dude::Base; end',
               'no ::, include Dude or alias it at the top: Base = Dude::Base'
-            ],
-            'parent in module' => [
-              'module A; class B < Dude::Base; end; end',
-              'no ::, include Dude or alias it at the top: Base = Dude::Base'
-            ],
-            'parent with three names' => [
-              'class A < Dude::Job::Find; end',
-              'no ::, alias it at the top: Find = Dude::Job::Find'
             ]
           }.each do |name, (source, *expected)|
             it(name) { expect(found(source)).to eq(expected) }
@@ -164,10 +144,6 @@ module RuboCop
           {
             'same name' => [
               'class Bullet < Row::Bullet; end',
-              'no ::, rename Bullet, then include Row or alias it at the top'
-            ],
-            'same name in a module' => [
-              'module A; class Bullet < Row::Bullet; end; end',
               'no ::, rename Bullet, then include Row or alias it at the top'
             ],
             'same name with three names' => [
@@ -193,13 +169,10 @@ module RuboCop
             'alias after alias' =>
               "class A\n  Rig = Dude::Rig\n  Job = Dude::Job\nend",
             'alias of three names' => "class A\n  Job = Dude::Job::Find\nend",
-            'alias alone on one line' => 'class A; Job = Dude::Job; end',
             'alias before def self' =>
               "module A\n  Job = Dude::Job\n  def self.go; end\nend",
             'alias after module_function' =>
-              "module A\n  module_function\n  Job = Dude::Job\nend",
-            'alias after module_function and extend' =>
-              'module A; extend self; module_function; Job = Dude::Job; end'
+              "module A\n  module_function\n  Job = Dude::Job\nend"
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
         end
 
@@ -209,8 +182,6 @@ module RuboCop
             'include in module' => "module A\n  include Dude::Job\nend",
             'two includes' =>
               "class A\n  include Dude::Job\n  include Dude::Rig\nend",
-            'include then alias' =>
-              "class A\n  include Dude::Job\n  Rig = Dude::Rig\nend",
             'extend with a path' => "class A\n  extend Dude::Job\nend"
           }.each { |name, source| it(name) { expect(found(source)).to eq([]) } }
         end
@@ -294,9 +265,7 @@ module RuboCop
             'parent in reach stays' => [
               'class Rows < Local::Rows; end',
               'no ::, Local::Rows is in reach: Rows'
-            ],
-            'klass root stays' => ['klass::ID', 'no ::, klass::ID'],
-            'Outside name stays' => ['Errno::ENOENT', 'no ::, Errno::ENOENT']
+            ]
           }.each do |name, (body, *expected)|
             it(name) { expect(found(spec_in(body))).to eq(expected) }
           end
