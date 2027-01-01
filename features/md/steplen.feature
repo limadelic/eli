@@ -1,4 +1,4 @@
-Feature: Step
+Feature: Steplen
 
   Rule: the config sets the most characters in a step
 
