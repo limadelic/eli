@@ -114,6 +114,7 @@ module Eli
             "mars\n====\n",
             [{ kind: :heading, line: 1, text: 'mars', depth: 1 }]
           ],
+          'reads a star rule' => ["***\n", [{ kind: :rule, line: 1 }]],
           'reads a dash underline as a depth two heading' => [
             "mars\n----\n",
             [{ kind: :heading, line: 1, text: 'mars', depth: 2 }]
