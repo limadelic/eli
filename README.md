@@ -226,10 +226,11 @@ All commands use the same codes:
 
 | Code | Case | Output |
 |------|------|--------|
-| 0 | clean | none. `eli local` and `eli local fork NAME` print the file path and `is clean` |
+| 0 | clean, or nothing to check | none. `eli local` and `eli local fork NAME` print the file path and `is clean` |
 | 1 | a finding | one line for each |
 | 1 | no word | the usage line |
 | 1 | a word with no folder | `usage: solo needs a folder` |
+| 1 | a folder that is missing in `solo` or `fork` | `usage: nope is not a folder` |
 | 1 | a word eli does not run | `eli does not run "skill"` |
 | 2 | a file that is missing | `no file moon.md` |
 | 2 | no global CLAUDE.md | `no global yet, write your rules in ~/.claude/CLAUDE.md` |
@@ -237,6 +238,13 @@ All commands use the same codes:
 | 2 | a bad value in `.eli.yml` | `.eli.yml branches: invalid value 5` |
 | 2 | an unknown key in `.eli.yml` | `.eli.yml unknown key colour` |
 | 2 | an unknown name for `eli rules` | `unknown rules list moon, use core, fork or local` |
+
+Other messages:
+
+- `eli has no flags, type eli help`, exit 1, for a word that starts with `-`.
+- `usage: eli rules [core|fork|local]`, `usage: eli cukes [PATH]` and `usage: eli langs [PATH]`, exit 1, for too many words.
+- `.eli.yml:3 does not parse`, exit 2, when Psych gives the line.
+- `.eli.yml unknown key local.Moon.chars`, exit 2, for a `local` key with a section that is not listed.
 
 ## Templates
 
