@@ -66,8 +66,13 @@ module Eli
 
       def sizes
         names = refs.names
-        Wip.new(names, size('wip'), @rules).lines +
-          Done.new(names, size('done'), @rules).lines
+        done = size('done')
+        Wip.new(wip_names(names, done), size('wip'), @rules).lines +
+          Done.new(names, done, @rules).lines
+      end
+
+      def wip_names(names, done)
+        done.files.zero? ? names - ['done'] : names
       end
 
       def size(name)

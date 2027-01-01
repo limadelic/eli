@@ -14,6 +14,7 @@ module Eli
     let(:wip) { Object.new }
     let(:done) { Object.new }
     let(:empty) { Object.new }
+    let(:with_files) { Object.new }
     let(:wip_size) { Object.new }
     let(:done_size) { empty }
     let(:repo) { true }
@@ -39,6 +40,8 @@ module Eli
     let(:answer) { [] }
 
     before do
+      stub(empty).files { 0 }
+      stub(with_files).files { 1 }
       stub(git).repo? { repo }
       stub(git).numstat(base, 'heads/wip') { wip_numstat }
       stub(git).numstat(base, done_tip) { done_text }
@@ -152,6 +155,7 @@ module Eli
 
     context 'with the branch, stray and done lines' do
       let(:names) { %w[main wip done] }
+      let(:done_size) { with_files }
       let(:branch_lines) { ['b'] }
       let(:stray_lines) { ['s'] }
       let(:done_lines) { ['d'] }
@@ -162,10 +166,25 @@ module Eli
 
     context 'with done in the names' do
       let(:names) { %w[main wip done] }
+      let(:done_size) { with_files }
       let(:done_lines) { ['pr/size done has 101 files, max is 100'] }
       let(:answer) { ['pr/size done has 101 files, max is 100'] }
 
       it('gives the done lines') { expect(lines).to eq(answer) }
+    end
+
+    context 'with an empty done and wip' do
+      let(:names) { %w[main wip done] }
+      let(:done_size) { empty }
+      let(:no_done) { Object.new }
+      let(:answer) { ['pr/size wip has 101 files and no done'] }
+
+      before do
+        stub(Pr::Wip).new(%w[main wip], wip_size, rules) { no_done }
+        stub(no_done).lines { answer }
+      end
+
+      it('measures wip as if there is no done') { expect(lines).to eq(answer) }
     end
 
     context 'with wip' do
