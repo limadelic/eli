@@ -13,24 +13,7 @@ module Eli
           stub(node).command { command }
         end
       end
-      let(:json) { 'raw JSON, write the words that the user reads' }
       let(:program) { 'program code, write a command with a plain name' }
-
-      context 'when a step has a JSON key with a space' do
-        let(:text) { 'the reply is {"ok": true}' }
-
-        it 'reads it as raw JSON' do
-          expect(found).to eq([[3, json]])
-        end
-      end
-
-      context 'when an array holds a JSON key without a space' do
-        let(:text) { '["a", {"b":1}]' }
-
-        it 'reads it as raw JSON' do
-          expect(found).to eq([[3, json]])
-        end
-      end
 
       context 'when a step runs perl with a flag' do
         let(:tongue) { 'perl' }
@@ -105,14 +88,6 @@ module Eli
 
         it 'gives no finding' do
           expect(found).to eq([])
-        end
-      end
-
-      context 'when a line has JSON and program code' do
-        let(:text) { '{"a": 1} then sed -n 1p' }
-
-        it 'reads it as raw JSON only' do
-          expect(found).to eq([[3, json]])
         end
       end
 

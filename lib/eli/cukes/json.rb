@@ -1,4 +1,5 @@
 require_relative '../output/finding'
+require_relative 'row'
 
 module Eli
   module Cukes
@@ -6,6 +7,7 @@ module Eli
       Finding = Output::Finding
       START = /\A\s*[{\[](?:\s*["{\[]|\s*\z)/
       KEY = /"[^"]*"\s*:/
+      INLINE = /\{\s*"[^"]*"\s*:/
       TEXT = 'raw JSON, write the words that the user reads'
 
       def initialize(scenarios)
@@ -13,17 +15,28 @@ module Eli
       end
 
       def findings
-        raw.map { |lines| Finding.new(start(lines).line, nil, TEXT) }
+        raw.map { |lines| Finding.new(start(lines).line, nil, TEXT) } +
+          inline.map { |row| Finding.new(row.line, nil, TEXT) }
       end
 
       def lines
-        raw.flatten.map(&:line)
+        raw_lines + inline.map(&:line)
       end
 
       private
 
       def raw
         outputs.select { |lines| start(lines) }
+      end
+
+      def raw_lines
+        raw.flatten.map(&:line)
+      end
+
+      def inline
+        Row.all(@scenarios).select do |row|
+          INLINE.match?(row.text) && !raw_lines.include?(row.line)
+        end
       end
 
       def outputs

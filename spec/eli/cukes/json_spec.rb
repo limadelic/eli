@@ -9,12 +9,45 @@ module Eli
       let(:scenario) do
         Object.new.tap { |object| stub(object).steps { [step] } }
       end
-      let(:step) { Object.new.tap { |object| stub(object).output { lines } } }
+      let(:step) do
+        Object.new.tap do |object|
+          stub(object).line { 6 }
+          stub(object).text { text }
+          stub(object).command? { false }
+          stub(object).output { lines }
+        end
+      end
+      let(:text) { 'say' }
+      let(:lines) { [] }
 
       def out(line, text)
         Object.new.tap do |object|
           stub(object).line { line }
           stub(object).text { text }
+        end
+      end
+
+      context 'when a step has a JSON key with a space' do
+        let(:text) { 'the reply is {"ok": true}' }
+
+        it 'reads it as raw JSON' do
+          expect(found).to eq([[6, json]])
+        end
+      end
+
+      context 'when an array holds a JSON key without a space' do
+        let(:text) { '["a", {"b":1}]' }
+
+        it 'reads it as raw JSON' do
+          expect(found).to eq([[6, json]])
+        end
+      end
+
+      context 'when a line has JSON and program code' do
+        let(:text) { '{"a": 1} then sed -n 1p' }
+
+        it 'reads it as raw JSON only' do
+          expect(found).to eq([[6, json]])
         end
       end
 
@@ -72,6 +105,15 @@ module Eli
 
         it 'gives no finding' do
           expect(found).to eq([])
+        end
+      end
+
+      context 'when a step and an output have JSON' do
+        let(:text) { 'the reply is {"ok": true}' }
+        let(:lines) { [out(7, '{'), out(8, '"ok": true'), out(9, '}')] }
+
+        it 'lists the lines of the output and of the step' do
+          expect(described_class.new([scenario]).lines).to eq([7, 8, 9, 6])
         end
       end
     end
