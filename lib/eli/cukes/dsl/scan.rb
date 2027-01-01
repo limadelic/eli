@@ -31,8 +31,10 @@ module Eli
 
         def step?(node)
           node.is_a?(Call) && bare?(node.receiver) &&
-            STEPS.include?(node.name) && node.block && node.arguments
+            STEPS.include?(node.name) && node.arguments && bound?(node)
         end
+
+        def bound?(node) = node.block || node.arguments.arguments.size > 1
 
         def bare?(receiver) = receiver.nil? || receiver.is_a?(Self)
 

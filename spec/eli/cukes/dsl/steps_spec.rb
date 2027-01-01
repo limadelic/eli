@@ -172,6 +172,26 @@ module Eli
           it('names nothing') { expect(found).to eq([]) }
         end
 
+        context 'with a step bound to a method' do
+          let(:text) { command + "Given(/^the output is (.+)$/, :name_it)\n" }
+
+          it('names the pattern') { expect(found).to eq(hits) }
+        end
+
+        context 'with a step bound to a method on a receiver' do
+          let(:text) do
+            command + "Given(/^the output is (.+)$/, :name_it, on: -> { x })\n"
+          end
+
+          it('names the pattern') { expect(found).to eq(hits) }
+        end
+
+        context 'with a pattern and no block or method' do
+          let(:text) { command + "Given(/^the output is (.+)$/)\n" }
+
+          it('names nothing') { expect(found).to eq([]) }
+        end
+
         context 'with no block' do
           let(:text) { command + "Then(/x/)\n" }
 
