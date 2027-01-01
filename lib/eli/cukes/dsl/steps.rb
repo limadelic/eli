@@ -1,5 +1,7 @@
 require_relative '../../config/disk'
 require_relative '../../output/finding'
+require_relative 'files'
+require_relative 'scan'
 
 module Eli
   module Cukes
@@ -7,19 +9,15 @@ module Eli
       class Steps
         include Config
         Finding = Output::Finding
-        Definition = Struct.new(:file, :line, :pattern)
         COMMAND = '^> (.+)$'
         FILE = 'dsl.txt'
+        MARKED = /\A\s*(?:\*|Given|When|Then|And|But) > /
         TEXT = 'is a new step, only the human adds one with eli dsl'
-        MARK = %r{
-          \A\s*(?:Given|When|Then|And|But|step)\s*\(?\s*
-          (?:/(.+?)/|%r\{(.+?)\}|"(.+?)"|'(.+?)')
-        }x
 
         def initialize(dir, path)
           @dir = dir
           @path = path
-          @wide = []
+          @files = Files.new(dir)
         end
 
         def findings
@@ -29,59 +27,60 @@ module Eli
         end
 
         def wide
-          definitions
-          @wide
+          news
+          @files.wide
+        end
+
+        def unread
+          news
+          @files.unread
         end
 
         def news
-          defs = definitions
-          return [] unless defs.any? { |hit| hit.pattern == COMMAND }
+          found = definitions
+          taught = known + [COMMAND]
+          return [] unless command?
 
-          taught = known << COMMAND
-          defs.reject { |hit| taught.include?(hit.pattern) }
+          found.reject { |hit| taught.include?(hit.pattern.rstrip) }
         end
 
         def dsl_file
-          Disk.join(full(@path), FILE)
+          Disk.join(Disk.expand(folder, @dir), FILE)
         end
 
         private
 
+        def folder
+          parts = Disk.clean(@path).split('/')
+          last = parts.rindex('features')
+          last ? parts.take(last + 1).join('/') : @path
+        end
+
         def definitions
-          @definitions ||= ruby(@path).flat_map { |file| scan(file) }
-        end
-
-        def ruby(dir)
-          return [] unless Disk.directory?(full(dir))
-
-          Disk.children(full(dir)).sort.flat_map do |name|
-            file = "#{dir.sub(%r{/+\z}, '')}/#{name}"
-            name.end_with?('.rb') ? [file] : ruby(file)
+          @definitions ||= @files.walk(folder, '.rb').flat_map do |file|
+            code = @files.read(file)
+            code ? Scan.new(file, code).definitions : []
           end
-        end
-
-        def scan(file)
-          source(file).lines.each_with_index.filter_map do |text, i|
-            pattern = MARK.match(text)&.captures&.compact&.first
-            Definition.new(file, i + 1, pattern) if pattern
-          end
-        end
-
-        def source(file)
-          Disk.read(full(file))
-        rescue Utf16
-          @wide << file
-          ''
         end
 
         def known
-          return [] unless Disk.file?(dsl_file)
-
-          Disk.read(dsl_file).lines(chomp: true).reject(&:empty?)
+          @known ||= dsl_text.lines(chomp: true).map(&:rstrip).reject(&:empty?)
         end
 
-        def full(file)
-          Disk.expand(file, @dir)
+        def dsl_text
+          return '' unless Disk.file?(dsl_file)
+
+          @files.read(Disk.join(folder, FILE)) || ''
+        end
+
+        def command?
+          Files.new(@dir).walk(folder, '.feature').any? { |file| marked?(file) }
+        end
+
+        def marked?(file)
+          Disk.read(@files.full(file)).lines.any? { |line| MARKED.match?(line) }
+        rescue Utf16, SystemCallError
+          false
         end
       end
     end

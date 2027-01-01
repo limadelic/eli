@@ -12,19 +12,21 @@ module Eli
     let(:argv) { [] }
     let(:steps_found) { [] }
     let(:steps_wide) { [] }
+    let(:steps_unread) { [] }
 
-    def steps_double(found, wide)
+    def steps_double(found, wide, unread)
       Object.new.tap do |object|
         stub(object).findings { found }
         stub(object).wide { wide }
+        stub(object).unread { unread }
       end
     end
 
     before do
       stub(Steps).new('/dir', 'features') do
-        steps_double(steps_found, steps_wide)
+        steps_double(steps_found, steps_wide, steps_unread)
       end
-      stub(Steps).new('/dir', 'a.feature') { steps_double([], []) }
+      stub(Steps).new('/dir', 'a.feature') { steps_double([], [], []) }
       stub(Legible).new([]) { stub!.findings { [] } }
     end
 
@@ -414,6 +416,41 @@ module Eli
       it 'names the file' do
         expect { run.code }.to output(shown).to_stderr
       end
+
+      it('returns 2') { expect(run.code).to eq(2) }
+    end
+
+    context 'with a ruby step file that cannot be read' do
+      let(:steps_unread) { ['features/s.rb'] }
+      let(:shown) do
+        "nothing to check in features\n" + "#{unread}\n"
+      end
+      let(:unread) { Disk.unread('features/s.rb', '/dir/features/s.rb') }
+
+      before do
+        stub(Disk).exist?('/dir/features') { true }
+        stub(Features).new('/dir') { stub!.files('features') { [] } }
+      end
+
+      it 'names the file' do
+        expect { run.code }.to output(shown).to_stderr
+      end
+
+      it('returns 2') { expect(run.code).to eq(2) }
+    end
+
+    context 'with an unreadable file that cukes also lists' do
+      let(:steps_unread) { ['features/s.rb'] }
+      let(:unread) { Disk.unread('features/s.rb', '/dir/features/s.rb') }
+      let(:once) { "#{unread}\n" }
+      let(:listed) { ['features/s.rb'] }
+
+      before do
+        stub(Disk).exist?('/dir/features') { true }
+        stub(Features).new('/dir') { stub!.files('features') { listed } }
+      end
+
+      it('names it once') { expect { run.code }.to output(once).to_stderr }
 
       it('returns 2') { expect(run.code).to eq(2) }
     end

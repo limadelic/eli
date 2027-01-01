@@ -23,10 +23,11 @@ module Eli
       context 'with a line on stdin' do
         before { stub($stdin).gets { "y\n" } }
 
-        it 'asks the line and gives the answer' do
-          expect { expect(described_class.ask('add it? ')).to eq("y\n") }
-            .to output('add it? ').to_stdout
-        end
+        let(:answer) { described_class.ask('add it? ') }
+
+        it('asks it') { expect { answer }.to output('add it? ').to_stdout }
+
+        it('gives the answer') { expect(answer).to eq("y\n") }
       end
 
       it('warns a line on stderr') do

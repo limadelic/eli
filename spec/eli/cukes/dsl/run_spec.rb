@@ -5,12 +5,22 @@ module Eli
         Disk = Config::Disk
         Terminal = Output::Terminal
         Finding = Output::Finding
+        Definition = Scan::Definition
+        Name = '^x (.+)$'
+        Refusal = "eli dsl: only the human adds a step, in a terminal\n"
+        Usage = "usage: eli dsl [PATH]\n"
+        Added = "#{Name} is in the DSL\n"
+        Pattern = "#{Name}\n"
 
         subject(:run) { described_class.new(argv, '/dir') }
 
         let(:argv) { [] }
-        let(:hit) { Steps::Definition.new('features/s.rb', 3, '^x (.+)$') }
+        let(:hit) { Definition.new('features/s.rb', 3, Name) }
         let(:cukes) { [] }
+        let(:answer) { "y\n" }
+        let(:head) { "#{Name} is a new step" }
+        let(:shown) { "#{head}, 1 lines\nfeatures/a.feature:7 x 1\n" }
+        let(:none) { "#{head}, 0 lines\nno cuke uses it\n#{Added}" }
 
         def steps_double(news)
           Object.new.tap do |object|
@@ -19,9 +29,11 @@ module Eli
           end
         end
 
-        before do
-          stub(Terminal).tty? { true }
-        end
+        def said(text) = expect { run.code }.to output(text).to_stdout
+
+        def errs(text) = expect { run.code }.to output(text).to_stderr
+
+        before { stub(Terminal).tty? { true } }
 
         context 'with no terminal' do
           before do
@@ -29,11 +41,7 @@ module Eli
             dont_allow(Steps).new
           end
 
-          it 'refuses on stderr' do
-            expect { run.code }
-              .to output("eli dsl: only the human adds a step, in a terminal\n")
-              .to_stderr
-          end
+          it('refuses on stderr') { errs(Refusal) }
 
           it('returns 1') { expect(run.code).to eq(1) }
         end
@@ -43,58 +51,36 @@ module Eli
 
           before { dont_allow(Steps).new }
 
-          it 'names the usage on stderr' do
-            expect { run.code }.to output("usage: eli dsl [PATH]\n").to_stderr
-          end
+          it('names the usage on stderr') { errs(Usage) }
 
           it('returns 1') { expect(run.code).to eq(1) }
         end
 
         context 'with no new step' do
-          before do
-            stub(Steps).new('/dir', 'features') { steps_double([]) }
-          end
+          before { stub(Steps).new('/dir', 'features') { steps_double([]) } }
 
-          it 'says no new step' do
-            expect { run.code }.to output("no new step\n").to_stdout
-          end
+          it('says no new step') { said("no new step\n") }
 
           it('returns 0') { expect(run.code).to eq(0) }
         end
 
         context 'with a new step' do
-          let(:answer) { "y\n" }
-          let(:shown) do
-            "^x (.+)$ is a new step, 1 lines\n" \
-              "features/a.feature:7 x 1\n"
-          end
-
           before do
             stub(Steps).new('/dir', 'features') { steps_double([hit]) }
-            stub(Uses).new('/dir', 'features') do
-              stub!.of('^x (.+)$') { cukes }
-            end
+            stub(Uses).new('/dir', 'features') { stub!.of(Name) { cukes } }
             stub(Terminal).ask('add it? y/n: ') { answer }
           end
 
           let(:cukes) { [Finding.new(7, nil, 'x 1', 'features/a.feature')] }
 
           context 'when the human says y' do
-            it 'adds the pattern to dsl.txt' do
-              mock(Disk).append('/dir/features/dsl.txt', "^x (.+)$\n")
-              run.code
-            end
+            before { mock(Disk).append('/dir/features/dsl.txt', Pattern) }
 
-            it 'says the pattern is in the DSL' do
-              mock(Disk).append('/dir/features/dsl.txt', "^x (.+)$\n")
-              expect { run.code }
-                .to output("#{shown}^x (.+)$ is in the DSL\n").to_stdout
-            end
+            it('adds the pattern to dsl.txt') { run.code }
 
-            it('returns 0') do
-              mock(Disk).append('/dir/features/dsl.txt', "^x (.+)$\n")
-              expect(run.code).to eq(0)
-            end
+            it('says the pattern is in the DSL') { said(shown + Added) }
+
+            it('returns 0') { expect(run.code).to eq(0) }
           end
 
           {
@@ -105,36 +91,22 @@ module Eli
             context "when the answer is #{name}" do
               let(:answer) { reply }
 
-              it 'leaves dsl.txt as it is' do
-                dont_allow(Disk).append
-                run.code
-              end
+              before { dont_allow(Disk).append }
 
-              it 'says the step and nothing more' do
-                dont_allow(Disk).append
-                expect { run.code }.to output(shown).to_stdout
-              end
+              it('leaves dsl.txt as it is') { run.code }
 
-              it('returns 0') do
-                dont_allow(Disk).append
-                expect(run.code).to eq(0)
-              end
+              it('says the step and nothing more') { said(shown) }
+
+              it('returns 0') { expect(run.code).to eq(0) }
             end
           end
 
           context 'when no cuke uses the step' do
             let(:cukes) { [] }
-            let(:answer) { "y\n" }
-            let(:none) do
-              "^x (.+)$ is a new step, 0 lines\nno cuke uses it\n" \
-                "^x (.+)$ is in the DSL\n"
-            end
 
-            it 'says no cuke uses it' do
-              mock(Disk).append('/dir/features/dsl.txt', "^x (.+)$\n")
-              expect { run.code }
-                .to output(none).to_stdout
-            end
+            before { mock(Disk).append('/dir/features/dsl.txt', Pattern) }
+
+            it('says no cuke uses it') { said(none) }
           end
         end
       end

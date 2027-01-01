@@ -19,6 +19,7 @@ module Eli
         @argv = argv
         @dir = dir
         @wide = []
+        @unread = []
       end
 
       def code
@@ -42,20 +43,34 @@ module Eli
       end
 
       def report(list)
-        out = found(list) + new_steps
+        out = found(list) + new_steps(list)
         out.each { |line| Terminal.say(line) }
 
-        return 2 if @wide.any? || list.any? { |file| unreadable?(file) }
+        return 2 if broken?(list)
 
         out.empty? ? 0 : 1
       end
 
-      def new_steps
+      def broken?(list)
+        @wide.any? || @unread.any? || list.any? { |file| unreadable?(file) }
+      end
+
+      def new_steps(list)
         dsl = Steps.new(@dir, path)
-        @wide.concat(dsl.wide)
-        dsl.wide.each { |file| notice("#{file} #{Disk.wide}") }
+        collect(dsl, list)
         dsl.findings.map(&:to_s)
       end
+
+      def collect(dsl, list)
+        @wide.concat(dsl.wide)
+        @unread.concat(dsl.unread)
+        dsl.wide.each { |file| notice("#{file} #{Disk.wide}") }
+        unseen(dsl.unread, list).each { |file| show_unread(file) }
+      end
+
+      def unseen(files, list) = files.reject { |file| list.include?(file) }
+
+      def show_unread(file) = notice(Disk.unread(file, full(file)))
 
       def found(list)
         Terminal.nothing(path) if list.empty?
