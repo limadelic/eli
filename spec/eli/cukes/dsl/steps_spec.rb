@@ -409,6 +409,31 @@ module Eli
 
           it('names nothing') { expect(found).to eq([]) }
         end
+
+        context 'with no dsl.txt' do
+          let(:dsl) { "^the output is (.+)$\n" }
+
+          before { stub(Disk).file?('/dir/features/dsl.txt') { false } }
+
+          it('reads no dsl.txt') { expect(found).to eq(hits) }
+        end
+
+        context 'with the features folder that cannot be listed' do
+          let(:reply) { 'features cannot be read' }
+
+          before do
+            stub(Disk).children('/dir/features') { raise denied }
+            stub(Disk).unread { reply }
+          end
+
+          it('names the folder') { expect(list.dsl_problem).to eq(reply) }
+        end
+
+        context 'with a path with no features folder' do
+          it 'keeps the path as the folder' do
+            expect(described_class.new('/dir', 'tools').folder).to eq('tools')
+          end
+        end
       end
     end
   end
