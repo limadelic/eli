@@ -11,6 +11,9 @@
 - `eli help` prints `usage: eli global [spec] | pr | local | rules | cukes | langs | solo | idol | fork | PATH...`
 - `eli pr` names a moved file with its old path, not its score
 - A `1.` item right under a paragraph is an item, and it ends the paragraph
+- `cukes` and `langs` are command words: a pattern in `.eli.yml` with one of these names is a fault
+- `eli local` does not say that a file is clean after a fault in `.eli.yml`
+- The README has `eli cukes`, `eli langs` and the `local` key
 
 ## 0.1.3
 
