@@ -209,6 +209,27 @@ module Eli
       end
     end
 
+    context 'with a folder that has nothing to check' do
+      let(:words) { %w[moon] }
+      let(:files) { Object.new }
+
+      before do
+        stub(Claude::Files).new(words) { files }
+        stub(files).list { [] }
+        stub(files).ruled? { true }
+        stub(Claude::Run)
+          .new([], 'mars', 'home', Claude::Local::Files::Lint) do
+          stub!.code { 0 }
+        end
+      end
+
+      it 'names the folder' do
+        expect { code }.to output("nothing to check in moon\n").to_stderr
+      end
+
+      it('returns the code of the run') { expect(code).to eq(0) }
+    end
+
     context 'with words that do not run' do
       let(:files) { Object.new }
 

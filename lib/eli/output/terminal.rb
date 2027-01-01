@@ -11,6 +11,10 @@ module Eli
         $stderr.puts(show(text))
       end
 
+      def self.nothing(path)
+        warn("nothing to check in #{path}")
+      end
+
       def self.show(text)
         text.gsub(CONTROL) do |char|
           char == "\0" ? '\0' : format('\x%02x', char.ord)

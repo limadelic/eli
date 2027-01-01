@@ -19,7 +19,7 @@ module Eli
         return extra if @argv.size > 1
         return missing unless Disk.exist?(full(path))
 
-        out = files(path).sort.flat_map { |file| findings(file) }
+        out = found
         out.each { |line| Terminal.say(line) }
         out.empty? ? 0 : 1
       end
@@ -28,6 +28,12 @@ module Eli
 
       def path
         @argv.first || 'features'
+      end
+
+      def found
+        list = files(path).sort
+        Terminal.nothing(path) if list.empty?
+        list.flat_map { |file| findings(file) }
       end
 
       def full(file)
@@ -76,10 +82,16 @@ module Eli
       def findings(file)
         return ["#{file} cannot be read"] unless Disk.readable?(full(file))
 
-        scenarios = Reader.new(Disk.read(full(file)).lines).scenarios
-        Legible.new(scenarios).findings.map { |found| found.at(file).to_s }
+        Legible.new(scenarios(file)).findings
+          .map { |found| found.at(file).to_s }
       rescue Utf16
         ["#{file} is not UTF-8"]
+      end
+
+      def scenarios(file)
+        scenes = Reader.new(Disk.read(full(file)).lines).scenarios
+        Terminal.nothing(file) if scenes.empty?
+        scenes
       end
     end
   end

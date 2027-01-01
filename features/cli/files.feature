@@ -46,12 +46,15 @@ Feature: Files
         """
 
     @local:moon
-    Scenario: a folder with no md file is silent
+    Scenario: a folder with no md file names nothing to check
       * > ls agents
         """
         notes.txt
         """
       * > eli agents
+        """
+        nothing to check in agents
+        """
 
     @local:moon
     Scenario: a clean folder is silent

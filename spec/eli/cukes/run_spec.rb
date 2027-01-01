@@ -117,6 +117,12 @@ module Eli
       end
 
       it('reads the folder') { expect(run.code).to eq(0) }
+
+      it 'names the feature with no scenario' do
+        expect { run.code }
+          .to output("nothing to check in features/sub/x.feature\n")
+          .to_stderr
+      end
     end
 
     context 'with a file that is not a feature in the features folder' do
@@ -131,6 +137,29 @@ module Eli
       end
 
       it('skips the file and returns 0') { expect(run.code).to eq(0) }
+
+      it 'names the features folder with no feature' do
+        expect { run.code }
+          .to output("nothing to check in features\n").to_stderr
+      end
+    end
+
+    context 'with a feature that has no scenario' do
+      let(:argv) { ['a.feature'] }
+
+      before do
+        stub(Disk).exist?('/dir/a.feature') { true }
+        stub(Disk).file?('/dir/a.feature') { true }
+        stub(Disk).readable?('/dir/a.feature') { true }
+        stub(Disk).read('/dir/a.feature') { 'Fearure: Typo' }
+      end
+
+      it 'names the feature' do
+        expect { run.code }
+          .to output("nothing to check in a.feature\n").to_stderr
+      end
+
+      it('returns 0') { expect(run.code).to eq(0) }
     end
 
     context 'with a folder that cannot be entered' do

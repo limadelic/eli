@@ -180,6 +180,38 @@ module Eli
           it('labels the finding as typed') { expect(result).to eq(want) }
         end
 
+        context 'with fork' do
+          let(:name) { 'fork' }
+          let(:folders) { %w[moon] }
+
+          before do
+            stub(Forks).new(name, 'moon', rows, '/home') { folder('moon') }
+          end
+
+          context 'with a folder that has no fork file' do
+            let(:want) { [0, '', "nothing to check in moon\n"] }
+
+            it('names the folder') { expect(result).to eq(want) }
+          end
+
+          context 'with a fork file' do
+            let(:found) do
+              { 'moon' => { files: [[:fork, 'disk/a', 'moon/a.md']] } }
+            end
+
+            it('names nothing') { expect(result).to eq([0, '', '']) }
+          end
+
+          context 'with a line' do
+            let(:found) do
+              { 'moon' => { lines: ['moon fork/local has no file a'] } }
+            end
+            let(:want) { [1, "moon fork/local has no file a\n", ''] }
+
+            it('gives the line without a name') { expect(result).to eq(want) }
+          end
+        end
+
         context 'with a locked path' do
           let(:found) { { 'moon' => { locked: ['moon/CLAUDE.local.md'] } } }
           let(:want) { [2, '', "moon/CLAUDE.local.md cannot be read\n"] }
@@ -275,7 +307,9 @@ module Eli
           {
             'refuses a bad usage' =>
               [[], [1, '', "usage: fork needs a folder\n"]],
-            'finds nothing' => [%w[clean], [0, '', '']],
+            'finds nothing' => [
+              %w[clean], [0, '', "nothing to check in clean\n"]
+            ],
             'prints the lines of two folders in order' => [
               %w[moon sun], [1, "moon has no file a\nsun has no file b\n", '']
             ],

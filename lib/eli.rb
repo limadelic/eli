@@ -81,9 +81,14 @@ module Eli
     def run_files
       files = Files.new(@argv)
       list = files.list
-      return Run.new(list, @dir, @home, LocalLint).code if list && files.ruled?
+      return checked(list) if list && files.ruled?
 
       unrun(files.unrun)
+    end
+
+    def checked(list)
+      @argv.each { |arg| Terminal.nothing(arg) } if list.empty?
+      Run.new(list, @dir, @home, LocalLint).code
     end
 
     def unrun(words)

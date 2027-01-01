@@ -202,7 +202,7 @@ Sample output for `features/bad.feature`, a file with raw JSON in its output.
 features/bad.feature:7 raw JSON, write the words that the user reads
 ```
 
-A clean file prints nothing. Exit 0 when clean, 1 for a finding.
+A clean file prints nothing. Where eli checks nothing, it says `nothing to check in PATH` on stderr. Exit 0 when clean, 1 for a finding.
 
 ## eli langs
 
