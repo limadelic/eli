@@ -4,13 +4,10 @@ module Eli
   module Cukes
     module Dsl
       class Scan
-        Call = Prism::CallNode
-        Regex = Prism::RegularExpressionNode
-        Self = Prism::SelfNode
-        Str = Prism::StringNode
+        include Prism
         Definition = Struct.new(:file, :line, :pattern, :plain)
         STEPS = %i[Given When Then And But].freeze
-        PLAIN = [Regex, Str].freeze
+        PLAIN = [RegularExpressionNode, StringNode].freeze
 
         def initialize(file, code)
           @file = file
@@ -30,13 +27,13 @@ module Eli
         end
 
         def step?(node)
-          node.is_a?(Call) && bare?(node.receiver) &&
+          node.is_a?(CallNode) && bare?(node.receiver) &&
             STEPS.include?(node.name) && node.arguments && bound?(node)
         end
 
         def bound?(node) = node.block || node.arguments.arguments.size > 1
 
-        def bare?(receiver) = receiver.nil? || receiver.is_a?(Self)
+        def bare?(receiver) = receiver.nil? || receiver.is_a?(SelfNode)
 
         def definition(node)
           arg = node.arguments.arguments.first
@@ -46,8 +43,8 @@ module Eli
 
         def pattern(arg)
           case arg
-          when Regex then regex(arg)
-          when Str then "\"#{text(arg.content_loc.slice)}\""
+          when RegularExpressionNode then regex(arg)
+          when StringNode then "\"#{text(arg.content_loc.slice)}\""
           else text(arg.slice)
           end
         end
