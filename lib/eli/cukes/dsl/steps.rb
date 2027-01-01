@@ -12,7 +12,7 @@ module Eli
         COMMAND = '^> (.+)$'
         FILE = 'dsl.txt'
         MARKED = /\A\s*(?:\*|Given|When|Then|And|But) > /
-        TEXT = 'is a new step, only the human adds one with eli dsl'
+        TEXT = 'is a new step, type: eli dsl'
 
         def initialize(dir, path)
           @dir = dir

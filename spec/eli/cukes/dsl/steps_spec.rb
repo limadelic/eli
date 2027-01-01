@@ -5,7 +5,7 @@ module Eli
         Disk = Config::Disk
         Utf16 = Config::Utf16
 
-        let(:tail) { 'is a new step, only the human adds one with eli dsl' }
+        let(:tail) { 'is a new step, type: eli dsl' }
         let(:path) { 'features' }
         let(:list) { described_class.new('/dir', path) }
         let(:file) { 'features/support/steps.rb' }

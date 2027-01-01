@@ -19,8 +19,12 @@ module Eli
         let(:cukes) { [] }
         let(:answer) { "y\n" }
         let(:head) { "#{Name} is a new step" }
-        let(:shown) { "#{head}, 1 lines\nfeatures/a.feature:7 x 1\n" }
-        let(:none) { "#{head}, 0 lines\nno cuke uses it\n#{Added}" }
+        let(:shown) { "#{head}, used in 1 line\nfeatures/a.feature:7 x 1\n" }
+        let(:none) { "#{head}\nno cuke uses it\n#{Added}" }
+        let(:four) do
+          (1..4).map { |n| Finding.new(n, nil, "x #{n}", 'features/a.feature') }
+        end
+        let(:three) { four.first(3).map { |cuke| "#{cuke}\n" }.join }
 
         def steps_double(news)
           Object.new.tap do |object|
@@ -107,6 +111,37 @@ module Eli
             before { mock(Disk).append('/dir/features/dsl.txt', Pattern) }
 
             it('says no cuke uses it') { said(none) }
+          end
+
+          context 'with four cuke lines' do
+            let(:cukes) { four }
+            let(:answer) { "n\n" }
+
+            before { dont_allow(Disk).append }
+
+            it('shows three lines and the count') do
+              said("#{head}, used in 4 lines\n#{three}")
+            end
+          end
+        end
+
+        context 'with two new steps' do
+          let(:other) { Definition.new('features/t.rb', 4, '^y$') }
+          let(:second) { '^y$ is a new step' }
+
+          before do
+            stub(Steps).new('/dir', 'features') { steps_double([hit, other]) }
+            stub(Uses).new('/dir', 'features') do
+              Object.new.tap do |uses|
+                stub(uses).of(Name) { [] }
+                stub(uses).of('^y$') { [] }
+              end
+            end
+            stub(Terminal).ask('add it? y/n: ') { "n\n" }
+          end
+
+          it('puts one empty line between the steps') do
+            said("#{head}\nno cuke uses it\n\n#{second}\nno cuke uses it\n")
           end
         end
       end

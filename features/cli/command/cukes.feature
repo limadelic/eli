@@ -91,7 +91,7 @@ Feature: Cukes
       * > printf '    * > eli\n      """\n      a\n      """\n' >> features/x.feature
       * > eli cukes
         """
-        features/steps.rb:3 ^the output is (.+)$ is a new step, only the human adds one with eli dsl
+        features/steps.rb:3 ^the output is (.+)$ is a new step, type: eli dsl
         """
 
     @local:clean

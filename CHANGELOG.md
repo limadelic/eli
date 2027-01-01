@@ -29,7 +29,7 @@
 - `eli rules` with a word too many, like `eli rules core fork`, names the usage, `usage: eli rules [core|fork|local]`, and exits 1
 - `eli cukes` and `eli langs` with two paths name the usage, `usage: eli cukes [PATH]` and `usage: eli langs [PATH]`, and exit 1
 - A `.eli.yml` that does not parse at the end of the file names the last line, not the line after it
-- `eli cukes` names each new step in a `.rb` file of the features folder, `file:line PATTERN is a new step, only the human adds one with eli dsl`, when the folder has a `^> (.+)$` step; a pattern in `dsl.txt` is known
+- `eli cukes` names each new step in a `.rb` file of the features folder, `file:line PATTERN is a new step, type: eli dsl`, when the folder has a `^> (.+)$` step; a pattern in `dsl.txt` is known
 - `eli dsl [PATH]` asks y/n in a terminal for each new step, and only `y` adds its pattern to `dsl.txt`; with no terminal it refuses, exit 1
 
 ## 0.1.3
