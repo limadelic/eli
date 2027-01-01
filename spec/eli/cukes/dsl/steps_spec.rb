@@ -10,7 +10,7 @@ module Eli
         let(:list) { described_class.new('/dir', path) }
         let(:file) { 'features/support/steps.rb' }
         let(:command) { "When(/^> (.+)$/) do\nend\n" }
-        let(:cuke) { "Feature: x\n  * > eli\n" }
+        let(:cuke) { "Feature: x\n  Scenario: y\n    * > eli\n" }
         let(:dsl) { '' }
         let(:text) { command + "When(/^the output is (.+)$/) do\nend\n" }
         let(:support) { %w[steps.rb] }
@@ -142,7 +142,7 @@ module Eli
 
         context 'with a multi line argument' do
           let(:text) { command + "When(Regexp.new(\n  \"y\"\n)) {}\n" }
-          let(:hits) { [new_step('Regexp.new( "y" )')] }
+          let(:hits) { [new_step('Regexp.new(   "y" )')] }
 
           it('names it on one line') { expect(found).to eq(hits) }
         end
@@ -185,7 +185,7 @@ module Eli
         end
 
         context 'with a pattern in dsl.txt' do
-          let(:dsl) { "\n^the output is (.+)$ \n\n" }
+          let(:dsl) { "\n^the output is (.+)$\n\n" }
 
           it('names nothing') { expect(found).to eq([]) }
         end
@@ -194,6 +194,43 @@ module Eli
           let(:cuke) { "Feature: x\n  * eli\n" }
 
           it('names nothing') { expect(found).to eq([]) }
+        end
+
+        context 'with two spaces after the star in the cuke' do
+          let(:cuke) { "Feature: x\n  Scenario: y\n    *  > eli\n" }
+
+          it('names the step') { expect(found).to eq(hits) }
+        end
+
+        context 'with self as the receiver' do
+          let(:text) { command + "self.When(/^the output is (.+)$/) do\nend\n" }
+
+          it('names the step') { expect(found).to eq(hits) }
+        end
+
+        context 'with a pattern over two lines' do
+          let(:text) { command + "When(/^the output\n  is (.+)$/) do\nend\n" }
+          let(:hits) { [new_step('^the output   is (.+)$')] }
+
+          it('names it on one line') { expect(found).to eq(hits) }
+        end
+
+        context 'with a dsl line that is a prefix of the pattern' do
+          let(:dsl) { "^the output\n" }
+
+          it('names the step') { expect(found).to eq(hits) }
+        end
+
+        context 'with a dsl line that has a space after the pattern' do
+          let(:dsl) { "^the output is (.+)$ \n" }
+
+          it('names the step') { expect(found).to eq(hits) }
+        end
+
+        context 'with a dsl line in CRLF' do
+          let(:dsl) { "^the output is (.+)$\r\n" }
+
+          it('knows the step') { expect(found).to eq([]) }
         end
 
         context 'with a changed command' do
@@ -274,12 +311,26 @@ module Eli
           let(:dsl) { raise Utf16, 'x' }
 
           it('names dsl.txt') { expect(list.wide).to eq([dsl_path]) }
+
+          let(:reply) { 'features/dsl.txt is not UTF-8, save it as UTF-8' }
+
+          it('names the problem') { expect(list.dsl_problem).to eq(reply) }
         end
 
         context 'with a dsl.txt that cannot be read' do
           let(:dsl) { raise denied }
 
+          let(:reply) { 'x cannot be read' }
+
+          before { stub(Disk).unread { reply } }
+
           it('names dsl.txt') { expect(list.unread).to eq([dsl_path]) }
+
+          it('names the problem') { expect(list.dsl_problem).to eq(reply) }
+        end
+
+        context 'with a dsl.txt that is readable' do
+          it('names no problem') { expect(list.dsl_problem).to be_nil }
         end
 
         context 'with a cuke that cannot be read' do

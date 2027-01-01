@@ -6,6 +6,7 @@ module Eli
       class Scan
         Call = Prism::CallNode
         Regex = Prism::RegularExpressionNode
+        Self = Prism::SelfNode
         Str = Prism::StringNode
         Definition = Struct.new(:file, :line, :pattern)
         STEPS = %i[Given When Then And But].freeze
@@ -29,9 +30,11 @@ module Eli
         end
 
         def step?(node)
-          node.is_a?(Call) && node.receiver.nil? &&
+          node.is_a?(Call) && bare?(node.receiver) &&
             STEPS.include?(node.name) && node.block && node.arguments
         end
+
+        def bare?(receiver) = receiver.nil? || receiver.is_a?(Self)
 
         def definition(node)
           arg = node.arguments.arguments.first
@@ -39,9 +42,8 @@ module Eli
         end
 
         def pattern(arg)
-          return arg.content_loc.slice if PLAIN.include?(arg.class)
-
-          arg.slice.lines.map(&:strip).join(' ')
+          text = PLAIN.include?(arg.class) ? arg.content_loc.slice : arg.slice
+          text.lines.map(&:chomp).join(' ')
         end
       end
     end

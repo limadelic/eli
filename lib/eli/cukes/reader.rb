@@ -10,7 +10,7 @@ module Eli
       Step = Model::Step
       HEAD = /\A(?:Scenario(?: Outline| Template)?|Example):\s*(.*)\z/
       SECTION = /\A(Feature|Rule|Background|Examples):/
-      STEP = /\A(?:\*|Given|When|Then|And|But) (.*)\z/
+      STEP = /\A(?:\*|Given|When|Then|And|But)\s+(.*)\z/
       ROW = /\A\|(.*)\|\z/
       MARKS = ['"""', '```'].freeze
 

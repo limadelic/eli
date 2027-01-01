@@ -167,6 +167,20 @@ module Eli
       it('drops the doc and keeps no step') { expect(one.steps).to eq([]) }
     end
 
+    context 'with two spaces after the keyword' do
+      let(:text) { <<~'FEATURE' }
+        Feature: odd
+          Scenario: two
+            *  > eli cukes
+            When  Agent(...)
+      FEATURE
+      let(:texts) { scenarios.flat_map { |found| found.steps.map(&:text) } }
+
+      it('trims the text') do
+        expect(texts).to eq(['> eli cukes', 'Agent(...)'])
+      end
+    end
+
     context 'with a step before any scenario' do
       let(:text) do
         <<~'FEATURE'

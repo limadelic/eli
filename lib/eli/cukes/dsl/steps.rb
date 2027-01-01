@@ -1,5 +1,6 @@
 require_relative '../../config/disk'
 require_relative '../../output/finding'
+require_relative '../reader'
 require_relative 'files'
 require_relative 'scan'
 
@@ -11,7 +12,6 @@ module Eli
         Finding = Output::Finding
         COMMAND = '^> (.+)$'
         FILE = 'dsl.txt'
-        MARKED = /\A\s*(?:\*|Given|When|Then|And|But) > /
         TEXT = 'is a new step, type: eli dsl'
 
         def initialize(dir, path)
@@ -36,13 +36,28 @@ module Eli
           @files.unread
         end
 
+        def dsl_problem
+          news
+          return "#{dsl_path} #{Disk.wide}" if @files.wide.include?(dsl_path)
+          return explain(dsl_path) if @files.unread.include?(dsl_path)
+          return explain(folder) if @files.unread.include?(folder)
+        end
+
         def news
           found = definitions
           taught = known + [COMMAND]
           return [] unless command?
 
-          found.reject { |hit| taught.include?(hit.pattern.rstrip) }
+          found.reject { |hit| taught.include?(hit.pattern) }
         end
+
+        def folder
+          parts = Disk.clean(@path).split('/')
+          last = parts.rindex('features')
+          last ? parts.take(last + 1).join('/') : @path
+        end
+
+        def dsl_path = Disk.join(folder, FILE)
 
         def dsl_file
           Disk.join(Disk.expand(folder, @dir), FILE)
@@ -50,11 +65,7 @@ module Eli
 
         private
 
-        def folder
-          parts = Disk.clean(@path).split('/')
-          last = parts.rindex('features')
-          last ? parts.take(last + 1).join('/') : @path
-        end
+        def explain(file) = Disk.unread(file, @files.full(file))
 
         def definitions
           @definitions ||= @files.walk(folder, '.rb').flat_map do |file|
@@ -64,21 +75,23 @@ module Eli
         end
 
         def known
-          @known ||= dsl_text.lines(chomp: true).map(&:rstrip).reject(&:empty?)
+          @known ||= dsl_text.lines(chomp: true).reject(&:empty?)
         end
 
         def dsl_text
           return '' unless Disk.file?(dsl_file)
 
-          @files.read(Disk.join(folder, FILE)) || ''
+          @files.read(dsl_path) || ''
         end
 
         def command?
-          Files.new(@dir).walk(folder, '.feature').any? { |file| marked?(file) }
+          features = Files.new(@dir).walk(folder, '.feature')
+          features.any? { |file| marked?(file) }
         end
 
         def marked?(file)
-          Disk.read(@files.full(file)).lines.any? { |line| MARKED.match?(line) }
+          scenes = Reader.new(Disk.read(@files.full(file)).lines).scenarios
+          scenes.any? { |scene| scene.steps.any?(&:command?) }
         rescue Utf16, SystemCallError
           false
         end

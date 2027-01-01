@@ -1,5 +1,6 @@
 require_relative '../../config/disk'
 require_relative '../../output/terminal'
+require_relative '../run'
 require_relative 'steps'
 require_relative 'uses'
 
@@ -9,6 +10,8 @@ module Eli
       class Run
         include Config
         include Output
+        Command = Cukes::Run
+        Broken = Class.new(StandardError)
         REFUSAL = 'eli dsl: only the human adds a step, in a terminal'
         USAGE = 'usage: eli dsl [PATH]'
 
@@ -20,14 +23,32 @@ module Eli
         def code
           return refuse unless Terminal.tty?
           return usage if @argv.size > 1
+          return Command.new(@argv, @dir).code unless Disk.exist?(full)
 
-          ask_all(Steps.new(@dir, path).news.uniq(&:pattern))
+          run
         end
 
         private
 
         def path
           @argv.first || 'features'
+        end
+
+        def full = Disk.expand(path, @dir)
+
+        def steps = @steps ||= Steps.new(@dir, path)
+
+        def run
+          check
+          ask_all
+        rescue Broken => error
+          Terminal.warn(error.message)
+          2
+        end
+
+        def check
+          problem = steps.dsl_problem
+          raise Broken, problem if problem
         end
 
         def refuse
@@ -40,7 +61,8 @@ module Eli
           1
         end
 
-        def ask_all(found)
+        def ask_all
+          found = steps.news.uniq(&:pattern)
           Terminal.say('no new step') if found.empty?
           found.each_with_index { |hit, i| ask(hit, i) }
           0
@@ -48,7 +70,7 @@ module Eli
 
         def ask(hit, i)
           Terminal.say('') if i > 0
-          cuked = Uses.new(@dir, path).of(hit.pattern)
+          cuked = Uses.new(@dir, steps.folder).of(hit.pattern)
           Terminal.say(head(hit.pattern, cuked))
           show(cuked)
           add(hit.pattern) if Terminal.ask('add it? y/n: ').to_s.chomp == 'y'
@@ -70,8 +92,14 @@ module Eli
         end
 
         def add(pattern)
-          Disk.append(Steps.new(@dir, path).dsl_file, "#{pattern}\n")
+          Disk.append(steps.dsl_file, "#{pattern}\n")
           Terminal.say("#{pattern} is in the DSL")
+        rescue SystemCallError => error
+          raise Broken, unwritten(error)
+        end
+
+        def unwritten(error)
+          "#{steps.dsl_path} cannot be written, #{Cause.of(error.errno)}"
         end
       end
     end

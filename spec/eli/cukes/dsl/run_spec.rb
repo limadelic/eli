@@ -26,18 +26,28 @@ module Eli
         end
         let(:three) { four.first(3).map { |cuke| "#{cuke}\n" }.join }
 
-        def steps_double(news)
+        def steps_double(news, problem: nil)
           Object.new.tap do |object|
             stub(object).news { news }
-            stub(object).dsl_file { '/dir/features/dsl.txt' }
+            stub(object).dsl_problem { problem }
+            dsl_stubs(object)
           end
+        end
+
+        def dsl_stubs(object)
+          stub(object).folder { 'features' }
+          stub(object).dsl_path { 'features/dsl.txt' }
+          stub(object).dsl_file { '/dir/features/dsl.txt' }
         end
 
         def said(text) = expect { run.code }.to output(text).to_stdout
 
         def errs(text) = expect { run.code }.to output(text).to_stderr
 
-        before { stub(Terminal).tty? { true } }
+        before do
+          stub(Terminal).tty? { true }
+          stub(Disk).exist?('/dir/features') { true }
+        end
 
         context 'with no terminal' do
           before do
@@ -60,12 +70,63 @@ module Eli
           it('returns 1') { expect(run.code).to eq(1) }
         end
 
+        context 'with a path that is missing' do
+          let(:argv) { %w[nope] }
+
+          before do
+            stub(Disk).exist?('/dir/nope') { false }
+            dont_allow(Steps).new
+          end
+
+          it('names it as the cukes command does') do
+            errs("no file nope, check the path\n")
+          end
+
+          it('returns 2') { expect(run.code).to eq(2) }
+        end
+
+        context 'with a path inside the features folder' do
+          let(:argv) { ['features/cli'] }
+          let(:cukes) { [Finding.new(7, nil, 'x 1', 'features/a.feature')] }
+
+          before do
+            stub(Disk).exist?('/dir/features/cli') { true }
+            stub(Steps).new('/dir', 'features/cli') { steps_double([hit]) }
+            stub(Uses).new('/dir', 'features') { stub!.of(Name) { cukes } }
+            stub(Terminal).ask('add it? y/n: ') { 'n' }
+          end
+
+          it('counts the cuke lines of the whole features folder') do
+            said("#{head}, used in 1 line\nfeatures/a.feature:7 x 1\n")
+          end
+        end
+
         context 'with no new step' do
           before { stub(Steps).new('/dir', 'features') { steps_double([]) } }
 
           it('says no new step') { said("no new step\n") }
 
           it('returns 0') { expect(run.code).to eq(0) }
+        end
+
+        context 'with a dsl.txt that cannot be read' do
+          before do
+            problem = 'features/dsl.txt cannot be read, check its permissions'
+            stub(Steps).new('/dir', 'features') do
+              steps_double([hit], problem: problem)
+            end
+            dont_allow(Terminal).ask
+          end
+
+          it('names the problem on stderr') do
+            errs("features/dsl.txt cannot be read, check its permissions\n")
+          end
+
+          it('says no step') do
+            expect { run.code }.not_to output(/new step/).to_stdout
+          end
+
+          it('returns 2') { expect(run.code).to eq(2) }
         end
 
         context 'with a new step' do
@@ -85,6 +146,26 @@ module Eli
             it('says the pattern is in the DSL') { said(shown + Added) }
 
             it('returns 0') { expect(run.code).to eq(0) }
+          end
+
+          context 'when dsl.txt cannot be written' do
+            before do
+              stub(Disk).append do
+                raise SystemCallError.new('denied', 13)
+              end
+            end
+
+            let(:failure) do
+              "features/dsl.txt cannot be written, check its permissions\n"
+            end
+
+            it('names dsl.txt on stderr') { errs(failure) }
+
+            it('says no step is in the DSL') do
+              expect { run.code }.not_to output(/in the DSL/).to_stdout
+            end
+
+            it('returns 2') { expect(run.code).to eq(2) }
           end
 
           {
