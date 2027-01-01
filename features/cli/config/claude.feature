@@ -62,10 +62,10 @@ Feature: Claude config
         CLAUDE.md:3 bullet * must be -
         """
 
-  Rule: the config sample of the README is named nowhere
+  Rule: a known key in .eli.yml is not named
 
     @local:readme
-    Scenario: the README config sample with branches is known and the bullet is shown
+    Scenario: branches in .eli.yml is a known key
       * > eli CLAUDE.md
         """
         CLAUDE.md:1 bullet * must be -
