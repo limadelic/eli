@@ -228,6 +228,18 @@ module Eli
             end
           end
 
+          ['yes', 'Y', ' y'].each do |text|
+            context "when the answer is #{text.inspect}" do
+              let(:answer) { "#{text}\n" }
+
+              before { dont_allow(Disk).append }
+
+              it('leaves dsl.txt as it is') { run.code }
+
+              it('returns 0') { expect(run.code).to eq(0) }
+            end
+          end
+
           context 'when no cuke uses the step' do
             let(:cukes) { [] }
 

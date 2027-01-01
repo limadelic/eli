@@ -20,6 +20,15 @@ module Eli
         it('is no terminal') { expect(described_class.tty?).to eq(false) }
       end
 
+      context 'with stdin a terminal and stdout not' do
+        before do
+          stub($stdin).tty? { true }
+          stub($stdout).tty? { false }
+        end
+
+        it('is no terminal') { expect(described_class.tty?).to eq(false) }
+      end
+
       context 'with a line on stdin' do
         before { stub($stdin).gets { "y\n" } }
 
