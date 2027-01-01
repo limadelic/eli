@@ -16,6 +16,20 @@ Feature: Dupkey
         $HOME/.claude/skills/CLAUDE.local.md:4 local/dupkey repeats key moon, cut the old one
         """
 
+    @local:twocases
+    Scenario: a key used again in other case is reported
+      * > cat CLAUDE.local.md
+        """
+        ## Rules
+
+        - Tone: calm
+        - tone: calm
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:4 local/dupkey repeats key tone, cut the old one
+        """
+
     @local:twofoos
     Scenario: a key used two times under Locals is reported
       * > cat CLAUDE.local.md

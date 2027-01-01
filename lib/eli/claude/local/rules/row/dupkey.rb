@@ -27,7 +27,7 @@ module Eli
 
             def seen?(before, row, key)
               before.any? do |other, name|
-                other.owner == row.owner && name == key
+                other.owner == row.owner && name.casecmp?(key)
               end
             end
           end

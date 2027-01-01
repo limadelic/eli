@@ -40,3 +40,18 @@ Feature: Gig
         """
         CLAUDE.local.mars.md:4 local/gig a fork has no gig line, cut it
         """
+
+    @local:forkstar
+    Scenario: a fork local with a star gig line is reported
+      * > cat CLAUDE.local.mars.md
+        """
+        ## Riley
+
+        ## Rules
+        * gig: solo
+        """
+      * > eli local CLAUDE.local.mars.md
+        """
+        CLAUDE.local.mars.md:4 bullet * must be -
+        CLAUDE.local.mars.md:4 local/gig a fork has no gig line, cut it
+        """

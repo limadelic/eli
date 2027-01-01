@@ -2,6 +2,22 @@ Feature: Nodate
 
   Rule: a ruling has no date
 
+    @local:numbered
+    Scenario: a ruling with a numbered date is reported
+      * > cat CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon: shipped 8/12/2026
+        - mars: shipped 08.12.2026
+        - saturn: release 12/08
+        """
+      * > eli local
+        """
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/nodate has a date, cut it
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/nodate has a date, cut it
+        """
+
     @local:dates
     Scenario: a ruling with a date is reported
       * > cat CLAUDE.local.md

@@ -16,7 +16,10 @@ module Eli
         AFTER = '(?![a-z0-9_])'.freeze
         MONTHDAY = "#{BEFORE}(?:#{MONTHS})\\.? #{DAY}#{AFTER}"
         DAYMONTH = "#{BEFORE}#{DAY} (?:#{MONTHS})#{AFTER}"
-        DATED = /#{ISO}|#{MONTHDAY}|#{DAYMONTH}/
+        NUMBERED = '(?<![\w/.])' \
+                   '(?:\d{1,2}/\d{1,2}/\d{4}|\d{2}\.\d{2}\.\d{4})' \
+                   '(?![\w/])'.freeze
+        DATED = /#{ISO}|#{NUMBERED}|#{MONTHDAY}|#{DAYMONTH}/
         PATTERN = /\A- ([^#{S}:"][^#{S}:]*(?: [^#{S}:]+)*): [^#{S}]/
         TIMED = /\A- ([^#{S}:]+(?:(?: |:(?=[^#{S}]))[^#{S}:]+)*): [^#{S}]/
 

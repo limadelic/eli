@@ -285,6 +285,13 @@ module Eli
             [[1, '- moon: /b.md', nil, nil]]
           ],
           'a lone dash is a row' => ["-\n", [[1, '-', nil, nil]]],
+          'a star row is a dash row' => ["* moon\n", [[1, '- moon', nil, nil]]],
+          'a plus row is a dash row' => ["+ moon\n", [[1, '- moon', nil, nil]]],
+          'a bare star is a bare dash' => ["*\n", [[1, '-', nil, nil]]],
+          'a bare plus is a bare dash' => ["+\n", [[1, '-', nil, nil]]],
+          'italic star is no row' => ["*italic*\n", []],
+          'bold star is no row' => ["**bold**\n", []],
+          'plus one is no row' => ["+1\n", []],
           'an item that starts with a quote is a row' => [
             "- > note\n", [[1, '- > note', nil, nil]]
           ]
