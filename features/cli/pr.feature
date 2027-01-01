@@ -29,6 +29,10 @@ Feature: PR
 
     @repo:sol
     Scenario: a tag named main is not the base, the branch main is
+      * > git tag
+        """
+        main
+        """
       * > eli pr
         """
         pr/size wip has 101 files and no done
@@ -56,6 +60,13 @@ Feature: PR
 
     @repo:staledone
     Scenario: a stale local done at main is not the size of origin done
+      * > git diff --stat done origin/done
+        """
+         done/0.md | 1 +
+         done/1.md | 1 +
+         done/2.md | 1 +
+         3 files changed, 3 insertions(+)
+        """
       * > eli pr
         """
         pr/size done has 3 files and 3 lines, min is over 50 files or over 2000 lines
@@ -81,6 +92,11 @@ Feature: PR
 
     @repo:clean
     Scenario: a repo with main and a small wip prints nothing
+      * > git branch
+        """
+          main
+        * wip
+        """
       * > eli pr
 
   Rule: eli pr needs a git repo, a main and a named branch
@@ -129,30 +145,68 @@ Feature: PR
 
     @repo:moved
     Scenario: a file moved to a deeper folder and wrapped in a module is named
+      * > git log --format=%s main..
+        """
+        move
+        """
       * > eli pr
         """
-        b/new.rb is old.rb moved, 100% the same, but git shows it as new: put the move and the edit in different PRs
+        pr/move old.rb moved to b/new.rb, put the move and the edit in different PRs
         """
 
     @repo:twosteps
     Scenario: a git mv committed alone, then the edit, is named
+      * > git log --format=%s main..
+        """
+        edit
+        move
+        """
       * > eli pr
         """
-        b/new.rb is old.rb moved, 100% the same, but git shows it as new: put the move and the edit in different PRs
+        pr/move old.rb moved to b/new.rb, put the move and the edit in different PRs
         """
 
     @repo:twoprs
     Scenario: a move already on main, then only the edit on wip, is not named
+      * > git show --stat --format=%s main
+        """
+        move
+
+         old.rb => b/new.rb | 0
+         1 file changed, 0 insertions(+), 0 deletions(-)
+        """
+      * > git diff --stat main
+        """
+         b/new.rb | 42 ++++++++++++++++++++++--------------------
+         1 file changed, 22 insertions(+), 20 deletions(-)
+        """
       * > eli pr
 
     @repo:gitmv
     Scenario: a plain git mv is not named
+      * > git diff --stat main
+        """
+         old.rb => b/new.rb | 0
+         1 file changed, 0 insertions(+), 0 deletions(-)
+        """
       * > eli pr
 
     @repo:split
     Scenario: a part taken out of a file that stays into a new file is not named
+      * > git diff --stat main
+        """
+         big.rb  | 10 ----------
+         part.rb | 10 ++++++++++
+         2 files changed, 10 insertions(+), 10 deletions(-)
+        """
       * > eli pr
 
     @repo:newfile
     Scenario: a new file is not named
+      * > git diff --stat main
+        """
+         gone.rb | 12 ------------
+         new.rb  | 20 ++++++++++++++++++++
+         2 files changed, 20 insertions(+), 12 deletions(-)
+        """
       * > eli pr

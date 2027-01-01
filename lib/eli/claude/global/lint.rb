@@ -5,7 +5,7 @@ require_relative '../../config/utf8'
 require_relative 'rules'
 require_relative '../../config/template'
 require_relative '../../output/error'
-require_relative '../../config/values'
+require_relative '../../config/layers/values'
 
 module Eli
   module Claude
@@ -14,6 +14,7 @@ module Eli
         include Config
         Document = Md::Document
         Error = Output::Error
+        Values = Config::Layers::Values
         PATH = File.expand_path('global.yml', __dir__)
         attr_reader :template
 

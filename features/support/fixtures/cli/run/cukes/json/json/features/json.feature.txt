@@ -1,0 +1,7 @@
+Feature: Json
+
+  Scenario: a raw answer
+    * > moon
+      """
+      {"name": "moon"}
+      """

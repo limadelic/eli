@@ -10,8 +10,8 @@ module Eli
           class Refs < Check
             Disk = Config::Disk
             ID = 'local/plans'.freeze
-            RULE = "- Each [key] in the riley or todo needs a Plans row, " \
-                   "and each row's file is under plans/<fork>/."
+            RULE = '- Each [key] in riley or todo has a Plans row: ' \
+                   'a file in plans/<fork>/ or ~/.claude/plans/.'
             USED = /\[([a-z]+)\](?!\()/
             BOX = /\A- \[x\]/
             PLAN = /\A- ([a-z]+): (\S.*)/
@@ -68,10 +68,15 @@ module Eli
             def judge(plan)
               key, path, row = plan
               full = locate(path)
-              return [row, "#{key} is not in plans/#{fork}/"] \
-                unless inside?(full)
+              text = fault(key, path, full)
+              [row, text] if text
+            end
 
-              [row, "#{key} has no file #{path}"] unless Disk.file?(full)
+            def fault(key, path, full)
+              return "#{key} is not in plans/#{fork}/" unless inside?(full)
+              return "#{key} has a name too long for a file" if Disk.long?(full)
+
+              "#{key} has no file #{path}" unless Disk.file?(full)
             end
 
             def orphans(rows, plans)

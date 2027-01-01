@@ -101,16 +101,16 @@ Feature: Fork plans
 
     @local:lengthy
     Scenario: a plan with a name too long is reported
-      * > cat CLAUDE.local.mars.md
+      * > cut -c 1-60 CLAUDE.local.mars.md
         """
         ## Riley
         - "Cut [cut]."
 
         ## Plans
-        - cut: plans/mars/marsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmars.md
+        - cut: plans/mars/marsmarsmarsmarsmarsmarsmarsmarsmarsmarsma
         """
       * > eli CLAUDE.local.mars.md
         """
         CLAUDE.local.mars.md:5 local/linelen over 200 characters, cut 119
-        CLAUDE.local.mars.md:5 local/plans cut has no file plans/mars/marsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmarsmars.md
+        CLAUDE.local.mars.md:5 local/plans cut has a name too long for a file
         """

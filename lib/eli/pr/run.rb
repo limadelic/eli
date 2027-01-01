@@ -1,5 +1,5 @@
 require_relative 'git'
-require_relative '../config/values'
+require_relative '../config/layers/values'
 require_relative 'rules'
 require_relative 'branch'
 require_relative 'branches'
@@ -12,8 +12,8 @@ require_relative 'moves/lost'
 module Eli
   module Pr
     class Run
-      Values = Config::Values
       Lost = Moves::Lost
+      Values = Config::Layers::Values
       NOT_REPO = 'pr/repo is not a git repo'
       NO_MAIN = 'pr/main is missing'
 

@@ -1,1 +1,1 @@
-- moon
+- See [moon](.claude/skills/moon/SKILL.md).

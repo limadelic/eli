@@ -30,7 +30,7 @@ module Eli
       let(:out) { shown(one.to_s) }
 
       before do
-        stub(Config::Stack).new('/proj', '/home') { stack }
+        stub(Config::Layers::Stack).new('/proj', '/home') { stack }
         stub(Agent::Skills).new(stack, '/home') { skills }
         stub(described_class::Template).new(Run::PATH, anything) { template }
         stub(Md::Walk).present? { |path| !absent.include?(path) }
@@ -307,7 +307,7 @@ module Eli
         let(:result) { [run.code, printed(said), printed(warned)] }
 
         before do
-          stub(Config::Stack).new('/proj', '/home') { stack }
+          stub(Config::Layers::Stack).new('/proj', '/home') { stack }
           stub(Agent::Skills).new(stack, '/home') { Object.new }
           stub(described_class::Template).new(Run::PATH, anything) { template }
           stub(Path).file('CLAUDE.md') { :claude }

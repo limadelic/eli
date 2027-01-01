@@ -35,7 +35,7 @@ module Eli
         before do
           stub(Disk).home { '/mars' }
           stub(Disk).cwd { '/mars' }
-          stub(Values).new('/mars/.claude', '/mars', '/mars') { config }
+          stub(Layers::Values).new('/mars/.claude', '/mars', '/mars') { config }
           stub(config).section('global') { user }
           stub(config).label { '.eli.yml' }
         end

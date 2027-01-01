@@ -69,6 +69,15 @@ module Eli
               }
             ]
           ],
+          'reads a lazy line after a blockquote into the quote' => [
+            "> a\nb\n",
+            [
+              {
+                kind: :quote, line: 1,
+                children: [{ kind: :para, line: 1, text: "a\nb" }]
+              }
+            ]
+          ],
           'reads an html comment as one html node' => [
             "<!--\n- moon\n-->\n- sol\n",
             [

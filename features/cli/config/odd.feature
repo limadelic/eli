@@ -37,10 +37,20 @@ Feature: Odd
         CLAUDE.local.md:3 bullet * must be -
         """
 
+    @local:plainmix
     Scenario: a folder named .eli.yml is skipped and the search goes on past it
       * > printf 'bullet: "+"\n' > ../../.eli.yml
       * > mkdir .eli.yml
-      * > mkdir mix && printf -- '---\nname: mix\ndescription: Fixture.\n---\n## a\n\n- one\n' > mix/SKILL.md
+      * > cat mix/SKILL.md
+        """
+        ---
+        name: mix
+        description: Fixture.
+        ---
+        ## a
+
+        - one
+        """
       * > eli mix
         """
         mix/SKILL.md:7 bullet - must be +

@@ -16,6 +16,10 @@ Feature: Files
 
     @local:moon
     Scenario: a file with no rules beside one that runs is silent
+      * > cat CLAUDE.md
+        """
+        - one
+        """
       * > eli CLAUDE.md notes.md
 
     @local:moon
@@ -43,10 +47,18 @@ Feature: Files
 
     @local:moon
     Scenario: a folder with no md file is silent
+      * > ls agents
+        """
+        notes.txt
+        """
       * > eli agents
 
     @local:moon
     Scenario: a clean folder is silent
+      * > cat solo/CLAUDE.md
+        """
+        # Solo
+        """
       * > eli ./solo
 
   Rule: an agent with no name is named

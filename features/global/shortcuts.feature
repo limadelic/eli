@@ -4,6 +4,10 @@ Feature: Global shortcuts
 
     @global:over
     Scenario: Shortcuts with 21 bullets is reported
+      * > grep -c '^- ' ../CLAUDE.md
+        """
+        21
+        """
       * > eli global
         """
         ~/.claude/CLAUDE.md:22 Shortcuts bullets 21 > 20
@@ -11,6 +15,10 @@ Feature: Global shortcuts
 
     @global:full
     Scenario: Shortcuts with 20 bullets is silent
+      * > grep -c '^- ' ../CLAUDE.md
+        """
+        20
+        """
       * > eli global
 
   Rule: the Shortcuts section is a list, each block is an item
@@ -26,12 +34,28 @@ Feature: Global shortcuts
 
     @global:keys
     Scenario: a global key other than regions keeps the Shortcuts region
+      * > cat ../.eli.yml
+        """
+        global:
+          lines: 150
+        """
       * > eli global
 
     @global:open
     Scenario: an unlisted heading with few bullets is silent
+      * > cat ../CLAUDE.md
+        """
+        # Mars
+        - a
+        """
       * > eli global
 
     @global:unlisted
     Scenario: an unlisted heading with a paragraph is silent
+      * > cat ../CLAUDE.md
+        """
+        # Pluto
+
+        A paragraph here.
+        """
       * > eli global

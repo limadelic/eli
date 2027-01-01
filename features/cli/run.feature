@@ -4,6 +4,10 @@ Feature: Run
 
     @local:agentdir
     Scenario: a folder named like an md file in an agents folder is skipped
+      * > ls agents/pluto.md
+        """
+        notes.txt
+        """
       * > eli agents
 
   Rule: a SKILL.md in an agents folder does not check skills
@@ -11,6 +15,15 @@ Feature: Run
     @local:agentneedy
     Scenario: a SKILL.md in an agents folder with a missing skill is silent
       * > cd .claude/agents
+      * > cat SKILL.md
+        """
+        ---
+        name: agents
+        description: x
+        skills:
+          - pluto
+        ---
+        """
       * > eli SKILL.md
 
   Rule: a null byte in a link target is shown as \0
@@ -24,8 +37,12 @@ Feature: Run
 
   Rule: a clean CLAUDE.md alone is silent
 
+    @local:cleanmd
     Scenario: a clean CLAUDE.md alone is silent
-      * > printf -- '- one\n' > CLAUDE.md
+      * > cat CLAUDE.md
+        """
+        - one
+        """
       * > eli CLAUDE.md
 
   Rule: the paths are read in order, ignoring case
@@ -73,6 +90,12 @@ Feature: Run
 
     @local:cleanfiles
     Scenario: a folder of three clean files is silent
+      * > ls mars
+        """
+        CLAUDE.local.md
+        CLAUDE.md
+        SKILL.md
+        """
       * > eli mars
 
   Rule: eli . checks an agent md file and skips the other md files
@@ -95,9 +118,17 @@ Feature: Run
 
   Rule: a SKILL.md in its own folder does not check its skills
 
+    @local:needy/skill
     Scenario: a SKILL.md in its own folder with a missing skill is silent
-      * > mkdir -p moon
-      * > printf -- '---\nname: moon\ndescription: x\nskills:\n  - pluto\n---\n' > moon/SKILL.md
+      * > cat moon/SKILL.md
+        """
+        ---
+        name: moon
+        description: x
+        skills:
+          - pluto
+        ---
+        """
       * > eli moon/SKILL.md
 
   Rule: a folder of three faulty files halts on a bad .eli.yml
@@ -112,10 +143,18 @@ Feature: Run
 
   Rule: an agent is run from its own folder and checks its skills
 
+    @local:needy/agent
     Scenario: an agent given by its name from its own folder checks its skills
-      * > mkdir -p moon/.claude/agents
-      * > printf -- '---\nname: mars\ndescription: x\nskills:\n  - pluto\n---\n' > moon/.claude/agents/mars.md
       * > cd moon/.claude/agents
+      * > cat mars.md
+        """
+        ---
+        name: mars
+        description: x
+        skills:
+          - pluto
+        ---
+        """
       * > eli mars.md
         """
         mars.md:5 skills pluto does not exist

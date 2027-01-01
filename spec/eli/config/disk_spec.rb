@@ -15,6 +15,14 @@ module Eli
         expect(described_class.file?("plans/moon/a\0b.md")).to eq(false)
       end
 
+      it 'finds a file name too long for the file system' do
+        expect(described_class.long?('m' * 256)).to eq(true)
+      end
+
+      it 'finds a file name that fits the file system' do
+        expect(described_class.long?('m' * 255)).to eq(false)
+      end
+
       it 'joins the parts of a path with a slash' do
         expect(described_class.join('plans', 'moon')).to eq('plans/moon')
       end

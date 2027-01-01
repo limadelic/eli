@@ -6,8 +6,7 @@ module Eli
       module Rules
         class Fork < Check
           LOCKED = [LOCALS, SINGLE].freeze
-          RULE = '- A fork starts with "## Riley". ' \
-                 'Then "## Todo" and "## Rules", in that order.'
+          RULE = '- A fork: "## Riley", then "## Todo" and "## Rules".'
 
           def initialize(sections)
             super(nil)
@@ -30,13 +29,11 @@ module Eli
           def aliens(untitled)
             known = [*@sections, SINGLE, PLANS]
             heads = untitled.reject { |head| known.include?(head.text) }
-            heads.map do |head|
-              [head.line, not_section(head, choice(@sections.drop(1)))]
-            end
+            heads.map { |head| [head.line, not_section(head)] }
           end
 
           def say(head, reason)
-            %("#{head.shown}" #{reason}, use #{choice(@sections.drop(1))})
+            %("#{head.shown}" #{reason}, see eli rules)
           end
 
           def missing(heads)

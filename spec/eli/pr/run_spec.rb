@@ -179,7 +179,7 @@ module Eli
 
       before do
         stub(Pr::Git).new('/moon') { git }
-        stub(Config::Values).new('/moon', '/home') { config }
+        stub(Config::Layers::Values).new('/moon', '/home') { config }
         stub(Pr::Rules).new { rules }
       end
 

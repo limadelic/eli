@@ -18,7 +18,7 @@ Feature: Locals
         $HOME/.claude/skills/CLAUDE.local.md:4 local/index row must be "- <fork name>: <abs path>"
         """
 
-  Rule: a Locals section has at most 10 rows, and a row is at most 200 characters
+  Rule: a Locals section has at most 10 rows of at most 200 characters, or the lower limits in .eli.yml
 
     @local:manylocals
     Scenario: eleven locals is reported
@@ -43,8 +43,25 @@ Feature: Locals
         $HOME/.claude/skills/CLAUDE.local.md:13 local/cap over 10 locals
         """
 
-    @local:tenlocals
-    Scenario: ten locals with a path of 101 characters is not reported
+    @local:longlocal
+    Scenario: with no local key a Locals row over 200 characters is reported
+      * > grep -c '.\{201\}' CLAUDE.local.md
+        """
+        1
+        """
+      * > eli local
+        """
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/linelen over 200 characters, cut 1
+        """
+
+    @local:tenshort
+    Scenario: ten locals with a row at the limit is not reported
+      * > cat .eli.yml
+        """
+        local:
+          Locals:
+            chars: 40
+        """
       * > cat CLAUDE.local.md
         """
         ## Locals
@@ -58,22 +75,71 @@ Feature: Locals
         - mars7: /moon/mars7.md
         - mars8: /moon/mars8.md
         - mars9: /moon/mars9.md
-        - mars10: /moon/abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijab.md
+        - mars10: /moon/abcdefghijabcdefghija.md
         """
       * > eli local
         """
         $HOME/.claude/skills/CLAUDE.local.md is clean
         """
 
-    @local:longlocal
-    Scenario: a locals row over 200 characters is reported
+    @local:longshort
+    Scenario: a locals row over the limit is reported
+      * > cat .eli.yml
+        """
+        local:
+          Locals:
+            chars: 40
+        """
       * > cat CLAUDE.local.md
         """
         ## Locals
 
-        - mars: /moon/abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefa.md
+        - mars: /moon/abcdefghijabcdefghijabcdefghija.md
         """
       * > eli local
         """
-        $HOME/.claude/skills/CLAUDE.local.md:3 local/linelen over 200 characters, cut 112
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/linelen over 40 characters, cut 6
+        """
+
+    @local:otherlimit
+    Scenario: a lower limit of Rules does not touch Locals
+      * > cat .eli.yml
+        """
+        local:
+          Rules:
+            chars: 40
+        """
+      * > cat CLAUDE.local.md
+        """
+        ## Locals
+
+        - mars: /moon/abcdefghijabcdefghijabcdefghija.md
+        """
+      * > eli local
+        """
+        $HOME/.claude/skills/CLAUDE.local.md is clean
+        """
+
+    @local:maxlocals
+    Scenario: a Locals max of five reports the sixth row
+      * > cat .eli.yml
+        """
+        local:
+          Locals:
+            max: 5
+        """
+      * > cat CLAUDE.local.md
+        """
+        ## Locals
+
+        - mars1: /moon/mars1.md
+        - mars2: /moon/mars2.md
+        - mars3: /moon/mars3.md
+        - mars4: /moon/mars4.md
+        - mars5: /moon/mars5.md
+        - mars6: /moon/mars6.md
+        """
+      * > eli local
+        """
+        $HOME/.claude/skills/CLAUDE.local.md:8 local/cap over 5 locals
         """

@@ -2,39 +2,68 @@ Feature: Cukes
 
   Rule: eli cukes names the cuke lines that a person cannot read
 
-    @local:sample
-    Scenario: the three lines of a feature are named
+    @local:json/json
+    Scenario: a step with raw JSON is named
       * > eli cukes
         """
-        features/sample.feature:7 raw JSON, write the words that the user reads
-        features/sample.feature:11 nothing is shown, add the output that proves it
-        features/sample.feature:18 raw JSON, write the words that the user reads
+        features/json.feature:6 raw JSON, write the words that the user reads
+        """
+
+    @local:json/jsoncode
+    Scenario: raw JSON that holds code is named as raw JSON
+      * > eli cukes
+        """
+        features/jsoncode.feature:6 raw JSON, write the words that the user reads
+        """
+
+    @local:json/jsonlines
+    Scenario: raw JSON over more lines is named
+      * > eli cukes
+        """
+        features/jsonlines.feature:6 raw JSON, write the words that the user reads
+        """
+
+    @local:program
+    Scenario: a step with program code is named
+      * > eli cukes
+        """
+        features/program.feature:4 program code, write a command with a plain name
+        """
+
+    @local:silent
+    Scenario: a scenario with no output is named
+      * > eli cukes
+        """
+        features/silent.feature:3 nothing is shown, add the output that proves it
         """
 
     @local:twins
     Scenario: two scenarios with the same steps and output are named
       * > eli cukes
         """
-        features/twins.feature:11 same steps and output as line 5, show what is different
+        features/twins.feature:9 same steps and output as line 3, show what is different
         """
 
     @local:long
     Scenario: a line over 100 characters is named
       * > eli cukes
         """
-        features/long.feature:8 line 101 > 100, write a shorter one
+        features/long.feature:6 line 101 > 100, write a shorter one
+        """
+
+    @local:order
+    Scenario: two findings in one file are named in line order
+      * > eli cukes
+        """
+        features/order.feature:3 nothing is shown, add the output that proves it
+        features/order.feature:9 line 101 > 100, write a shorter one
         """
 
     @local:clean
     Scenario: a clean feature prints nothing
-      * > cat features/clean.feature
+      * > ls features
         """
-        Feature: Clean
-
-          Rule: a scenario with no command is silent
-
-            Scenario: a scenario with no command
-              * the words say what is meant
+        clean.feature
         """
       * > eli cukes
 

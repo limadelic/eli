@@ -1,6 +1,6 @@
 require_relative '../../output/terminal'
 require_relative '../run'
-require_relative '../local/lint'
+require_relative '../local/files/lint'
 require_relative 'folder'
 require_relative 'forks'
 require_relative 'table'
@@ -12,7 +12,7 @@ module Eli
       class Word
         Terminal = Output::Terminal
         Run = Claude::Run
-        LocalLint = Claude::Local::Lint
+        LocalLint = Claude::Local::Files::Lint
 
         def initialize(word, folders, dir, home)
           @run = Run.new([], dir, home, LocalLint)

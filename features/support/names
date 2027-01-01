@@ -1,21 +1,54 @@
 #!/usr/bin/env ruby
 
+require 'open3'
 require 'prism'
 
 module Names
+  include Gem
+
   module_function
 
   def run(file)
+    file ? check(file) : installed
+  end
+
+  def check(file)
     error = load_error(file)
-    messages = error ? [error] : missing(file)
+    report(error ? [error] : missing(file))
+  end
+
+  def report(messages)
     messages.each { |message| puts message }
     exit 1 if messages.any?
+  end
+
+  def installed
+    lib = libs
+    report(['the gem has no lib files']) if lib.empty?
+    report(bares(lib))
+    exit 1 unless lib.all? { |file| system(RbConfig.ruby, __FILE__, file) }
+    puts 'each file loads alone, all names resolve'
+  end
+
+  def libs
+    dir = Specification.find_by_name('elint').full_gem_path
+    Dir.glob('lib/**/*.rb', base: dir).map { |file| File.join(dir, file) }
+  end
+
+  def bares(lib)
+    lib.map { |file| Thread.new { bare(file) } }.map(&:value).compact
+  end
+
+  def bare(file)
+    cmd = [RbConfig.ruby, '-e', 'require ARGV[0]']
+    output, status = Open3.capture2e(*cmd, file)
+    status.success? ? nil : "#{file} #{output.strip}"
   end
 
   def load_error(file)
     require file
     nil
-  rescue StandardError, LoadError => e
+  rescue StandardError, ScriptError => e
     "#{file} LOAD #{e.class}: #{e.message}"
   end
 

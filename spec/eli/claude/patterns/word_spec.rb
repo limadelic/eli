@@ -30,7 +30,7 @@ module Eli
         before do
           stub(Usage).new(name, folders) { fake(lines: usage) }
           stub(Run)
-            .new([], '/proj', '/home', Local::Lint) do
+            .new([], '/proj', '/home', Local::Files::Lint) do
             run_obj
           end
           stub(Table).of(name, patterns) { rows }
@@ -369,7 +369,7 @@ module Eli
             )
             stub(obj).findings(pairs) { findings }
             stub(obj).warn_notes { warned << note if note }
-            stub(Run).new([], dir, '/h', Local::Lint) { obj }
+            stub(Run).new([], dir, '/h', Local::Files::Lint) { obj }
           end
 
           def folder(name, word: 'fork', rows: local, **answers)

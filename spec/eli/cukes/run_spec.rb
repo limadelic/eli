@@ -1,18 +1,22 @@
 module Eli
   RSpec.describe Cukes::Run do
+    Disk = Config::Disk
+    Utf16 = Config::Utf16
+    Legible = Cukes::Legible
+
     subject(:run) { described_class.new(argv, '/dir') }
 
     let(:argv) { [] }
 
     before do
-      stub(Cukes::Legible).new([]) { stub!.findings { [] } }
+      stub(Legible).new([]) { stub!.findings { [] } }
     end
 
     context 'with a missing path' do
       let(:argv) { ['nope'] }
 
       before do
-        stub(Config::Disk).exist?('/dir/nope') { false }
+        stub(Disk).exist?('/dir/nope') { false }
       end
 
       it 'names the missing path' do
@@ -26,10 +30,10 @@ module Eli
       let(:argv) { ['a.feature'] }
 
       before do
-        stub(Config::Disk).exist?('/dir/a.feature') { true }
-        stub(Config::Disk).file?('/dir/a.feature') { true }
-        stub(Config::Disk).readable?('/dir/a.feature') { true }
-        mock(Config::Disk).read('/dir/a.feature') { 'Feature: Clean' }
+        stub(Disk).exist?('/dir/a.feature') { true }
+        stub(Disk).file?('/dir/a.feature') { true }
+        stub(Disk).readable?('/dir/a.feature') { true }
+        mock(Disk).read('/dir/a.feature') { 'Feature: Clean' }
       end
 
       it('reads only that file and returns 0') { expect(run.code).to eq(0) }
@@ -39,9 +43,9 @@ module Eli
       let(:argv) { ['a.feature'] }
 
       before do
-        stub(Config::Disk).exist?('/dir/a.feature') { true }
-        stub(Config::Disk).file?('/dir/a.feature') { true }
-        stub(Config::Disk).readable?('/dir/a.feature') { false }
+        stub(Disk).exist?('/dir/a.feature') { true }
+        stub(Disk).file?('/dir/a.feature') { true }
+        stub(Disk).readable?('/dir/a.feature') { false }
       end
 
       it 'names the file and returns 1' do
@@ -53,15 +57,15 @@ module Eli
 
     context 'with skipped folders in the features folder' do
       before do
-        stub(Config::Disk).exist?('/dir/features') { true }
-        stub(Config::Disk).file?('/dir/features') { false }
-        stub(Config::Disk).children('/dir/features') do
+        stub(Disk).exist?('/dir/features') { true }
+        stub(Disk).file?('/dir/features') { false }
+        stub(Disk).children('/dir/features') do
           %w[a.feature node_modules vendor tmp .git]
         end
-        stub(Config::Disk).symlink?('/dir/features/a.feature') { false }
-        stub(Config::Disk).directory?('/dir/features/a.feature') { false }
-        stub(Config::Disk).readable?('/dir/features/a.feature') { true }
-        mock(Config::Disk).read('/dir/features/a.feature') { 'Feature: Clean' }
+        stub(Disk).symlink?('/dir/features/a.feature') { false }
+        stub(Disk).directory?('/dir/features/a.feature') { false }
+        stub(Disk).readable?('/dir/features/a.feature') { true }
+        mock(Disk).read('/dir/features/a.feature') { 'Feature: Clean' }
       end
 
       it('reads only the feature and returns 0') { expect(run.code).to eq(0) }
@@ -71,14 +75,44 @@ module Eli
       let(:argv) { ['a.feature'] }
 
       before do
-        stub(Config::Disk).exist?('/dir/a.feature') { true }
-        stub(Config::Disk).file?('/dir/a.feature') { true }
-        stub(Config::Disk).readable?('/dir/a.feature') { true }
-        stub(Config::Disk).read('/dir/a.feature') { raise Config::Utf16, 'x' }
+        stub(Disk).exist?('/dir/a.feature') { true }
+        stub(Disk).file?('/dir/a.feature') { true }
+        stub(Disk).readable?('/dir/a.feature') { true }
+        stub(Disk).read('/dir/a.feature') { raise Utf16, 'x' }
       end
 
       it { expect { run.code }.to output("a.feature is not UTF-8\n").to_stdout }
       it('returns 1') { expect(run.code).to eq(1) }
+    end
+
+    context 'with a folder in the features folder' do
+      before do
+        stub(Disk).exist?('/dir/features') { true }
+        stub(Disk).file?('/dir/features') { false }
+        stub(Disk).children('/dir/features') { %w[sub] }
+        stub(Disk).symlink?('/dir/features/sub') { false }
+        stub(Disk).directory?('/dir/features/sub') { true }
+        stub(Disk).file?('/dir/features/sub') { false }
+        stub(Disk).children('/dir/features/sub') { %w[x.feature] }
+        stub(Disk).symlink?('/dir/features/sub/x.feature') { false }
+        stub(Disk).directory?('/dir/features/sub/x.feature') { false }
+        stub(Disk).readable?('/dir/features/sub/x.feature') { true }
+        mock(Disk).read('/dir/features/sub/x.feature') { 'Feature: Clean' }
+      end
+
+      it('reads the folder') { expect(run.code).to eq(0) }
+    end
+
+    context 'with a file that is not a feature in the features folder' do
+      before do
+        stub(Disk).exist?('/dir/features') { true }
+        stub(Disk).file?('/dir/features') { false }
+        stub(Disk).children('/dir/features') { %w[README.md] }
+        stub(Disk).symlink?('/dir/features/README.md') { false }
+        stub(Disk).directory?('/dir/features/README.md') { false }
+      end
+
+      it('skips the file and returns 0') { expect(run.code).to eq(0) }
     end
   end
 end

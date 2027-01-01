@@ -25,4 +25,11 @@ Feature: Pattern word
 
     @local:duocore
     Scenario: a core named local in another word's slot gets the core rules
+      * > cat moon/L-moon.md
+        """
+        # moon
+
+        ## Rules
+        - moon: Fixture.
+        """
       * > eli duo moon

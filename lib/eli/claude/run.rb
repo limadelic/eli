@@ -1,4 +1,4 @@
-require_relative '../config/stack'
+require_relative '../config/layers/stack'
 require_relative '../output/terminal'
 require_relative '../config/template'
 require_relative 'path'
@@ -15,6 +15,7 @@ module Eli
       include Config
       include Project
       Skills = Agent::Skills
+      Stack = Config::Layers::Stack
       Walk = Md::Walk
       PATH = File.expand_path('project/claude.yml', __dir__)
 

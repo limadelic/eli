@@ -5,6 +5,8 @@ require_relative 'utf16'
 module Eli
   module Config
     module Disk
+      NAME_MAX = 255
+
       def self.join(*parts)
         return File.join(*parts) if parts.none? { |part| nul?(part) }
 
@@ -29,6 +31,10 @@ module Eli
 
       def self.file?(path)
         !nul?(path) && File.file?(path)
+      end
+
+      def self.long?(path)
+        !nul?(path) && File.basename(path).bytesize > NAME_MAX
       end
 
       def self.directory?(path)

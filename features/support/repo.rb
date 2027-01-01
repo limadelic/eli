@@ -9,7 +9,8 @@ class Repo
   ].freeze
   GIT_ENV = {
     'GIT_CONFIG_GLOBAL' => File::NULL,
-    'GIT_CONFIG_NOSYSTEM' => '1'
+    'GIT_CONFIG_NOSYSTEM' => '1',
+    'COLUMNS' => nil
   }.freeze
 
   def initialize(dir)
@@ -59,7 +60,7 @@ class Repo
 
   def commit(path, text)
     File.write(File.join(@dir, path), text)
-    save('config', path)
+    save('edit', path)
   end
 
   def move(from, to, text = nil)

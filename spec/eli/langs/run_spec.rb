@@ -1,6 +1,9 @@
 module Eli
   module Langs
     RSpec.describe Run do
+      Disk = Config::Disk
+      Git = Pr::Git
+
       subject(:run) { described_class.new(argv, '/dir') }
 
       let(:argv) { [] }
@@ -15,14 +18,14 @@ module Eli
       let(:warned) { '' }
 
       before do
-        stub(Config::Disk).file?(anything) { false }
+        stub(Disk).file?(anything) { false }
         stub(repo).repo? { repo_ok }
         stub(repo).tracked { files }
-        stub(Pr::Git).new('/dir') { repo }
-        stub(Config::Disk).directory?('/dir') { true }
-        stub(Config::Disk).file?("/dir/#{name}") { true }
-        stub(Config::Disk).symlink?("/dir/#{name}") { link }
-        stub(Config::Disk).bytes("/dir/#{name}") { text }
+        stub(Git).new('/dir') { repo }
+        stub(Disk).directory?('/dir') { true }
+        stub(Disk).file?("/dir/#{name}") { true }
+        stub(Disk).symlink?("/dir/#{name}") { link }
+        stub(Disk).bytes("/dir/#{name}") { text }
       end
 
       context 'with a clean file' do
@@ -75,7 +78,7 @@ module Eli
         let(:warned) { "no file nope\n" }
 
         before do
-          stub(Config::Disk).directory?('/dir/nope') { false }
+          stub(Disk).directory?('/dir/nope') { false }
         end
 
         it { expect { run.code }.to output(warned).to_stderr }
@@ -111,7 +114,7 @@ module Eli
         let(:text) { "#{perl} -e 1\n" }
 
         before do
-          stub(Pr::Git).new('/dir/nested') { repo }
+          stub(Git).new('/dir/nested') { repo }
         end
 
         it { expect { run.code }.to output(found).to_stdout }
@@ -122,6 +125,15 @@ module Eli
         let(:text) { "#{perl} -e 1\n" }
 
         it { expect { run.code }.to output(found).to_stdout }
+        it('returns 1') { expect(run.code).to eq(1) }
+      end
+
+      context 'with a file in no repo' do
+        let(:argv) { ['a.md'] }
+        let(:repo_ok) { false }
+        let(:warned) { "not a git repo: a.md\n" }
+
+        it { expect { run.code }.to output(warned).to_stderr }
         it('returns 1') { expect(run.code).to eq(1) }
       end
     end
