@@ -3,7 +3,7 @@ require_relative '../output/terminal'
 require_relative 'features'
 require_relative 'reader'
 require_relative 'legible'
-require_relative 'runs'
+require_relative 'shell'
 
 module Eli
   module Cukes
@@ -11,7 +11,7 @@ module Eli
       include Config
       include Output
 
-      NoBash = Runs::NoBash
+      NoBash = Shell::NoBash
 
       def initialize(argv, dir)
         @argv = argv
@@ -20,7 +20,7 @@ module Eli
       end
 
       def code
-        checked
+        run
       rescue NoBash => error
         Terminal.warn(error.message)
         1
@@ -28,7 +28,7 @@ module Eli
 
       private
 
-      def checked
+      def run
         return extra if @argv.size > 1
         return missing unless Disk.exist?(full(path))
 
@@ -91,7 +91,7 @@ module Eli
       end
 
       def checks(scenes)
-        Legible.new(scenes).findings + Runs.new(scenes).findings
+        Legible.new(scenes).findings + Shell.new(scenes).findings
       end
 
       def in_order(hits)

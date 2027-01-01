@@ -4,7 +4,7 @@ require_relative '../output/finding'
 
 module Eli
   module Cukes
-    class Runs
+    class Shell
       Finding = Output::Finding
       Error = Output::Error
       Command = Output::Command

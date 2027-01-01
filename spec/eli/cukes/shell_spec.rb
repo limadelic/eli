@@ -1,5 +1,5 @@
 module Eli
-  RSpec.describe Cukes::Runs do
+  RSpec.describe Cukes::Shell do
     subject(:found) do
       described_class.new(scenarios).findings.map { |f| [f.line, f.text] }
     end
@@ -116,7 +116,7 @@ module Eli
       let(:scenarios) { [scene([step(3, '> dude otter off')])] }
       let(:words) { ['bash', '-n', '-c', 'dude otter off'] }
       let(:missing) { ['', '', Output::Command::Missing.new('bash')] }
-      let(:error) { Cukes::Runs::NoBash }
+      let(:error) { Cukes::Shell::NoBash }
 
       before { stub(Output::Command).run(words) { missing } }
 

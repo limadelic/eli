@@ -386,7 +386,7 @@ module Eli
         stub(Legible).new([]) do
           stub!.findings { [find(5, 'legible'), find(3, 'legible')] }
         end
-        stub(Cukes::Runs).new(anything) do
+        stub(Cukes::Shell).new(anything) do
           stub!.findings { [find(2, 'runs'), find(3, 'runs')] }
         end
       end
