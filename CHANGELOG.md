@@ -15,6 +15,7 @@
 - `eli local` does not say that a file is clean after a fault in `.eli.yml`
 - The README has `eli cukes`, `eli langs` and the `local` key
 - `eli pr` counts a moved file once, also with `diff.renames` off in your git config
+- `eli pr` names a shallow clone with no `main` or no merge base, and the `git fetch --unshallow` command to run
 
 ## 0.1.3
 

@@ -20,6 +20,10 @@ module Eli
         raise Error, "git: #{reason(err)}"
       end
 
+      def shallow?
+        git('rev-parse', '--is-shallow-repository').strip == 'true'
+      end
+
       def branch
         git('branch', '--show-current').strip
       end

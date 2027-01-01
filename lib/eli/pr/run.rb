@@ -1,5 +1,6 @@
 require_relative 'git'
 require_relative '../config/layers/values'
+require_relative '../output/error'
 require_relative 'rules'
 require_relative 'branch'
 require_relative 'branches'
@@ -14,8 +15,11 @@ module Eli
     class Run
       Lost = Moves::Lost
       Values = Config::Layers::Values
+      Error = Output::Error
       NOT_REPO = 'pr/repo is not a git repo'
       NO_MAIN = 'pr/main is missing'
+      SHALLOW = 'pr/repo is shallow, run git fetch --unshallow origin ' \
+                "'+refs/heads/*:refs/remotes/origin/*'"
 
       def self.check(dir, home)
         new(Git.new(dir), Values.new(dir, home)).lines
@@ -30,16 +34,28 @@ module Eli
       def lines
         extra = @config.branches
         return [NOT_REPO] unless @git.repo?
-        return [NO_MAIN] unless refs.main?
+        return no_main unless refs.main?
 
         Branch.new(@git).lines +
-          Branches.new(refs.names, extra, @rules).lines + sizes + moves
+          Branches.new(refs.names, extra, @rules).lines + diffs
       end
 
       private
 
       def refs
         Refs.new(@git)
+      end
+
+      def no_main
+        @git.shallow? ? [SHALLOW] : [NO_MAIN]
+      end
+
+      def diffs
+        sizes + moves
+      rescue Error => error
+        raise error unless @git.shallow?
+
+        [SHALLOW]
       end
 
       def moves

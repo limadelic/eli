@@ -118,6 +118,21 @@ module Eli
       end
     end
 
+    describe '#shallow?' do
+      let(:words) { ['rev-parse', '--is-shallow-repository'] }
+
+      {
+        'a shallow clone' => ["true\n", true],
+        'a full clone' => ["false\n", false]
+      }.each do |name, (out, want)|
+        context name do
+          let(:text) { out }
+
+          it { expect(git.shallow?).to be(want) }
+        end
+      end
+    end
+
     describe '#numstat' do
       let(:from) { 'origin/main' }
       let(:words) { ['diff', '--numstat', '-M', "#{from}...wip"] }

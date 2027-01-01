@@ -65,6 +65,7 @@ open: true
 Checks the git repo of the current folder. Run it on the `wip` branch. It expects one flow: work on `wip`, merge into `main`.
 
 - branch: `wip`. A detached HEAD is a finding.
+- shallow: a shallow clone with no `main` or no merge base gives `pr/repo is shallow, run git fetch --unshallow origin '+refs/heads/*:refs/remotes/origin/*'`, exit 1.
 - branches: each is `main`, `wip`, `done`, or a name in `branches` of `.eli.yml`.
 - size: `wip` has 100 files and 5000 added lines at most against `origin/main`, else `main`, unless there is a `done`. `done` has 100 files and 5000 added lines at most, and is a finding unless it has more than 50 files or more than 2000 added lines.
 - repo: a `main` branch and a work tree are needed.
