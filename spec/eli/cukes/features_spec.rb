@@ -33,6 +33,20 @@ module Eli
       end
     end
 
+    context 'with a feature that is a dead link' do
+      before do
+        stub(Disk).file?('/dir/features') { false }
+        stub(Disk).readable?('/dir/features') { true }
+        stub(Disk).executable?('/dir/features') { true }
+        stub(Disk).children('/dir/features') { %w[dead.feature] }
+        stub(Disk).symlink?('/dir/features/dead.feature') { true }
+        stub(Disk).exist?('/dir/features/dead.feature') { false }
+        stub(Disk).directory?('/dir/features/dead.feature') { false }
+      end
+
+      it { expect(features.files('features')).to eq(['features/dead.feature']) }
+    end
+
     context 'with skipped folders in the features folder' do
       before do
         stub(Disk).file?('/dir/features') { false }
@@ -56,6 +70,26 @@ module Eli
       end
 
       it { expect { features.files('locked') }.to raise_error(Output::Error) }
+    end
+
+    context 'with a folder in a folder that cannot be read' do
+      before do
+        stub(Disk).file?('/dir/features') { false }
+        stub(Disk).readable?('/dir/features') { true }
+        stub(Disk).executable?('/dir/features') { true }
+        stub(Disk).children('/dir/features') { %w[a.feature nox] }
+        stub(Disk).symlink?('/dir/features/a.feature') { false }
+        stub(Disk).directory?('/dir/features/a.feature') { false }
+        stub(Disk).symlink?('/dir/features/nox') { false }
+        stub(Disk).directory?('/dir/features/nox') { true }
+        stub(Disk).readable?('/dir/features/nox') { false }
+      end
+
+      subject(:kept) { features.files('features') }
+
+      it 'keeps the folder and the rest' do
+        expect(kept).to eq(['features/a.feature', 'features/nox'])
+      end
     end
   end
 end

@@ -13,6 +13,7 @@ module Eli
       def initialize(argv, dir)
         @argv = argv
         @dir = dir
+        @wide = []
       end
 
       def code
@@ -32,7 +33,7 @@ module Eli
         out = found(list)
         out.each { |line| Terminal.say(line) }
 
-        return 2 if list.any? { |file| unreadable?(file) }
+        return 2 if @wide.any? || list.any? { |file| unreadable?(file) }
 
         out.empty? ? 0 : 1
       end
@@ -47,12 +48,22 @@ module Eli
       end
 
       def unreadable?(file)
-        !Disk.readable?(full(file))
+        Disk.directory?(full(file)) || !Disk.readable?(full(file))
       end
 
       def missing
-        Terminal.warn("no file #{path}")
+        Terminal.warn(gone)
         2
+      end
+
+      def gone
+        return Disk.absent(path, full(path), nofeatures) if @argv.empty?
+
+        Disk.absent(path, full(path))
+      end
+
+      def nofeatures
+        'no file features, give the folder of your .feature files'
       end
 
       def extra
@@ -61,12 +72,18 @@ module Eli
       end
 
       def findings(file)
-        return ["#{file} cannot be read"] if unreadable?(file)
+        return notice(Disk.unread(file, full(file))) if unreadable?(file)
 
         Legible.new(scenarios(file)).findings
           .map { |found| found.at(file).to_s }
       rescue Utf16
-        ["#{file} is not UTF-8"]
+        @wide << file
+        notice("#{file} #{Disk.wide}")
+      end
+
+      def notice(line)
+        Terminal.warn(line)
+        []
       end
 
       def scenarios(file)

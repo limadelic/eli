@@ -26,12 +26,12 @@ Feature: Files
     Scenario: a missing file is named
       * > eli notes.md nope.md
         """
-        no file nope.md
+        no file nope.md, check the path
         """
       * > eli CLAUDE.md nope.md nothere.md
         """
-        no file nope.md
-        no file nothere.md
+        no file nope.md, check the path
+        no file nothere.md, check the path
         """
 
   Rule: a folder with no md file is checked

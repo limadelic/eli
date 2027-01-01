@@ -105,13 +105,13 @@ Feature: PR
     Scenario: a repo with only wip is reported
       * > eli pr
         """
-        pr/main is missing
+        pr/main is missing, fetch main first
         """
 
     Scenario: a folder that is not a git repo is reported
       * > eli pr
         """
-        pr/repo is not a git repo
+        pr/repo is not a git repo, run eli in a git repo
         """
 
     @repo:detached

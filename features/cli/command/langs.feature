@@ -40,5 +40,5 @@ Feature: Langs
     Scenario: a folder that is no git repo is named
       * > eli langs
         """
-        not a git repo: .
+        not a git repo: ., run eli in a git repo
         """

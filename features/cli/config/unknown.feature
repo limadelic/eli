@@ -28,7 +28,7 @@ Feature: Unknown
       * > eli pr
         """
         .eli.yml unknown key colour
-        pr/repo is not a git repo
+        pr/repo is not a git repo, run eli in a git repo
         """
 
     @local:unknownsection

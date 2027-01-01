@@ -14,7 +14,7 @@ module Eli
       end
 
       def findings
-        return ["#{@name} cannot be read"] if unreadable?
+        return [] if unreadable?
 
         bytes = bytes_of
         return [] if skip?(bytes)
@@ -22,11 +22,21 @@ module Eli
         marked(bytes)
       end
 
+      def note
+        Disk.unread(@name, local) if unreadable?
+      end
+
       def unreadable?
-        Disk.file?(local) && !Disk.symlink?(local) && !Disk.readable?(local)
+        return true if Disk.lost?(local)
+
+        regular? && !Disk.readable?(local)
       end
 
       private
+
+      def regular?
+        Disk.file?(local) && !Disk.symlink?(local)
+      end
 
       def marked(bytes)
         marks(Utf8.of(bytes).lines).each_with_index.filter_map do |found, i|
@@ -39,7 +49,7 @@ module Eli
       end
 
       def bytes_of
-        Disk.file?(local) && !Disk.symlink?(local) ? Disk.bytes(local) : nil
+        regular? ? Disk.bytes(local) : nil
       end
 
       def local = Disk.join(@base, @file)

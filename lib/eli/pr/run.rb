@@ -16,8 +16,8 @@ module Eli
       Lost = Moves::Lost
       Values = Config::Layers::Values
       Error = Output::Error
-      NOT_REPO = 'pr/repo is not a git repo'
-      NO_MAIN = 'pr/main is missing'
+      NOT_REPO = 'pr/repo is not a git repo, run eli in a git repo'
+      NO_MAIN = 'pr/main is missing, fetch main first'
       NO_BASE = 'no merge base'
       SHALLOW = 'pr/repo is shallow, run git fetch --unshallow origin ' \
                 "'+refs/heads/*:refs/remotes/origin/*'"

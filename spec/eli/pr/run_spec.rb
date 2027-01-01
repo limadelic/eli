@@ -71,7 +71,7 @@ module Eli
 
     context 'when the dir is not a git repo' do
       let(:repo) { false }
-      let(:answer) { ['pr/repo is not a git repo'] }
+      let(:answer) { ['pr/repo is not a git repo, run eli in a git repo'] }
 
       it('says the dir is not a git repo') { expect(lines).to eq(answer) }
     end
@@ -79,7 +79,7 @@ module Eli
     context 'when main is missing' do
       let(:main) { false }
       let(:branch_lines) { ['pr/branch is moon, use wip'] }
-      let(:answer) { ['pr/main is missing'] }
+      let(:answer) { ['pr/main is missing, fetch main first'] }
 
       it('says main is missing') { expect(lines).to eq(answer) }
       it('checks no branch') { expect(lines).to eq(answer) }

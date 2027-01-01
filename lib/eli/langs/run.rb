@@ -54,6 +54,7 @@ module Eli
       end
 
       def say(scans)
+        notes(scans)
         lines = scans.flat_map(&:findings)
         lines.each { |line| Terminal.say(line) }
         return 2 if scans.any?(&:unreadable?)
@@ -61,13 +62,17 @@ module Eli
         lines.empty? ? 0 : 1
       end
 
+      def notes(scans)
+        scans.filter_map(&:note).each { |line| Terminal.warn(line) }
+      end
+
       def missing
-        Terminal.warn("no file #{path}")
+        Terminal.warn(Disk.absent(path, full))
         2
       end
 
       def outside
-        Terminal.warn("not a git repo: #{path}")
+        Terminal.warn("not a git repo: #{path}, run eli in a git repo")
         1
       end
 

@@ -14,7 +14,7 @@ module Eli
 
       def files(top)
         return [top] if Disk.file?(full(top))
-        raise Error, "#{top} cannot be read" unless open?(full(top))
+        raise Error, unread(top) unless open?(full(top))
 
         children(top).flat_map { |child| entry(child) }
       end
@@ -25,21 +25,34 @@ module Eli
         Disk.expand(file, @dir)
       end
 
+      def unread(top)
+        Disk.unread(top, full(top))
+      end
+
       def open?(dir)
         Disk.readable?(dir) && Disk.executable?(dir)
       end
 
       def children(dir)
         Disk.children(full(dir)).sort.map do |name|
-          "#{dir.sub(%r{/+\z}, '')}/#{Utf8.of(name)}"
+          "#{dir.sub(%r{/+\z}, '')}/#{name}"
         end
       end
 
       def entry(file)
-        return [] if skipped?(file) || Disk.symlink?(full(file))
-        return files(file) if Disk.directory?(full(file))
+        return [] if skipped?(file) || live?(file)
+        return [file] if Disk.unnamed?(full(file))
+        return folder(file) if Disk.directory?(full(file))
 
         file.end_with?('.feature') ? [file] : []
+      end
+
+      def folder(dir)
+        open?(full(dir)) ? files(dir) : [dir]
+      end
+
+      def live?(file)
+        Disk.symlink?(full(file)) && Disk.exist?(full(file))
       end
 
       def skipped?(file)

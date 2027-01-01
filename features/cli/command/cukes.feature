@@ -59,6 +59,16 @@ Feature: Cukes
         features/order.feature:9 line 101 > 100, write a shorter one
         """
 
+    @local:order
+    Scenario: a feature that is a dead link is named and the rest is checked
+      * > ln -s nope.feature features/dead.feature
+      * > eli cukes
+        """
+        features/dead.feature cannot be read, its link is dead
+        features/order.feature:3 nothing is shown, add the output that proves it
+        features/order.feature:9 line 101 > 100, write a shorter one
+        """
+
     @local:clean
     Scenario: a clean feature prints nothing
       * > ls features
@@ -72,13 +82,13 @@ Feature: Cukes
     Scenario: a folder with no features is named
       * > eli cukes
         """
-        no file features
+        no file features, give the folder of your .feature files
         """
 
     Scenario: a missing path is named
       * > eli cukes nope
         """
-        no file nope
+        no file nope, check the path
         """
 
     Scenario: more than one path prints the usage
