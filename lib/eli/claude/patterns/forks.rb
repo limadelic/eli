@@ -78,9 +78,13 @@ module Eli
 
         def fits?(path, want)
           return false unless path.start_with?('/')
-          return Disk.expand(path) == want unless present?(path, want)
+          return Disk.same?(path, want) if present?(path, want)
 
-          Disk.same?(path, want)
+          Disk.basename(path) == Disk.basename(want) && same_folder?(path, want)
+        end
+
+        def same_folder?(path, want)
+          Disk.real(Disk.dirname(path)) == Disk.real(Disk.dirname(want))
         end
 
         def present?(path, want)

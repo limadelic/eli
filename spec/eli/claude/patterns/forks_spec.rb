@@ -9,7 +9,10 @@ module Eli
           stub(described_class::Disk).same?(anything, anything) do |path, want|
             real(path) == real(want)
           end
-          ['/', '/h', '/mond', '/far'].each { |path| stat(path, dir: true) }
+          stub(described_class::Disk).real(anything) { |path| real(path) }
+          ['/', '/h', '/far'].each { |path| stat(path, dir: true) }
+          stat('/mond', dir: true, real: '/link')
+          stat('/mond/nova.md')
           stat('/h/L-nova.md', exist: true)
           stat('/mond/L-nova.md', exist: true, real: '/link/L-nova.md')
           stat('/far/nova.md', exist: true)
@@ -18,6 +21,8 @@ module Eli
           state('/bare', 'L-nova.md')
           state('/link', '/mond/L-nova.md')
           state('/other', '/far/nova.md')
+          state('/alias', '/mond/L-nova.md', file: false, real: '/link')
+          state('/named', '/mond/nova.md', file: false, real: '/link')
           state('/lost', '/gone/nova.md')
           state('/stray', '/gone/nova.md', lines: ['a file with no row'])
           state('/unread', '/gone/nova.md', unread: true, lines: ['an orphan'])
@@ -48,9 +53,9 @@ module Eli
 
         def state(folder, path, open: true, unread: false,
           lines: [], locked: [],
-          name: 'nova', skip_rows: [])
-          stat(folder, dir: true, open: open)
-          stat("#{folder}/L-nova.md", exist: true)
+          name: 'nova', skip_rows: [], file: true, real: folder)
+          stat(folder, dir: true, open: open, real: real)
+          stat("#{folder}/L-nova.md", exist: file)
           stat("#{folder}/CLAUDE.md", exist: folder != '/bare')
           index(folder, path, unread, name)
           orphans(folder, 'L-{name}.md', skip_rows, lines, locked, name)
@@ -113,6 +118,15 @@ module Eli
             '/bare', ['/bare fork/local nova is L-nova.md, not /bare/L-nova.md']
           ],
           'a path through a linked folder is right' => ['/link', []],
+          'a link to a missing file is right' => [
+            '/alias', ['/alias fork/local has no file L-nova.md']
+          ],
+          'a link to another missing file is reported' => [
+            '/named', [
+              '/named fork/local nova is /mond/nova.md, not /named/L-nova.md',
+              '/named fork/local has no file L-nova.md'
+            ]
+          ],
           'a row to another file that is there is reported' => [
             '/other', [
               '/other fork/local nova is /far/nova.md, not /other/L-nova.md'
