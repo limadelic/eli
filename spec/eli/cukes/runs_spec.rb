@@ -103,5 +103,24 @@ module Eli
 
       it { expect(found).to eq([[9, "Agent(...) #{reason}"]]) }
     end
+
+    context 'with a NUL byte in the line' do
+      let(:scenarios) { [scene([step(3, "> echo a\0b")])] }
+
+      before { dont_allow(Output::Command).run }
+
+      it { expect(found).to eq([[3, "echo #{reason}"]]) }
+    end
+
+    context 'with no bash' do
+      let(:scenarios) { [scene([step(3, '> dude otter off')])] }
+      let(:words) { ['bash', '-n', '-c', 'dude otter off'] }
+      let(:missing) { ['', '', Output::Command::Missing.new('bash')] }
+      let(:error) { Cukes::Runs::NoBash }
+
+      before { stub(Output::Command).run(words) { missing } }
+
+      it { expect { found }.to raise_error(error, 'bash is not installed') }
+    end
   end
 end

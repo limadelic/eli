@@ -345,5 +345,26 @@ module Eli
 
       it('returns 1') { expect(run.code).to eq(1) }
     end
+
+    context 'with no bash' do
+      let(:argv) { ['a.feature'] }
+      let(:text) { "Feature: A\n  Scenario: a\n    * > Agent(x)\n" }
+      let(:missing) { ['', '', Output::Command::Missing.new('bash')] }
+
+      before do
+        stub(Disk).exist?('/dir/a.feature') { true }
+        stub(Disk).file?('/dir/a.feature') { true }
+        stub(Disk).readable?('/dir/a.feature') { true }
+        stub(Disk).read('/dir/a.feature') { text }
+        stub(Output::Command).run(['bash', '-n', '-c', 'Agent(x)']) { missing }
+        stub(Legible).new(anything) { stub!.findings { [] } }
+      end
+
+      it 'says bash is not installed' do
+        expect { run.code }.to output("bash is not installed\n").to_stderr
+      end
+
+      it('returns 1') { expect(run.code).to eq(1) }
+    end
   end
 end

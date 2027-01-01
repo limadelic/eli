@@ -1,11 +1,15 @@
 require_relative '../output/command'
+require_relative '../output/error'
 require_relative '../output/finding'
 
 module Eli
   module Cukes
     class Runs
       Finding = Output::Finding
+      Error = Output::Error
       Command = Output::Command
+      Missing = Command::Missing
+      NoBash = Class.new(Error)
       TEXT = 'is not a command, > runs a command'
 
       def initialize(scenarios)
@@ -51,9 +55,16 @@ module Eli
       end
 
       def parses?(text)
-        @seen.fetch(text) do
-          @seen[text] = Command.run(['bash', '-n', '-c', text]).last.success?
-        end
+        return false if text.include?("\0")
+
+        @seen.fetch(text) { @seen[text] = ask(text) }
+      end
+
+      def ask(text)
+        result = Command.run(['bash', '-n', '-c', text])
+        raise NoBash, 'bash is not installed' if result.last.is_a?(Missing)
+
+        result.last.success?
       end
 
       def name(text)

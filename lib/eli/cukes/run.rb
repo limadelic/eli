@@ -11,6 +11,8 @@ module Eli
       include Config
       include Output
 
+      NoBash = Runs::NoBash
+
       def initialize(argv, dir)
         @argv = argv
         @dir = dir
@@ -18,13 +20,20 @@ module Eli
       end
 
       def code
+        checked
+      rescue NoBash => error
+        Terminal.warn(error.message)
+        1
+      end
+
+      private
+
+      def checked
         return extra if @argv.size > 1
         return missing unless Disk.exist?(full(path))
 
         report(Features.new(@dir).files(path).sort)
       end
-
-      private
 
       def path
         @argv.first || 'features'
