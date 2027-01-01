@@ -92,6 +92,8 @@ module Eli
     end
 
     def unrun(words)
+      stack = Stack.new(@dir, @home)
+      stack.check if words.any? && stack.halted?
       Terminal.warn(USAGE) if words.empty?
       words.each { |word| Terminal.warn(%(eli does not run "#{word}")) }
       1

@@ -4,6 +4,7 @@ require_relative '../disk'
 require_relative '../utf8'
 require_relative '../../output/error'
 require_relative 'layer'
+require_relative 'unknown'
 
 module Eli
   module Config
@@ -31,6 +32,11 @@ module Eli
         def section(name)
           path = in_dir(@dir)
           Layer.present?(path) ? tidy(data(path).fetch(name, {})) : {}
+        end
+
+        def unknown
+          path = in_dir(@dir)
+          Layer.present?(path) ? Unknown.of(checked(path)) : []
         end
 
         private
@@ -64,10 +70,14 @@ module Eli
         end
 
         def data(path)
+          checked(path).map
+        end
+
+        def checked(path)
           layer = Layer.new(path, @cwd, @home)
           raise Error, layer.notes.join("\n") unless layer.ok?
 
-          layer.map
+          layer
         end
 
         def list(path)

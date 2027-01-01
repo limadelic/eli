@@ -26,7 +26,8 @@ module Eli
         def layer(path)
           item = Object.new
           attrs = {
-            ok?: true, notes: [], map: {}, patterns: {}, bad_patterns: []
+            ok?: true, folder?: false, notes: [], map: {}, patterns: {},
+            bad_patterns: []
           }
           attrs.merge(rel: path).merge(files[path])
             .each { |name, value| stub(item).__send__(name) { value } }
@@ -154,6 +155,26 @@ module Eli
           let(:files) { { far => { map: { 'branches' => ['moon'] } } } }
 
           it('reads it') { expect(stack.merged['branches']).to eq(['moon']) }
+        end
+
+        context 'with a folder as the cwd layer' do
+          let(:note) { "#{near} cannot be read, it is a folder" }
+          let(:files) do
+            {
+              far => { map: { 'steps' => 5 } },
+              near => { ok?: false, folder?: true, notes: [note], map: {} }
+            }
+          end
+
+          it 'names it and does not halt' do
+            expect(got).to eq([[note], false])
+          end
+
+          it 'reads the layers above it' do
+            expect(stack.merged).to eq('steps' => 5)
+          end
+
+          it('checks as 2') { expect(stack.check).to eq(2) }
         end
 
         context 'with a cwd layer that does not parse' do

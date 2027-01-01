@@ -13,7 +13,7 @@ module Eli
         let(:links) { {} }
         let(:readable) { true }
         let(:text) { '' }
-        let(:disk) { { file: false, link: false, exist: false } }
+        let(:disk) { { file: true, link: false, exist: true } }
         let(:item) { Pathname('/proj/.eli.yml') }
         let(:present) { described_class.present?(item) }
 
@@ -98,24 +98,24 @@ module Eli
             'a list' => "- one\n",
             'plain text' => "sol\n"
           },
-          '.eli.yml does not parse' => {
+          '.eli.yml does not parse, repair the yaml' => {
             'a key written two times' => "sections: 2\nsections: 3\n"
           },
-          '.eli.yml is not UTF-8' => {
+          '.eli.yml is not UTF-8, save it as UTF-8' => {
             'a file that is UTF-16' => "\uFEFFa: 1\n".encode('UTF-16LE').b
           },
-          '.eli.yml:1 does not parse' => {
+          '.eli.yml:1 does not parse, repair the yaml' => {
             'a config that does not parse' => "a: [\n",
             'a file that does not parse, tag or not' => "x: !foo [\n"
           },
-          '.eli.yml:2 does not parse' => {
+          '.eli.yml:2 does not parse, repair the yaml' => {
             'a quote never closed on line 2' => "a: 1\nb: \"abc\nc: 3\n"
           },
-          '.eli.yml:3 does not parse' => {
+          '.eli.yml:3 does not parse, repair the yaml' => {
             'a tab as indent on line 3' => "a: 1\nb:\n\tc: 2\n",
             'a CRLF config that ends on line 3' => "a: 1\r\nb: 2\r\nc: [\r\n"
           },
-          '.eli.yml:4 does not parse' => {
+          '.eli.yml:4 does not parse, repair the yaml' => {
             'a too deep indent on line 4' => "a:\n  b: 1\n  c: 2\n      d: 3\n",
             'a too shallow indent on line 4' => "a:\n  b: 1\n  c: 2\n d: 3\n"
           }
@@ -169,9 +169,41 @@ module Eli
 
         context 'when the file cannot be read' do
           let(:readable) { false }
+          let(:unread) { '.eli.yml cannot be read, check its permissions' }
+
+          before do
+            mock(Disk).unread('.eli.yml', '/proj/.eli.yml') { unread }
+          end
 
           it 'says it cannot be read' do
-            expect(layer.note).to eq('.eli.yml cannot be read')
+            expect(layer.note).to eq(unread)
+          end
+        end
+
+        context 'when the path is a folder' do
+          let(:disk) { { file: false, link: false, exist: true } }
+          let(:folder) { '.eli.yml cannot be read, it is a folder' }
+
+          before do
+            stub(Disk).directory? { true }
+            stub(Disk).unread('.eli.yml', '/proj/.eli.yml') { folder }
+          end
+
+          it 'says it is a folder' do
+            expect(layer.note).to eq(folder)
+          end
+
+          it('is a folder') { expect(layer.folder?).to be(true) }
+        end
+
+        context 'when the link is dead' do
+          let(:disk) { { file: false, link: true, exist: false } }
+          let(:dead) { '.eli.yml cannot be read, its link is dead' }
+
+          before { mock(Disk).unread('.eli.yml', '/proj/.eli.yml') { dead } }
+
+          it 'says its link is dead' do
+            expect(layer.note).to eq(dead)
           end
         end
 
@@ -210,9 +242,16 @@ module Eli
         context 'when the global config cannot be read' do
           let(:file) { '/home/.claude/.eli.yml' }
           let(:readable) { false }
+          let(:reason) { 'cannot be read, check its permissions' }
+
+          before do
+            mock(Disk).unread('~/.claude/.eli.yml', file) do
+              "~/.claude/.eli.yml #{reason}"
+            end
+          end
 
           it 'names it by its home path' do
-            expect(layer.note).to eq('~/.claude/.eli.yml cannot be read')
+            expect(layer.note).to eq("~/.claude/.eli.yml #{reason}")
           end
         end
 
@@ -236,12 +275,12 @@ module Eli
           {
             true => {
               'a file' => { file: true, link: false, exist: true },
+              'a folder or a pipe' => { file: false, link: false, exist: true },
+              'a link to a folder' => { file: false, link: true, exist: true },
               'a link to nothing or to itself' =>
                 { file: false, link: true, exist: false }
             },
             false => {
-              'a folder or a pipe' => { file: false, link: false, exist: true },
-              'a link to a folder' => { file: false, link: true, exist: true },
               'no path' => { file: false, link: false, exist: false }
             }
           }.each do |want, rows|

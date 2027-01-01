@@ -7,8 +7,13 @@ module Eli
         "solo | idol | fork | PATH...\n"
     end
 
+    let(:stack) { Object.new }
+    let(:halted) { false }
+
     before do
-      stub(Config::Layers::Stack).new('mars', 'home') { stub!.patterns { {} } }
+      stub(Config::Layers::Stack).new('mars', 'home') { stack }
+      stub(stack).patterns { {} }
+      stub(stack).halted? { halted }
     end
 
     shared_examples 'a word that does not run' do
@@ -263,6 +268,35 @@ module Eli
       context 'with a bell' do
         let(:words) { ["a\u0007b"] }
         let(:text) { %(eli does not run "a\\x07b"\n) }
+
+        include_examples 'a word that does not run'
+      end
+
+      context 'with a config that does not parse' do
+        let(:words) { %w[sol] }
+        let(:halted) { true }
+
+        before do
+          mock(stack).check { raise Output::Error, ".eli.yml:3 does not parse" }
+        end
+
+        it 'returns 2' do
+          expect(code).to eq(2)
+        end
+
+        it 'prints the parse line on stderr' do
+          expect { code }.to output(".eli.yml:3 does not parse\n").to_stderr
+        end
+      end
+
+      context 'with no word and a config that does not parse' do
+        let(:words) { [] }
+        let(:halted) { true }
+        let(:text) { usage }
+
+        before do
+          dont_allow(stack).check
+        end
 
         include_examples 'a word that does not run'
       end

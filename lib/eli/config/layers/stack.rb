@@ -5,6 +5,7 @@ require_relative '../../output/error'
 require_relative 'layer'
 require_relative '../keys'
 require_relative 'limits'
+require_relative 'unknown'
 
 module Eli
   module Config
@@ -20,7 +21,7 @@ module Eli
         end
 
         def notes
-          broken + invalid + unknown + faulty
+          broken + folders + invalid + unknown + faulty
         end
 
         def check
@@ -47,7 +48,7 @@ module Eli
         end
 
         def unknown?
-          unknown.any?
+          unknown.any? || folders.any?
         end
 
         private
@@ -67,17 +68,16 @@ module Eli
           end
         end
 
-        def unknown_of(layer)
-          found = Keys.unknown(layer.map) + Limits.unknown(layer.map['local'])
-          found.map { |key| "#{layer.rel} unknown key #{key}" }
-        end
-
         def ok
           @layers.select(&:ok?)
         end
 
         def broken
-          @layers.reject(&:ok?).flat_map(&:notes)
+          @layers.reject(&:ok?).reject(&:folder?).flat_map(&:notes)
+        end
+
+        def folders
+          @layers.select(&:folder?).flat_map(&:notes)
         end
 
         def invalid
@@ -91,7 +91,7 @@ module Eli
         end
 
         def unknown
-          ok.flat_map { |layer| unknown_of(layer) }
+          ok.flat_map { |layer| Unknown.of(layer) }
         end
 
         def join(map, layer)

@@ -29,10 +29,10 @@ module Eli
         end
 
         def layer(path)
-          answers = { notes: [], map: {} }.merge(layers.fetch(path, {}))
+          data = { notes: [], map: {}, rel: path }.merge(layers.fetch(path, {}))
           item = Object.new
-          stub(item).ok? { answers[:notes].empty? }
-          answers.each { |name, value| stub(item).__send__(name) { value } }
+          stub(item).ok? { data[:notes].empty? }
+          data.each { |name, value| stub(item).__send__(name) { value } }
           item
         end
 
@@ -176,6 +176,26 @@ module Eli
           let(:layers) { { far => { map: { 'global' => { 'lines' => 1 } } } } }
 
           it('is empty') { expect(config.section('global')).to eq({}) }
+        end
+
+        context 'with an unknown key in the file' do
+          let(:present) { [near] }
+          let(:layers) { { near => { map: { 'globl' => 1 } } } }
+
+          it('names it') do
+            expect(config.unknown).to eq(["#{near} unknown key globl"])
+          end
+        end
+
+        context 'with no unknown key in the file' do
+          let(:present) { [near] }
+          let(:layers) { { near => { map: { 'branches' => ['mars'] } } } }
+
+          it('is empty') { expect(config.unknown).to eq([]) }
+        end
+
+        context 'with no file for unknown keys' do
+          it('is empty') { expect(config.unknown).to eq([]) }
         end
 
         context 'with no file in the folder' do

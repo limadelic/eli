@@ -138,7 +138,7 @@ Feature: Run
       * > printf -- 'a: [unclosed\n' > .eli.yml
       * > eli mars
         """
-        .eli.yml:1 does not parse
+        .eli.yml:1 does not parse, repair the yaml
         """
 
   Rule: an agent is run from its own folder and checks its skills

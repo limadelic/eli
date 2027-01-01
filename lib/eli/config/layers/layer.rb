@@ -33,8 +33,7 @@ module Eli
         end
 
         def self.present?(path)
-          text = path.to_s
-          Disk.file?(text) || (Disk.symlink?(text) && !Disk.exist?(text))
+          Disk.present?(path.to_s)
         end
 
         def initialize(path, cwd, home)
@@ -42,7 +41,7 @@ module Eli
           @cwd = cwd
           @home = home
           @map = {}
-          @notes = Disk.readable?(path.to_s) ? read : ["#{rel} cannot be read"]
+          @notes = readable? ? read : [Disk.unread(rel, @path.to_s)]
         end
 
         def note
@@ -51,6 +50,10 @@ module Eli
 
         def ok?
           notes.empty?
+        end
+
+        def folder?
+          Disk.directory?(@path.to_s)
         end
 
         def rel
@@ -68,12 +71,16 @@ module Eli
 
         private
 
+        def readable?
+          Disk.file?(@path.to_s) && Disk.readable?(@path.to_s)
+        end
+
         def read
           body
         rescue Broken => error
-          ["#{rel}#{at(error)} does not parse"]
+          ["#{rel}#{at(error)} does not parse, repair the yaml"]
         rescue Utf16
-          ["#{rel} is not UTF-8"]
+          ["#{rel} #{Disk.wide}"]
         end
 
         def body
