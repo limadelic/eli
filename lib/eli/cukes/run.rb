@@ -46,8 +46,13 @@ module Eli
 
       def files(top)
         return [top] if Disk.file?(full(top))
+        raise Error, "#{top} cannot be read" unless open?(full(top))
 
         children(top).flat_map { |child| entry(child) }
+      end
+
+      def open?(dir)
+        Disk.readable?(dir) && Disk.executable?(dir)
       end
 
       def children(dir)

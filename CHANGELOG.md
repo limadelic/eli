@@ -22,6 +22,7 @@
 - eli has no flags: a word that starts with `-` gets `eli has no flags, type eli help` and exit 1; `global` and `pr` with an extra word name the usage, `usage: eli global [spec]` or `usage: eli pr`
 - A `.eli.yml` that does not parse names its line, `.eli.yml:3 does not parse`, when Psych gives a line; a wrong class, like a symbol, stays `.eli.yml does not parse`
 - A folder where eli reads a file, like `CLAUDE.md`, `SKILL.md` or `CLAUDE.local.NAME.md`, says `PATH cannot be read` and exits 2, with no backtrace
+- A folder with no read or no enter right says `PATH cannot be read` and exits 2, with no backtrace, in `eli cukes`, `eli fork`, `eli solo` and `eli idol`
 
 ## 0.1.3
 

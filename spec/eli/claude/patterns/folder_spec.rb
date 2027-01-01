@@ -155,6 +155,8 @@ module Eli
               ],
             'locks a folder that cannot be entered' =>
               [{ folder: 'locked' }, :stuck],
+            'locks a folder that cannot be entered with no rows' =>
+              [{ folder: 'locked', rows: [] }, :stuck],
             'locks a parent folder that cannot be entered' =>
               [
                 { folder: 'shut/moon', rows: [[:claude, 'CLAUDE.md']] },

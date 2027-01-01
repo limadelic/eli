@@ -25,7 +25,7 @@ module Eli
         end
 
         def locked
-          stuck_dirs + unreadable
+          (stuck(@folder) + stuck_dirs + unreadable).uniq
         end
 
         private

@@ -69,6 +69,8 @@ module Eli
       before do
         stub(Disk).exist?('/dir/features') { true }
         stub(Disk).file?('/dir/features') { false }
+        stub(Disk).readable?('/dir/features') { true }
+        stub(Disk).executable?('/dir/features') { true }
         stub(Disk).children('/dir/features') do
           %w[a.feature node_modules vendor tmp .git]
         end
@@ -99,10 +101,14 @@ module Eli
       before do
         stub(Disk).exist?('/dir/features') { true }
         stub(Disk).file?('/dir/features') { false }
+        stub(Disk).readable?('/dir/features') { true }
+        stub(Disk).executable?('/dir/features') { true }
         stub(Disk).children('/dir/features') { %w[sub] }
         stub(Disk).symlink?('/dir/features/sub') { false }
         stub(Disk).directory?('/dir/features/sub') { true }
         stub(Disk).file?('/dir/features/sub') { false }
+        stub(Disk).readable?('/dir/features/sub') { true }
+        stub(Disk).executable?('/dir/features/sub') { true }
         stub(Disk).children('/dir/features/sub') { %w[x.feature] }
         stub(Disk).symlink?('/dir/features/sub/x.feature') { false }
         stub(Disk).directory?('/dir/features/sub/x.feature') { false }
@@ -117,12 +123,48 @@ module Eli
       before do
         stub(Disk).exist?('/dir/features') { true }
         stub(Disk).file?('/dir/features') { false }
+        stub(Disk).readable?('/dir/features') { true }
+        stub(Disk).executable?('/dir/features') { true }
         stub(Disk).children('/dir/features') { %w[README.md] }
         stub(Disk).symlink?('/dir/features/README.md') { false }
         stub(Disk).directory?('/dir/features/README.md') { false }
       end
 
       it('skips the file and returns 0') { expect(run.code).to eq(0) }
+    end
+
+    context 'with a folder that cannot be entered' do
+      let(:argv) { ['locked'] }
+
+      before do
+        stub(Disk).exist?('/dir/locked') { true }
+        stub(Disk).file?('/dir/locked') { false }
+        stub(Disk).readable?('/dir/locked') { true }
+        stub(Disk).executable?('/dir/locked') { false }
+      end
+
+      it 'names the folder' do
+        expect { run.code }.to raise_error('locked cannot be read')
+      end
+    end
+
+    context 'with a folder in the features folder that cannot be entered' do
+      before do
+        stub(Disk).exist?('/dir/features') { true }
+        stub(Disk).file?('/dir/features') { false }
+        stub(Disk).readable?('/dir/features') { true }
+        stub(Disk).executable?('/dir/features') { true }
+        stub(Disk).children('/dir/features') { %w[sub] }
+        stub(Disk).symlink?('/dir/features/sub') { false }
+        stub(Disk).directory?('/dir/features/sub') { true }
+        stub(Disk).file?('/dir/features/sub') { false }
+        stub(Disk).readable?('/dir/features/sub') { true }
+        stub(Disk).executable?('/dir/features/sub') { false }
+      end
+
+      it 'names the sub folder' do
+        expect { run.code }.to raise_error('features/sub cannot be read')
+      end
     end
   end
 end
