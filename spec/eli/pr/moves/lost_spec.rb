@@ -46,6 +46,19 @@ module Eli
       end
     end
 
+    context 'with a delete and an add with no line in common' do
+      let(:rows) { [%w[D old.rb], %w[A new.rb]] }
+
+      before do
+        mock(git).show('sha', 'old.rb') { "a\nb\n" }
+        mock(git).show('tip', 'new.rb') { "x\ny\n" }
+      end
+
+      it 'reports no move' do
+        expect(lines).to eq([])
+      end
+    end
+
     context 'with modified and renamed rows' do
       let(:rows) do
         [%w[M m.rb], %w[R100 r.rb r2.rb], %w[D old.rb], %w[A new.rb]]

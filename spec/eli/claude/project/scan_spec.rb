@@ -46,6 +46,10 @@ module Eli
           expect(links("- a\n  [x](nope.md)\n")).to eq([[2, 'nope.md']])
         end
 
+        it 'reads a link in a heading at its line' do
+          expect(links("# See [docs](docs.md)\n")).to eq([[1, 'docs.md']])
+        end
+
         it 'skips a link in a fenced code block' do
           expect(links("```\n[x](nope.md)\n```\n")).to eq([])
         end

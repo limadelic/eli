@@ -66,6 +66,15 @@ module Eli
             end
           end
 
+          context 'with an empty file' do
+            let(:text) { '' }
+            let(:answer) { [] }
+
+            it 'gives no links in an empty file' do
+              expect(links).to eq(answer)
+            end
+          end
+
           context 'with a heading and a bullet' do
             let(:text) { "x\n# Mars\n- [a](b.md)\n" }
             let(:answer) { [[3, 'Mars', 'b.md']] }

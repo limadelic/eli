@@ -26,6 +26,16 @@ module Eli
       it('returns 1') { expect(run.code).to eq(1) }
     end
 
+    context 'with two paths' do
+      let(:argv) { %w[a.feature b.feature] }
+
+      it 'names the usage' do
+        expect { run.code }.to output("usage: cukes takes one path\n").to_stderr
+      end
+
+      it('returns 1') { expect(run.code).to eq(1) }
+    end
+
     context 'with one file as the path' do
       let(:argv) { ['a.feature'] }
 

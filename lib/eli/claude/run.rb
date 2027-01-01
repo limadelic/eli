@@ -79,7 +79,7 @@ module Eli
         case file
         when :skill, :agent then @skills.findings(file, path)
         when :claude then Lint.new(path, @template).findings
-        when :local, :fork, :plan then @locals.new(path, file).findings
+        else @locals.new(path, file).findings
         end
       end
 

@@ -35,6 +35,12 @@ module Eli
 
         it('has no notes') { expect(got).to eq([[], false]) }
 
+        context 'with only known keys' do
+          let(:files) { { near => { map: { 'steps' => 1 } } } }
+
+          it('checks as 0') { expect(stack.check).to eq(0) }
+        end
+
         context 'with an unknown key in a parent folder' do
           let(:files) { { far => { map: { 'foo' => 1 } } } }
           let(:want) { ["#{far} unknown key foo"] }

@@ -95,6 +95,12 @@ module Eli
           expect(rows.blocks.first.owner).to eq('# mars')
         end
 
+        let(:quoted) { described_class.new("- > note\n").blocks }
+
+        it 'gives a block row for a quote that starts an item' do
+          expect(quoted.map(&:line)).to eq([1])
+        end
+
         shared_context 'nested node in an item' do
           let(:moon_kids) { [moon_words, nested] }
           let(:nested) { Object.new }
@@ -277,6 +283,10 @@ module Eli
           'a wrapped row is at its first line' => [
             "- moon: /b.md\n  more\n",
             [[1, '- moon: /b.md', nil, nil]]
+          ],
+          'a lone dash is a row' => ["-\n", [[1, '-', nil, nil]]],
+          'an item that starts with a quote is a row' => [
+            "- > note\n", [[1, '- > note', nil, nil]]
           ]
         }.each do |title, (source, expected)|
           it "gives the rows of #{title}" do

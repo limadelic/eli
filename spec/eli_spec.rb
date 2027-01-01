@@ -45,6 +45,32 @@ module Eli
       end
     end
 
+    context 'with cukes' do
+      let(:words) { %w[cukes] }
+
+      before do
+        mock(Cukes::Run).new([], 'mars') { stub!.code { 3 } }
+      end
+
+      it 'returns the code of cukes' do
+        expect(code).to eq(3)
+      end
+    end
+
+    context 'with a local file alone' do
+      let(:words) { %w[CLAUDE.local.md] }
+
+      before do
+        mock(Claude::Local::Run).new(%w[CLAUDE.local.md], 'mars', 'home') do
+          stub!.code { 3 }
+        end
+      end
+
+      it 'returns the code of local' do
+        expect(code).to eq(3)
+      end
+    end
+
     context 'with local and a file' do
       let(:words) { %w[local CLAUDE.local.md] }
 
