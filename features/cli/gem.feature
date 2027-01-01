@@ -2,13 +2,18 @@ Feature: Gem
 
   Rule: the installed gem ships its files outside lib
 
-    Scenario: the installed gem ships its bin, docs, rubocop rules and checks
-      * > cd $GEM_HOME/gems/elint-* ; LC_ALL=C ls -1R bin checks CHANGELOG.md README.md rubocop.yml
+    Scenario: the installed gem ships its top, bin and checks
+      * > LC_ALL=C ls $GEM_HOME/gems/elint-*
         """
         CHANGELOG.md
         README.md
+        bin
+        checks
+        lib
         rubocop.yml
-
+        """
+      * > cd $GEM_HOME/gems/elint-* ; LC_ALL=C ls -1R bin checks
+        """
         bin:
         eli
 
