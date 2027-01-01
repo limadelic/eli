@@ -108,3 +108,5 @@ jobs:
     with:
       labels: |
         cukes=report.html
+        specs=specs.html
+        lint=lint.html
