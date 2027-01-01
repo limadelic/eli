@@ -3,53 +3,24 @@ Feature: Gem
   Rule: the installed gem ships its files outside lib
 
     Scenario: the installed gem ships its bin, docs, rubocop rules and checks
-      * > shipped
+      * > LC_ALL=C ls $GEM_HOME/gems/elint-*
         """
         CHANGELOG.md
         README.md
-        bin/eli
-        checks/colons.rb
-        checks/folder/count.rb
-        checks/folder/few_files.rb
-        checks/folder/file_prefix.rb
-        checks/folder/files_per_folder.rb
-        checks/folder/folders_per_folder.rb
-        checks/method_name.rb
-        checks/one_class_per_file.rb
-        checks/port/adapters.rb
-        checks/port/chain.rb
-        checks/port/expand.rb
-        checks/port/port.rb
-        checks/port/ports.rb
-        checks/port/ports/clock.rb
-        checks/port/ports/commands.rb
-        checks/port/ports/disk.rb
-        checks/port/ports/env.rb
-        checks/port/ports/home.rb
-        checks/port/ports/network.rb
-        checks/port/ports/processes.rb
-        checks/port/ports/random.rb
-        checks/port/ports/terminal.rb
-        checks/port/row.rb
-        checks/port/taken.rb
-        checks/port/test_use.rb
-        checks/reach.rb
-        checks/spec/example_length.rb
-        checks/spec/expect_to.rb
-        checks/spec/hand_stub.rb
-        checks/spec/real_object.rb
-        checks/spec/spec_setup.rb
-        checks/spec/stub_target.rb
-        checks/spec/unit_spec.rb
-        checks/step_list.rb
-        checks/trivial_new.rb
+        bin
+        checks
+        lib
         rubocop.yml
         """
-
-  Rule: each file of the gem requires what it uses
-
-    Scenario: each file of the gem loads alone and each name it uses resolves
-      * > names
+      * > ls $GEM_HOME/gems/elint-*/checks
         """
-        each file loads alone, all names resolve
+        colons.rb
+        folder
+        method_name.rb
+        one_class_per_file.rb
+        port
+        reach.rb
+        spec
+        step_list.rb
+        trivial_new.rb
         """

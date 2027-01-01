@@ -30,6 +30,9 @@ jobs:
       - name: Run eli cukes
         run: bundle exec ruby bin/eli cukes
 
+      - name: each file loads alone
+        run: bundle exec ruby bin/names
+
       - id: lint
         if: ${{ !cancelled() }}
         uses: limadelic/badge/lint@stable
