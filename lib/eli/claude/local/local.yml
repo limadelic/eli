@@ -1,5 +1,9 @@
 sections:
   Locals:
+    bullets:
+      mark: "-"
+      max: 10
+      chars: 200
   Riley:
   Todo:
     bullets:

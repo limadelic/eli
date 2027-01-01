@@ -3,7 +3,8 @@ module Eli
     subject(:code) { described_class.new(words, 'home', 'mars').run }
 
     let(:usage) do
-      "usage: eli global | pr | local | rules | solo | idol | fork | PATH...\n"
+      'usage: eli global [spec] | pr | local | rules | solo | idol | ' \
+        "fork | PATH...\n"
     end
 
     before do
@@ -164,6 +165,24 @@ module Eli
 
       it 'names the extra path on stderr' do
         expect { code }.to output("usage: global takes no path\n").to_stderr
+      end
+    end
+
+    context 'with global spec' do
+      let(:words) { %w[global spec] }
+
+      before do
+        stub(Claude::Global::Lint).new('home', 'mars') do
+          stub!.spec { 'the spec' }
+        end
+      end
+
+      it 'prints the text of the lint' do
+        expect { code }.to output("the spec\n").to_stdout
+      end
+
+      it 'returns 0' do
+        expect(code).to eq(0)
       end
     end
 

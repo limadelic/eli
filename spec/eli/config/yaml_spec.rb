@@ -29,6 +29,10 @@ module Eli
         it(title) { expect(yaml.settings(text)).to eq settings }
       end
 
+      it('dumps block yaml with no marker') do
+        expect(yaml.dump('a' => { 'b' => 1 })).to eq("a:\n  b: 1\n")
+      end
+
       {
         'breaks on yaml that does not parse' => "a: [\n",
         'breaks on a key written two times' => "a: 1\na: 2\n"

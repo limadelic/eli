@@ -9,6 +9,7 @@ module Eli
 
           let(:shipped) do
             {
+              '## Locals' => bullets,
               '## Todo' => bullets,
               '## Plans' => bullets,
               '## Cards' => bullets,
@@ -47,11 +48,12 @@ module Eli
           context 'with sections that have bullets and sections that do not' do
             let(:sections) do
               {
-                'Locals' => {}, 'Todo' => { 'bullets' => bullets },
+                'Locals' => { 'bullets' => bullets },
+                'Todo' => { 'bullets' => bullets },
                 'Riley' => {}
               }
             end
-            let(:want) { { '## Todo' => bullets } }
+            let(:want) { { '## Locals' => bullets, '## Todo' => bullets } }
             let(:titles) { ['## Locals', '## Todo', '## Riley'] }
 
             before { stub(template).value('sections') { sections } }

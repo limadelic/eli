@@ -23,7 +23,7 @@ See it in use in [The Dude's Guide to Extreme Vibe Coding](https://xvcd.org/), C
 
 Ruby 3.3 or later. The gem installs the command `eli`.
 
-`eli help` prints `usage: eli global | pr | local | rules | solo | idol | fork | PATH...`.
+`eli help` prints `usage: eli global [spec] | pr | local | rules | solo | idol | fork | PATH...`.
 
 ## eli global
 
@@ -42,6 +42,23 @@ Sample output, for a file with a bullet mark `*` and a missing link:
 ```
 
 Be strict with regions: a `global` key in `~/.claude/.eli.yml` sets the regions and the limits. Without it, any heading is a region and no region is required. See Templates.
+
+`eli global spec` prints the template of the global, mixed with `~/.claude/.eli.yml`, as block yaml. It writes nothing.
+
+```text
+file: "~/.claude/CLAUDE.md"
+lines: 200
+bullets:
+  mark: "-"
+  max: 7
+  chars: 255
+links: exist
+regions:
+  Shortcuts:
+    bullets:
+      max: 20
+open: true
+```
 
 ## eli pr
 

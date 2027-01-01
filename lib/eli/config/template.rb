@@ -36,6 +36,8 @@ module Eli
         base.merge(defaults) { |_, own, _| own }
       end
 
+      def text = Yaml.dump(@open ? @data.merge('open' => true) : @data)
+
       def value(*keys) = @data.dig(*keys)
 
       def open? = @open

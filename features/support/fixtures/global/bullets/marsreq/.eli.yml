@@ -1,3 +1,4 @@
 global:
   regions:
-    Mars: { required: true }
+    Mars:
+      required: true
