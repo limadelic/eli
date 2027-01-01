@@ -258,6 +258,24 @@ module Eli
           end
         end
 
+        context 'with an unknown key' do
+          let(:check) { 2 }
+          let(:files) do
+            {
+              good: %w[/moon/CLAUDE.local.md], bare: true,
+              names: %w[/moon/CLAUDE.local.md]
+            }
+          end
+
+          it 'exits 2' do
+            expect(run(dir: '/moon', files:).first).to eq(2)
+          end
+
+          it 'prints no clean line' do
+            expect(run(dir: '/moon', files:)[1]).to eq('')
+          end
+        end
+
         context 'with a config fault' do
           let(:check) { raise error, msg }
           let(:stack) { '/fault' }

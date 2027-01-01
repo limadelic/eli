@@ -29,7 +29,7 @@ module Eli
           return absent if @targets.bare? && @targets.missing.any?
 
           @texts = Texts.for(@stack)
-          [config, clean(report(offenses)), absent].max
+          [config, clean(config, report(offenses)), absent].max
         end
 
         def report(found)
@@ -54,8 +54,8 @@ module Eli
           @targets.missing.any? ? 2 : 0
         end
 
-        def clean(code)
-          if @targets.bare? && code.zero?
+        def clean(config, code)
+          if @targets.bare? && config.zero? && code.zero?
             Terminal.say("#{@targets.names.first} is clean")
           end
           code
