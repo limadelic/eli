@@ -8,6 +8,8 @@ module Eli
           LOCKED = [LOCALS, SINGLE].freeze
           RULE = '- A fork: "## Riley", then "## Todo" and "## Rules".'
 
+          def self.locked = LOCKED
+
           def initialize(sections)
             super(nil)
             @sections = sections

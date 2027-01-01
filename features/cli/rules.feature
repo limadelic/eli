@@ -27,12 +27,12 @@ Feature: Rules
         - Each ruling is one line: "- <key>: <clean words>".
         - A line in a list section is an item.
         - A key is 1 to 3 words.
-        - A row in Locals or Todo or Plans or Cards or Rules has 200 characters or fewer.
+        - A row in Todo or Plans or Cards or Rules has 200 characters or fewer.
         - A ruling has no date.
         - A ruling does not say "the human".
         - A ruling has no swearing.
         - A key is used one time in its section. A new ruling with that key replaces the old one.
-        - Locals, Todo, Plans and Cards have 10 rows or fewer. Rules has 50 rows or fewer.
+        - Todo, Plans and Cards have 10 rows or fewer. Rules has 50 rows or fewer.
         - A fork: "## Riley", then "## Todo" and "## Rules".
         - Each [key] in riley or todo has a Plans row: a file in plans/<fork>/ or ~/.claude/plans/.
         - Each section is used one time.

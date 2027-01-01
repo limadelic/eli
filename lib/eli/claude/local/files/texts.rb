@@ -29,9 +29,16 @@ module Eli
             new(local: stack.local)
           end
 
-          def initialize(template = Template.new(PATH, Texts), local: {})
+          def initialize(
+            template = Template.new(PATH, Texts), local: {}, hide: []
+          )
             @template = template
             @local = local
+            @hide = hide
+          end
+
+          def hiding(titles)
+            self.class.new(@template, local: @local, hide: titles)
           end
 
           def limits(title, bullets)
@@ -40,7 +47,9 @@ module Eli
 
           def bulleted
             @template.value('sections').filter_map do |title, body|
-              ["## #{title}", limits(title, body['bullets'])] if body['bullets']
+              next unless body['bullets'] && shown?(title)
+
+              ["## #{title}", limits(title, body['bullets'])]
             end.to_h
           end
 
@@ -54,6 +63,12 @@ module Eli
 
           def swears
             @template.value('swears')
+          end
+
+          private
+
+          def shown?(title)
+            !@hide.include?("## #{title}")
           end
         end
       end

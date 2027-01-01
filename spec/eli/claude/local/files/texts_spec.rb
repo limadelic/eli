@@ -78,6 +78,25 @@ module Eli
               it('keeps the other limits') { expect(todo['max']).to eq(10) }
             end
 
+            context 'with a hidden section' do
+              subject(:texts) do
+                described_class.new(template).hiding(['## Locals'])
+              end
+
+              let(:sections) do
+                {
+                  'Locals' => { 'bullets' => bullets },
+                  'Todo' => { 'bullets' => bullets }
+                }
+              end
+
+              before { stub(template).value('sections') { sections } }
+
+              it('drops the hidden section') do
+                expect(texts.bulleted.keys).to eq(['## Todo'])
+              end
+            end
+
             context 'with a words count' do
               before { stub(template).value('key', 'words') { 2 } }
 
