@@ -73,7 +73,7 @@ jobs:
           files: reports/specs.json reports/specs.html
           link: specs.html
 
-      - run: bundle exec rake features
+      - run: COVERAGE=1 bundle exec rake features && bundle exec rake join
 
   pr:
     if: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
