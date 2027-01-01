@@ -1,3 +1,5 @@
+require_relative 'lexer'
+
 module Eli
   module Claude
     module Md
@@ -7,6 +9,8 @@ module Eli
           DEST = %r{<[^<>\n]*>|(?:\\.|[^\s()\\]|\([^\s()]*\))*}
           TEXT = /(?:\\.|`[^`]*`|[^\[\]\\`]|`|\[[^\[\]]*\])*/
           PATTERN = %r{\[(#{TEXT})\]\(\s*(#{DEST})(?:#{TITLE})?\s*\)}m
+
+          def self.scan(text) = Lexer.new(text, 0, PATTERN).tokens
 
           def self.of(tokens)
             tokens.flat_map { |kind, *rest| hit(kind, *rest) }

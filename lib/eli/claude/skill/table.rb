@@ -1,4 +1,4 @@
-require_relative '../md/inline/lexer'
+require_relative '../md/inline'
 module Eli
   module Claude
     module Skill
