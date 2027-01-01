@@ -93,7 +93,7 @@ jobs:
           label: coverage
           message: ${{ steps.coverage.outputs.message }}
           color: ${{ steps.coverage.outputs.color }}
-          files: coverage/index.html
+          files: coverage/coverage.json
 
   pr:
     if: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
