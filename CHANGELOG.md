@@ -24,6 +24,7 @@
 - A folder where eli reads a file, like `CLAUDE.md`, `SKILL.md` or `CLAUDE.local.NAME.md`, says `PATH cannot be read` and exits 2, with no backtrace
 - A folder with no read or no enter right says `PATH cannot be read` and exits 2, with no backtrace, in `eli cukes`, `eli fork`, `eli solo` and `eli idol`
 - Where eli checks nothing, it says `nothing to check in PATH` on stderr and exits 0, in `eli cukes`, `eli fork` and `eli PATH`
+- `eli langs` leaves a comment line, and names a `#!` shebang only on line 1
 
 ## 0.1.3
 

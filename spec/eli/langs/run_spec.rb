@@ -26,6 +26,7 @@ module Eli
         stub(Disk).file?("/dir/#{name}") { true }
         stub(Disk).symlink?("/dir/#{name}") { link }
         stub(Disk).bytes("/dir/#{name}") { text }
+        stub(Disk).readable?("/dir/#{name}") { true }
       end
 
       context 'with a clean file' do

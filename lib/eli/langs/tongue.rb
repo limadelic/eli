@@ -10,6 +10,8 @@ module Eli
       LINK = %r{://[^\s|;&'"]*\z}
       PACKAGE = /\b(?:install|add)\s+\z/
       TABLE = /\A\s*\|/
+      COMMENT = /\A\s*#/
+      SHEBANG = /\A\s*#!/
       PIPE = /\|\s*(?<t>#{WORD})\s*(?:\z|[-"'$<])/
       CALLER = 'system|exec|spawn|popen'.freeze
       START = /\A|[=;&|`(]|\$\(/
@@ -33,6 +35,10 @@ module Eli
       def self.of_line(line)
         hit = hits(line).find { |found| counts?(line[0...found.begin(:t)]) }
         hit && kind(hit[:t])
+      end
+
+      def self.comment?(line, index)
+        line.match?(COMMENT) && !(index.zero? && line.match?(SHEBANG))
       end
 
       def self.of_file(file)

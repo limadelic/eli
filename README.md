@@ -206,7 +206,7 @@ A clean file prints nothing. Where eli checks nothing, it says `nothing to check
 
 ## eli langs
 
-Checks the tracked files of a git repo, and needs one. It names each line that runs `perl` or `python` and says to write it in ruby. It takes one path, a file or a folder. The default folder is the current one.
+Checks the tracked files of a git repo, and needs one. Run it inside a git repo when it says `not a git repo`. It names each line that runs `perl` or `python` and says to write it in ruby. A comment does not count, and a command in a string does. It takes one path, a file or a folder. The default folder is the current one.
 
 ```sh
 eli langs
