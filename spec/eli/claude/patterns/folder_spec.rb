@@ -24,6 +24,9 @@ module Eli
           stat('unread/shut/unread.md')
           stat('/g', dir: true)
           stat('/g/CLAUDE.md', exist: true, read: false)
+          stub(File).expand_path('isdir', nil) { '/r/isdir' }
+          stat('isdir', dir: true)
+          stat('isdir/CLAUDE.md', dir: true)
           { '/h/CLAUDE.md' => false, '/h' => true, '/' => true }
             .each { |path, dir| stat(path, dir:) }
         end
@@ -46,6 +49,7 @@ module Eli
         let(:stuck) { ['locked'] }
         let(:parent) { ['shut'] }
         let(:stuck_unread) { ['unread/shut', 'unread/CLAUDE.md'] }
+        let(:claude_dir) { ['isdir/CLAUDE.md'] }
 
         def stat(path, dir: false, open: true, exist: dir, read: true)
           stub(described_class::Disk).directory?(path) { dir }
@@ -144,6 +148,11 @@ module Eli
           locked: {
             'locks a file that is there but cannot be read' =>
               [{ folder: 'unread' }, :unread],
+            'locks a folder where a file is' =>
+              [
+                { folder: 'isdir', rows: [[:claude, 'CLAUDE.md']] },
+                :claude_dir
+              ],
             'locks a folder that cannot be entered' =>
               [{ folder: 'locked' }, :stuck],
             'locks a parent folder that cannot be entered' =>
@@ -188,6 +197,8 @@ module Eli
               ],
             'gives a row that starts with a tilde by its folder path' =>
               [{ folder: 'full', rows: [[:local, '~moon.md']] }, :tilde_file],
+            'gives no file where a folder is' =>
+              [{ folder: 'isdir', rows: [[:claude, 'CLAUDE.md']] }, :none],
             'gives no file under a folder that cannot be entered' =>
               [{ folder: 'locked', rows: [[:claude, 'CLAUDE.md']] }, :none]
           }
