@@ -29,8 +29,8 @@ module Eli
 
         before do
           stub(Usage).new(name, folders) { fake(lines: usage) }
-          stub(Run)
-            .new([], '/proj', '/home', Local::Files::Lint) do
+          stub(Checker)
+            .new('/proj', '/home', Local::Files::Lint) do
             run_obj
           end
           stub(Table).of(name, patterns) { rows }
@@ -405,7 +405,7 @@ module Eli
             )
             stub(answer).findings(pairs) { findings }
             stub(answer).warn_notes { warned << note if note }
-            stub(Run).new([], dir, '/h', Local::Files::Lint) { answer }
+            stub(Checker).new(dir, '/h', Local::Files::Lint) { answer }
           end
 
           def folder(name, word: 'fork', rows: local, **answers)

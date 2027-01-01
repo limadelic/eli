@@ -1,92 +1,38 @@
-require_relative '../config/layers/stack'
 require_relative '../output/terminal'
-require_relative '../config/template'
 require_relative 'path'
-require_relative '../output/order'
 require_relative 'md/walk'
-require_relative 'project/lint'
-require_relative 'project/shape'
-require_relative 'agent/skills'
+require_relative 'checker'
 
 module Eli
   module Claude
     class Run
       include Output
-      include Config
-      include Project
-      Skills = Agent::Skills
-      Stack = Config::Layers::Stack
       Walk = Md::Walk
-      PATH = File.expand_path('project/claude.yml', __dir__)
 
       def initialize(files, dir, home, locals)
         @files = files
-        @stack = Stack.new(dir, home)
-        @template = Template.new(PATH, Shape)
-        @skills = Skills.new(@stack, home)
-        @locals = locals
-      end
-
-      def wide
-        @wide ||= []
+        @checker = Checker.new(dir, home, locals)
       end
 
       def code
         missing = @files.reject { |path| Walk.present?(path) }
         return absent(missing) if missing.any?
 
-        warn_notes
-        @stack.halted? ? 2 : report_lines(lint)
-      end
-
-      def findings(pairs)
-        readable = pairs.select { |_, path| Walk.open?(path) }
-        memo = Order.memo
-        found = readable.flat_map { |file, path| safe(file, path) }
-        found.sort_by { |finding| finding.key(memo) }
-      end
-
-      def safe(file, path)
-        found_in(file, path)
-      rescue Utf16
-        wide << path
-        []
-      end
-
-      def patterns
-        @stack.patterns
-      end
-
-      def warn_notes
-        @stack.notes.each { |note| Terminal.warn(note) }
-      end
-
-      def halted?
-        @stack.halted?
-      end
-
-      def unknown?
-        @stack.unknown?
+        @checker.warn_notes
+        @checker.halted? ? 2 : report_lines(lint)
       end
 
       private
 
       def lint
-        findings(@files.map { |path| [Path.file(path), path] }).map(&:to_s)
-      end
-
-      def found_in(file, path)
-        case file
-        when :skill, :agent then @skills.findings(file, path)
-        when :claude then Lint.new(path, @template).findings
-        else @locals.new(path, file).findings
-        end
+        pairs = @files.map { |path| [Path.file(path), path] }
+        @checker.findings(pairs).map(&:to_s)
       end
 
       def report_lines(lines)
         lines.each { |line| Terminal.say(line) }
-        return locked if unreadable.any? || wide.any?
-        return 2 if @stack.unknown?
+        return locked if unreadable.any? || @checker.wide.any?
+        return 2 if @checker.unknown?
 
         lines.empty? ? 0 : 1
       end
@@ -97,7 +43,7 @@ module Eli
 
       def locked
         unreadable.each { |path| Terminal.warn("#{path} cannot be read") }
-        wide.each { |path| Terminal.warn("#{path} is not UTF-8") }
+        @checker.wide.each { |path| Terminal.warn("#{path} is not UTF-8") }
         2
       end
 

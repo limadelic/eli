@@ -1,5 +1,5 @@
 require_relative '../../output/terminal'
-require_relative '../run'
+require_relative '../checker'
 require_relative '../local/files/lint'
 require_relative 'folder'
 require_relative 'forks'
@@ -11,11 +11,11 @@ module Eli
     module Patterns
       class Word
         Terminal = Output::Terminal
-        Run = Claude::Run
+        Checker = Claude::Checker
         LocalLint = Claude::Local::Files::Lint
 
         def initialize(word, folders, dir, home)
-          @run = Run.new([], dir, home, LocalLint)
+          @checker = Checker.new(dir, home, LocalLint)
           @usage = Usage.new(word, folders)
           @word = word
           @paths = folders
@@ -26,8 +26,8 @@ module Eli
           bad = @usage.lines
           return refuse(bad) if bad.any?
 
-          @run.warn_notes
-          return 2 if @run.halted?
+          @checker.warn_notes
+          return 2 if @checker.halted?
 
           report(lines)
         end
@@ -39,7 +39,7 @@ module Eli
         private
 
         def build(home)
-          rows = Table.of(@word, @run.patterns)
+          rows = Table.of(@word, @checker.patterns)
           klass = @word == 'fork' ? Forks : Folder
           @paths.map { |path| klass.new(@word, path, rows, home) }
         end
@@ -60,7 +60,7 @@ module Eli
         def report(found)
           found.each { |line| Terminal.say(line) }
           faults.each { |path, why| Terminal.warn("#{path} #{why}") }
-          return 2 if faults.any? || @run.unknown?
+          return 2 if faults.any? || @checker.unknown?
 
           nothing
           found.empty? ? 0 : 1
@@ -68,7 +68,7 @@ module Eli
 
         def faults
           locked.map { |path| [path, 'cannot be read'] } +
-            @run.wide.map { |path| [path, 'is not UTF-8'] }
+            @checker.wide.map { |path| [path, 'is not UTF-8'] }
         end
 
         def missing
@@ -78,7 +78,7 @@ module Eli
         def findings
           pairs = @folders.flat_map(&:files)
           names = pairs.to_h { |_, disk, label| [disk, label] }
-          @run.findings(pairs).map do |found|
+          @checker.findings(pairs).map do |found|
             found.at(names.fetch(found.file)).to_s
           end
         end

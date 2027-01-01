@@ -7,8 +7,6 @@ module Eli
 
       let(:paths) { %w[mars/SKILL.md moon/SKILL.md] }
       let(:files) { paths.to_h { |path| [path, :skill] } }
-      let(:pairs) { paths.map { |path| [:skill, path] } }
-      let(:got) { run.findings(pairs).map(&:to_s) }
       let(:result) { [run.code, printed(said), printed(warned)] }
       let(:said) { [] }
       let(:warned) { [] }
@@ -20,7 +18,6 @@ module Eli
       let(:unreadable) { [] }
       let(:wide) { [] }
       let(:memo) { Hash.new { |_, text| text } }
-      let(:patterns) { { 'duo' => 5 } }
       let(:stack) { Object.new }
       let(:skills) { Object.new }
       let(:locals) { Object.new }
@@ -32,7 +29,7 @@ module Eli
       before do
         stub(Config::Layers::Stack).new('/proj', '/home') { stack }
         stub(Agent::Skills).new(stack, '/home') { skills }
-        stub(described_class::Template).new(Run::PATH, anything) { template }
+        stub(Checker::Template).new(Checker::PATH, anything) { template }
         stub(Md::Walk).present? { |path| !absent.include?(path) }
         stub(Md::Walk).open? { |path| !unreadable.include?(path) }
         stub(Output::Order).memo { memo }
@@ -42,7 +39,6 @@ module Eli
         stub(stack).notes { notes }
         stub(stack).halted? { halted }
         stub(stack).unknown? { unknown }
-        stub(stack).patterns { patterns }
         stub(skills).findings(:skill, anything) { |_, path| answer(path) }
         stub(skills).findings(:agent, anything) { |_, path| answer(path) }
         stub(Project::Lint).new(anything, template) { |f, _| checker(f) }
@@ -79,36 +75,10 @@ module Eli
         it('gives 0 and no output') { expect(result).to eq([0, '', '']) }
       end
 
-      it 'gives the patterns of the stack' do
-        expect(run.patterns).to eq(patterns)
-      end
-
-      it('tells if the stack halted') { expect(run.halted?).to eq(halted) }
-
-      it('tells if a key is unknown') { expect(run.unknown?).to eq(unknown) }
-
       context 'with a finding' do
         let(:found) { { paths[0] => [one] } }
 
         it('gives 1 and the finding') { expect(result).to eq([1, out, '']) }
-      end
-
-      context 'with findings out of order' do
-        let(:paths) { %w[moon/SKILL.md mars/SKILL.md] }
-        let(:moon) { finding('moon/SKILL.md', 1, 'x') }
-        let(:mars) { finding('mars/SKILL.md', 2, 'x') }
-        let(:found) { { paths[0] => [moon], paths[1] => [mars] } }
-        let(:want) { [mars, moon].map(&:to_s) }
-
-        it('sorts the findings by file first') { expect(got).to eq(want) }
-      end
-
-      context 'with two rules on one line' do
-        let(:link) { finding(paths[0], 1, 'link') }
-        let(:found) { { paths[0] => [link, one] } }
-        let(:want) { [one, link].map(&:to_s) }
-
-        it('sorts the findings by rule') { expect(got).to eq(want) }
       end
 
       context 'with a file given twice' do
@@ -177,15 +147,6 @@ module Eli
 
         it 'gives both findings in path order' do
           expect(result).to eq([1, out, ''])
-        end
-      end
-
-      context 'with a skill at any path' do
-        let(:paths) { %w[notes.md] }
-        let(:found) { { 'notes.md' => [one] } }
-
-        it 'checks it as a skill by its slot' do
-          expect(got).to eq([one.to_s])
         end
       end
 
@@ -274,15 +235,6 @@ module Eli
         it('gives each to the locals by file') { expect(run.code).to eq(0) }
       end
 
-      context 'with a memo that ignores case' do
-        let(:paths) { %w[Moon/SKILL.md mars/SKILL.md] }
-        let(:memo) { Hash.new { |_, text| text.downcase } }
-        let(:found) { { paths[0] => [one], paths[1] => [two] } }
-        let(:want) { [two, one].map(&:to_s) }
-
-        it('sorts the files without case') { expect(got).to eq(want) }
-      end
-
       context 'config' do
         subject(:run) do
           described_class.new(['CLAUDE.md'], '/proj', '/home', locals)
@@ -309,7 +261,7 @@ module Eli
         before do
           stub(Config::Layers::Stack).new('/proj', '/home') { stack }
           stub(Agent::Skills).new(stack, '/home') { Object.new }
-          stub(described_class::Template).new(Run::PATH, anything) { template }
+          stub(Checker::Template).new(Checker::PATH, anything) { template }
           stub(Path).file('CLAUDE.md') { :claude }
           stub(Md::Walk).present?('CLAUDE.md') { present }
           stub(Md::Walk).open?('CLAUDE.md') { readable }
