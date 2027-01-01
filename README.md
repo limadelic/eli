@@ -76,7 +76,7 @@ Sample output, for a repo with a `wip` of 101 files and no `done`:
 pr/size wip has 101 files and no done
 ```
 
-Add names to `branches` in `.eli.yml`, in the folder, a parent folder or `~/.claude/skills`. A name from `branches` is not sized:
+Add names to `branches` in `.eli.yml`, in the folder, a parent folder or `~/.claude/skills`. `eli pr` allows a name in `branches`, so it gives no `pr/branches` line for it. Only `wip` and `done` are sized.
 
 ```yaml
 branches: [mars, moon]
@@ -177,10 +177,11 @@ eli reads the `.eli.yml` of the folder where it runs, and those of the folders a
 - `sections`: `##` sections of a skill or agent. Default 7.
 - `steps`: steps in a section. Default 7.
 - `step`: characters in a step. Default 255.
-- `bullet`: the mark of a step, `-`, `*` or `+`. Default `-`.
+- `bullet`: the mark of a step, `-`, `*` or `+`, in quotes, like `"*"`. Unquoted `*` does not parse. Default `-`.
 - `branches`: the names that `eli pr` allows, as a list. No default.
 - `patterns`: your own words, see Patterns.
 - `global`: the limits of `eli global`, see Templates.
+- `local`: a limit of `CLAUDE.local.md` for one section, `chars` or `max`, at most the shipped limit. No default.
 
 ## eli rules
 
@@ -238,7 +239,7 @@ All commands use the same codes:
 
 ## Templates
 
-`eli global`, `eli pr` and `eli local` read a yaml template from the gem: `global.yml`, `pr.yml` and `local.yml`. The global shape, with generic names:
+`eli global`, `eli pr` and `eli local` read a yaml template from the gem: `global.yml`, `pr.yml` and `local.yml`. The global shape:
 
 ```yaml
 file: ~/.claude/CLAUDE.md
@@ -248,10 +249,17 @@ bullets:
   max: 7
   chars: 255
 links: exist
+open: true
+regions:
+  Shortcuts:
+    bullets:
+      max: 20
 ```
 
 - `file`: the file to check. `~/` is your home folder.
 - `lines`, `bullets` and `links`: the limits. `links: exist` checks the relative links.
+- `open`: `true` lets any heading be a region. `regions` only sets the limits of the headings it names.
+- `regions`: the headings with their own limits. `Shortcuts` has 20 bullets at most.
 
 The templates are in the gem; you cannot give your own. To be strict, add a `global` key to `~/.claude/.eli.yml`. It has the same keys as the template, except `file`, and goes on top of it. Only the keys you set change:
 
