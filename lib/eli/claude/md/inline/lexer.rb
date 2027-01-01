@@ -1,8 +1,8 @@
 require 'cgi/escape'
 require 'strscan'
-require_relative 'inline/targets'
-require_relative 'inline/flank'
-require_relative 'inline/closer'
+require_relative 'targets'
+require_relative 'flank'
+require_relative 'closer'
 
 module Eli
   module Claude

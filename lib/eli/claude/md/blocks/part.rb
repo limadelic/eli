@@ -1,5 +1,5 @@
 require_relative '../text'
-require_relative '../inline'
+require_relative '../inline/lexer'
 module Eli
   module Claude
     module Md
