@@ -34,12 +34,18 @@ module Eli
           def offenses(rows)
             @template.bulleted.filter_map do |owner, bullets|
               max = bullets['max']
-              row = max && rows.select { |r| r.owner == owner && r.ruled? }[max]
+              row = max && counted(rows, owner)[max]
               offense(row, "over #{max} #{word(owner)}") if row
             end
           end
 
           private
+
+          def counted(rows, owner)
+            rows.select do |row|
+              row.owner == owner && row.ruled? && !%w[* +].include?(row.mark)
+            end
+          end
 
           def word(owner)
             WORDS[owner]

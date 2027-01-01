@@ -22,9 +22,9 @@ module Eli
 
           before { stub(texts).bulleted { sections } }
 
-          def row(line, owner:, ruled: true)
+          def row(line, owner:, ruled: true, mark: '-')
             object = Object.new
-            { line:, owner:, ruled?: ruled }
+            { line:, owner:, ruled?: ruled, mark: }
               .each { |name, value| stub(object, name).returns(value) }
             object
           end
@@ -58,6 +58,20 @@ module Eli
             let(:got) { found(starred) }
 
             it('leaves a star row out of the rules') { expect(got).to eq(want) }
+          end
+
+          context 'with ten todos and a star and a plus row' do
+            let(:marked) do
+              todos + [
+                row(12, owner: '## Todo', mark: '*'),
+                row(13, owner: '## Todo', mark: '+')
+              ]
+            end
+            let(:got) { found(marked) }
+
+            it('leaves star and plus rows out of the todos') do
+              expect(got).to eq(want)
+            end
           end
 
           context 'with ten todos and a star row' do
