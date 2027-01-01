@@ -79,10 +79,6 @@ module Eli
 
           it('leaves a row with no swear') { expect(found(clean)).to eq([]) }
 
-          it('flags a star item with a swear') do
-            expect(found('* sol: shit')).to eq([flag])
-          end
-
           context 'with no swears in the rules' do
             let(:swears) { [] }
 

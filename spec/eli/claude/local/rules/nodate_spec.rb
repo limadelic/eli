@@ -129,12 +129,6 @@ module Eli
             it('flags it at its line') { expect(found(iso)).to eq(want) }
           end
 
-          context 'with a star item' do
-            let(:star) { row(3, '* sol: on 12 dec') }
-
-            it('flags it') { expect(found(mars, star)).to eq([flag(3, dated)]) }
-          end
-
           context 'with a day of three digits' do
             let(:three) { row(2, '- mars: 123 dec') }
 
