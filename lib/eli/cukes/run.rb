@@ -108,7 +108,7 @@ module Eli
       def findings(file)
         return notice(Disk.unread(file, full(file))) if unreadable?(file)
 
-        checks(scenarios(file)).sort_by(&:line).map { |hit| hit.at(file).to_s }
+        in_order(checks(scenarios(file))).map { |hit| hit.at(file).to_s }
       rescue Utf16
         @wide << file
         notice("#{file} #{Disk.wide}")
@@ -116,6 +116,10 @@ module Eli
 
       def checks(scenes)
         Legible.new(scenes).findings + Runs.new(scenes).findings
+      end
+
+      def in_order(hits)
+        hits.each_with_index.sort_by { |hit, i| [hit.line, i] }.map(&:first)
       end
 
       def notice(line)
