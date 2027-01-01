@@ -89,8 +89,14 @@ module Eli
         def orphans(folder, rel, skip, lines, locked, name = 'nova')
           orphan = Object.new
           stub(orphan).lines([name]) { lines }
-          stub(orphan).locked { locked }
           stub(Orphans).new(folder, rel, skip) { orphan }
+          locks(folder, rel, locked)
+        end
+
+        def locks(folder, rel, locked)
+          scope = Object.new
+          stub(scope).locked { locked }
+          stub(Scope).new(folder, rel) { scope }
         end
 
         def forks(folder, rows = [[:local, 'L-{name}.md']])

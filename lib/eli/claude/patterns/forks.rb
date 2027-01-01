@@ -3,6 +3,7 @@ require_relative 'folder'
 require_relative 'index'
 require_relative 'mask'
 require_relative 'orphans'
+require_relative 'scope'
 
 module Eli
   module Claude
@@ -51,7 +52,7 @@ module Eli
         end
 
         def unlisted
-          local ? Orphans.new(@folder, local, skip).locked : []
+          local ? Scope.new(@folder, local).locked : []
         end
 
         def wrong(name)

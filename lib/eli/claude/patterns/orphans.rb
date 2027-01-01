@@ -1,6 +1,7 @@
 require_relative '../../config/disk'
 require_relative 'index'
 require_relative 'mask'
+require_relative 'scope'
 
 module Eli
   module Claude
@@ -11,8 +12,8 @@ module Eli
 
         def initialize(folder, rel, skip)
           @folder = folder
-          @rel = rel
           @mask = Mask.new(rel)
+          @scope = Scope.new(folder, rel)
           @skip = skip
         end
 
@@ -21,39 +22,19 @@ module Eli
             .map { |path| "#{@folder} fork/local #{path} has no row" }
         end
 
-        def locked
-          return [] if home? || listable? || !Disk.directory?(scope)
-
-          [Disk.dirname(Disk.join(@folder, @rel))]
-        end
-
         private
 
         def paths
-          return [] if home? || !listable?
-
-          Disk.children(scope).sort.select { |path| wanted?(path) }
-        end
-
-        def listable?
-          Disk.directory?(scope) && Disk.readable?(scope)
+          @scope.names.select { |path| wanted?(path) }
         end
 
         def wanted?(path)
           @mask.match?(path) && path != FILE &&
-            !skipped?(path) && Disk.file?(File.join(scope, path))
+            !skipped?(path) && Disk.file?(File.join(@scope.path, path))
         end
 
         def skipped?(path)
           @skip.any? { |re| re.match?(path) }
-        end
-
-        def home?
-          @rel.start_with?('~/')
-        end
-
-        def scope
-          Disk.join(@folder, Disk.dirname(@rel))
         end
       end
     end
