@@ -1,5 +1,7 @@
 Feature: Langs
 
+  Langs reports each tracked line that runs perl or python. You see the file and the line to write again in ruby.
+
   Rule: eli langs names a tracked line that runs perl or python
 
     @repo:perlstring

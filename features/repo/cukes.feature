@@ -1,6 +1,6 @@
 Feature: Cukes
 
-  Cukes names the lines that a person cannot read, and a clean feature prints nothing. Dsl adds a step only in a terminal.
+  Cukes reports the lines of a feature that a person cannot read. It also reports each new step, and eli dsl adds it only in a terminal.
 
   Rule: eli cukes names the cuke lines that a person cannot read
 

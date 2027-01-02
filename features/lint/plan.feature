@@ -1,5 +1,7 @@
 Feature: Fork plan
 
+  Plan checks the sections, the bullets and the length of a plan file. It keeps a plan short enough to read.
+
   Rule: a plan file is checked by the plan rules
 
     @local:plan

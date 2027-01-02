@@ -1,5 +1,7 @@
 Feature: Locals
 
+  Locals checks the rows that list the forks of a local, each with a name and a path. Too many rows or a long row is reported.
+
   Rule: a Locals row is a fork name and a path
 
     @local:badlocals

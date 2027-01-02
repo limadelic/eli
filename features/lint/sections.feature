@@ -1,5 +1,7 @@
 Feature: Sections
 
+  Sections counts the ## headings of a file against the limit in .eli.yml. Headings of other depths do not count.
+
   Rule: the config sets the most sections
 
     @local:sections

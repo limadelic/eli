@@ -1,5 +1,7 @@
 Feature: Gem
 
+  The installed gem has its top, bin and checks.
+
   Rule: the installed gem ships its files outside lib
 
     Scenario: the installed gem ships its top, bin and checks

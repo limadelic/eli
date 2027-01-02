@@ -1,5 +1,7 @@
 Feature: Rules
 
+  Rules prints the rules of a core, a fork or a local. You see them before you write the file.
+
   Rule: eli rules prints one list of rules
 
     Scenario: a core gets the shared rules and the core lines
