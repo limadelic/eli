@@ -1,5 +1,29 @@
 Feature: Solo
 
+  Solo checks the files of a solo folder, each by its rules, and names each folder it cannot use. A solo with clean files gives no lines.
+
+  Rule: a solo with its files gives no lines
+
+    @local:solofull
+    Scenario: a solo with clean files gives no lines
+      * > ls moon
+        """
+        CLAUDE.md
+        """
+      * > ls moon/.claude/agents
+        """
+        moon.md
+        """
+      * > ls moon/.claude/skills/moon
+        """
+        SKILL.md
+        """
+      * > cat moon/CLAUDE.md
+        """
+        - See [moon](.claude/skills/moon/SKILL.md).
+        """
+      * > eli solo moon
+
   Rule: a present file of a solo is linted by its rules
 
     @local:solohit
@@ -18,6 +42,20 @@ Feature: Solo
         """
         moon solo/agent has no file .claude/agents/moon.md
         moon/.claude/skills/moon/SKILL.md:1 description missing
+        """
+
+  Rule: a pattern name as the first word runs the pattern
+
+    @local:solomoon
+    Scenario: eli solo checks a folder
+      * > cat moon/CLAUDE.md
+        """
+        # Moon
+        """
+      * > eli solo moon
+        """
+        moon solo/skill has no file .claude/skills/moon/SKILL.md
+        moon solo/agent has no file .claude/agents/moon.md
         """
 
   Rule: a solo names each folder it cannot use

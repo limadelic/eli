@@ -1,5 +1,44 @@
 Feature: Fork
 
+  Fork checks the locals of a fork: each fork in the index has a local and each local has a row. A local in the fork slot is a fork whatever its name.
+
+  Rule: a local in another word's slot takes its rules from its name
+
+    @local:duoslot
+    Scenario: a fork named local in another word's slot gets the fork rules
+      * > eli duo moon
+        """
+        moon/CLAUDE.local.moon.md:1 local/shape a fork has no "## Riley"
+        """
+
+    @local:duocore
+    Scenario: a core named local in another word's slot gets the core rules
+      * > cat moon/L-moon.md
+        """
+        # moon
+
+        ## Rules
+        - moon: Fixture.
+        """
+      * > eli duo moon
+
+  Rule: a fork local with a date is cut through the fork word
+
+    @local:forkdate
+    Scenario: a fork local with a date gives the nodate line
+      * > cat moon/CLAUDE.local.nova.md
+        """
+        ## Riley
+        - "a"
+
+        ## Rules
+        - nova: shipped 2026-12-08
+        """
+      * > eli fork moon
+        """
+        moon/CLAUDE.local.nova.md:5 local/nodate has a date, cut it
+        """
+
   Rule: each fork in the locals index has its own local
 
     @local:forkmissing

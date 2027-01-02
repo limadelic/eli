@@ -1,5 +1,39 @@
 Feature: Idol
 
+  Idol checks an idol: its CLAUDE.md, its agent file and the home path of an agent in a home folder. A missing agent is shown at its config path.
+
+  Rule: an idol with its files gives no lines
+
+    @local:idolfull
+    Scenario: an idol with its CLAUDE.md and agent gives no lines
+      * > ls mars
+        """
+        CLAUDE.md
+        """
+      * > ls mars/.claude/agents
+        """
+        mars.md
+        """
+      * > cat mars/CLAUDE.md
+        """
+        - See [mars](.claude/agents/mars.md).
+        """
+      * > eli idol mars
+
+    @local:idolagent
+    Scenario: an idol with only its agent is missing its CLAUDE.md
+      * > eli idol mars
+        """
+        mars idol/claude has no file CLAUDE.md
+        """
+
+    @local:idolclaude
+    Scenario: an idol with only its CLAUDE.md is missing its agent
+      * > eli idol mars
+        """
+        mars idol/agent has no file .claude/agents/mars.md
+        """
+
   Rule: an idol has a CLAUDE.md and an agent file
 
     @local:idolmars
@@ -30,6 +64,28 @@ Feature: Idol
         mars/sol/mars.md:1 description missing
         """
 
+  Rule: a finding in a home agent shows its home path
+
+    @local:homeagent @global:homeglobal
+    Scenario: a home agent with no description shows its home path
+      * > eli idol kent
+        """
+        ~/.claude/agents/kent.md:1 description missing
+        """
+
+    @local:idolhome
+    Scenario: a home agent at a config path with no description shows its home path
+      * > cat agents/kent.md
+        """
+        ---
+        name: kent
+        ---
+        """
+      * > eli idol kent
+        """
+        ~/.claude/skills/agents/kent.md:1 description missing
+        """
+
   Rule: an idol of the config shows its agent path when the agent is missing
 
     @local:idolpath
@@ -37,4 +93,20 @@ Feature: Idol
       * > eli idol kent
         """
         kent idol/agent has no file ~/agents/kent.md
+        """
+
+  Rule: an idol agent in a home folder that has no file shows its home path
+
+    @local:homegap
+    Scenario: an empty home has no agent file
+      * > eli idol kent
+        """
+        kent idol/agent has no file ~/.kent/kent.md
+        """
+
+    @local:homegap
+    Scenario: a home that does not exist has no agent file
+      * > HOME=$HOME/none eli idol kent
+        """
+        kent idol/agent has no file ~/.kent/kent.md
         """
