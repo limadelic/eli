@@ -1,4 +1,6 @@
-Feature: Global spec
+Feature: Spec
+
+  Spec prints the template of the global CLAUDE.md, mixed with the .eli.yml when there is one; a wrong .eli.yml or a third word gives an error.
 
   Rule: eli global spec prints the template of the global, mixed with the .eli.yml
 
@@ -39,13 +41,6 @@ Feature: Global spec
               max: 2
         """
 
-    @global:badkey
-    Scenario: a wrong .eli.yml gives its error line
-      * > eli global spec
-        """
-        ~/.claude/.eli.yml global.bogus: unknown key
-        """
-
     @global:speclines
     Scenario: no CLAUDE.md yet prints the template with the .eli.yml lines
       * > eli global spec
@@ -62,6 +57,13 @@ Feature: Global spec
             bullets:
               max: 20
         open: true
+        """
+
+    @global:badkey
+    Scenario: a wrong .eli.yml gives its error line
+      * > eli global spec
+        """
+        ~/.claude/.eli.yml global.bogus: unknown key
         """
 
     Scenario: a third word gives the usage error

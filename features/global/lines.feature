@@ -1,6 +1,15 @@
-Feature: Global lines
+Feature: Lines
+
+  Lines checks the length of the global CLAUDE.md: 200 lines at most, or the max that the .eli.yml sets.
 
   Rule: the global CLAUDE.md has 200 lines at most
+
+    Scenario: an empty global CLAUDE.md has nothing to check
+      * > touch ../CLAUDE.md
+      * > eli global
+        """
+        nothing to check in ~/.claude/CLAUDE.md
+        """
 
     @bigglobal
     Scenario: a global CLAUDE.md of 201 lines fails
@@ -13,13 +22,6 @@ Feature: Global lines
       * > eli global
         """
         no global yet, write your rules in ~/.claude/CLAUDE.md
-        """
-
-    Scenario: an empty global CLAUDE.md has nothing to check
-      * > touch ../CLAUDE.md
-      * > eli global
-        """
-        nothing to check in ~/.claude/CLAUDE.md
         """
 
   Rule: the global CLAUDE.md has the lines of the .eli.yml

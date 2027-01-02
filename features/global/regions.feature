@@ -1,45 +1,38 @@
-Feature: Global regions
+Feature: Regions
+
+  Regions checks the headings of the global CLAUDE.md against the regions of the .eli.yml: an unlisted heading is silent, and a missing or unknown region is reported.
+
+  Rule: a heading that the shipped template does not list is silent
+
+    @global:keys
+    Scenario: a global key other than regions keeps the Shortcuts region
+      * > cat ../.eli.yml
+        """
+        global:
+          lines: 150
+        """
+      * > eli global
+
+    @global:open
+    Scenario: an unlisted heading with few bullets is silent
+      * > cat ../CLAUDE.md
+        """
+        # Mars
+        - a
+        """
+      * > eli global
+
+    @global:unlisted
+    Scenario: an unlisted heading with a paragraph is silent
+      * > cat ../CLAUDE.md
+        """
+        # Pluto
+
+        A paragraph here.
+        """
+      * > eli global
 
   Rule: the global CLAUDE.md has the regions of the .eli.yml
-
-    @global:regions
-    Scenario: a heading that is not a region is reported
-      * > cat ../.eli.yml
-        """
-        global:
-          regions:
-            Core rules:
-              required: true
-            Pro:
-        """
-      * > cat ../CLAUDE.md
-        """
-        # Core rules
-        # Mars
-        """
-      * > eli global
-        """
-        ~/.claude/CLAUDE.md:2 Mars is not a region
-        """
-
-    @global:regionmiss
-    Scenario: a required region the file does not have is reported
-      * > cat ../.eli.yml
-        """
-        global:
-          regions:
-            Mars:
-              required: true
-            Moon:
-        """
-      * > cat ../CLAUDE.md
-        """
-        # Moon
-        """
-      * > eli global
-        """
-        ~/.claude/CLAUDE.md:1 Mars is missing
-        """
 
     @global:regioncase
     Scenario: a heading in other case matches a required region
@@ -87,3 +80,42 @@ Feature: Global regions
         # true
         """
       * > eli global
+
+    @global:regions
+    Scenario: a heading that is not a region is reported
+      * > cat ../.eli.yml
+        """
+        global:
+          regions:
+            Core rules:
+              required: true
+            Pro:
+        """
+      * > cat ../CLAUDE.md
+        """
+        # Core rules
+        # Mars
+        """
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:2 Mars is not a region
+        """
+
+    @global:regionmiss
+    Scenario: a required region the file does not have is reported
+      * > cat ../.eli.yml
+        """
+        global:
+          regions:
+            Mars:
+              required: true
+            Moon:
+        """
+      * > cat ../CLAUDE.md
+        """
+        # Moon
+        """
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:1 Mars is missing
+        """
