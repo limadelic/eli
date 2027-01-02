@@ -88,12 +88,12 @@ module Eli
         end
 
         context 'with a path inside the features folder' do
-          let(:argv) { ['features/cli'] }
+          let(:argv) { ['features/start'] }
           let(:cukes) { [Finding.new(7, nil, 'x 1', 'features/a.feature')] }
 
           before do
-            stub(Disk).exist?('/dir/features/cli') { true }
-            stub(Steps).new('/dir', 'features/cli') { steps_double([hit]) }
+            stub(Disk).exist?('/dir/features/start') { true }
+            stub(Steps).new('/dir', 'features/start') { steps_double([hit]) }
             stub(Uses).new('/dir', 'features') { stub!.of(Name) { cukes } }
             stub(Terminal).ask('add it? y/n: ') { 'n' }
           end

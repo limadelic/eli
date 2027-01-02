@@ -27,15 +27,15 @@ module Eli
         before do
           stub(Disk).directory?('/dir/features') { true }
           stub(Disk).symlink?('/dir/features') { false }
-          stub(Disk).children('/dir/features') { %w[support cli dsl.txt] }
+          stub(Disk).children('/dir/features') { %w[support start dsl.txt] }
           stub(Disk).directory?('/dir/features/support') { true }
           stub(Disk).symlink?('/dir/features/support') { false }
           stub(Disk).children('/dir/features/support') { support }
-          stub(Disk).directory?('/dir/features/cli') { true }
-          stub(Disk).symlink?('/dir/features/cli') { false }
-          stub(Disk).children('/dir/features/cli') { cli }
+          stub(Disk).directory?('/dir/features/start') { true }
+          stub(Disk).symlink?('/dir/features/start') { false }
+          stub(Disk).children('/dir/features/start') { cli }
           code('/dir/features/support/steps.rb') { text }
-          code('/dir/features/cli/x.feature') { cuke }
+          code('/dir/features/start/x.feature') { cuke }
           stub(Disk).file?('/dir/features/dsl.txt') { true }
           code('/dir/features/dsl.txt') { dsl }
         end
@@ -312,7 +312,7 @@ module Eli
         end
 
         context 'with a path inside the features folder' do
-          let(:path) { 'features/cli' }
+          let(:path) { 'features/start' }
 
           it('reads the features folder') { expect(found).to eq(hits) }
         end
@@ -368,7 +368,7 @@ module Eli
           let(:cli) { raise denied }
 
           it('names it for the run to skip') do
-            expect(list.unread).to eq(['features/cli'])
+            expect(list.unread).to eq(['features/start'])
           end
         end
 
