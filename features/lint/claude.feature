@@ -78,6 +78,10 @@ Feature: Claude
 
     @bigclaude
     Scenario: a CLAUDE.md over the limit of lines fails
+      * > ls mars
+        """
+        CLAUDE.md
+        """
       * > eli mars
         """
         mars/CLAUDE.md:201 size 201 > 200, cut 1

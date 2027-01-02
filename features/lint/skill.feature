@@ -23,6 +23,10 @@ Feature: Skill
 
     @local:wrongname
     Scenario: the file that is the word is checked
+      * > ls mars
+        """
+        SKILL.md
+        """
       * > cd mars
       * > eli SKILL.md
         """
@@ -60,6 +64,17 @@ Feature: Skill
 
     @local:moon
     Scenario: a skill with no name or description is reported
+      * > ls
+        """
+        agents
+        CLAUDE.md
+        mars
+        moon
+        notes.md
+        other.md
+        SKILL.md
+        solo
+        """
       * > eli CLAUDE.md SKILL.md
         """
         SKILL.md:1 description missing
@@ -70,6 +85,10 @@ Feature: Skill
 
     @local:agentneedy
     Scenario: a SKILL.md in an agents folder with a missing skill is silent
+      * > ls .claude/agents
+        """
+        SKILL.md
+        """
       * > cd .claude/agents
       * > cat SKILL.md
         """

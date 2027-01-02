@@ -61,6 +61,7 @@ Feature: Solo
   Rule: a solo names each folder it cannot use
 
     Scenario: a solo with no folder names the usage
+      * > ls
       * > eli solo
         """
         usage: solo needs a folder
@@ -68,6 +69,17 @@ Feature: Solo
 
     @local:moon
     Scenario: a missing folder and a file are reported and a real folder is not
+      * > ls
+        """
+        agents
+        CLAUDE.md
+        mars
+        moon
+        notes.md
+        other.md
+        SKILL.md
+        solo
+        """
       * > eli solo nope moon notes.md
         """
         usage: nope is not a folder

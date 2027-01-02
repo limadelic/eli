@@ -95,6 +95,10 @@ Feature: Fork index
 
     @local:duoslot
     Scenario: a fork named local in another word's slot gets the fork rules
+      * > ls moon
+        """
+        CLAUDE.local.moon.md
+        """
       * > eli duo moon
         """
         moon/CLAUDE.local.moon.md:1 local/shape a fork has no "## Riley"
@@ -132,6 +136,11 @@ Feature: Fork index
 
     @local:forkcfg
     Scenario: a fork local from the config gets the fork rules
+      * > ls moon
+        """
+        CLAUDE.local.md
+        L-nova.md
+        """
       * > eli fork moon
         """
         moon/L-nova.md:1 local/shape a fork has no "## Riley"
@@ -140,6 +149,11 @@ Feature: Fork index
 
     @local:forkslot
     Scenario: a fork slot file with no fork name gets the fork rules
+      * > ls moon
+        """
+        CLAUDE.local.md
+        nova.md
+        """
       * > eli fork moon
         """
         moon/nova.md:1 local/shape a fork has no "## Riley"
