@@ -26,7 +26,7 @@ Feature: Sections
   Rule: a section count at the limit is silent
 
     @local:limitsections
-    Scenario: exactly the limit of sections gives no sections line
+    Scenario: exactly the limit of sections is silent
       * > cat .eli.yml
         """
         sections: 2

@@ -95,7 +95,7 @@ Feature: Folder
         """
 
     @local:mars @mode:.claude:311
-    Scenario: a folder that can be entered but not listed is still linted
+    Scenario: a folder that can be entered but not listed is still checked
       * > eli solo moon
         """
         moon/.claude/skills/moon/SKILL.md is not UTF-8, save it as UTF-8

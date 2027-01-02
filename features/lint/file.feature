@@ -211,7 +211,7 @@ Feature: File
   Rule: a file that is not UTF-8 is reported
 
     @local:mars
-    Scenario: a file that is not UTF-8 is named
+    Scenario: a file that is not UTF-8 is reported
       * > eli solo moon
         """
         moon/.claude/skills/moon/SKILL.md is not UTF-8, save it as UTF-8

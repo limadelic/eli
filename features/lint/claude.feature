@@ -40,7 +40,7 @@ Feature: Claude
         """
 
     @local:twohundred
-    Scenario: a CLAUDE.md of 200 lines gives no size finding
+    Scenario: a CLAUDE.md of 200 lines is silent
       * > grep -c '' CLAUDE.md
         """
         200

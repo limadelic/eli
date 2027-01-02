@@ -29,7 +29,7 @@ Feature: Steps
         """
 
     @local:threesteps
-    Scenario: a section at the limit gives no steps line
+    Scenario: a section at the limit is silent
       * > cat .eli.yml
         """
         steps: 3

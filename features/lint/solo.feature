@@ -1,6 +1,6 @@
 Feature: Solo
 
-  Solo checks the files of a solo folder, each by its rules, and names each folder it cannot use. A solo with clean files gives no lines.
+  Solo checks the files of a solo folder, each by its rules, and reports each folder it cannot use. A solo with silent files gives no lines.
 
   Rule: a solo with its files is silent
 
