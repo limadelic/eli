@@ -120,7 +120,7 @@ Feature: Cukes
         """
       * > eli cukes
 
-  Rule: eli cukes needs a features folder or a path that exists, and one path
+  Rule: eli cukes needs one features folder or one existing path
 
     Scenario: a folder with no features is reported
       * > eli cukes
