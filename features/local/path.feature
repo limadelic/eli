@@ -1,6 +1,6 @@
-Feature: Local
+Feature: Path
 
-  Local checks the file it is given, or the locals in a folder. Each finding shows the path as it was given.
+  Path checks the local that a path names, or the local of this folder. Each finding shows the path as it was given.
 
   Rule: eli local checks the file it is given
 
@@ -15,6 +15,41 @@ Feature: Local
       * > eli local notes.md
         """
         notes.md:3 local/keyed must be "- <key>: <words>"
+        """
+
+  Rule: eli local checks the local of this folder
+
+    @local:deep
+    Scenario: the checked file is named
+      * > cat CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon: the human asked
+        """
+      * > cat deep/CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon: main lane
+        """
+      * > cd deep
+      * > eli local
+        """
+        $HOME/.claude/skills/deep/CLAUDE.local.md is clean
+        """
+
+    Scenario: a folder with no local is reported
+      * > eli local
+        """
+        no file $HOME/.claude/skills/CLAUDE.local.md, check the path
+        """
+
+    Scenario: a named folder with no local is reported
+      * > mkdir moon
+      * > eli local moon
+        """
+        no file moon/CLAUDE.local.md, check the path
         """
 
   Rule: a folder given with ./ keeps ./ before its paths
@@ -51,4 +86,14 @@ Feature: Local
       * > eli local .
         """
         CLAUDE.local.mars.md:7 local/nohuman names the human, cut the name
+        """
+
+  Rule: a local with an accent in its name is linted
+
+    @local:accent
+    Scenario: a local with an accent in its name is linted
+      * > LC_ALL=C eli local CLAUDE.local.café.md
+        """
+        CLAUDE.local.café.md:1 local/shape a fork has no "## Riley"
+        CLAUDE.local.café.md:5 local/shape "## Locals" is not for a fork, see eli rules local
         """
