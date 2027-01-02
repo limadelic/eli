@@ -72,7 +72,7 @@ Feature: Idol
         ~/.claude/skills/agents/kent.md:1 description missing
         """
 
-  Rule: an idol of the config shows its agent path when the agent is missing
+  Rule: a missing idol agent at a config path shows that path
 
     @local:idolpath
     Scenario: a missing agent at a config path is shown with that path
@@ -95,7 +95,7 @@ Feature: Idol
         mars idol/agent has no file .claude/agents/mars.md
         """
 
-  Rule: an idol agent in a home folder that has no file shows its home path
+  Rule: a missing idol agent in a home shows its home path
 
     @local:homegap
     Scenario: an empty home has no agent file

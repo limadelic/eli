@@ -123,7 +123,7 @@ Feature: Fork plan
         plans/mars/empty.md:6 plan/shape "## Steps" is empty
         """
 
-  Rule: a plan has at most the bullets of plan.yml, each 200 characters or fewer
+  Rule: plan bullets are limited by plan.yml, 200 characters each
 
     @local:plan
     Scenario: a why with a bullet over its limit is reported

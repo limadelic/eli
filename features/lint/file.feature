@@ -57,7 +57,7 @@ Feature: File
         CLAUDE.md:1 link mars.md does not exist
         """
 
-  Rule: a SKILL.md and a CLAUDE.md given as two words are both checked
+  Rule: a SKILL.md and a CLAUDE.md in one command are both checked
 
     @local:pairfiles
     Scenario: a SKILL.md and a CLAUDE.md given as two words are both checked

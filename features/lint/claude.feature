@@ -83,7 +83,7 @@ Feature: Claude
         mars/CLAUDE.md:201 size 201 > 200, cut 1
         """
 
-  Rule: a CLAUDE.md with one finding and no .eli.yml gives only that line
+  Rule: a CLAUDE.md with one finding and no .eli.yml gives one line
 
     Scenario: a CLAUDE.md with one finding and no .eli.yml gives only that line
       * > printf -- '* one\n' > CLAUDE.md

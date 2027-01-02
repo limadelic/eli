@@ -38,7 +38,7 @@ Feature: Agent
         agents/mars.md:9 sections 2 > 1, cut or merge 1
         """
 
-  Rule: a value that is not a string, or too long, is reported at its line
+  Rule: a value not a string, or too long, is reported at its line
 
     @local:agentvalues
     Scenario: values of an agent front matter are reported at their lines
@@ -55,7 +55,7 @@ Feature: Agent
         agents/namemap.md:2 name is not a string
         """
 
-  Rule: a key that is an alias, a merge, or quoted or spaced is read at its line
+  Rule: an alias, merge, quoted or spaced key is read at its line
 
     @local:agentkeys
     Scenario: keys of an agent front matter are read at their lines
@@ -173,7 +173,7 @@ Feature: Agent
         agents/x.md:1 name missing
         """
 
-  Rule: a line end, a byte order mark and a tag keep the line and hide no field
+  Rule: a line end, a byte order mark or a tag hides no field
 
     @local:agentlines
     Scenario: line ends, a byte order mark and tags are read at their lines
@@ -186,7 +186,7 @@ Feature: Agent
         agents/tagorder.md:3 frontmatter has a tag !!float, eli takes no tags
         """
 
-  Rule: an agent file given by its path is checked by the agent name rule
+  Rule: an agent file by path is checked by the agent name rule
 
     @local:agentcolon
     Scenario: an agent file given by its path with a colon in its name is reported
