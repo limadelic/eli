@@ -1,38 +1,71 @@
-Feature: Files
+Feature: File
 
-  Rule: a file that eli does not run is named
+  File checks one file or a folder of files: each file is read by its own rules, and a file that eli cannot run, read or parse is named.
 
-    @local:moon
-    Scenario: a file that eli does not run is named
-      * > eli notes.md
+  Rule: each file of a folder is checked by its own rules
+
+    @local:allfiles
+    Scenario: a skill, a CLAUDE.md and a local in one folder
+      * > eli mars
         """
-        eli does not run "notes.md"
-        """
-      * > eli notes.md other.md
-        """
-        eli does not run "notes.md"
-        eli does not run "other.md"
+        mars/CLAUDE.local.md:5 local/keyed must be "- <key>: <words>"
+        mars/CLAUDE.md:3 bullet * must be -
+        mars/SKILL.md:2 name pluto is not its folder mars
         """
 
-    @local:moon
-    Scenario: a file with no rules beside one that runs is silent
-      * > cat CLAUDE.md
-        """
-        - one
-        """
-      * > eli CLAUDE.md notes.md
+  Rule: a folder named like an md file is skipped
 
-    @local:moon
-    Scenario: a missing file is named
-      * > eli notes.md nope.md
+    @local:agentdir
+    Scenario: a folder named like an md file in an agents folder is skipped
+      * > ls agents/pluto.md
         """
-        no file nope.md, check the path
+        notes.txt
         """
-      * > eli CLAUDE.md nope.md nothere.md
+      * > eli agents
+
+  Rule: the paths are read in order, ignoring case
+
+    @local:caseorder
+    Scenario: the paths are read in order, ignoring case
+      * > eli Moon/CLAUDE.md mars/CLAUDE.md
         """
-        no file nope.md, check the path
-        no file nothere.md, check the path
+        mars/CLAUDE.md:1 bullet * must be -
+        Moon/CLAUDE.md:1 bullet * must be -
         """
+
+  Rule: a file given two times is checked two times
+
+    Scenario: a file given two times is checked two times
+      * > printf -- '* a [x](mars.md)\n' > CLAUDE.md
+      * > eli CLAUDE.md CLAUDE.md
+        """
+        CLAUDE.md:1 bullet * must be -
+        CLAUDE.md:1 bullet * must be -
+        CLAUDE.md:1 link mars.md does not exist
+        CLAUDE.md:1 link mars.md does not exist
+        """
+
+  Rule: a SKILL.md and a CLAUDE.md given as two words are both checked
+
+    @local:pairfiles
+    Scenario: a SKILL.md and a CLAUDE.md given as two words are both checked
+      * > eli mars/SKILL.md mars/CLAUDE.md
+        """
+        mars/CLAUDE.md:1 bullet * must be -
+        mars/SKILL.md:2 name moon is not its folder mars
+        """
+
+  Rule: a folder of three clean files is silent
+
+    @local:cleanfiles
+    Scenario: a folder of three clean files is silent
+      * > ls mars
+        """
+        CLAUDE.local.md
+        CLAUDE.md
+        SKILL.md
+        """
+      * > eli mars
 
   Rule: a folder with no md file is checked
 
@@ -72,4 +105,127 @@ Feature: Files
       * > eli SKILL.md
         """
         SKILL.md:2 name pluto is not its folder agents
+        """
+
+  Rule: findings come out in line order
+
+    @local:mixed
+    Scenario: findings from several rules come out in line order
+      * > cat CLAUDE.local.md
+        """
+        ## Rules
+        - moon: the human asked
+        - saturn: shipped 2026-12-08
+        - main lane here
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:2 local/nohuman names the human, cut the name
+        CLAUDE.local.md:3 local/nodate has a date, cut it
+        CLAUDE.local.md:4 local/keyed must be "- <key>: <words>"
+        """
+
+  Rule: the path prints as typed
+
+    @local:notesdir
+    Scenario: a relative path prints as typed
+      * > cat notes/CLAUDE.local.md
+        """
+        ## Locals
+
+        - moon pluto $HOME/.claude/skills/pluto.md
+        """
+      * > cd notes
+      * > eli ./CLAUDE.local.md
+        """
+        ./CLAUDE.local.md:3 local/index row must be "- <fork name>: <abs path>"
+        """
+
+  Rule: frontmatter is checked on every file
+
+    @local:badfront
+    Scenario: frontmatter that does not parse is reported, and the next file is still checked
+      * > cat mars/SKILL.md
+        """
+        ---
+        name: [mars
+        description: Fixture.
+        ---
+        """
+      * > cat moon/SKILL.md
+        """
+        ---
+        description: Fixture.
+        ---
+        """
+      * > eli mars moon
+        """
+        mars/SKILL.md:2 frontmatter does not parse: did not find expected ',' or ']'
+        moon/SKILL.md:1 name missing
+        """
+
+  Rule: a file that eli does not run is named
+
+    @local:moon
+    Scenario: a file that eli does not run is named
+      * > eli notes.md
+        """
+        eli does not run "notes.md"
+        """
+      * > eli notes.md other.md
+        """
+        eli does not run "notes.md"
+        eli does not run "other.md"
+        """
+
+    @local:moon
+    Scenario: a file with no rules beside one that runs is silent
+      * > cat CLAUDE.md
+        """
+        - one
+        """
+      * > eli CLAUDE.md notes.md
+
+    @local:moon
+    Scenario: a missing file is named
+      * > eli notes.md nope.md
+        """
+        no file nope.md, check the path
+        """
+      * > eli CLAUDE.md nope.md nothere.md
+        """
+        no file nope.md, check the path
+        no file nothere.md, check the path
+        """
+
+  Rule: a folder of three faulty files halts on a bad .eli.yml
+
+    @local:allfiles
+    Scenario: a folder of three faulty files halts on a bad .eli.yml
+      * > printf -- 'a: [unclosed\n' > .eli.yml
+      * > eli mars
+        """
+        .eli.yml:1 does not parse, repair the yaml
+        """
+
+  Rule: a file that cannot be read is named
+
+    @local:mars
+    Scenario: a file that is not UTF-8 is named
+      * > eli solo moon
+        """
+        moon/.claude/skills/moon/SKILL.md is not UTF-8, save it as UTF-8
+        moon solo/agent has no file .claude/agents/moon.md
+        moon/CLAUDE.md:3 bullet * must be -
+        """
+      * > eli moon/.claude/skills/moon/SKILL.md
+        """
+        moon/.claude/skills/moon/SKILL.md is not UTF-8, save it as UTF-8
+        """
+
+    @local:marks
+    Scenario: a file that is UTF-16 BE is named
+      * > eli moon/.claude/skills/moon/SKILL.md
+        """
+        moon/.claude/skills/moon/SKILL.md is not UTF-8, save it as UTF-8
         """
