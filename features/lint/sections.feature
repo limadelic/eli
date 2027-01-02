@@ -23,6 +23,25 @@ Feature: Sections
         many/SKILL.md:7 sections 3 > 2, cut or merge 1
         """
 
+  Rule: a section count at the limit is no finding
+
+    @local:limitsections
+    Scenario: exactly the limit of sections gives no sections line
+      * > cat .eli.yml
+        """
+        sections: 2
+        """
+      * > cat two/SKILL.md
+        """
+        ---
+        name: two
+        description: Fixture.
+        ---
+        ## a
+        ## b
+        """
+      * > eli two
+
   Rule: only the headings of depth 2 are sections
 
     @local:depthsections
@@ -42,25 +61,6 @@ Feature: Sections
         #### c
         """
       * > eli deep
-
-  Rule: a section count at the limit is no finding
-
-    @local:limitsections
-    Scenario: exactly the limit of sections gives no sections line
-      * > cat .eli.yml
-        """
-        sections: 2
-        """
-      * > cat two/SKILL.md
-        """
-        ---
-        name: two
-        description: Fixture.
-        ---
-        ## a
-        ## b
-        """
-      * > eli two
 
   Rule: a limit of 0 allows no section
 

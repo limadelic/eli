@@ -13,6 +13,18 @@ Feature: File
         mars/SKILL.md:2 name pluto is not its folder mars
         """
 
+  Rule: a folder of three clean files is silent
+
+    @local:cleanfiles
+    Scenario: a folder of three clean files is silent
+      * > ls mars
+        """
+        CLAUDE.local.md
+        CLAUDE.md
+        SKILL.md
+        """
+      * > eli mars
+
   Rule: a folder named like an md file is skipped
 
     @local:agentdir
@@ -54,18 +66,6 @@ Feature: File
         mars/CLAUDE.md:1 bullet * must be -
         mars/SKILL.md:2 name moon is not its folder mars
         """
-
-  Rule: a folder of three clean files is silent
-
-    @local:cleanfiles
-    Scenario: a folder of three clean files is silent
-      * > ls mars
-        """
-        CLAUDE.local.md
-        CLAUDE.md
-        SKILL.md
-        """
-      * > eli mars
 
   Rule: a folder with no md file is checked
 

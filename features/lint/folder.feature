@@ -2,6 +2,16 @@ Feature: Folder
 
   Folder walks the folders that eli is given: a link is followed once, the folders that tools write are skipped, and a file that cannot be read is named.
 
+  Rule: a CLAUDE.md in the current folder is checked with no path
+
+    @local:moonlink
+    Scenario: a CLAUDE.md in the current folder is linted by its bare name
+      * > cd moon
+      * > eli CLAUDE.md
+        """
+        CLAUDE.md:3 bullet * must be -
+        """
+
   Rule: a walk follows a symlinked folder
 
     @local:moonlink
@@ -55,16 +65,6 @@ Feature: Folder
       * > eli .
         """
         moon/CLAUDE.md:3 bullet * must be -
-        """
-
-  Rule: a CLAUDE.md in the current folder is checked with no path
-
-    @local:moonlink
-    Scenario: a CLAUDE.md in the current folder is linted by its bare name
-      * > cd moon
-      * > eli CLAUDE.md
-        """
-        CLAUDE.md:3 bullet * must be -
         """
 
   Rule: a file that cannot be read is named

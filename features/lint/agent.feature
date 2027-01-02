@@ -38,44 +38,6 @@ Feature: Agent
         agents/mars.md:9 sections 2 > 1, cut or merge 1
         """
 
-  Rule: an agent is checked from its own folder
-
-    @local:agentfolder
-    Scenario: the agents folder is the target
-      * > cd agents
-      * > eli .
-        """
-        mars.md:1 name missing
-        """
-
-  Rule: an agent is run from its own folder and checks its skills
-
-    @local:needy/agent
-    Scenario: an agent given by its name from its own folder checks its skills
-      * > cd moon/.claude/agents
-      * > cat mars.md
-        """
-        ---
-        name: mars
-        description: x
-        skills:
-          - pluto
-        ---
-        """
-      * > eli mars.md
-        """
-        mars.md:5 skills pluto does not exist
-        """
-
-  Rule: eli . checks an agent md file and skips the other md files
-
-    @local:skipnotes
-    Scenario: eli . checks an agent md file beside a notes md file that is skipped
-      * > eli .
-        """
-        agents/x.md:1 name missing
-        """
-
   Rule: a value that is not a string, or too long, is reported at its line
 
     @local:agentvalues
@@ -117,19 +79,6 @@ Feature: Agent
         ---
         """
       * > eli agents
-
-  Rule: a line end, a byte order mark and a tag keep the line and hide no field
-
-    @local:agentlines
-    Scenario: line ends, a byte order mark and tags are read at their lines
-      * > eli agents
-        """
-        agents/bomdash.md:2 name -mars starts with a dash
-        agents/crlfcolon.md:2 name mars:sol has a colon
-        agents/tagnoname.md:2 frontmatter has a tag !!float, eli takes no tags
-        agents/tagorder.md:2 frontmatter has a tag !!str, eli takes no tags
-        agents/tagorder.md:3 frontmatter has a tag !!float, eli takes no tags
-        """
 
   Rule: an agent name has no colon
 
@@ -173,15 +122,6 @@ Feature: Agent
         mars/.claude/agents/mars.md:5 skills pluto does not exist
         """
 
-  Rule: an agent file given by its path is checked by the agent name rule
-
-    @local:agentcolon
-    Scenario: an agent file given by its path with a colon in its name is reported
-      * > eli agents/pluto.md
-        """
-        agents/pluto.md:2 name mars:sol has a colon
-        """
-
   Rule: an agent with no name is named
 
     @local:agentfolder
@@ -193,4 +133,64 @@ Feature: Agent
       * > eli agents/
         """
         agents/mars.md:1 name missing
+        """
+
+  Rule: an agent is checked from its own folder
+
+    @local:agentfolder
+    Scenario: the agents folder is the target
+      * > cd agents
+      * > eli .
+        """
+        mars.md:1 name missing
+        """
+
+  Rule: an agent is run from its own folder and checks its skills
+
+    @local:needy/agent
+    Scenario: an agent given by its name from its own folder checks its skills
+      * > cd moon/.claude/agents
+      * > cat mars.md
+        """
+        ---
+        name: mars
+        description: x
+        skills:
+          - pluto
+        ---
+        """
+      * > eli mars.md
+        """
+        mars.md:5 skills pluto does not exist
+        """
+
+  Rule: eli . checks an agent md file and skips the other md files
+
+    @local:skipnotes
+    Scenario: eli . checks an agent md file beside a notes md file that is skipped
+      * > eli .
+        """
+        agents/x.md:1 name missing
+        """
+
+  Rule: a line end, a byte order mark and a tag keep the line and hide no field
+
+    @local:agentlines
+    Scenario: line ends, a byte order mark and tags are read at their lines
+      * > eli agents
+        """
+        agents/bomdash.md:2 name -mars starts with a dash
+        agents/crlfcolon.md:2 name mars:sol has a colon
+        agents/tagnoname.md:2 frontmatter has a tag !!float, eli takes no tags
+        agents/tagorder.md:2 frontmatter has a tag !!str, eli takes no tags
+        agents/tagorder.md:3 frontmatter has a tag !!float, eli takes no tags
+        """
+
+  Rule: an agent file given by its path is checked by the agent name rule
+
+    @local:agentcolon
+    Scenario: an agent file given by its path with a colon in its name is reported
+      * > eli agents/pluto.md
+        """
+        agents/pluto.md:2 name mars:sol has a colon
         """
