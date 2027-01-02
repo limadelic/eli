@@ -1,5 +1,6 @@
 require_relative '../config/template'
 require_relative 'row'
+require_relative 'blank'
 require_relative 'code'
 require_relative 'json'
 require_relative 'long'
@@ -11,7 +12,7 @@ module Eli
   module Cukes
     class Legible
       include Config
-      PATH = File.expand_path('cukes.yml', __dir__)
+      PATH = File.expand_path('model/cukes.yml', __dir__)
 
       def initialize(scenarios, max = Template.new(PATH, Shape).value('long'))
         @scenarios = scenarios
@@ -34,7 +35,8 @@ module Eli
       end
 
       def others
-        Silent.new(@scenarios).findings + Twin.new(@scenarios).findings
+        Silent.new(@scenarios).findings + Twin.new(@scenarios).findings +
+          Blank.new(@scenarios).findings
       end
     end
   end

@@ -23,7 +23,7 @@ See it in use in [The Dude's Guide to Extreme Vibe Coding](https://xvcd.org/), C
 
 Ruby 3.3 or later. The gem installs the command `eli`.
 
-`eli help` prints `usage: eli global [spec] | pr | local | rules | cukes | langs | solo | idol | fork | PATH...`.
+`eli help` prints `usage: eli global [spec] | pr | local | rules | cukes | dsl | langs | solo | idol | fork | PATH...`.
 
 ## eli global
 
@@ -190,7 +190,7 @@ Prints the rule texts of a list, one line each: `eli rules core`, `eli rules for
 
 ## eli cukes
 
-Checks the `.feature` files that a person reads. It finds raw JSON, program code, a scenario that runs a command and shows no output, a line over 100 characters, and two scenarios with the same steps and output. It takes one path, a file or a folder. The default folder is `features`.
+Checks the `.feature` files that a person reads. It finds raw JSON, program code, a scenario that runs a command and shows no output, an empty line at the start or the end of an output, a line over 100 characters, two scenarios with the same steps and output, and a `> ` line that no shell parses, checked with `bash -n` on each example row of an outline; the line is never run. It takes one path, a file or a folder. The default folder is `features`.
 
 ```sh
 eli cukes
@@ -203,6 +203,12 @@ features/bad.feature:7 raw JSON, write the words that the user reads
 ```
 
 A clean file prints nothing. Where eli checks nothing, it says `nothing to check in PATH` on stderr. Exit 0 when clean, 1 for a finding.
+
+Where a cuke has a `> ` line, each other step in a `.rb` file under the features folder is named as a new step, unless its pattern is a line of `dsl.txt` in that folder.
+
+`eli dsl [PATH]` asks the human, in a terminal, `y/n` for each new step, and only `y` adds its pattern to `dsl.txt`; with no terminal it refuses and exits 1. A regex is a line of `dsl.txt` with its flags (`/x/i`), a string is in double quotes (`"x"`), and a pattern that is not plain text is named in red and never added.
+
+Only a person answers y/n, never an agent and never a script, except on a made-up sample.
 
 ## eli langs
 

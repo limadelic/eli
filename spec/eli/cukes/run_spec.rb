@@ -3,12 +3,28 @@ module Eli
     Disk = Config::Disk
     Utf16 = Config::Utf16
     Legible = Cukes::Legible
+    Steps = Cukes::Dsl::Steps
 
     subject(:run) { described_class.new(argv, '/dir') }
 
     let(:argv) { [] }
+    let(:steps_found) { [] }
+    let(:steps_wide) { [] }
+    let(:steps_unread) { [] }
+
+    def steps_double(found, wide, unread)
+      Object.new.tap do |object|
+        stub(object).findings { found }
+        stub(object).wide { wide }
+        stub(object).unread { unread }
+      end
+    end
 
     before do
+      stub(Steps).new('/dir', 'features') do
+        steps_double(steps_found, steps_wide, steps_unread)
+      end
+      stub(Steps).new('/dir', 'a.feature') { steps_double([], [], []) }
       stub(Legible).new([]) { stub!.findings { [] } }
     end
 

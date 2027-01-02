@@ -1,0 +1,6 @@
+Feature: x
+  Scenario: y
+    * > eli
+      """
+      a
+      """

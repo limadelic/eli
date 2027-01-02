@@ -167,6 +167,20 @@ module Eli
       it('drops the doc and keeps no step') { expect(one.steps).to eq([]) }
     end
 
+    context 'with two spaces after the keyword' do
+      let(:text) { <<~'FEATURE' }
+        Feature: odd
+          Scenario: two
+            *  > eli cukes
+            When  Agent(...)
+      FEATURE
+      let(:texts) { scenarios.flat_map { |found| found.steps.map(&:text) } }
+
+      it('trims the text') do
+        expect(texts).to eq(['> eli cukes', 'Agent(...)'])
+      end
+    end
+
     context 'with a step before any scenario' do
       let(:text) do
         <<~'FEATURE'
@@ -192,6 +206,38 @@ module Eli
       end
 
       it('drops the row') { expect(one.examples).to eq([]) }
+    end
+
+    context 'with two examples blocks and an escaped pipe' do
+      let(:text) do
+        <<~'FEATURE'
+          Feature: Tables
+            Scenario Outline: a row
+              * > <call>
+              Examples:
+                | call | note |
+                | Agent(x) | a \| b |
+              Examples:
+                | call |
+                | dude otter off |
+        FEATURE
+      end
+
+      let(:tables) { reader.scenarios.first.tables.map { |t| t.map(&:text) } }
+      let(:want) do
+        [
+          [['call', 'note'], ['Agent(x)', 'a | b']],
+          [['call'], ['dude otter off']]
+        ]
+      end
+
+      it 'reads each block with its header and its own lines' do
+        expect(tables).to eq(want)
+      end
+
+      it 'gives each row its line' do
+        expect(reader.scenarios.first.tables.first.map(&:line)).to eq([5, 6])
+      end
     end
   end
 end

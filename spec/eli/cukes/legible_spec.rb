@@ -73,6 +73,17 @@ module Eli
         end
       end
 
+      context 'when an output starts with an empty line' do
+        let(:scenarios) do
+          [scenario(4, [step(5, '> dude', [out(6, ''), out(7, 'ok')])])]
+        end
+        let(:blank) { 'empty line at the start of the output, cut it' }
+
+        it 'gives the blank finding' do
+          expect(found).to eq([[6, blank]])
+        end
+      end
+
       context 'when two scenarios repeat the same steps' do
         let(:scenarios) do
           [

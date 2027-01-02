@@ -1,6 +1,23 @@
 Feature: Global regions
 
+  The global is ~/.claude/CLAUDE.md, and a region is a part of it under its own heading. Regions reports a required one that is missing, and a heading that is not in the regions of the .eli.yml.
+
   Rule: the global CLAUDE.md has the regions of the .eli.yml
+
+    @global:regioncase
+    Scenario: a heading in other case matches a required region
+      * > cat ../.eli.yml
+        """
+        global:
+          regions:
+            Mars:
+              required: true
+        """
+      * > cat ../CLAUDE.md
+        """
+        # MARS
+        """
+      * > eli global
 
     @global:regions
     Scenario: a heading that is not a region is reported
@@ -41,21 +58,6 @@ Feature: Global regions
         ~/.claude/CLAUDE.md:1 Mars is missing
         """
 
-    @global:regioncase
-    Scenario: a heading in other case matches a required region
-      * > cat ../.eli.yml
-        """
-        global:
-          regions:
-            Mars:
-              required: true
-        """
-      * > cat ../CLAUDE.md
-        """
-        # MARS
-        """
-      * > eli global
-
     @global:regiontext
     Scenario: bullets before the first heading are no region finding
       * > cat ../.eli.yml
@@ -73,7 +75,7 @@ Feature: Global regions
       * > eli global
 
     @global:regionnames
-    Scenario: headings named 1 and true are no region finding
+    Scenario: headings named like YAML values are no region finding
       * > cat ../.eli.yml
         """
         global:
@@ -85,5 +87,35 @@ Feature: Global regions
         """
         # 1
         # true
+        """
+      * > eli global
+
+  Rule: a heading that the shipped template does not list is silent
+
+    @global:keys
+    Scenario: a global key other than regions keeps the Shortcuts region
+      * > cat ../.eli.yml
+        """
+        global:
+          lines: 150
+        """
+      * > eli global
+
+    @global:open
+    Scenario: an unlisted heading with few bullets is silent
+      * > cat ../CLAUDE.md
+        """
+        # Mars
+        - a
+        """
+      * > eli global
+
+    @global:unlisted
+    Scenario: an unlisted heading with a paragraph is silent
+      * > cat ../CLAUDE.md
+        """
+        # Pluto
+
+        A paragraph here.
         """
       * > eli global

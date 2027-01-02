@@ -3,6 +3,8 @@ require_relative '../output/terminal'
 require_relative 'features'
 require_relative 'reader'
 require_relative 'legible'
+require_relative 'shell'
+require_relative 'dsl/steps'
 
 module Eli
   module Cukes
@@ -10,33 +12,65 @@ module Eli
       include Config
       include Output
 
+      NoBash = Shell::NoBash
+      Steps = Dsl::Steps
+
       def initialize(argv, dir)
         @argv = argv
         @dir = dir
         @wide = []
+        @unread = []
       end
 
       def code
+        run
+      rescue NoBash => error
+        Terminal.warn(error.message)
+        1
+      end
+
+      private
+
+      def run
         return extra if @argv.size > 1
         return missing unless Disk.exist?(full(path))
 
         report(Features.new(@dir).files(path).sort)
       end
 
-      private
-
       def path
         @argv.first || 'features'
       end
 
       def report(list)
-        out = found(list)
+        out = found(list) + new_steps(list)
         out.each { |line| Terminal.say(line) }
 
-        return 2 if @wide.any? || list.any? { |file| unreadable?(file) }
+        return 2 if broken?(list)
 
         out.empty? ? 0 : 1
       end
+
+      def broken?(list)
+        @wide.any? || @unread.any? || list.any? { |file| unreadable?(file) }
+      end
+
+      def new_steps(list)
+        dsl = Steps.new(@dir, path)
+        collect(dsl, list)
+        dsl.findings.map(&:to_s)
+      end
+
+      def collect(dsl, list)
+        @wide.concat(dsl.wide)
+        @unread.concat(dsl.unread)
+        dsl.wide.each { |file| notice("#{file} #{Disk.wide}") }
+        unseen(dsl.unread, list).each { |file| show_unread(file) }
+      end
+
+      def unseen(files, list) = files.reject { |file| list.include?(file) }
+
+      def show_unread(file) = notice(Disk.unread(file, full(file)))
 
       def found(list)
         Terminal.nothing(path) if list.empty?
@@ -74,11 +108,18 @@ module Eli
       def findings(file)
         return notice(Disk.unread(file, full(file))) if unreadable?(file)
 
-        Legible.new(scenarios(file)).findings
-          .map { |found| found.at(file).to_s }
+        in_order(checks(scenarios(file))).map { |hit| hit.at(file).to_s }
       rescue Utf16
         @wide << file
         notice("#{file} #{Disk.wide}")
+      end
+
+      def checks(scenes)
+        Legible.new(scenes).findings + Shell.new(scenes).findings
+      end
+
+      def in_order(hits)
+        hits.each_with_index.sort_by { |hit, i| [hit.line, i] }.map(&:first)
       end
 
       def notice(line)

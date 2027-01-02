@@ -8,7 +8,7 @@ module Fixtures
   FEATURES = "#{File.expand_path('..', __dir__)}/"
   TAG = '@local:'
   GLOBAL = '@global:'
-  FEATURE_TXT = /\.feature\.txt\z/
+  FEATURE_TXT = /\.(feature|rb)\.txt\z/
 
   def self.install(home, tags, file)
     tag = tags.find { |name| name.start_with?(TAG) }
@@ -35,12 +35,17 @@ module Fixtures
     stem = File.expand_path(file).delete_prefix(FEATURES).chomp('.feature')
     names = local ? [name, "#{name}.md"] : [name]
     hit = near(stem, names).find { |path| File.exist?(path) }
-    hit || scan(File.join(DIR, File.dirname(stem)), names)
+    hit || scan(File.join(DIR, File.dirname(stem).split('/').first), names)
   end
 
   def self.near(stem, names)
-    dirs = [stem, File.dirname(stem)].map { |dir| File.join(DIR, dir) }
+    dirs = folders(stem).map { |dir| File.join(DIR, dir) }
     dirs.product(names).map { |dir, n| File.join(dir, n) }
+  end
+
+  def self.folders(stem)
+    parts = stem.split('/')
+    parts.size.downto(1).map { |size| parts.first(size).join('/') }
   end
 
   def self.scan(dir, names)
@@ -54,7 +59,7 @@ module Fixtures
     Dir.glob('**/*', File::FNM_DOTMATCH, base: dir).each do |rel|
       next unless File.file?(File.join(dir, rel))
 
-      target = File.join(base, rel.sub(FEATURE_TXT, '.feature'))
+      target = File.join(base, rel.sub(FEATURE_TXT, '.\1'))
       put(home, File.join(dir, rel), target)
     end
   end

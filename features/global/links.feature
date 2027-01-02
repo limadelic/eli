@@ -1,22 +1,11 @@
 Feature: Global links
 
-  Rule: a relative link in the global CLAUDE.md is a file that exists
+  Links checks that each link in the global CLAUDE.md goes to a file or a folder that exists.
 
-    @global:globallink
-    Scenario: a link to a missing file is reported
-      * > cat ../CLAUDE.md
-        """
-        # Core rules
-        # Pro
-        - See [moon](moon.md).
-        """
-      * > eli global
-        """
-        ~/.claude/CLAUDE.md:3 Pro link moon.md is not there
-        """
+  Rule: a relative link in the global CLAUDE.md must exist
 
     @global:linkfiles
-    Scenario: links to real files, folders, paths and fenced code give no finding
+    Scenario: links to real files, folders, paths and fenced code are silent
       * > cat ../CLAUDE.md
         """
         ---
@@ -43,8 +32,32 @@ Feature: Global links
         """
       * > eli global
 
+    @global:globallink
+    Scenario: a link to a missing file is reported
+      * > cat ../CLAUDE.md
+        """
+        # Core rules
+        # Pro
+        - See [moon](moon.md).
+        """
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:3 Pro link moon.md is not there
+        """
+
     @global:linkmissing
     Scenario: links to missing files and folders give a finding on their line
+      * > grep -n '](' ../CLAUDE.md
+        """
+        3:- [file](notes.md/)
+        4:- [folder](sol/)
+        5:- [query](moon.md?x=1)
+        6:- [nul](a%00b.md)
+        7:- ![image](moon.md)
+        8:- [brackets](<my file.md>)
+        12:[^1]: [b](moon.md)
+        """
+
       * > eli global
         """
         ~/.claude/CLAUDE.md:3 Pro link notes.md/ is not there

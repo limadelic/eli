@@ -3,6 +3,7 @@
 require 'English'
 require_relative 'home'
 require_relative 'nest'
+require_relative 'readme'
 
 module Hooks
 end
@@ -16,6 +17,7 @@ Before do |scenario|
   Globals.install(home, scenario.source_tag_names)
   Fixtures.install(home, scenario.source_tag_names, scenario.location.file)
   Modes.install(home, scenario.source_tag_names)
+  Readme.install(home, scenario.source_tag_names)
 end
 
 After do |scenario|

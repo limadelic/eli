@@ -21,7 +21,7 @@ task :join do
     SimpleCov::Formatter::HTMLFormatter,
     SimpleCov::Formatter::JSONFormatter
   ]
-  SimpleCov.skip { |file| !file.filename.start_with?("#{Dir.pwd}/lib/") }
+  SimpleCov.cover('lib/**/*.rb')
   SimpleCov.collate(Dir.glob('coverage/**/.resultset.json'))
   puts "coverage #{SimpleCov.result.covered_percent.round(2)}% lines"
 end

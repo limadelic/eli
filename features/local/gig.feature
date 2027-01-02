@@ -1,4 +1,6 @@
-Feature: Gig
+Feature: Local gig
+
+  The gig line is a rule that says the one job of the agent: - gig: words. `eli local gig` reports a local where it is missing, and a fork that has one.
 
   Rule: the gig check needs a gig line
 
@@ -15,10 +17,10 @@ Feature: Gig
         CLAUDE.local.md:1 local/gig needs a gig line, add "- gig: <words>" to "## Rules"
         """
 
-  Rule: a local with only its heading passes the gig check
+  Rule: a local with only its heading is silent at the gig check
 
     @local:headgig
-    Scenario: a heading-only local is clean
+    Scenario: a heading-only local is silent
       * > cat CLAUDE.local.md
         """
         # mars

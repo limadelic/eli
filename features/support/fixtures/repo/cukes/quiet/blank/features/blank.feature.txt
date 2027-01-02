@@ -1,0 +1,23 @@
+Feature: Blank
+
+  Scenario: an empty line at the start
+    * > moon
+      """
+
+      up
+      """
+
+  Scenario: an empty line at the end
+    * > moon
+      """
+      up
+      
+      """
+
+  Scenario: an empty line inside
+    * > moon
+      """
+      up
+
+      down
+      """

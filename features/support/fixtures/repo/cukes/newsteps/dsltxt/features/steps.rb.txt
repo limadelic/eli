@@ -1,0 +1,4 @@
+When(/^> (.+)$/) do
+end
+Then(/^the output is (.+)$/) do
+end

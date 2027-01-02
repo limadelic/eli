@@ -20,12 +20,14 @@ require_relative 'eli/cukes/silent'
 require_relative 'eli/cukes/twin'
 require_relative 'eli/cukes/legible'
 require_relative 'eli/cukes/run'
+require_relative 'eli/cukes/dsl/run'
 require_relative 'eli/langs/run'
 require_relative 'eli/output/report'
 
 module Eli
   Sections = Config::Sections
   CukesRun = Cukes::Run
+  DslRun = Cukes::Dsl::Run
   LangsRun = Langs::Run
 
   class CLI
@@ -42,8 +44,8 @@ module Eli
     LOCAL = Walk::LOCAL
     Stack = Config::Layers::Stack
 
-    USAGE = 'usage: eli global [spec] | pr | local | rules | cukes | langs | ' \
-            'solo | idol | fork | PATH...'
+    USAGE = 'usage: eli global [spec] | pr | local | rules | cukes | dsl | ' \
+            'langs | solo | idol | fork | PATH...'
 
     def initialize(argv, home = Disk.home, dir = Disk.cwd)
       @argv = argv.map { |arg| Utf8.of(arg) }
@@ -68,7 +70,9 @@ module Eli
       sub ? sub.new(@argv.drop(1), @dir).code : dispatch
     end
 
-    def sub = { 'cukes' => CukesRun, 'langs' => LangsRun }[@argv[0]]
+    SUBS = { 'cukes' => CukesRun, 'dsl' => DslRun, 'langs' => LangsRun }.freeze
+
+    def sub = SUBS[@argv[0]]
 
     def dispatch
       return rules if rules?

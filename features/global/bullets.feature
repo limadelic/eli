@@ -1,61 +1,38 @@
 Feature: Global bullets
 
-  Rule: the global CLAUDE.md bullets use one mark
+  Bullets checks the lists in the global CLAUDE.md: the mark, how many bullets a region has, and how long each one is. In a region that is a list, each other line is reported.
 
-    @global:mark
-    Scenario: a bullet with another mark is reported
-      * > cat ../CLAUDE.md
-        """
-        # Core rules
-        - a
-        * b
-        """
-      * > eli global
-        """
-        ~/.claude/CLAUDE.md:3 Core rules mark * is not -
-        """
+  Rule: the Shortcuts section has at most 20 bullets
 
-    @global:many
-    Scenario: a section with 8 bullets fails
-      * > eli global
-        """
-        ~/.claude/CLAUDE.md:9 Core rules bullets 8 > 7
-        """
-
-    @global:long
-    Scenario: a bullet of 256 characters fails
-      * > eli global
-        """
-        ~/.claude/CLAUDE.md:2 Core rules chars 256 > 255
-        """
-
-  Rule: the global CLAUDE.md bullets count per region and per chars
-
-    @global:bulletmax
-    Scenario: bullets at the max, per region and nested under one top give no finding
-      * > grep -n "#" ../CLAUDE.md
-        """
-        1:# Mars
-        9:# Moon
-        17:# Pluto
-        """
+    @global:full
+    Scenario: Shortcuts with 20 bullets is silent
       * > grep -c '^- ' ../CLAUDE.md
         """
-        15
+        20
         """
       * > eli global
 
-    @global:bulletnohead
-    Scenario: bullets with no heading give a finding with no region name
+    @global:over
+    Scenario: Shortcuts one bullet over the limit is reported
+      * > grep -c '^- ' ../CLAUDE.md
+        """
+        21
+        """
       * > eli global
         """
-        ~/.claude/CLAUDE.md:8 bullets 8 > 7
+        ~/.claude/CLAUDE.md:22 Shortcuts bullets 21 > 20
         """
 
-  Rule: a region with its own bullets is a list, each block is an item
+  Rule: a region's bullets form a list; each block is an item
 
     @global:marsprose
     Scenario: a paragraph under a region with its own bullets is reported
+      * > cat ../CLAUDE.md
+        """
+        # Mars
+
+        A paragraph here.
+        """
       * > eli global
         """
         ~/.claude/CLAUDE.md:3 Mars is a list, this line is not an item
@@ -77,3 +54,99 @@ Feature: Global bullets
         A paragraph here.
         """
       * > eli global
+
+  Rule: the global CLAUDE.md bullets count per region and per chars
+
+    @global:bulletmax
+    Scenario: bullets at the limit, per region and nested under one top are silent
+      * > grep -n "#" ../CLAUDE.md
+        """
+        1:# Mars
+        9:# Moon
+        17:# Pluto
+        """
+      * > grep -c '^- ' ../CLAUDE.md
+        """
+        15
+        """
+      * > eli global
+
+    @global:bulletnohead
+    Scenario: bullets with no heading give a finding with no region name
+      * > grep -c '^- a$' ../CLAUDE.md
+        """
+        8
+        """
+
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:8 bullets 8 > 7
+        """
+
+  Rule: the global CLAUDE.md bullets use one mark
+
+    @global:mark
+    Scenario: a bullet with another mark is reported
+      * > cat ../CLAUDE.md
+        """
+        # Core rules
+        - a
+        * b
+        """
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:3 Core rules mark * is not -
+        """
+
+    @global:many
+    Scenario: a section over the limit of bullets fails
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:9 Core rules bullets 8 > 7
+        """
+
+    @global:long
+    Scenario: a bullet over the limit of characters fails
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:2 Core rules chars 256 > 255
+        """
+
+  Rule: the Shortcuts section is a list, each block is an item
+
+    @global:shortprose
+    Scenario: a paragraph under Shortcuts is reported
+      * > cat ../CLAUDE.md
+        """
+        # Shortcuts
+
+        A paragraph here.
+        """
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:3 Shortcuts is a list, this line is not an item
+        """
+
+  Rule: a region in the .eli.yml can set its own bullet limit
+
+    @global:regionmax
+    Scenario: a region over its own limit is reported
+      * > cat ../.eli.yml
+        """
+        global:
+          regions:
+            Moon:
+              bullets:
+                max: 2
+        """
+      * > cat ../CLAUDE.md
+        """
+        # Moon
+        - a
+        - b
+        - c
+        """
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:4 Moon bullets 3 > 2
+        """

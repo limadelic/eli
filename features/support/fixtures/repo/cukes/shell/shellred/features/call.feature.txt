@@ -1,0 +1,19 @@
+Feature: Call
+
+  Scenario: a call in brackets is no command
+    * > Agent(x, model haiku)
+      """
+      ok
+      """
+    * > diff a b
+      """
+      ok
+      """
+    * > cp a b
+      """
+      ok
+      """
+    * > a word nobody knows
+      """
+      ok
+      """

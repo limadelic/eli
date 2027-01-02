@@ -1,11 +1,22 @@
 # Changelog
 
+## 0.1.5
+
+- `eli dsl` keys a regex with its flags (`/x/i`) and a string in double quotes (`"x"`); a pattern that is not plain text is named in red and never added to `dsl.txt`
+- `eli help` prints `usage: eli global [spec] | pr | local | rules | cukes | dsl | langs | solo | idol | fork | PATH...`
+- `cukes`, `dsl` and `langs` are command words: a pattern in `.eli.yml` with one of these names is a fault
+- `eli cukes` names each new step in a `.rb` file of the features folder, `file:line PATTERN is a new step, type: eli dsl`, when a cuke has a `> ` step line; a pattern in `dsl.txt` is known
+- `eli dsl [PATH]` asks y/n in a terminal for each new step, and only `y` adds its pattern to `dsl.txt`; with no terminal it refuses, exit 1
+- `eli cukes` names an empty line at the start or at the end of a cuke output
+- `eli cukes` exits 2 with one line for a `.rb` step file or a `dsl.txt` that is not UTF-8, `is not UTF-8, save it as UTF-8`, or cannot be read, `cannot be read, <cause>`
+- a step in a cuke can have a tab or more than one space after its `*`
+
 ## 0.1.4
 
 - `.eli.yml` has a `local` key that lowers a limit of `CLAUDE.local.md` for one section, for example `local: {Rules: {chars: 40}}`; the value is `chars` or `max` and can only be lower than or equal to the shipped limit
 - A `local` key with an unknown section or key, or a value over the shipped limit, is named in one line
 - `Locals` in a local has 10 rows or fewer, and each row has 200 characters or fewer
-- `eli cukes PATH` names the cuke lines a person cannot read: raw JSON, program code, nothing shown, a line over 100 characters, and two scenarios with the same steps and output; it takes one path
+- `eli cukes PATH` names the cuke lines a person cannot read: raw JSON, program code, nothing shown, a line over 100 characters, and two scenarios with the same steps and output, and a `> ` line that no bash parses; it takes one path
 - `eli langs` names each tracked line that runs perl or python, in a script or a heredoc; it needs a git repo
 - `eli global spec` prints the template of the global, mixed with `~/.claude/.eli.yml`, as block yaml; it writes nothing
 - `eli help` prints `usage: eli global [spec] | pr | local | rules | cukes | langs | solo | idol | fork | PATH...`

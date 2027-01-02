@@ -1,9 +1,16 @@
 Feature: Global spec
 
-  Rule: eli global spec prints the template of the global, mixed with the .eli.yml
+  Spec prints the limits and regions that eli uses for the global CLAUDE.md. Those of your .eli.yml are in it.
+
+  Rule: eli global spec prints the template of the global
 
     @global:cleanhome
     Scenario: no .eli.yml prints the shipped template
+      * > ls -a
+        """
+        .
+        ..
+        """
       * > eli global spec
         """
         file: "~/.claude/CLAUDE.md"
@@ -22,6 +29,19 @@ Feature: Global spec
 
     @global:specmix
     Scenario: a .eli.yml with regions and limits prints the mixed template
+      * > cat ../.eli.yml
+        """
+        global:
+          lines: 150
+          bullets:
+            max: 5
+          regions:
+            Mars:
+              required: true
+            Moon:
+              bullets:
+                max: 2
+        """
       * > eli global spec
         """
         file: "~/.claude/CLAUDE.md"
@@ -39,15 +59,13 @@ Feature: Global spec
               max: 2
         """
 
-    @global:badkey
-    Scenario: a wrong .eli.yml gives its error line
-      * > eli global spec
-        """
-        ~/.claude/.eli.yml global.bogus: unknown key
-        """
-
     @global:speclines
     Scenario: no CLAUDE.md yet prints the template with the .eli.yml lines
+      * > cat ../.eli.yml
+        """
+        global:
+          lines: 3
+        """
       * > eli global spec
         """
         file: "~/.claude/CLAUDE.md"
@@ -62,6 +80,18 @@ Feature: Global spec
             bullets:
               max: 20
         open: true
+        """
+
+    @global:badkey
+    Scenario: a wrong .eli.yml gives its error line
+      * > cat ../.eli.yml
+        """
+        global:
+          bogus: 1
+        """
+      * > eli global spec
+        """
+        ~/.claude/.eli.yml global.bogus: unknown key
         """
 
     Scenario: a third word gives the usage error
