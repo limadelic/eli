@@ -6,6 +6,11 @@ Feature: Spec
 
     @global:cleanhome
     Scenario: no .eli.yml prints the shipped template
+      * > ls -a
+        """
+        .
+        ..
+        """
       * > eli global spec
         """
         file: "~/.claude/CLAUDE.md"

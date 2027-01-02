@@ -6,6 +6,10 @@ Feature: Lines
 
     @bigglobal
     Scenario: a global CLAUDE.md over the limit of lines fails
+      * > grep -c '' ../CLAUDE.md
+        """
+        201
+        """
       * > eli global
         """
         ~/.claude/CLAUDE.md:201 lines 201 > 200
