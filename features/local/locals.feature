@@ -121,7 +121,7 @@ Feature: Locals
         """
 
     @local:maxlocals
-    Scenario: a Locals max of five reports the sixth row
+    Scenario: a Locals limit of five reports the sixth row
       * > cat .eli.yml
         """
         local:

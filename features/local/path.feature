@@ -20,7 +20,7 @@ Feature: Path
   Rule: eli local checks the local of this folder
 
     @local:deep
-    Scenario: the checked file is named
+    Scenario: the output has the path of the checked file
       * > cat CLAUDE.local.md
         """
         ## Rules

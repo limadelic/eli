@@ -65,7 +65,7 @@ Feature: Role
   Rule: a local with only its heading is silent at the gig check
 
     @local:headgig
-    Scenario: a heading-only local is clean
+    Scenario: a heading-only local is silent
       * > cat CLAUDE.local.md
         """
         # mars
