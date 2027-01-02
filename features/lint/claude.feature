@@ -1,5 +1,28 @@
 Feature: Claude
 
+  Claude checks a CLAUDE.md: it is read as an md, it has 200 lines at most, and a clean one is silent. A CLAUDE.md with one finding and no config gives only that line.
+
+  Rule: a clean CLAUDE.md alone is silent
+
+    @local:cleanmd
+    Scenario: a clean CLAUDE.md alone is silent
+      * > cat CLAUDE.md
+        """
+        - one
+        """
+      * > eli CLAUDE.md
+
+  Rule: a clean global is silent
+
+    @global:cleanhome
+    Scenario: a clean global is silent
+      * > cat ../CLAUDE.md
+        """
+        # Moon
+        - See [notes](notes.md).
+        """
+      * > eli global
+
   Rule: a CLAUDE.md is read as an md
 
     @local:claudemd
@@ -51,13 +74,20 @@ Feature: Claude
         CLAUDE.md:8 bullet 1. must be -
         """
 
-  Rule: a clean global is silent
+  Rule: a CLAUDE.md has 200 lines at most
 
-    @global:cleanhome
-    Scenario: a clean global is silent
-      * > cat ../CLAUDE.md
+    @bigclaude
+    Scenario: a CLAUDE.md of 201 lines fails
+      * > eli mars
         """
-        # Moon
-        - See [notes](notes.md).
+        mars/CLAUDE.md:201 size 201 > 200, cut 1
         """
-      * > eli global
+
+  Rule: a CLAUDE.md with one finding and no .eli.yml gives only that line
+
+    Scenario: a CLAUDE.md with one finding and no .eli.yml gives only that line
+      * > printf -- '* one\n' > CLAUDE.md
+      * > eli CLAUDE.md
+        """
+        CLAUDE.md:1 bullet * must be -
+        """

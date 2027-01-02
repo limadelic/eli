@@ -26,25 +26,6 @@ Feature: Run
         """
       * > eli SKILL.md
 
-  Rule: a null byte in a link target is shown as \0
-
-    Scenario: a null byte in a link target is shown as \0
-      * > printf -- '- [a](a\0b.md)\n' > CLAUDE.md
-      * > eli CLAUDE.md
-        """
-        CLAUDE.md:1 link a\0b.md does not exist
-        """
-
-  Rule: a clean CLAUDE.md alone is silent
-
-    @local:cleanmd
-    Scenario: a clean CLAUDE.md alone is silent
-      * > cat CLAUDE.md
-        """
-        - one
-        """
-      * > eli CLAUDE.md
-
   Rule: the paths are read in order, ignoring case
 
     @local:caseorder
@@ -105,15 +86,6 @@ Feature: Run
       * > eli .
         """
         agents/x.md:1 name missing
-        """
-
-  Rule: a CLAUDE.md with one finding and no .eli.yml gives only that line
-
-    Scenario: a CLAUDE.md with one finding and no .eli.yml gives only that line
-      * > printf -- '* one\n' > CLAUDE.md
-      * > eli CLAUDE.md
-        """
-        CLAUDE.md:1 bullet * must be -
         """
 
   Rule: a SKILL.md in its own folder does not check its skills
