@@ -4,10 +4,9 @@ Feature: Langs
 
     @repo:perlstring
     Scenario: a script that runs perl is reported
-      * > ls
+      * > grep -o perl run.sh
         """
-        README.md
-        run.sh
+        perl
         """
       * > eli langs
         """

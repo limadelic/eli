@@ -9,7 +9,7 @@ Feature: Folder
       * > cat moon/CLAUDE.md
         """
         # Moon
-        
+
         * moon
         """
       * > cd moon

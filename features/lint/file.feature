@@ -6,7 +6,7 @@ Feature: File
 
     @local:allfiles
     Scenario: a skill, a CLAUDE.md and a local in one folder
-      * > ls -R mars
+      * > ls mars
         """
         CLAUDE.local.md
         CLAUDE.md
