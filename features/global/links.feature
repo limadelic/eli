@@ -47,12 +47,16 @@ Feature: Links
 
     @global:linkmissing
     Scenario: links to missing files and folders give a finding on their line
-      * > grep -c '' ../CLAUDE.md
+      * > grep -n '](' ../CLAUDE.md
         """
-        14
+        3:- [file](notes.md/)
+        4:- [folder](sol/)
+        5:- [query](moon.md?x=1)
+        6:- [nul](a%00b.md)
+        7:- ![image](moon.md)
+        8:- [brackets](<my file.md>)
+        12:[^1]: [b](moon.md)
         """
-
-
 
       * > eli global
         """

@@ -30,7 +30,7 @@ Feature: Bullets
       * > cat ../CLAUDE.md
         """
         # Mars
-        
+
         A paragraph here.
         """
       * > eli global
@@ -73,20 +73,10 @@ Feature: Bullets
 
     @global:bulletnohead
     Scenario: bullets with no heading give a finding with no region name
-      * > cut -c 1-60 ../CLAUDE.md
+      * > grep -c '^- a$' ../CLAUDE.md
         """
-        - a
-        - a
-        - a
-        - a
-        - a
-        - a
-        - a
-        - a
-        # Venus
-        - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        8
         """
-
 
       * > eli global
         """
@@ -129,7 +119,7 @@ Feature: Bullets
       * > cat ../CLAUDE.md
         """
         # Shortcuts
-        
+
         A paragraph here.
         """
       * > eli global

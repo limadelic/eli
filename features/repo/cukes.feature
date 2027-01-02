@@ -23,12 +23,6 @@ Feature: Cukes
 
     @local:json/json
     Scenario: a step with raw JSON is reported
-      * > grep -c '{' features/json.feature
-
-        """
-        1
-        """
-
       * > eli cukes
         """
         features/json.feature:6 raw JSON, write the words that the user reads
@@ -36,12 +30,6 @@ Feature: Cukes
 
     @local:json/jsoncode
     Scenario: raw JSON that holds code is reported as raw JSON
-      * > grep -c '{' features/jsoncode.feature
-
-        """
-        1
-        """
-
       * > eli cukes
         """
         features/jsoncode.feature:6 raw JSON, write the words that the user reads
@@ -49,12 +37,6 @@ Feature: Cukes
 
     @local:json/jsonlines
     Scenario: raw JSON over more lines is reported
-      * > grep -c '{' features/jsonlines.feature
-
-        """
-        1
-        """
-
       * > eli cukes
         """
         features/jsonlines.feature:6 raw JSON, write the words that the user reads
@@ -96,9 +78,6 @@ Feature: Cukes
         12:      up
         """
 
-
-
-
       * > eli cukes
         """
         features/twins.feature:9 same steps and output as line 3, show what is different
@@ -115,7 +94,6 @@ Feature: Cukes
         21:
         """
 
-
       * > eli cukes
         """
         features/blank.feature:6 empty line at the start of the output, cut it
@@ -124,10 +102,6 @@ Feature: Cukes
 
     @local:long
     Scenario: a line over 100 characters is reported
-      * > grep -n -o '^.\{30\}' features/long.feature
-        """
-        6:      pr/size wip has 101 file
-        """
       * > eli cukes
         """
         features/long.feature:6 line 101 > 100, write a shorter one
@@ -136,12 +110,10 @@ Feature: Cukes
     @local:order
     Scenario: two findings in one file are reported in line order
       * > grep -n 'Scenario' features/order.feature
-
         """
         3:  Scenario: no answer
         6:  Scenario: a long answer
         """
-
 
       * > eli cukes
         """
