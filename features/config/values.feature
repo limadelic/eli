@@ -100,10 +100,10 @@ Feature: Values
         CLAUDE.md:3 bullet * must be -
         """
 
-  Rule: the config sample of the README is clean
+  Rule: the config sample of the README is silent
 
     @local:sample
-    Scenario: the config sample of the README is clean
+    Scenario: the config sample of the README is silent
       * > cat .eli.yml
         """
         branches: [mars, moon]

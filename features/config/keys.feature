@@ -1,6 +1,6 @@
 Feature: Keys
 
-  Keys checks the keys of a config: a known key is silent, and an unknown key is named on its line while the rest is still linted.
+  Keys checks the keys of a config: a known key is silent, and an unknown key is reported on its line while the rest is still checked.
 
   Rule: a known key in .eli.yml is not reported
 
