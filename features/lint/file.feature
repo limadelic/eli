@@ -49,7 +49,6 @@ Feature: File
         """
         CLAUDE.md
         """
-
       * > eli Moon/CLAUDE.md mars/CLAUDE.md
         """
         mars/CLAUDE.md:1 bullet * must be -
@@ -196,16 +195,9 @@ Feature: File
 
     @local:moon
     Scenario: a file that eli does not run is reported
-      * > ls
+      * > ls -d notes.md
         """
-        agents
-        CLAUDE.md
-        mars
-        moon
         notes.md
-        other.md
-        SKILL.md
-        solo
         """
       * > eli notes.md
         """

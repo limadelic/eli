@@ -54,7 +54,7 @@ Feature: Folder
       * > cat moon/CLAUDE.md
         """
         # Moon
-        
+
         * moon
         """
       * > ln -s moon/CLAUDE.md CLAUDE.md

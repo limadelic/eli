@@ -69,16 +69,10 @@ Feature: Solo
 
     @local:moon
     Scenario: a missing folder and a file are reported and a real folder is not
-      * > ls
+      * > ls -d moon notes.md
         """
-        agents
-        CLAUDE.md
-        mars
         moon
         notes.md
-        other.md
-        SKILL.md
-        solo
         """
       * > eli solo nope moon notes.md
         """

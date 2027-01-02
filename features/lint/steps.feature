@@ -149,8 +149,6 @@ Feature: Steps
         ## a
         aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
         """
-
-
       * > eli long
         """
         long/SKILL.md:6 step 256 > 255, cut 1

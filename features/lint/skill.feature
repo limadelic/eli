@@ -64,16 +64,10 @@ Feature: Skill
 
     @local:moon
     Scenario: a skill with no name or description is reported
-      * > ls
+      * > ls -d CLAUDE.md SKILL.md
         """
-        agents
         CLAUDE.md
-        mars
-        moon
-        notes.md
-        other.md
         SKILL.md
-        solo
         """
       * > eli CLAUDE.md SKILL.md
         """
