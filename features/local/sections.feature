@@ -1,4 +1,4 @@
-Feature: Sections
+Feature: Local sections
 
   Sections checks the order and the names of the sections of a local. Each section is used one time, and Locals is the first section of a core local.
 

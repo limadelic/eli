@@ -39,19 +39,6 @@ Feature: Path
         $HOME/.claude/skills/deep/CLAUDE.local.md is clean
         """
 
-    Scenario: a folder with no local is reported
-      * > eli local
-        """
-        no file $HOME/.claude/skills/CLAUDE.local.md, check the path
-        """
-
-    Scenario: a named folder with no local is reported
-      * > mkdir moon
-      * > eli local moon
-        """
-        no file moon/CLAUDE.local.md, check the path
-        """
-
   Rule: a folder given with ./ keeps ./ before its paths
 
     @local:lanes
@@ -79,10 +66,10 @@ Feature: Path
         CLAUDE.local.mars.md:7 local/nohuman names the human, cut the name
         """
 
-  Rule: a local with an accent in its name is linted
+  Rule: a local with an accent in its name is checked
 
     @local:accent
-    Scenario: a local with an accent in its name is linted
+    Scenario: a local with an accent in its name is checked
       * > LC_ALL=C eli local CLAUDE.local.café.md
         """
         CLAUDE.local.café.md:1 local/shape a fork has no "## Riley"
@@ -96,4 +83,19 @@ Feature: Path
       * > eli local moon/
         """
         moon/CLAUDE.local.mars.md:7 local/nohuman names the human, cut the name
+        """
+
+  Rule: a folder with no local is reported
+
+    Scenario: a folder with no local is reported
+      * > eli local
+        """
+        no file $HOME/.claude/skills/CLAUDE.local.md, check the path
+        """
+
+    Scenario: a named folder with no local is reported
+      * > mkdir moon
+      * > eli local moon
+        """
+        no file moon/CLAUDE.local.md, check the path
         """

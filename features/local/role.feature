@@ -62,7 +62,7 @@ Feature: Role
         CLAUDE.local.md:3 local/role only an idol or core has a role line, check it with eli local role
         """
 
-  Rule: a local with only its heading passes the gig check
+  Rule: a local with only its heading is silent at the gig check
 
     @local:headgig
     Scenario: a heading-only local is clean

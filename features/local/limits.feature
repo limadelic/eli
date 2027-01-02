@@ -83,10 +83,10 @@ Feature: Limits
         $HOME/.claude/skills/CLAUDE.local.md:31 local/cap over 10 cards
         """
 
-  Rule: a bare dash row is a todo, and a 51st rule is over the cap
+  Rule: a bare dash row is a todo, and a rule over the limit is reported
 
     @local:overrules
-    Scenario: a bare dash todo and the 51st rule are reported
+    Scenario: a bare dash todo and the rule over the limit are reported
       * > cat CLAUDE.local.md
         """
         ## Todo
@@ -203,7 +203,7 @@ Feature: Limits
   Rule: a local has at most 50 rules, and a nested item is no rule
 
     @local:fiftyrules
-    Scenario: fifty rules with a nested item are not over the cap
+    Scenario: 50 rules with a nested item are not over the limit
       * > cat CLAUDE.local.md
         """
         ## Rules
@@ -268,7 +268,7 @@ Feature: Limits
   Rule: a local has at most 10 todos, and a fence or a star row is no todo
 
     @local:tentodos
-    Scenario: ten todos with a fence and a star row are not over the cap
+    Scenario: 10 todos with a fence and a star row are not over the limit
       * > cat CLAUDE.local.md
         """
         ## Riley

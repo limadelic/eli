@@ -1,4 +1,4 @@
-Feature: Keys
+Feature: Local keys
 
   Keys checks that a key is used one time in a section, and that a key is short.
 

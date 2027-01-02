@@ -18,10 +18,10 @@ Feature: Locals
         $HOME/.claude/skills/CLAUDE.local.md:4 local/index row must be "- <fork name>: <abs path>"
         """
 
-  Rule: a Locals section has at most 10 rows of at most 200 characters, or the lower limits in .eli.yml
+  Rule: a Locals section has at most 10 rows of 200 characters, or less in .eli.yml
 
     @local:manylocals
-    Scenario: eleven locals is reported
+    Scenario: more than 10 locals is reported
       * > cat CLAUDE.local.md
         """
         ## Locals
@@ -55,7 +55,7 @@ Feature: Locals
         """
 
     @local:tenshort
-    Scenario: ten locals with a row at the limit is not reported
+    Scenario: 10 locals with a row at the limit is not reported
       * > cat .eli.yml
         """
         local:
