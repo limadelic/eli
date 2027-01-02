@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.1.4
+
+- `.eli.yml` has a `local` key that lowers a limit of `CLAUDE.local.md` for one section, for example `local: {Rules: {chars: 40}}`; the value is `chars` or `max` and can only be lower than or equal to the shipped limit
+- A `local` key with an unknown section or key, or a value over the shipped limit, is named in one line
+- `Locals` in a local has 10 rows or fewer, and each row has 200 characters or fewer
+- `eli cukes PATH` names the cuke lines a person cannot read: raw JSON, program code, nothing shown, a line over 100 characters, and two scenarios with the same steps and output; it takes one path
+- `eli langs` names each tracked line that runs perl or python, in a script or a heredoc; it needs a git repo
+- `eli global spec` prints the template of the global, mixed with `~/.claude/.eli.yml`, as block yaml; it writes nothing
+- `eli help` prints `usage: eli global [spec] | pr | local | rules | cukes | langs | solo | idol | fork | PATH...`
+- `eli pr` names a moved file with its old path, not its score
+- A `1.` item right under a paragraph is an item, and it ends the paragraph
+- `cukes` and `langs` are command words: a pattern in `.eli.yml` with one of these names is a fault
+- `eli local` does not say that a file is clean after a fault in `.eli.yml`
+- The README has `eli cukes`, `eli langs` and the `local` key
+- `eli pr` counts a moved file once, also with `diff.renames` off in your git config
+- `eli pr` names a shallow clone with no `main` or no merge base, and the `git fetch --unshallow` command to run
+- `eli pr` sizes `wip` when `done` is empty or merged into `main`, squash merges too until `main` changes the same lines
+- In a folder that is gone, eli names it in one line and exits 2, with no backtrace; `help` still prints
+- A `~/.claude/CLAUDE.md` that is a folder says `FILE cannot be read`, not `no global yet`; a gone folder raises the same line in a library call
+- eli has no flags: a word that starts with `-` gets `eli has no flags, type eli help` and exit 1; `global` and `pr` with an extra word name the usage, `usage: eli global [spec]` or `usage: eli pr`
+- A `.eli.yml` that does not parse names its line, `.eli.yml:3 does not parse`, when Psych gives a line; a wrong class, like a symbol, stays `.eli.yml does not parse`
+- A folder where eli reads a file, like `CLAUDE.md`, `SKILL.md` or `CLAUDE.local.NAME.md`, says `PATH cannot be read` and exits 2, with no backtrace
+- A folder with no read or no enter right says `PATH cannot be read` and exits 2, with no backtrace, in `eli cukes`, `eli fork`, `eli solo` and `eli idol`
+- Where eli checks nothing, it says `nothing to check in PATH` on stderr and exits 0, in `eli cukes`, `eli langs`, `eli fork` and `eli PATH`
+- `eli langs` leaves a comment line, and names a `#!` shebang only on line 1
+- `eli cukes` and `eli langs` exit 2 for a missing file and for a file that cannot be read, and print all findings first
+- `eli rules` with a word too many, like `eli rules core fork`, names the usage, `usage: eli rules [core|fork|local]`, and exits 1
+- `eli cukes` and `eli langs` with two paths name the usage, `usage: eli cukes [PATH]` and `usage: eli langs [PATH]`, and exit 1
+- A `.eli.yml` that does not parse at the end of the file names the last line, not the line after it
+
 ## 0.1.3
 
 - `eli pr` names a file that git does not pair as a move of a deleted file, with the old path, its score, and the advice to put the move and the edit in different PRs

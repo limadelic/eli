@@ -18,6 +18,10 @@ module Eli
           expect(links("[x]: nope.md\n")).to eq([[1, 'nope.md']])
         end
 
+        it 'reads a definition with a target in angle brackets' do
+          expect(links("[a]: <b c.md>\n")).to eq([[1, 'b c.md']])
+        end
+
         it 'reads a definition with its title on the next line' do
           expect(links("[x]:\n  nope.md\n  \"t\"\n")).to eq([[1, 'nope.md']])
         end
@@ -40,6 +44,10 @@ module Eli
 
         it 'reads a link in a list item at its own line' do
           expect(links("- a\n  [x](nope.md)\n")).to eq([[2, 'nope.md']])
+        end
+
+        it 'reads a link in a heading at its line' do
+          expect(links("# See [docs](docs.md)\n")).to eq([[1, 'docs.md']])
         end
 
         it 'skips a link in a fenced code block' do

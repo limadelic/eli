@@ -22,3 +22,18 @@ Feature: Bullet
         """
         dash/SKILL.md:7 bullet - must be *
         """
+
+  Rule: an item that starts with 1 ends a paragraph
+
+    @local:orderone
+    Scenario: an item 1. right under a paragraph is an item
+      * > cat CLAUDE.md
+        """
+        # Moon
+        Some text.
+        1. a
+        """
+      * > eli CLAUDE.md
+        """
+        CLAUDE.md:3 bullet 1. must be -
+        """

@@ -6,14 +6,14 @@ module Eli
   module Config
     module Yaml
       def self.load(text, **options)
-        guard do
+        guard(text) do
           check(Psych.parse(text))
           Psych.safe_load(text, **options)
         end
       end
 
       def self.parse(text)
-        guard { Psych.parse(text) }
+        guard(text) { Psych.parse(text) }
       end
 
       def self.dump(data)
@@ -27,7 +27,7 @@ module Eli
       end
 
       def self.settings(text)
-        guard do
+        guard(text) do
           tree = Psych.parse(text)
           check(tree)
           revive(tree) if tree
@@ -50,10 +50,35 @@ module Eli
         node.is_a?(Psych::Nodes::Sequence)
       end
 
-      def self.guard
+      def self.guard(text)
         yield
+      rescue Psych::SyntaxError => error
+        raise Broken.new(error.problem, line(text, error))
       rescue Psych::Exception => error
         raise Broken, error.message
+      end
+
+      Trail = Class.new(Psych::Handler) do
+        attr_reader :line
+
+        def initialize
+          @parser = Psych::Parser.new(self)
+        end
+
+        def run(text)
+          @parser.parse(text)
+        rescue Psych::SyntaxError
+          @line
+        end
+
+        def scalar(*)
+          @line = @parser.mark.line + 1
+        end
+      end
+
+      def self.line(text, error)
+        block = error.context == 'while parsing a block mapping'
+        block ? Trail.new.run(text) : [error.line, text.lines.size].min
       end
 
       def self.revive(tree)
@@ -63,7 +88,9 @@ module Eli
       end
 
       def self.tags(text)
-        guard { tagged(Psych.parse(text)).map { |node| written(node.tag) } }
+        guard(text) do
+          tagged(Psych.parse(text)).map { |node| written(node.tag) }
+        end
       end
 
       def self.tagged(node)
@@ -79,19 +106,28 @@ module Eli
       end
 
       def self.check(node)
+        raise Psych::Exception, 'key written two times' if repeat(node)
+      end
+
+      def self.repeat(node)
         return unless node.is_a?(Psych::Nodes::Node)
 
-        names = keys(node)
-        raise Psych::Exception, 'key written two times' if names.uniq != names
+        twice(keys(node)) || inside(node)
+      end
 
-        Array(node.children).each { |child| check(child) }
+      def self.twice(keys)
+        values = keys.map(&:value)
+        keys.find.with_index { |key, i| values.first(i).include?(key.value) }
+      end
+
+      def self.inside(node)
+        Array(node.children).filter_map { |child| repeat(child) }.first
       end
 
       def self.keys(node)
         return [] unless node.is_a?(Psych::Nodes::Mapping)
 
-        node.children.each_slice(2).map(&:first)
-          .grep(Psych::Nodes::Scalar).map(&:value)
+        node.children.each_slice(2).map(&:first).grep(Psych::Nodes::Scalar)
       end
     end
   end

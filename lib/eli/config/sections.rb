@@ -1,16 +1,10 @@
-require_relative '../claude/global/lint'
-require_relative '../claude/local/texts'
+require_relative '../claude/local/files/texts'
 require_relative 'disk'
 
 module Eli
   module Config
     class Sections
-      Lint = Claude::Global::Lint
-      Texts = Claude::Local::Texts
-
-      def self.global
-        new(Lint.new(Disk.home, Disk.cwd).template, 'regions')
-      end
+      Texts = Claude::Local::Files::Texts
 
       def self.local
         new(Texts.new.template, 'sections')

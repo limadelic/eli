@@ -20,7 +20,7 @@ module Eli
         end
 
         def findings
-          return [finding('frontmatter does not parse')] if doc.broken?
+          return [broken] if doc.broken?
           return tagged if doc.tagged?
           return [finding('frontmatter has no closing "---"')] if open?
 
@@ -39,6 +39,12 @@ module Eli
 
         def finding(text)
           Finding.new(1, nil, text)
+        end
+
+        def broken
+          fault = doc.broken
+          line = fault.line ? fault.line + 1 : 1
+          Finding.new(line, nil, "frontmatter does not parse: #{fault.message}")
         end
 
         def tagged

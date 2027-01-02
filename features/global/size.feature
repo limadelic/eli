@@ -6,5 +6,5 @@ Feature: Size
     Scenario: a CLAUDE.md of 201 lines fails
       * > eli mars
         """
-        mars/CLAUDE.md:201 size 201 > 200
+        mars/CLAUDE.md:201 size 201 > 200, cut 1
         """

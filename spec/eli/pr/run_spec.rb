@@ -14,10 +14,17 @@ module Eli
     let(:wip) { Object.new }
     let(:done) { Object.new }
     let(:empty) { Object.new }
+    let(:with_files) { Object.new }
     let(:wip_size) { Object.new }
     let(:done_size) { empty }
     let(:repo) { true }
     let(:main) { true }
+    let(:shallow) { false }
+    let(:hint) do
+      'pr/repo is shallow, run git fetch --unshallow origin ' \
+        "'+refs/heads/*:refs/remotes/origin/*'"
+    end
+    let(:no_base) { 'git diff: origin/main...heads/wip: no merge base' }
     let(:base) { 'origin/main' }
     let(:names) { %w[main wip] }
     let(:extra) { ['mars'] }
@@ -33,6 +40,8 @@ module Eli
     let(:answer) { [] }
 
     before do
+      stub(empty).files { 0 }
+      stub(with_files).files { 1 }
       stub(git).repo? { repo }
       stub(git).numstat(base, 'heads/wip') { wip_numstat }
       stub(git).numstat(base, done_tip) { done_text }
@@ -40,6 +49,7 @@ module Eli
       stub(Pr::Refs).new(git) { refs }
       stub(refs).names { names }
       stub(refs).main? { main }
+      stub(git).shallow? { shallow }
       stub(refs).base { base }
       stub(refs).tip('wip') { 'heads/wip' }
       stub(refs).tip('done') { done_tip }
@@ -61,7 +71,7 @@ module Eli
 
     context 'when the dir is not a git repo' do
       let(:repo) { false }
-      let(:answer) { ['pr/repo is not a git repo'] }
+      let(:answer) { ['pr/repo is not a git repo, run eli in a git repo'] }
 
       it('says the dir is not a git repo') { expect(lines).to eq(answer) }
     end
@@ -69,10 +79,46 @@ module Eli
     context 'when main is missing' do
       let(:main) { false }
       let(:branch_lines) { ['pr/branch is moon, use wip'] }
-      let(:answer) { ['pr/main is missing'] }
+      let(:answer) { ['pr/main is missing, fetch main first'] }
 
       it('says main is missing') { expect(lines).to eq(answer) }
       it('checks no branch') { expect(lines).to eq(answer) }
+    end
+
+    context 'when main is missing in a shallow clone' do
+      let(:main) { false }
+      let(:shallow) { true }
+      let(:answer) { [hint] }
+
+      it('says to unshallow the repo') { expect(lines).to eq(answer) }
+    end
+
+    context 'with no merge base in a shallow clone' do
+      let(:shallow) { true }
+      let(:wip_numstat) { raise error, no_base }
+      let(:answer) { [hint] }
+
+      it('says to unshallow the repo') { expect(lines).to eq(answer) }
+    end
+
+    context 'with no merge base in a full clone' do
+      let(:wip_numstat) { raise error, no_base }
+
+      it('raises') { expect { lines }.to raise_error(error, no_base) }
+    end
+
+    context 'with another git error in a shallow clone' do
+      let(:shallow) { true }
+      let(:corrupt) { 'git diff: loose object is corrupt' }
+      let(:wip_numstat) { raise error, corrupt }
+
+      it('raises') { expect { lines }.to raise_error(error, corrupt) }
+    end
+
+    context 'with a diff that works in a shallow clone' do
+      let(:shallow) { true }
+
+      it('gives no shallow line') { expect(lines).to eq(answer) }
     end
 
     context 'when the config is invalid' do
@@ -117,6 +163,7 @@ module Eli
 
     context 'with the branch, stray and done lines' do
       let(:names) { %w[main wip done] }
+      let(:done_size) { with_files }
       let(:branch_lines) { ['b'] }
       let(:stray_lines) { ['s'] }
       let(:done_lines) { ['d'] }
@@ -127,10 +174,25 @@ module Eli
 
     context 'with done in the names' do
       let(:names) { %w[main wip done] }
+      let(:done_size) { with_files }
       let(:done_lines) { ['pr/size done has 101 files, max is 100'] }
       let(:answer) { ['pr/size done has 101 files, max is 100'] }
 
       it('gives the done lines') { expect(lines).to eq(answer) }
+    end
+
+    context 'with an empty done and wip' do
+      let(:names) { %w[main wip done] }
+      let(:done_size) { empty }
+      let(:no_done) { Object.new }
+      let(:answer) { ['pr/size wip has 101 files and no done'] }
+
+      before do
+        stub(Pr::Wip).new(%w[main wip], wip_size, rules) { no_done }
+        stub(no_done).lines { answer }
+      end
+
+      it('measures wip as if there is no done') { expect(lines).to eq(answer) }
     end
 
     context 'with wip' do
@@ -179,7 +241,7 @@ module Eli
 
       before do
         stub(Pr::Git).new('/moon') { git }
-        stub(Config::Values).new('/moon', '/home') { config }
+        stub(Config::Layers::Values).new('/moon', '/home') { config }
         stub(Pr::Rules).new { rules }
       end
 

@@ -7,12 +7,14 @@ module Eli
     let(:origin_main) { false }
     let(:origin_done) { false }
     let(:origin_sol) { false }
+    let(:merged) { false }
 
     before do
       stub(git).heads { heads }
       stub(git).ref?('main') { origin_main }
       stub(git).ref?('done') { origin_done }
       stub(git).ref?('sol') { origin_sol }
+      stub(git).merged? { merged }
     end
 
     describe '#main?' do
@@ -58,6 +60,44 @@ module Eli
         it 'names done one time' do
           expect(refs.names).to eq(%w[done main sol])
         end
+      end
+
+      context 'with origin done merged into main' do
+        let(:origin_done) { true }
+        let(:merged) { true }
+
+        it 'does not name done' do
+          expect(refs.names).to eq(%w[main sol])
+        end
+      end
+
+      context 'with a local done merged into main' do
+        let(:heads) { %w[done main sol] }
+        let(:merged) { true }
+
+        it 'does not name done' do
+          expect(refs.names).to eq(%w[main sol])
+        end
+      end
+
+      context 'without a done' do
+        before { dont_allow(git).merged? }
+
+        it { expect(refs.names).to eq(%w[main sol]) }
+      end
+
+      context 'with origin done not merged, read three times' do
+        let(:origin_done) { true }
+        let(:asks) { [] }
+
+        before do
+          stub(git).merged? do
+            asks << true
+            false
+          end
+        end
+
+        it { expect { 3.times { refs.names } }.to change(asks, :size).by(1) }
       end
     end
 

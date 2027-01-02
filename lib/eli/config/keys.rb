@@ -6,7 +6,8 @@ module Eli
       MARKS = ['-', '*', '+'].freeze
       KINDS = {
         'sections' => :number, 'steps' => :number, 'step' => :number,
-        'bullet' => :mark, 'branches' => :names, 'global' => :map
+        'bullet' => :mark, 'branches' => :names, 'global' => :map,
+        'local' => :map
       }.freeze
 
       def self.unknown(map)

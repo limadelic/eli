@@ -15,8 +15,8 @@ module RuboCop
           inspect_source(source).map(&:message)
         end
 
-        def msg(thing)
-          format('A spec is a unit test; %s needs a cuke.', thing)
+        def msg(offense)
+          format('A spec is a unit test; %s needs a cuke.', offense)
         end
 
         {

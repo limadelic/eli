@@ -9,7 +9,7 @@ module Eli
           let(:text) { '- gig: sol' }
           let(:ruled) { true }
           let(:row) { Object.new }
-          let(:msg) { 'a fork has no gig' }
+          let(:msg) { 'a fork has no gig line, cut it' }
           let(:found) do
             gig.offenses([row]).map(&:to_a)
           end

@@ -11,7 +11,9 @@ module Eli
           def offenses(rows)
             return [] unless @file == 'fork'
 
-            lines(rows, 'gig').map { |row| offense(row, 'a fork has no gig') }
+            lines(rows, 'gig').map do |row|
+              offense(row, 'a fork has no gig line, cut it')
+            end
           end
         end
       end

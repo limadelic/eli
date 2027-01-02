@@ -59,7 +59,7 @@ module Eli
         def item(node)
           plain = Text.squeeze(parts(node).first)
           Row.new(
-            line: node.line, text: node.text, owner: @owner,
+            line: node.line, text: dash(node.text), owner: @owner,
             mark: node.mark, whole: "#{node.mark} #{plain}", size: plain.size
           )
         end
@@ -87,6 +87,10 @@ module Eli
 
         def block(line, item)
           Row.new(line:, text: '', owner: @owner, block: true, item:)
+        end
+
+        def dash(text)
+          text.sub(/\A[*+](?= |\z)/, '-')
         end
       end
     end

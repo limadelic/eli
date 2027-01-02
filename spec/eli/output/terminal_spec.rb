@@ -9,6 +9,12 @@ module Eli
         expect { described_class.warn('moon') }.to output("moon\n").to_stderr
       end
 
+      let(:expected) { "nothing to check in moon\n" }
+
+      it('names nothing checked on stderr') do
+        expect { described_class.nothing('moon') }.to output(expected).to_stderr
+      end
+
       it('shows a control character as an escape') do
         expect { described_class.say("a\x01") }.to output("a\\x01\n").to_stdout
       end

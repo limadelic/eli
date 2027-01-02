@@ -10,20 +10,21 @@ module Eli
             { '## Todo' => { 'max' => 10 }, '## Rules' => { 'max' => 50 } }
           end
           let(:want) { [] }
+          let(:rule) { described_class.rule(texts) }
           let(:fifty) { rows('## Rules', 50) }
           let(:fifty_one) { rows('## Rules', 51) }
           let(:todos) { rows('## Todo', 10) }
           let(:eleven) { rows('## Todo', 11) }
           let(:riley) { rows('## Riley', 11) }
-          let(:starred) { fifty + [row(52, owner: '## Rules', ruled: false)] }
-          let(:star) { todos + [row(12, owner: '## Todo', ruled: false)] }
+          let(:starred) { fifty + [row(52, owner: '## Rules', mark: '*')] }
+          let(:star) { todos + [row(12, owner: '## Todo', mark: '*')] }
           let(:bare) { todos + [row(12, owner: '## Todo')] }
 
           before { stub(texts).bulleted { sections } }
 
-          def row(line, owner:, ruled: true)
+          def row(line, owner:, ruled: true, mark: '-')
             object = Object.new
-            { line:, owner:, ruled?: ruled }
+            { line:, owner:, ruled?: ruled, mark: }
               .each { |name, value| stub(object, name).returns(value) }
             object
           end
@@ -59,6 +60,20 @@ module Eli
             it('leaves a star row out of the rules') { expect(got).to eq(want) }
           end
 
+          context 'with ten todos and a star and a plus row' do
+            let(:marked) do
+              todos + [
+                row(12, owner: '## Todo', mark: '*'),
+                row(13, owner: '## Todo', mark: '+')
+              ]
+            end
+            let(:got) { found(marked) }
+
+            it('leaves star and plus rows out of the todos') do
+              expect(got).to eq(want)
+            end
+          end
+
           context 'with ten todos and a star row' do
             let(:got) { found(star) }
 
@@ -91,6 +106,53 @@ module Eli
             let(:got) { found(riley) }
 
             it('leaves eleven rows in riley') { expect(got).to eq(want) }
+          end
+
+          context 'with two regions of different max' do
+            let(:sections) do
+              { '## Todo' => { 'max' => 10 }, '## Rules' => { 'max' => 50 } }
+            end
+            let(:want) do
+              '- Todo has 10 rows or fewer. Rules has 50 rows or fewer.'
+            end
+
+            it('gives each its own sentence') { expect(rule).to eq(want) }
+          end
+
+          context 'with three regions of one max' do
+            let(:sections) do
+              {
+                '## Todo' => { 'max' => 10 },
+                '## Plans' => { 'max' => 10 },
+                '## Cards' => { 'max' => 10 }
+              }
+            end
+            let(:want) { '- Todo, Plans and Cards have 10 rows or fewer.' }
+
+            it('joins them in one sentence') { expect(rule).to eq(want) }
+          end
+
+          context 'with three regions of three maxes' do
+            let(:sections) do
+              {
+                '## Todo' => { 'max' => 10 },
+                '## Rules' => { 'max' => 50 },
+                '## Plans' => { 'max' => 5 }
+              }
+            end
+            let(:want) do
+              '- Todo has 10 rows or fewer. Rules has 50 rows or fewer. ' \
+                'Plans has 5 rows or fewer.'
+            end
+
+            it('gives each max its own sentence') { expect(rule).to eq(want) }
+          end
+
+          context 'with one region' do
+            let(:sections) { { '## Rules' => { 'max' => 50 } } }
+            let(:want) { '- Rules has 50 rows or fewer.' }
+
+            it('reads well alone') { expect(rule).to eq(want) }
           end
 
           context 'with a section that has no max' do

@@ -27,10 +27,16 @@ module Eli
         let(:warned) { [] }
         let(:result) { [checked.code, printed(said), printed(warned)] }
 
+        def locked(path)
+          stub(Config::Disk).unread(path, path) do
+            "#{path} cannot be read, check its permissions"
+          end
+        end
+
         before do
           stub(Usage).new(name, folders) { fake(lines: usage) }
-          stub(Run)
-            .new([], '/proj', '/home', Local::Lint) do
+          stub(Checker)
+            .new('/proj', '/home', Local::Files::Lint) do
             run_obj
           end
           stub(Table).of(name, patterns) { rows }
@@ -44,9 +50,9 @@ module Eli
         def printed(lines) = lines.map { |line| "#{line}\n" }.join
 
         def fake(answers)
-          obj = Object.new
-          answers.each { |meth, value| stub(obj).__send__(meth) { value } }
-          obj
+          answer = Object.new
+          answers.each { |meth, value| stub(answer).__send__(meth) { value } }
+          answer
         end
 
         def folder(path)
@@ -56,10 +62,12 @@ module Eli
         end
 
         def run_obj
-          obj = fake(patterns:, wide:, 'halted?': halted, 'unknown?': unknown)
-          stub(obj).findings(pairs) { findings }
-          stub(obj).warn_notes { warned.concat(notes) }
-          obj
+          answer = fake(
+            patterns:, wide:, 'halted?': halted, 'unknown?': unknown
+          )
+          stub(answer).findings(pairs) { findings }
+          stub(answer).warn_notes { warned.concat(notes) }
+          answer
         end
 
         def finding(file)
@@ -180,16 +188,62 @@ module Eli
           it('labels the finding as typed') { expect(result).to eq(want) }
         end
 
+        context 'with fork' do
+          let(:name) { 'fork' }
+          let(:folders) { %w[moon] }
+
+          before do
+            stub(Forks).new(name, 'moon', rows, '/home') { folder('moon') }
+          end
+
+          context 'with a folder that has no fork file' do
+            let(:want) { [0, '', "nothing to check in moon\n"] }
+
+            it('names the folder') { expect(result).to eq(want) }
+          end
+
+          context 'with a fork file' do
+            let(:found) do
+              { 'moon' => { files: [[:fork, 'disk/a', 'moon/a.md']] } }
+            end
+
+            it('names nothing') { expect(result).to eq([0, '', '']) }
+          end
+
+          context 'with a line' do
+            let(:found) do
+              { 'moon' => { lines: ['moon fork/local has no file a'] } }
+            end
+            let(:want) { [1, "moon fork/local has no file a\n", ''] }
+
+            it('gives the line without a name') { expect(result).to eq(want) }
+          end
+        end
+
         context 'with a locked path' do
           let(:found) { { 'moon' => { locked: ['moon/CLAUDE.local.md'] } } }
-          let(:want) { [2, '', "moon/CLAUDE.local.md cannot be read\n"] }
+          let(:want) do
+            [
+              2, '', "moon/CLAUDE.local.md cannot be read, " \
+                     "check its permissions\n"
+            ]
+          end
+
+          before { locked('moon/CLAUDE.local.md') }
 
           it('refuses it') { expect(result).to eq(want) }
         end
 
         context 'with a control character in a locked path' do
           let(:found) { { 'moon' => { locked: ["moon/a\x07.md"] } } }
-          let(:want) { [2, '', "moon/a\x07.md cannot be read\n"] }
+          let(:want) do
+            [
+              2, '', "moon/a\x07.md cannot be read, " \
+                     "check its permissions\n"
+            ]
+          end
+
+          before { locked("moon/a\x07.md") }
 
           it('gives Terminal the raw locked path') do
             expect(result).to eq(want)
@@ -198,7 +252,9 @@ module Eli
 
         context 'with a wide file' do
           let(:wide) { ['moon/CLAUDE.md'] }
-          let(:want) { [2, '', "moon/CLAUDE.md is not UTF-8\n"] }
+          let(:want) do
+            [2, '', "moon/CLAUDE.md is not UTF-8, save it as UTF-8\n"]
+          end
 
           it('refuses it') { expect(result).to eq(want) }
         end
@@ -206,7 +262,14 @@ module Eli
         context 'with a locked path and a wide file' do
           let(:found) { { 'moon' => { locked: ['moon/a'] } } }
           let(:wide) { ['moon/b'] }
-          let(:want) { [2, '', "moon/a cannot be read\nmoon/b is not UTF-8\n"] }
+          let(:want) do
+            [
+              2, '', "moon/a cannot be read, check its permissions\n" \
+                     "moon/b is not UTF-8, save it as UTF-8\n"
+            ]
+          end
+
+          before { locked('moon/a') }
 
           it('prints locked paths before wide ones') do
             expect(result).to eq(want)
@@ -223,6 +286,11 @@ module Eli
             stub(described_class::Terminal).warn { |text| warned << text }
             stub(Table).of('fork', [:pat]) { local }
             stub(Table).of('solo', [:pat]) { [[:claude, 'CLAUDE.md']] }
+            locked('ice/CLAUDE.local.md')
+            locked('fog/CLAUDE.local.md')
+            locked('locked/CLAUDE.local.md')
+            locked('both/a')
+            locked("ctl2/a\x07.md")
             bad([], ['usage: fork needs a folder'])
             bad(%w[ctl3], ["usage: fork needs a\x07"])
             state('clean')
@@ -275,7 +343,9 @@ module Eli
           {
             'refuses a bad usage' =>
               [[], [1, '', "usage: fork needs a folder\n"]],
-            'finds nothing' => [%w[clean], [0, '', '']],
+            'finds nothing' => [
+              %w[clean], [0, '', "nothing to check in clean\n"]
+            ],
             'prints the lines of two folders in order' => [
               %w[moon sun], [1, "moon has no file a\nsun has no file b\n", '']
             ],
@@ -283,8 +353,8 @@ module Eli
               %w[ice fog],
               [
                 2, '',
-                "ice/CLAUDE.local.md cannot be read\n" \
-                "fog/CLAUDE.local.md cannot be read\n"
+                "ice/CLAUDE.local.md cannot be read, check its permissions\n" \
+                "fog/CLAUDE.local.md cannot be read, check its permissions\n"
               ]
             ],
             'prints the findings of two folders after all the missing lines' =>
@@ -301,19 +371,30 @@ module Eli
               %w[unknown], [2, "unknown has no file a\n", '']
             ],
             'refuses a locked path' => [
-              %w[locked], [2, '', "locked/CLAUDE.local.md cannot be read\n"]
+              %w[locked], [
+                2, '', "locked/CLAUDE.local.md cannot be read, " \
+                       "check its permissions\n"
+              ]
             ],
             'refuses a file that is not UTF-8' => [
-              %w[wide], [2, '', "wide/CLAUDE.md is not UTF-8\n"]
+              %w[wide], [
+                2, '', "wide/CLAUDE.md is not UTF-8, save it as UTF-8\n"
+              ]
             ],
             'prints locked paths before wide ones' => [
-              %w[both], [2, '', "both/a cannot be read\nboth/b is not UTF-8\n"]
+              %w[both], [
+                2, '', "both/a cannot be read, check its permissions\n" \
+                       "both/b is not UTF-8, save it as UTF-8\n"
+              ]
             ],
             'gives Terminal the raw line' => [
               %w[ctl], [1, "ctl has no file a\x07\n", '']
             ],
             'gives Terminal the raw locked path' => [
-              %w[ctl2], [2, '', "ctl2/a\x07.md cannot be read\n"]
+              %w[ctl2], [
+                2, '', "ctl2/a\x07.md cannot be read, " \
+                       "check its permissions\n"
+              ]
             ],
             'gives Terminal the raw usage line' => [
               %w[ctl3], [1, '', "usage: fork needs a\x07\n"]
@@ -340,14 +421,14 @@ module Eli
           def printed(lines) = lines.map { |line| "#{line}\n" }.join
 
           def fake(answers)
-            obj = Object.new
-            answers.each { |name, value| stub(obj).__send__(name) { value } }
-            obj
+            answer = Object.new
+            answers.each { |name, value| stub(answer).__send__(name) { value } }
+            answer
           end
 
           def usage(folders, lines = [], word = 'fork')
-            obj = fake(lines:)
-            stub(Usage).new(word, folders) { obj }
+            answer = fake(lines:)
+            stub(Usage).new(word, folders) { answer }
           end
 
           def bad(folders, lines)
@@ -363,26 +444,26 @@ module Eli
           end
 
           def run(dir, pairs: [], findings: [], note: nil, **answers)
-            obj = fake(
+            answer = fake(
               patterns: [:pat], wide: [], halted?: false,
               unknown?: false, **answers
             )
-            stub(obj).findings(pairs) { findings }
-            stub(obj).warn_notes { warned << note if note }
-            stub(Run).new([], dir, '/h', Local::Lint) { obj }
+            stub(answer).findings(pairs) { findings }
+            stub(answer).warn_notes { warned << note if note }
+            stub(Checker).new(dir, '/h', Local::Files::Lint) { answer }
           end
 
           def folder(name, word: 'fork', rows: local, **answers)
-            obj = fake({ lines: [], locked: [], files: [] }.merge(answers))
-            stub(Forks).new(word, name, rows, '/h') { obj }
-            stub(Folder).new(word, name, rows, '/h') { obj }
+            answer = fake({ lines: [], locked: [], files: [] }.merge(answers))
+            stub(Forks).new(word, name, rows, '/h') { answer }
+            stub(Folder).new(word, name, rows, '/h') { answer }
           end
 
           def finding(disk, label)
             text = fake(to_s: "#{label}:1 is wrong")
-            obj = fake(file: disk)
-            stub(obj).at(label) { text }
-            obj
+            answer = fake(file: disk)
+            stub(answer).at(label) { text }
+            answer
           end
         end
       end

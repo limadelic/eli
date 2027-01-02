@@ -53,6 +53,16 @@ module Eli
           end
         end
 
+        context 'with a name that is not UTF-8' do
+          let(:tree) { super().merge('/w/CLAUDE.md' => :file) }
+          let(:want) { ['/w/CLAUDE.md', "/w/bad\uFFFD.md"] }
+          let(:names) { ["bad\uFFFD.md", 'CLAUDE.md'] }
+
+          before { stub(described_class::Disk).children('/w') { names } }
+
+          it('gives the bad name beside the file') { expect(got).to eq(want) }
+        end
+
         context 'with a folder that links back to its parent' do
           let(:links) { { '/w/loop' => '/w' } }
 
@@ -279,6 +289,22 @@ module Eli
           let(:args) { ['/w/agents'] }
 
           it('skips it in a walk') { expect(got).to eq(want) }
+        end
+
+        describe '.present?' do
+          let(:got) { described_class.present?(path) }
+
+          context 'with a name that is not UTF-8' do
+            let(:path) { "/w/bad\uFFFD.md" }
+
+            it('is present') { expect(got).to be true }
+          end
+
+          context 'with a name that is missing' do
+            let(:path) { '/w/nope.md' }
+
+            it('is not present') { expect(got).to be false }
+          end
         end
 
         describe '.open?' do

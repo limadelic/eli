@@ -1,5 +1,4 @@
 require_relative '../../config/disk'
-require_relative '../../config/utf8'
 
 module Eli
   module Claude
@@ -20,7 +19,7 @@ module Eli
         end
 
         def self.present?(path)
-          Disk.exist?(path) || Disk.symlink?(path)
+          Disk.present?(path) || Disk.unnamed?(path)
         end
 
         def targets(args)
@@ -38,12 +37,13 @@ module Eli
         def dir(path, seen)
           return [path] unless Walk.open?(path)
 
-          names = Disk.children(path).map { |name| join(path, Utf8.of(name)) }
+          names = Disk.children(path).map { |name| join(path, name) }
           names.sort.flat_map { |child| entry(child, seen) }
         end
 
         def entry(path, seen)
           return [] if skipped?(path)
+          return [path] if Disk.unnamed?(path)
           return enter(path, seen) if Disk.directory?(path)
 
           return [] unless lintable?(path)

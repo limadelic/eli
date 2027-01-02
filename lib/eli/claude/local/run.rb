@@ -1,9 +1,10 @@
-require_relative '../../config/stack'
+require_relative '../../config/layers/stack'
+require_relative 'scan'
 require_relative '../../config/disk'
 require_relative '../../output/terminal'
 require_relative '../../output/order'
-require_relative '../../claude/md/walk'
-require_relative 'scan'
+require_relative 'files/targets'
+require_relative 'files/texts'
 
 module Eli
   module Claude
@@ -11,60 +12,70 @@ module Eli
       class Run
         include Config
         include Output
-        Walk = Md::Walk
-        LOCAL = Walk::LOCAL
-        MODES = %w[role gig].freeze
+        Stack = Config::Layers::Stack
+        Targets = Files::Targets
+        Texts = Files::Texts
 
         def initialize(argv, dir, home)
-          @argv = argv
           @dir = dir
           @home = home
+          @targets = Targets.new(argv, dir)
           @wide = []
         end
 
         def code
-          config = Stack.new(@dir, @home).check
-          return absent if bare? && missing.any?
+          @stack = Stack.new(@dir, @home)
+          config = @stack.check
+          return absent if @targets.bare? && @targets.missing.any?
 
-          [config, clean(report(offenses)), absent].max
+          @texts = Texts.for(@stack)
+          [config, clean(config, report(offenses)), absent].max
         end
 
         def report(found)
           found.each { |path, offense| Terminal.say(offense.cite(path)) }
-          unread.each { |path| Terminal.warn("#{path} cannot be read") }
-          @wide.each { |path| Terminal.warn("#{path} is not UTF-8") }
+          notes
           status(found)
         end
 
         private
 
+        def notes
+          @targets.unread.each do |path|
+            Terminal.warn(Disk.unread(path, path))
+          end
+          @wide.each { |path| Terminal.warn("#{path} #{Disk.wide}") }
+        end
+
         def absent
-          missing.each { |name| Terminal.warn("no file #{shown(name)}") }
-          missing.any? ? 2 : 0
+          @targets.missing.each { |name| Terminal.warn(gone(name)) }
+          @targets.missing.any? ? 2 : 0
         end
 
-        def shown(name)
-          return name if bare? || !Disk.directory?(name)
-
-          "#{name.sub(%r{/+\z}, '')}/#{file_name}"
+        def gone(name)
+          Disk.absent(@targets.shown(name), name)
         end
 
-        def clean(code)
-          Terminal.say("#{names.first} is clean") if bare? && code.zero?
+        def clean(config, code)
+          if @targets.bare? && config.zero? && code.zero?
+            Terminal.say("#{@targets.names.first} is clean")
+          end
           code
         end
 
         def status(found)
-          return 2 if unread.any? || @wide.any?
+          return 2 if @targets.unread.any? || @wide.any?
 
           found.any? ? 1 : 0
         end
 
         def offenses
-          sorted(good.flat_map { |path| pairs(path) })
+          sorted(@targets.good.flat_map { |path| pairs(path) })
         end
 
-        def pairs(path) = scan(path).map { |offense| [path, offense] }
+        def pairs(path)
+          scan(path).map { |offense| [path, offense] }
+        end
 
         def sorted(pairs)
           memo = Order.memo
@@ -74,68 +85,10 @@ module Eli
         end
 
         def scan(path)
-          Scan.new(Disk.read(path), path: path, mode: mode).offenses
+          Scan.new(Disk.read(path), @texts, path:, mode: @targets.mode).offenses
         rescue Utf16
           @wide << path
           []
-        end
-
-        def good
-          targets.select { |path| Walk.open?(path) }
-        end
-
-        def unread = targets.reject { |path| Walk.open?(path) }
-
-        def targets
-          @targets ||=
-            names.select { |name| exists?(name) }
-              .flat_map { |name| walked(name) }
-        end
-
-        def walked(name)
-          @walked ||= {}
-          @walked[name] ||= Walk.new.targets([name]).select do |path|
-            path == name || Disk.directory?(path) || path.match?(LOCAL)
-          end
-        end
-
-        def missing
-          @missing ||= names.reject { |name| present?(name) }
-        end
-
-        def present?(name)
-          return walked(name).any? if !bare? && Disk.directory?(name)
-
-          exists?(name)
-        end
-
-        def exists?(name)
-          Disk.exist?(name) && !(bare? && Disk.directory?(name))
-        end
-
-        def names
-          @names ||= bare? ? [Disk.expand(file_name, @dir)] : paths
-        end
-
-        def bare?
-          fork? || paths.empty?
-        end
-
-        def fork?
-          @argv[0] == 'fork'
-        end
-
-        def file_name
-          parts = ['CLAUDE.local', fork? ? @argv[1] : nil, 'md']
-          parts.compact.reject(&:empty?).join('.')
-        end
-
-        def mode
-          MODES.include?(@argv[0]) ? @argv[0] : nil
-        end
-
-        def paths
-          mode ? @argv.drop(1) : @argv
         end
       end
     end

@@ -53,6 +53,24 @@ module Eli
           end
         end
 
+        let(:fault) { doc("name: [mars\n").broken }
+        let(:colon) { doc("name: mars\ndescription: a: b\n").broken }
+        let(:problem) { "did not find expected ',' or ']'" }
+
+        it('keeps the line of the fault') { expect(fault.line).to eq(1) }
+        it('keeps the problem') { expect(fault.message).to eq(problem) }
+        it('keeps the line of a colon') { expect(colon.line).to eq(2) }
+
+        let(:twice) { doc("name: twice\nname: again\n").broken }
+
+        it('names the key written two times') do
+          expect(twice.message).to eq('key name is written two times')
+        end
+
+        it('gives the line of the key written two times') do
+          expect(twice.line).to eq(2)
+        end
+
         {
           'is tagged for a core tag' => ["a: !!str 1\n", true],
           'is tagged for a local tag' => ["a: !mars 1\n", true],
@@ -143,6 +161,9 @@ module Eli
             [alias_key_yaml, 'skills', 3],
           'gives line 1 for a key that is not there' => ["a: 1\n", 'b', 1],
           'gives the line of a quoted key' => ["a: 1\n\"b\": 2\n", 'b', 3],
+          'gives the line of a key after a key that is not plain text' => [
+            "? [a, b]\n: c\nb: 2\n", 'b', 4
+          ],
           'gives the line of a key with a space before its colon' => [
             "name: moon\ndescription : [mars]\n", 'description', 3
           ]

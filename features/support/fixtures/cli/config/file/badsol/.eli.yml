@@ -1,0 +1,3 @@
+patterns:
+  sol:
+    local: {name}/CLAUDE.local.{name}.md

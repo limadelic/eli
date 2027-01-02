@@ -17,6 +17,30 @@ Feature: Global links
 
     @global:linkfiles
     Scenario: links to real files, folders, paths and fenced code give no finding
+      * > cat ../CLAUDE.md
+        """
+        ---
+        [a](moon.md)
+        ---
+        # Core rules
+        # Pro
+        - [anchor](moon.md#part)
+        - [sub](sol/notes.md)
+        - [folder](sol/)
+        - [up](../)
+        - [percent](my%20notes.md)
+        ```
+        [b](sol.md)
+        ```
+        """
+      * > ls ..
+        """
+        CLAUDE.md
+        moon.md
+        my notes.md
+        skills
+        sol
+        """
       * > eli global
 
     @global:linkmissing

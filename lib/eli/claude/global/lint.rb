@@ -5,7 +5,7 @@ require_relative '../../config/utf8'
 require_relative 'rules'
 require_relative '../../config/template'
 require_relative '../../output/error'
-require_relative '../../config/values'
+require_relative '../../config/layers/values'
 
 module Eli
   module Claude
@@ -14,10 +14,13 @@ module Eli
         include Config
         Document = Md::Document
         Error = Output::Error
+        Values = Config::Layers::Values
         PATH = File.expand_path('global.yml', __dir__)
         attr_reader :template
 
         def initialize(home, cwd)
+          raise Error, Disk.gone unless cwd
+
           @name = File.basename(PATH, '.yml')
           @home = Utf8.of(home)
           @cwd = cwd
@@ -25,8 +28,8 @@ module Eli
         end
 
         def lines
-          raise Error, missing unless Disk.file?(path)
-          raise Error, "#{@template.file} cannot be read" unless readable?
+          raise Error, absent unless here?
+          raise Error, Disk.unread(@template.file, path) unless readable?
 
           document = Document.new(source, File.dirname(path))
           sorted(findings(document)).map { |finding| text(finding) }
@@ -36,16 +39,33 @@ module Eli
           @template.text
         end
 
+        def file
+          @template.file
+        end
+
+        def blank?
+          readable? && Disk.bytes(path).empty?
+        end
+
+        def unknown
+          config.unknown
+        end
+
         private
 
-        def missing
-          "no global yet, write your rules in #{@template.file}"
+        def absent
+          words = "no global yet, write your rules in #{@template.file}"
+          Disk.absent(@template.file, path, words)
+        end
+
+        def here?
+          Disk.present?(path)
         end
 
         def source
           Disk.read(path)
         rescue Utf16
-          raise Error, "#{@template.file} is not UTF-8"
+          raise Error, "#{@template.file} #{Disk.wide}"
         end
 
         def findings(document)
@@ -80,7 +100,7 @@ module Eli
         end
 
         def readable?
-          Disk.readable?(path)
+          Disk.file?(path) && Disk.readable?(path)
         end
 
         def expand(file)

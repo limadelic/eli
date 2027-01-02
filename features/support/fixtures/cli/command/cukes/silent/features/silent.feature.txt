@@ -1,0 +1,4 @@
+Feature: Silent
+
+  Scenario: no answer
+    * > moon

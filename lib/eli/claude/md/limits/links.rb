@@ -11,6 +11,10 @@ module Eli
           Finding = Output::Finding
           include Config
           SKIP = %r{\A\z|\A[a-z][a-z0-9+.-]*:|\A[/~]}i
+          ROOTS = {
+            '${CLAUDE_SKILL_DIR}' => 'SKILL.md',
+            '${CLAUDE_PLUGIN_ROOT}' => '.claude-plugin'
+          }.freeze
 
           def self.whole?
             true
@@ -45,7 +49,21 @@ module Eli
 
           def exist?(file)
             path = Utf8.unescape(file)
-            @disk.exist?(Disk.join(@document.folder, path))
+            @disk.exist?(Disk.join(*place(path)))
+          end
+
+          def place(path)
+            name, mark = ROOTS.find { |key, _| path.start_with?(key) }
+            root = mark && base(mark)
+            return [root, path.delete_prefix(name)] if root
+
+            [@document.folder, path]
+          end
+
+          def base(mark)
+            Disk.ascend(@document.folder).find do |dir|
+              @disk.exist?(Disk.join(dir, mark))
+            end
           end
 
           def finding(link, file)

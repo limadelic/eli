@@ -7,7 +7,7 @@ module Eli
     module Project
       class Scan
         include Md
-        ESCAPE = Inline::ESCAPE
+        ESCAPE = Inline::Lexer::ESCAPE
         TITLE = Inline::Targets::TITLE
         LABEL = /\A {0,3}\[(?!\^)[^\]\n]+\]:\s*/
         TAIL = /(<[^<>\n]*>|\S+)(?:#{TITLE})?[ \t]*(?:\n|\z)/

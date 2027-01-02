@@ -20,6 +20,10 @@ module Eli
         raise Error, "git: #{reason(err)}"
       end
 
+      def shallow?
+        git('rev-parse', '--is-shallow-repository').strip == 'true'
+      end
+
       def branch
         git('branch', '--show-current').strip
       end
@@ -36,7 +40,7 @@ module Eli
 
       def numstat(base, tip)
         range = "#{base}...#{tip}"
-        text, err, status = capture('diff', '--numstat', range)
+        text, err, status = capture('diff', '--numstat', '-M', range)
         raise Error, "git diff: #{reason(err)}" unless status.success?
 
         Utf8.of(text)
@@ -50,11 +54,22 @@ module Eli
         rows(Utf8.of(text).split("\0"))
       end
 
+      def tracked
+        git('ls-files', '-z').split("\0")
+      end
+
       def base(main, tip)
         text, err, status = capture('merge-base', main, tip)
         raise Error, "git merge-base: #{reason(err)}" unless status.success?
 
         Utf8.of(text).chomp
+      end
+
+      def merged?(main, tip)
+        text, _err, status = capture('merge-tree', '--write-tree', main, tip)
+        return false unless status.success?
+
+        Utf8.of(text).strip == git('rev-parse', "#{main}^{tree}").strip
       end
 
       def show(rev, path)

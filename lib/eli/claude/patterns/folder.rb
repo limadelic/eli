@@ -25,7 +25,7 @@ module Eli
         end
 
         def locked
-          stuck_dirs + unreadable
+          (stuck(@folder) + stuck_dirs + unreadable).uniq
         end
 
         private
@@ -37,7 +37,7 @@ module Eli
         end
 
         def name_files(name)
-          reachable(name).select { |_, rel| exist?(rel) }.map do |file, rel|
+          reachable(name).select { |_, rel| file?(rel) }.map do |file, rel|
             [file, disk(rel), shown(rel)]
           end
         end
@@ -66,8 +66,16 @@ module Eli
           end
         end
 
+        def file?(rel)
+          exist?(rel) && !folder?(rel)
+        end
+
         def readable?(rel)
-          Disk.readable?(disk(rel))
+          Disk.readable?(disk(rel)) && !folder?(rel)
+        end
+
+        def folder?(rel)
+          Disk.directory?(disk(rel))
         end
 
         def exist?(rel)

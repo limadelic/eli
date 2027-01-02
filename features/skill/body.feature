@@ -23,5 +23,5 @@ Feature: Body
       * > eli agents
         """
         agents/mars.md:7 bullet * must be -
-        agents/mars.md:9 sections 2 > 1
+        agents/mars.md:9 sections 2 > 1, cut or merge 1
         """

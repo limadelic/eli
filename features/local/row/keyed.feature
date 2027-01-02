@@ -61,3 +61,17 @@ Feature: Keyed
         """
         $HOME/.claude/skills/CLAUDE.local.md:3 local/nodate has a date, cut it
         """
+
+    @local:starmoon
+    Scenario: a star row with no key in Todo is reported
+      * > cat CLAUDE.local.md
+        """
+        ## Todo
+
+        * moon
+        """
+      * > eli local
+        """
+        $HOME/.claude/skills/CLAUDE.local.md:3 bullet * must be -
+        $HOME/.claude/skills/CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
+        """

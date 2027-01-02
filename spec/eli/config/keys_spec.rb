@@ -44,6 +44,10 @@ module Eli
         expect(described_class.unknown({ 'global' => {} })).to eq([])
       end
 
+      it 'knows local as a key' do
+        expect(described_class.unknown({ 'local' => {} })).to eq([])
+      end
+
       {
         'null' => nil,
         'false' => false,

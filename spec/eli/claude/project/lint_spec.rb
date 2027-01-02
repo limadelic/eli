@@ -50,15 +50,17 @@ module Eli
         end
 
         it 'flags a size over the limit at line 201' do
-          expect(lint("x\n" * 201)).to eq(['201 size 201 > 200'])
+          expect(lint("x\n" * 201)).to eq(['201 size 201 > 200, cut 1'])
         end
 
         it 'gives no size finding at 200' do
           expect(lint("x\n" * 200)).to eq([])
         end
 
+        let(:front) { "---\n---\n#{"x\n" * 199}" }
+
         it 'counts the lines of a front pair in the size' do
-          expect(lint("---\n---\n#{"x\n" * 199}")).to eq(['201 size 201 > 200'])
+          expect(lint(front)).to eq(['201 size 201 > 200, cut 1'])
         end
 
         it 'reads a front pair in full' do

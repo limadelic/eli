@@ -16,15 +16,25 @@ Feature: Claude
         moon/CLAUDE.md:3 link pluto.md does not exist
         """
 
+    @local:twohundred
     Scenario: a CLAUDE.md of 200 lines gives no size finding
-      * > yes x | head -n 200 > CLAUDE.md
+      * > grep -c '' CLAUDE.md
+        """
+        200
+        """
       * > eli CLAUDE.md
 
+    @local:frontpair
     Scenario: a front pair counts in the size of a CLAUDE.md of 201 lines
-      * > (printf -- '---\n---\n'; yes x | head -n 199) > CLAUDE.md
+      * > head -n 3 CLAUDE.md
+        """
+        ---
+        ---
+        x
+        """
       * > eli CLAUDE.md
         """
-        CLAUDE.md:201 size 201 > 200
+        CLAUDE.md:201 size 201 > 200, cut 1
         """
 
     Scenario: a front pair is read in full
@@ -45,4 +55,9 @@ Feature: Claude
 
     @global:cleanhome
     Scenario: a clean global is silent
+      * > cat ../CLAUDE.md
+        """
+        # Moon
+        - See [notes](notes.md).
+        """
       * > eli global

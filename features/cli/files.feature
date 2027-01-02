@@ -16,18 +16,22 @@ Feature: Files
 
     @local:moon
     Scenario: a file with no rules beside one that runs is silent
+      * > cat CLAUDE.md
+        """
+        - one
+        """
       * > eli CLAUDE.md notes.md
 
     @local:moon
     Scenario: a missing file is named
       * > eli notes.md nope.md
         """
-        no file nope.md
+        no file nope.md, check the path
         """
       * > eli CLAUDE.md nope.md nothere.md
         """
-        no file nope.md
-        no file nothere.md
+        no file nope.md, check the path
+        no file nothere.md, check the path
         """
 
   Rule: a folder with no md file is checked
@@ -42,11 +46,22 @@ Feature: Files
         """
 
     @local:moon
-    Scenario: a folder with no md file is silent
+    Scenario: a folder with no md file names nothing to check
+      * > ls agents
+        """
+        notes.txt
+        """
       * > eli agents
+        """
+        nothing to check in agents
+        """
 
     @local:moon
     Scenario: a clean folder is silent
+      * > cat solo/CLAUDE.md
+        """
+        # Solo
+        """
       * > eli ./solo
 
   Rule: an agent with no name is named

@@ -325,6 +325,10 @@ module Eli
               'gives an offense for a null byte' => {
                 raw: "plans/moon/a\0b.md", full: "/mars/plans/moon/a\0b.md",
                 there: false, want: ["cut has no file plans/moon/a\0b.md"]
+              },
+              'names a plan whose file name is too long' => {
+                raw: "plans/moon/#{'m' * 256}.md", there: false,
+                want: ['cut has a name too long for a file']
               }
             }
 

@@ -118,9 +118,24 @@ module Eli
       end
     end
 
+    describe '#shallow?' do
+      let(:words) { ['rev-parse', '--is-shallow-repository'] }
+
+      {
+        'a shallow clone' => ["true\n", true],
+        'a full clone' => ["false\n", false]
+      }.each do |name, (out, want)|
+        context name do
+          let(:text) { out }
+
+          it { expect(git.shallow?).to be(want) }
+        end
+      end
+    end
+
     describe '#numstat' do
       let(:from) { 'origin/main' }
-      let(:words) { ['diff', '--numstat', "#{from}...wip"] }
+      let(:words) { ['diff', '--numstat', '-M', "#{from}...wip"] }
 
       subject(:diff) { git.numstat(from, 'wip') }
 
@@ -180,6 +195,46 @@ module Eli
       end
     end
 
+    describe '#merged?' do
+      let(:words) do
+        ['merge-tree', '--write-tree', 'origin/main', 'heads/done']
+      end
+      let(:main_tree) { "same\n" }
+
+      subject(:merged) { git.merged?('origin/main', 'heads/done') }
+
+      before do
+        stub(Open3).capture3(env, *base, 'rev-parse', 'origin/main^{tree}') do
+          [main_tree, '', status]
+        end
+      end
+
+      context 'with a merge that gives the main tree' do
+        let(:text) { "same\n" }
+
+        it { expect(merged).to be(true) }
+      end
+
+      context 'with a merge that gives another tree' do
+        let(:text) { "other\n" }
+
+        it { expect(merged).to be(false) }
+      end
+
+      context 'with a conflict' do
+        let(:ok) { false }
+        let(:text) { "same\n" }
+
+        it { expect(merged).to be(false) }
+      end
+
+      context 'with a git too old for merge-tree' do
+        let(:ok) { false }
+
+        it { expect(merged).to be(false) }
+      end
+    end
+
     describe '#base' do
       let(:words) { ['merge-base', 'origin/main', 'wip'] }
 
@@ -197,6 +252,15 @@ module Eli
         let(:want) { 'git merge-base: Not a valid object name main' }
 
         it { expect { sha }.to raise_error(error, want) }
+      end
+    end
+
+    describe '#tracked' do
+      let(:words) { ['ls-files', '-z'] }
+      let(:text) { "a.md\0lib/b.rb\0" }
+
+      it 'gives the tracked paths' do
+        expect(git.tracked).to eq(%w[a.md lib/b.rb])
       end
     end
 

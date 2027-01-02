@@ -62,17 +62,14 @@ Feature: Claude config
         CLAUDE.md:3 bullet * must be -
         """
 
-  Rule: the config sample of the README loads clean
+  Rule: a known key in .eli.yml is not named
 
     @local:readme
-    Scenario: the README config sample is read from the repo and lints clean
-      * > awk '/^branches:/{f=1} f&&/^```/{exit} f' README.md > .eli.yml
-      * > cat .eli.yml
-        """
-        branches: [mars, moon]
-        """
-      * > printf -- '- one\n' > CLAUDE.md
+    Scenario: branches in .eli.yml is a known key
       * > eli CLAUDE.md
+        """
+        CLAUDE.md:1 bullet * must be -
+        """
 
   Rule: the patterns of a config are read by a pattern command
 
