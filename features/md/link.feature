@@ -24,3 +24,13 @@ Feature: Link
         link/SKILL.md:6 link pluto.md does not exist
         link/SKILL.md:7 link notes.md/ does not exist
         """
+
+  Rule: a named root link goes to a file that is there
+
+    @local:named
+    Scenario: a named root link to a missing file is reported
+      * > eli link
+        """
+        link/SKILL.md:7 link ${CLAUDE_SKILL_DIR}/pluto.md does not exist
+        link/SKILL.md:9 link ${CLAUDE_PLUGIN_ROOT}/pluto.md does not exist
+        """

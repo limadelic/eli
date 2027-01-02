@@ -13,12 +13,16 @@ module Eli
           @tree = Yaml.parse(body)
           @pairs = pairs(@tree)
           @data = data(body)
-        rescue Broken
-          @broken = true
+        rescue Broken => error
+          @broken = error
         end
 
         def broken?
-          @broken == true
+          !@broken.nil?
+        end
+
+        def broken
+          @broken
         end
 
         def tagged?
@@ -76,8 +80,16 @@ module Eli
         def data(body)
           return {} if tagged?
 
+          repeated = Yaml.repeat(@tree)
+          raise twice(repeated) if repeated
+
           found = Yaml.load(body, **OPTIONS)
           found.is_a?(Hash) ? found : {}
+        end
+
+        def twice(key)
+          text = "key #{key.value} is written two times"
+          Broken.new(text, key.start_line + 1)
         end
       end
     end

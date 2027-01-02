@@ -1,5 +1,5 @@
 require_relative 'rules/picks'
-require_relative 'texts'
+require_relative 'files/texts'
 require_relative 'rows'
 
 module Eli
@@ -7,6 +7,7 @@ module Eli
     module Local
       class Scan
         Picks = Rules::Picks
+        Texts = Files::Texts
         FORK = %r{(\A|/)CLAUDE\.local\.[^/]+\.md\z}
 
         def initialize(text, texts = Texts.new, path: nil, mode: nil, file: nil)

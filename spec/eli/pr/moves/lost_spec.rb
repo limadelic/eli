@@ -6,10 +6,7 @@ module Eli
 
     let(:git) { Object.new }
     let(:rows) { [] }
-    let(:note) do
-      'but git shows it as new: ' \
-        'put the move and the edit in different PRs'
-    end
+    let(:note) { 'put the move and the edit in different PRs' }
 
     before do
       stub(git).status('base', 'tip', 50) { rows }
@@ -25,7 +22,7 @@ module Eli
       end
 
       it 'reports the add as a move of the delete' do
-        expect(lines).to eq(["new.rb is old.rb moved, 100% the same, #{note}"])
+        expect(lines).to eq(["pr/move old.rb moved to new.rb, #{note}"])
       end
     end
 
@@ -49,6 +46,19 @@ module Eli
       end
     end
 
+    context 'with a delete and an add with no line in common' do
+      let(:rows) { [%w[D old.rb], %w[A new.rb]] }
+
+      before do
+        mock(git).show('sha', 'old.rb') { "a\nb\n" }
+        mock(git).show('tip', 'new.rb') { "x\ny\n" }
+      end
+
+      it 'reports no move' do
+        expect(lines).to eq([])
+      end
+    end
+
     context 'with modified and renamed rows' do
       let(:rows) do
         [%w[M m.rb], %w[R100 r.rb r2.rb], %w[D old.rb], %w[A new.rb]]
@@ -60,7 +70,7 @@ module Eli
       end
 
       it 'reads only the deletes and the adds' do
-        expect(lines).to eq(["new.rb is old.rb moved, 100% the same, #{note}"])
+        expect(lines).to eq(["pr/move old.rb moved to new.rb, #{note}"])
       end
     end
 
@@ -68,8 +78,8 @@ module Eli
       let(:rows) { [%w[D d2.rb], %w[D d1.rb], %w[A a2.rb], %w[A a1.rb]] }
       let(:want) do
         [
-          "a1.rb is d1.rb moved, 100% the same, #{note}",
-          "a2.rb is d2.rb moved, 66% the same, #{note}"
+          "pr/move d1.rb moved to a1.rb, #{note}",
+          "pr/move d2.rb moved to a2.rb, #{note}"
         ]
       end
 

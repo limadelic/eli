@@ -20,7 +20,7 @@ Feature: Sections
         """
       * > eli many
         """
-        many/SKILL.md:7 sections 3 > 2
+        many/SKILL.md:7 sections 3 > 2, cut or merge 1
         """
 
   Rule: only the headings of depth 2 are sections
@@ -80,5 +80,5 @@ Feature: Sections
         """
       * > eli zero
         """
-        zero/SKILL.md:5 sections 1 > 0
+        zero/SKILL.md:5 sections 1 > 0, cut or merge 1
         """

@@ -29,6 +29,14 @@ module Eli
       end
     end
 
+    context 'with a module line and no end' do
+      let(:text) { "module Eli\nclass A\n" }
+
+      it 'keeps the lines after the module line' do
+        expect(lines).to eq(['class A'])
+      end
+    end
+
     context 'with repeated lines' do
       subject(:tally) { described_class.new("a\nb\na\n").tally }
 

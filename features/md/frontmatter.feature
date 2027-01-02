@@ -19,6 +19,6 @@ Feature: Frontmatter
         """
       * > eli mars moon
         """
-        mars/SKILL.md:1 frontmatter does not parse
+        mars/SKILL.md:2 frontmatter does not parse: did not find expected ',' or ']'
         moon/SKILL.md:1 name missing
         """

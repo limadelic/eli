@@ -17,16 +17,29 @@ Feature: File
         """
       * > eli short
         """
-        .eli.yml does not parse
+        .eli.yml:1 does not parse, repair the yaml
+        """
+
+    @local:badsol
+    Scenario: a word that is a pattern in a config that does not parse names the line
+      * > cat .eli.yml
+        """
+        patterns:
+          sol:
+            local: {name}/CLAUDE.local.{name}.md
+        """
+      * > eli sol moon
+        """
+        .eli.yml:3 does not parse, repair the yaml
         """
 
     @local:brokenyml
     Scenario: a config that does not parse stops local and solo
       * > eli CLAUDE.local.md
         """
-        .eli.yml does not parse
+        .eli.yml:1 does not parse, repair the yaml
         """
       * > eli solo moon
         """
-        .eli.yml does not parse
+        .eli.yml:1 does not parse, repair the yaml
         """

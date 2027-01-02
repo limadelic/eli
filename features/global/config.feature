@@ -10,7 +10,7 @@ Feature: Global config
         """
       * > eli global
         """
-        ~/.claude/.eli.yml does not parse
+        ~/.claude/.eli.yml:1 does not parse, repair the yaml
         """
 
     @global:taggedhome
@@ -31,4 +31,11 @@ Feature: Global config
       * > eli global
         """
         ~/.claude/.eli.yml global.bogus: unknown key
+        """
+
+    @global:badtop
+    Scenario: an unknown key at the top of the global config is named by its path
+      * > eli global
+        """
+        ~/.claude/.eli.yml unknown key globl
         """

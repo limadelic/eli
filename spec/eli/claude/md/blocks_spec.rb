@@ -69,6 +69,15 @@ module Eli
               }
             ]
           ],
+          'reads a lazy line after a blockquote into the quote' => [
+            "> a\nb\n",
+            [
+              {
+                kind: :quote, line: 1,
+                children: [{ kind: :para, line: 1, text: "a\nb" }]
+              }
+            ]
+          ],
           'reads an html comment as one html node' => [
             "<!--\n- moon\n-->\n- sol\n",
             [
@@ -104,6 +113,10 @@ module Eli
           'reads a setext heading as one heading node' => [
             "mars\n====\n",
             [{ kind: :heading, line: 1, text: 'mars', depth: 1 }]
+          ],
+          'reads a dash underline as a depth two heading' => [
+            "mars\n----\n",
+            [{ kind: :heading, line: 1, text: 'mars', depth: 2 }]
           ],
           'joins and trims the lines of a paragraph' => [
             "mars  \n  moon\n",
@@ -201,6 +214,33 @@ module Eli
                 children: [{ kind: :para, line: 1, text: 'moon' }]
               }
             ]
+          ],
+          'reads a lone dash as an item with no children' => [
+            "-\n",
+            [{ kind: :item, line: 1, text: '-', mark: '-', children: [] }]
+          ],
+          'reads a dash with spaces as an item that takes the next line' => [
+            "-   \n  moon\n",
+            [
+              {
+                kind: :item, line: 1, text: '-   ', mark: '-',
+                children: [{ kind: :para, line: 2, text: 'moon' }]
+              }
+            ]
+          ],
+          'reads a one ordered item as interrupting a paragraph' => [
+            "mars\n1. moon\n",
+            [
+              { kind: :para, line: 1, text: 'mars' },
+              {
+                kind: :item, line: 2, text: '1. moon', mark: '1.',
+                children: [{ kind: :para, line: 1, text: 'moon' }]
+              }
+            ]
+          ],
+          'reads a two ordered item as a lazy line of a paragraph' => [
+            "mars\n2. moon\n",
+            [{ kind: :para, line: 1, text: "mars\n2. moon" }]
           ]
         }
 
@@ -222,6 +262,28 @@ module Eli
           it 'labels it with its own hashes' do
             expect(label).to eq('## mars')
           end
+        end
+
+        context 'with a code node' do
+          let(:plain) do
+            described_class.new(['```', 'mars', '```']).nodes.first.plain
+          end
+
+          it('gives its text') { expect(plain).to eq('mars') }
+        end
+
+        context 'with an html node' do
+          let(:plain) do
+            described_class.new(['<!-- mars -->']).nodes.first.plain
+          end
+
+          it('gives its text') { expect(plain).to eq('<!-- mars -->') }
+        end
+
+        context 'with an item that has no children' do
+          let(:plain) { described_class.new(%w[-]).nodes.first.plain }
+
+          it("gives ''") { expect(plain).to eq('') }
         end
       end
     end

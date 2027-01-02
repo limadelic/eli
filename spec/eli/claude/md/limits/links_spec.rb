@@ -185,6 +185,58 @@ module Eli
               expect(found).to eq([])
             end
           end
+
+          context 'with a skill dir link to a file that is there' do
+            let(:folder) { '/skills/link' }
+            let(:links) { [link('${CLAUDE_SKILL_DIR}/notes.md')] }
+            let(:disk) { ['/skills/link/SKILL.md', '/skills/link/notes.md'] }
+
+            it 'gives no finding' do
+              expect(found).to eq([])
+            end
+          end
+
+          context 'with a skill dir link to a missing file' do
+            let(:folder) { '/skills/link' }
+            let(:links) { [link('${CLAUDE_SKILL_DIR}/pluto.md')] }
+            let(:disk) { ['/skills/link/SKILL.md'] }
+            let(:text) { 'link ${CLAUDE_SKILL_DIR}/pluto.md is not there' }
+
+            it 'gives a finding with the name as written' do
+              expect(found).to eq([[1, nil, text]])
+            end
+          end
+
+          context 'with a plugin root link to a file that is there' do
+            let(:folder) { '/plugins/p/skill' }
+            let(:links) { [link('${CLAUDE_PLUGIN_ROOT}/notes.md')] }
+            let(:disk) { ['/plugins/p/.claude-plugin', '/plugins/p/notes.md'] }
+
+            it 'gives no finding' do
+              expect(found).to eq([])
+            end
+          end
+
+          context 'with a plugin root link to a missing file' do
+            let(:folder) { '/plugins/p/skill' }
+            let(:links) { [link('${CLAUDE_PLUGIN_ROOT}/pluto.md')] }
+            let(:disk) { ['/plugins/p/.claude-plugin'] }
+            let(:text) { 'link ${CLAUDE_PLUGIN_ROOT}/pluto.md is not there' }
+
+            it 'gives a finding with the name as written' do
+              expect(found).to eq([[1, nil, text]])
+            end
+          end
+
+          context 'with a skill dir link and no SKILL.md above it' do
+            let(:links) { [link('${CLAUDE_SKILL_DIR}/moon.md')] }
+            let(:disk) { ['/notes/moon.md'] }
+            let(:text) { 'link ${CLAUDE_SKILL_DIR}/moon.md is not there' }
+
+            it 'gives a finding as written' do
+              expect(found).to eq([[1, nil, text]])
+            end
+          end
         end
       end
     end

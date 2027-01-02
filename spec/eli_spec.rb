@@ -3,12 +3,17 @@ module Eli
     subject(:code) { described_class.new(words, 'home', 'mars').run }
 
     let(:usage) do
-      'usage: eli global [spec] | pr | local | rules | solo | idol | ' \
-        "fork | PATH...\n"
+      'usage: eli global [spec] | pr | local | rules | cukes | langs | ' \
+        "solo | idol | fork | PATH...\n"
     end
 
+    let(:stack) { Object.new }
+    let(:halted) { false }
+
     before do
-      stub(Config::Stack).new('mars', 'home') { stub!.patterns { {} } }
+      stub(Config::Layers::Stack).new('mars', 'home') { stack }
+      stub(stack).patterns { {} }
+      stub(stack).halted? { halted }
     end
 
     shared_examples 'a word that does not run' do
@@ -33,6 +38,20 @@ module Eli
       end
     end
 
+    context 'with a flag after a command' do
+      let(:words) { %w[global --help] }
+      let(:text) { "eli has no flags, type eli help\n" }
+
+      include_examples 'a word that does not run'
+    end
+
+    context 'with a flag alone' do
+      let(:words) { %w[-h] }
+      let(:text) { "eli has no flags, type eli help\n" }
+
+      include_examples 'a word that does not run'
+    end
+
     context 'with rules' do
       let(:words) { %w[rules core] }
 
@@ -41,6 +60,39 @@ module Eli
       end
 
       it 'returns the code of the rulebook' do
+        expect(code).to eq(3)
+      end
+    end
+
+    context 'with rules and a word too many' do
+      let(:words) { %w[rules core fork] }
+      let(:text) { "usage: eli rules [core|fork|local]\n" }
+
+      include_examples 'a word that does not run'
+    end
+
+    context 'with cukes' do
+      let(:words) { %w[cukes] }
+
+      before do
+        mock(Cukes::Run).new([], 'mars') { stub!.code { 3 } }
+      end
+
+      it 'returns the code of cukes' do
+        expect(code).to eq(3)
+      end
+    end
+
+    context 'with a local file alone' do
+      let(:words) { %w[CLAUDE.local.md] }
+
+      before do
+        mock(Claude::Local::Run).new(%w[CLAUDE.local.md], 'mars', 'home') do
+          stub!.code { 3 }
+        end
+      end
+
+      it 'returns the code of local' do
         expect(code).to eq(3)
       end
     end
@@ -59,130 +111,67 @@ module Eli
       end
     end
 
-    context 'with pr' do
+    context 'with a report' do
       let(:words) { %w[pr] }
-      let(:lines) { [] }
-      let(:fault) { 0 }
 
       before do
-        stub(Config::Stack).new('mars', 'home') { stub!.check { fault } }
-        stub(Pr::Run).check('mars', 'home') { lines }
+        mock(Output::Report).new(%w[pr], 'mars', 'home') { stub!.code { 3 } }
       end
 
-      context 'with lines' do
-        let(:lines) { ['pr/x is bad'] }
-
-        it 'returns 1' do
-          expect(code).to eq(1)
-        end
-
-        it 'prints the lines' do
-          expect { code }.to output("pr/x is bad\n").to_stdout
-        end
-      end
-
-      context 'with no lines' do
-        it 'returns 0' do
-          expect(code).to eq(0)
-        end
-      end
-
-      context 'with a settings fault' do
-        let(:fault) { 3 }
-
-        it 'returns the code of the settings' do
-          expect(code).to eq(3)
-        end
-      end
-
-      context 'with an error' do
-        let(:lines) { raise Output::Error, 'bad config' }
-
-        it 'returns 2' do
-          expect(code).to eq(2)
-        end
-
-        it 'prints the error' do
-          expect { code }.to output("bad config\n").to_stderr
-        end
-      end
-    end
-
-    context 'with pr and an extra word' do
-      let(:words) { %w[pr main] }
-
-      before do
-        dont_allow(Pr::Run).check
-      end
-
-      it 'returns 1' do
-        expect(code).to eq(1)
-      end
-
-      it 'names the extra word on stderr' do
-        expect { code }.to output("usage: pr takes no word\n").to_stderr
+      it 'returns the code of the report' do
+        expect(code).to eq(3)
       end
     end
 
     context 'with global' do
       let(:words) { %w[global] }
-      let(:lines) { [] }
+      let(:report) { Output::Report }
 
       before do
-        stub(Claude::Global::Lint).new('home', 'mars') { stub!.lines { lines } }
+        mock(report).new(%w[global], 'mars', 'home') { stub!.code { 3 } }
       end
 
-      context 'with lines' do
-        let(:lines) { ['~/.claude/CLAUDE.md:201 lines 201 > 200'] }
-
-        it 'returns 1' do
-          expect(code).to eq(1)
-        end
-
-        let(:printed) { "~/.claude/CLAUDE.md:201 lines 201 > 200\n" }
-        it 'prints the lines' do
-          expect { code }.to output(printed).to_stdout
-        end
-      end
-
-      context 'with no lines' do
-        it 'returns 0' do
-          expect(code).to eq(0)
-        end
+      it 'returns the code of the report' do
+        expect(code).to eq(3)
       end
     end
 
-    context 'with global and a path' do
-      let(:words) { %w[global x.md] }
+    context 'with a report that raises an error' do
+      let(:words) { %w[pr] }
 
       before do
-        dont_allow(Claude::Global::Lint).new
-      end
-
-      it 'returns 1' do
-        expect(code).to eq(1)
-      end
-
-      it 'names the extra path on stderr' do
-        expect { code }.to output("usage: global takes no path\n").to_stderr
-      end
-    end
-
-    context 'with global spec' do
-      let(:words) { %w[global spec] }
-
-      before do
-        stub(Claude::Global::Lint).new('home', 'mars') do
-          stub!.spec { 'the spec' }
+        mock(Output::Report).new(%w[pr], 'mars', 'home') do
+          stub!.code { raise Output::Error, 'bad config' }
         end
       end
 
-      it 'prints the text of the lint' do
-        expect { code }.to output("the spec\n").to_stdout
+      it 'returns 2' do
+        expect(code).to eq(2)
       end
 
-      it 'returns 0' do
-        expect(code).to eq(0)
+      it 'prints the error' do
+        expect { code }.to output("bad config\n").to_stderr
+      end
+    end
+
+    context 'with a folder that is gone' do
+      let(:gone) { "this folder is gone, cd to a folder that exists\n" }
+      subject(:code) { described_class.new(%w[global], 'home', nil).run }
+
+      it 'returns 2' do
+        expect(code).to eq(2)
+      end
+
+      it 'prints the gone folder on stderr' do
+        expect { code }.to output(gone).to_stderr
+      end
+    end
+
+    context 'with help and a folder that is gone' do
+      subject(:code) { described_class.new(%w[help], 'home', nil).run }
+
+      it 'prints the usage' do
+        expect { code }.to output(usage).to_stdout
       end
     end
 
@@ -210,7 +199,7 @@ module Eli
         stub(files).list { words }
         stub(files).ruled? { true }
         stub(Claude::Run)
-          .new(words, 'mars', 'home', Claude::Local::Lint) do
+          .new(words, 'mars', 'home', Claude::Local::Files::Lint) do
           stub!.code { 3 }
         end
       end
@@ -230,6 +219,27 @@ module Eli
           expect(code).to eq(3)
         end
       end
+    end
+
+    context 'with a folder that has nothing to check' do
+      let(:words) { %w[moon] }
+      let(:files) { Object.new }
+
+      before do
+        stub(Claude::Files).new(words) { files }
+        stub(files).list { [] }
+        stub(files).ruled? { true }
+        stub(Claude::Run)
+          .new([], 'mars', 'home', Claude::Local::Files::Lint) do
+          stub!.code { 0 }
+        end
+      end
+
+      it 'names the folder' do
+        expect { code }.to output("nothing to check in moon\n").to_stderr
+      end
+
+      it('returns the code of the run') { expect(code).to eq(0) }
     end
 
     context 'with words that do not run' do
@@ -258,6 +268,35 @@ module Eli
       context 'with a bell' do
         let(:words) { ["a\u0007b"] }
         let(:text) { %(eli does not run "a\\x07b"\n) }
+
+        include_examples 'a word that does not run'
+      end
+
+      context 'with a config that does not parse' do
+        let(:words) { %w[sol] }
+        let(:halted) { true }
+
+        before do
+          mock(stack).check { raise Output::Error, ".eli.yml:3 does not parse" }
+        end
+
+        it 'returns 2' do
+          expect(code).to eq(2)
+        end
+
+        it 'prints the parse line on stderr' do
+          expect { code }.to output(".eli.yml:3 does not parse\n").to_stderr
+        end
+      end
+
+      context 'with no word and a config that does not parse' do
+        let(:words) { [] }
+        let(:halted) { true }
+        let(:text) { usage }
+
+        before do
+          dont_allow(stack).check
+        end
 
         include_examples 'a word that does not run'
       end

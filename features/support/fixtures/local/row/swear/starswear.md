@@ -1,0 +1,3 @@
+## Rules
+
+* sol: shit

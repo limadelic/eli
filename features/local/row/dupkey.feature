@@ -13,7 +13,21 @@ Feature: Dupkey
         """
       * > eli local
         """
-        $HOME/.claude/skills/CLAUDE.local.md:4 local/dupkey repeats key moon, keep one
+        $HOME/.claude/skills/CLAUDE.local.md:4 local/dupkey repeats key moon, cut the old one
+        """
+
+    @local:twocases
+    Scenario: a key used again in other case is reported
+      * > cat CLAUDE.local.md
+        """
+        ## Rules
+
+        - Tone: calm
+        - tone: calm
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:4 local/dupkey repeats key tone, cut the old one
         """
 
     @local:twofoos
@@ -27,7 +41,7 @@ Feature: Dupkey
         """
       * > eli CLAUDE.local.md
         """
-        CLAUDE.local.md:4 local/dupkey repeats key foo, keep one
+        CLAUDE.local.md:4 local/dupkey repeats key foo, cut the old one
         """
 
     @local:nosection
@@ -39,8 +53,8 @@ Feature: Dupkey
         """
       * > eli CLAUDE.local.md
         """
-        CLAUDE.local.md:1 local/shape row is under no section, use "## Locals", "## Riley", "## Todo", "## Plans", "## Cards" or "## Rules"
-        CLAUDE.local.md:2 local/dupkey repeats key kld, keep one
+        CLAUDE.local.md:1 local/shape row is under no section, put it under a "## " section
+        CLAUDE.local.md:2 local/dupkey repeats key kld, cut the old one
         """
 
     @local:dupkeys
@@ -74,7 +88,7 @@ Feature: Dupkey
         $HOME/.claude/skills/CLAUDE.local.md:12 local/nodate key has a date, use "- <key>: <words>"
         $HOME/.claude/skills/CLAUDE.local.md:13 local/nodate key has a date, use "- <key>: <words>"
         $HOME/.claude/skills/CLAUDE.local.md:15 local/nodate key has a date, use "- <key>: <words>"
-        $HOME/.claude/skills/CLAUDE.local.md:16 local/dupkey repeats key moon, keep one
+        $HOME/.claude/skills/CLAUDE.local.md:16 local/dupkey repeats key moon, cut the old one
         $HOME/.claude/skills/CLAUDE.local.md:17 local/nodate has a date, cut it
-        $HOME/.claude/skills/CLAUDE.local.md:19 local/dupkey repeats key mars, keep one
+        $HOME/.claude/skills/CLAUDE.local.md:19 local/dupkey repeats key mars, cut the old one
         """

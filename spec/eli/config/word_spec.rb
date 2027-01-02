@@ -95,6 +95,24 @@ module Eli
         end
       end
 
+      context 'with a name that is the cukes command word' do
+        let(:name) { 'cukes' }
+        let(:want) { ['patterns: cukes is a command word'] }
+
+        it 'says a name that is the cukes command word' do
+          expect(faults).to eq(want)
+        end
+      end
+
+      context 'with a name that is the langs command word' do
+        let(:name) { 'langs' }
+        let(:want) { ['patterns: langs is a command word'] }
+
+        it 'says a name that is the langs command word' do
+          expect(faults).to eq(want)
+        end
+      end
+
       context 'with a good block' do
         it('says nothing for a good block') { expect(faults).to eq(want) }
       end

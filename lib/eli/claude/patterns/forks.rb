@@ -3,6 +3,7 @@ require_relative 'folder'
 require_relative 'index'
 require_relative 'mask'
 require_relative 'orphans'
+require_relative 'scope'
 
 module Eli
   module Claude
@@ -51,7 +52,7 @@ module Eli
         end
 
         def unlisted
-          local ? Orphans.new(@folder, local, skip).locked : []
+          local ? Scope.new(@folder, local).locked : []
         end
 
         def wrong(name)
@@ -77,9 +78,13 @@ module Eli
 
         def fits?(path, want)
           return false unless path.start_with?('/')
-          return Disk.expand(path) == want unless present?(path, want)
+          return Disk.same?(path, want) if present?(path, want)
 
-          Disk.same?(path, want)
+          Disk.basename(path) == Disk.basename(want) && same_folder?(path, want)
+        end
+
+        def same_folder?(path, want)
+          Disk.real(Disk.dirname(path)) == Disk.real(Disk.dirname(want))
         end
 
         def present?(path, want)

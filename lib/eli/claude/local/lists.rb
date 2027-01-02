@@ -1,11 +1,12 @@
 require_relative 'rules'
-require_relative 'texts'
+require_relative 'files/texts'
 
 module Eli
   module Claude
     module Local
       module Lists
         include Rules
+        Texts = Files::Texts
 
         SHARED = [
           Keyed, List, Keylen, Linelen,
@@ -32,7 +33,8 @@ module Eli
         end
 
         def self.rules(name, texts = Texts.new)
-          LISTS.fetch(name).map { |check| check.rule(texts) }
+          shown = name == 'fork' ? texts.hiding(Fork.locked) : texts
+          LISTS.fetch(name).map { |check| check.rule(shown) }
         end
       end
     end

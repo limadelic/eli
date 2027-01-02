@@ -1,0 +1,7 @@
+Feature: Jsoncode
+
+  Scenario: a raw answer that holds code
+    * > moon
+      """
+      {"command": "ruby -e 'puts 1'"}
+      """

@@ -6,7 +6,10 @@ module Eli
       end
 
       def names
-        (@git.heads + done).uniq
+        all = (@git.heads + done).uniq
+        return all unless all.include?('done') && merged?
+
+        all - ['done']
       end
 
       def main?
@@ -22,6 +25,11 @@ module Eli
       end
 
       private
+
+      def merged?
+        @merged = @git.merged?(base, tip('done')) unless defined?(@merged)
+        @merged
+      end
 
       def done
         @git.ref?('done') ? ['done'] : []

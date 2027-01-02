@@ -6,7 +6,7 @@ module Eli
       RSpec.describe Sections do
         let(:body) { Object.new }
         let(:heads) { [head(1), head(2), head(7)] }
-        let(:want) { [[7, 'sections 3 > 2']] }
+        let(:want) { [[7, 'sections 3 > 2, cut or merge 1']] }
 
         before do
           stub(body).headings { heads }
@@ -33,7 +33,7 @@ module Eli
 
         context 'with one heading at a limit of 0' do
           let(:heads) { [head(1)] }
-          let(:want) { [[1, 'sections 1 > 0']] }
+          let(:want) { [[1, 'sections 1 > 0, cut or merge 1']] }
 
           it 'reports the one heading past 0' do
             expect(findings(0)).to eq(want)

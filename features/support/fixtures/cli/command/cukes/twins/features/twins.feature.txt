@@ -1,0 +1,13 @@
+Feature: Twins
+
+  Scenario: a first way
+    * > moon
+      """
+      up
+      """
+
+  Scenario: a second way
+    * > moon
+      """
+      up
+      """

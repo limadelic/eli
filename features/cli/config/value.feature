@@ -50,3 +50,36 @@ Feature: Value
         """
         .eli.yml sections: invalid value "off"
         """
+
+  Rule: a local limit can only be lowered
+
+    @local:highlimit
+    Scenario: a local limit over the shipped one is reported
+      * > cat .eli.yml
+        """
+        local:
+          Locals:
+            chars: 300
+        """
+      * > cat short/SKILL.md
+        """
+        ---
+        name: short
+        ---
+
+        * x
+        """
+      * > eli short
+        """
+        .eli.yml local.Locals.chars: invalid value 300
+        """
+
+    @local:samelimit
+    Scenario: a local limit equal to the shipped one is allowed
+      * > cat .eli.yml
+        """
+        local:
+          Locals:
+            max: 10
+        """
+      * > eli short

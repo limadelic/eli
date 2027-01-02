@@ -62,6 +62,7 @@ module Eli
 
           before do
             stub(texts).words { 3 }
+            stub(texts).hiding(['## Locals', '# Locals']) { texts }
             stub(texts).bulleted do
               { '## Todo' => { 'chars' => 200, 'max' => 10 } }
             end
@@ -70,6 +71,10 @@ module Eli
           it 'gives the rule of each check of a list' do
             expect(described_class.rules('fork', texts)).to eq(expected)
           end
+        end
+
+        it 'leaves the locked sections out of the fork rules' do
+          expect(described_class.rules('fork').grep(/Locals/)).to eq([])
         end
       end
     end

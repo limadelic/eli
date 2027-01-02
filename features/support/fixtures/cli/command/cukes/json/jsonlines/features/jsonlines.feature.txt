@@ -1,0 +1,9 @@
+Feature: Jsonlines
+
+  Scenario: a raw answer over lines
+    * > moon
+      """
+      {
+        "name": "moon"
+      }
+      """

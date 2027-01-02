@@ -28,5 +28,19 @@ Feature: Unknown
       * > eli pr
         """
         .eli.yml unknown key colour
-        pr/repo is not a git repo
+        pr/repo is not a git repo, run eli in a git repo
+        """
+
+    @local:unknownsection
+    Scenario: an unknown local section is named and the rest is linted
+      * > cat .eli.yml
+        """
+        local:
+          Moon:
+            chars: 4
+        """
+      * > eli local CLAUDE.local.md
+        """
+        .eli.yml unknown key local.Moon.chars
+        CLAUDE.local.md:4 bullet * must be -
         """

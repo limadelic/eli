@@ -89,3 +89,17 @@ Feature: Swear
         """
         CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
         """
+
+    @local:starswear
+    Scenario: a star row with a swear word is reported
+      * > cat CLAUDE.local.md
+        """
+        ## Rules
+
+        * sol: shit
+        """
+      * > eli CLAUDE.local.md
+        """
+        CLAUDE.local.md:3 bullet * must be -
+        CLAUDE.local.md:3 local/swear has a swear word, cut it
+        """

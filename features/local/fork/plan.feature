@@ -150,12 +150,12 @@ Feature: Fork plan
 
     @local:plan
     Scenario: a why row of 201 characters is reported
-      * > cat plans/mars/chars.md
+      * > cut -c 1-60 plans/mars/chars.md
         """
         # Cut
 
         ## Why
-        - moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon moon x
+        - moon moon moon moon moon moon moon moon moon moon moon moo
 
         ## Steps
         - [ ] cut it
@@ -238,4 +238,24 @@ Feature: Fork plan
       * > eli CLAUDE.local.mars.md
         """
         CLAUDE.local.mars.md:4 local/plans plans/mars/old.md has no Plans row
+        """
+
+    @local:plan
+    Scenario: a star step with a checkbox is reported
+      * > cat plans/mars/starstep.md
+        """
+        # Cut
+
+        ## Why
+        - flags are noise
+
+        ## Steps
+        * [ ] cut it
+
+        ## Done
+        - flags are gone
+        """
+      * > eli plans/mars/starstep.md
+        """
+        plans/mars/starstep.md:7 plan/bullets bullet * must be -
         """

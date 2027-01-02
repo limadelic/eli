@@ -11,8 +11,7 @@ module Eli
             described_class.new(sections).pairs(rows(*texts))
           end
 
-          names = '"## Riley", "## Todo", "## Plans", "## Cards" or "## Rules"'
-          locked = %("## Locals" is not for a fork, use #{names})
+          locked = '"## Locals" is not for a fork, see eli rules local'
 
           {
             'leaves riley and rules' => [['## Riley', '## Rules'], []],
@@ -43,11 +42,11 @@ module Eli
             ],
             'flags a single hash locals heading' => [
               ['## Riley', '', '', '# Locals'],
-              [[4, %("# Locals" is not for a fork, use #{names})]]
+              [[4, '"# Locals" is not for a fork, see eli rules local']]
             ],
             'flags a heading that is not a section' => [
               ['## Riley', '', '## Mars'],
-              [[3, %("## Mars" is not a section, use #{names})]]
+              [[3, '"## Mars" is not a section, see eli rules local']]
             ],
             'flags locals with blank lines before riley' => [
               ['## Locals', '', '', '## Riley'],
@@ -71,7 +70,14 @@ module Eli
               ['## Rules', '## Riley'],
               [[2, '"## Riley" must be the first section of a fork']]
             ],
-            'leaves riley after cards' => [['## Cards', '## Riley'], []]
+            'leaves riley after cards' => [['## Cards', '## Riley'], []],
+            'flags plans as the first heading of a file' => [
+              ['## Plans'],
+              [
+                [1, 'a fork has no "## Riley"'],
+                [1, '"## Plans" must come right after "## Riley"']
+              ]
+            ]
           }.each do |title, (texts, found)|
             it(title) { expect(pairs(texts)).to eq(found) }
           end
@@ -89,7 +95,10 @@ module Eli
             expect(sans_plans(['## Riley', '## Plans'])).to eq([])
           end
 
-          let(:wanted) { [[2, %("## Ma rs" is not a section, use #{names})]] }
+          let(:wanted) do
+            [[2, '"## Ma rs" is not a section, see eli rules local']]
+          end
+
           it 'shows the shown text of a heading' do
             expect(shown_pairs).to eq(wanted)
           end

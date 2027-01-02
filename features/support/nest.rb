@@ -8,6 +8,7 @@ module Nest
   TMP = File.join(ROOT, 'tmp')
   GEMS = File.join(TMP, 'elint')
   GEM_BIN = File.join(GEMS, 'bin')
+  COVER = File.join(__dir__, 'cover.rb')
   RUN_ENV = {
     'GEM_HOME' => GEMS,
     'GEM_PATH' => GEMS,
@@ -22,13 +23,31 @@ module Nest
   def self.gem!
     return if @gem
 
-    FileUtils.mkdir_p(TMP)
     turn
     install(build)
+    cover_gem if cover?
     @gem = true
   end
 
+  def self.cover?
+    ENV.key?('COVERAGE')
+  end
+
+  def self.cover
+    return {} unless cover?
+
+    { 'RUBYOPT' => "-r#{COVER}" }
+  end
+
+  def self.cover_gem
+    dirs = ['--install-dir', GEMS, '--bindir', GEM_BIN]
+    args = %w[gem install --no-document -v 1.3.3] + dirs + ['simplecov']
+    ok = system(env, *args)
+    stop('simplecov install failed') unless ok
+  end
+
   def self.turn
+    FileUtils.mkdir_p(TMP)
     @lock ||= File.open(File.join(TMP, 'cuke.lock'), 'w')
     @lock.flock(File::LOCK_EX)
   end

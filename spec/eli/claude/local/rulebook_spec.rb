@@ -34,10 +34,10 @@ module Eli
           - A ruling has no date.
           - A ruling does not say "the human".
           - A ruling has no swearing.
-          - A key is used one time in its section. A new ruling with the same key replaces the old line.
-          - Locals has 10 rows or fewer. Todo has 10 rows or fewer. Plans has 10 rows or fewer. Cards has 10 rows or fewer. Rules has 50 rows or fewer.
-          - A core starts with "## Locals" when it has forks. Then "## Riley", "## Todo" and "## Rules", in that order.
-          - A fork starts with "## Riley". Then "## Todo" and "## Rules", in that order.
+          - A key is used one time in its section. A new ruling with that key replaces the old one.
+          - Locals, Todo, Plans and Cards have 10 rows or fewer. Rules has 50 rows or fewer.
+          - A core: "## Locals" for its forks, then "## Riley", "## Todo" and "## Rules".
+          - A fork: "## Riley", then "## Todo" and "## Rules".
           - Each section is used one time.
           - Each "## Locals" row is "- <fork name>: <absolute path to an .md>".
           - Only an idol or core local has a role line, and it must have one (eli local role).
@@ -61,7 +61,15 @@ module Eli
     end
 
     context 'with no list name' do
-      it('prints nothing') { expect([code, text]).to eq([0, '']) }
+      let(:raised) do
+        code
+      rescue Output::Error => e
+        e.message
+      end
+
+      let(:give) { ['give a rules list, core, fork or local', []] }
+
+      it('raises the list names to give') { expect([raised, out]).to eq(give) }
     end
 
     context 'with an unknown list' do

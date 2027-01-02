@@ -22,6 +22,28 @@ module Eli
           expect(loose.kids([:item])).to eq([])
         end
 
+        context 'with a quote as the first child' do
+          let(:loose) do
+            stub(node).children { [kid(:quote, 1)] }
+            described_class.new(node)
+          end
+
+          it 'keeps the quote' do
+            expect(loose.kids.map(&:kind)).to eq([:quote])
+          end
+        end
+
+        context 'with no children' do
+          let(:loose) do
+            stub(node).children { [] }
+            described_class.new(node)
+          end
+
+          it 'gives no kids' do
+            expect(loose.kids).to eq([])
+          end
+        end
+
         def kid(kind, line)
           Object.new.tap do |found|
             stub(found).kind { kind }

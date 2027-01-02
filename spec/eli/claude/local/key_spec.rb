@@ -12,6 +12,22 @@ module Eli
           expect(found).to be_nil
         end
 
+        it('dates a numbered day with a year') do
+          expect(described_class.dated?('- 8/12/2026: a')).to be(true)
+        end
+
+        {
+          '- 12/08/26: a' => false,
+          '- 1.12.2026: a' => false,
+          '- 123/8/12/2026: a' => false,
+          '- 12.08.2026x: a' => false,
+          '- 8/12/2026/x: a' => false
+        }.each do |text, dated|
+          it("does not date #{text.inspect}") do
+            expect(described_class.dated?(text)).to be(dated)
+          end
+        end
+
         {
           '- cuke scope: look at venus' => 'cuke scope',
           '- names-dashes: one' => 'names-dashes',

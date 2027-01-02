@@ -38,8 +38,9 @@ module Eli
             "#{quoted[0...-1].join(', ')} or #{quoted.last}"
           end
 
-          def not_section(head, use)
-            %("#{head.shown}" is not a section, use #{use})
+          def not_section(head, use = nil)
+            hint = use ? "use #{use}" : 'see eli rules local'
+            %("#{head.shown}" is not a section, #{hint})
           end
 
           def offenses(rows)

@@ -3,7 +3,7 @@ Feature: Gem
   Rule: the installed gem ships its files outside lib
 
     Scenario: the installed gem ships its bin, docs, rubocop rules and checks
-      * > gem contents elint --no-prefix | grep -v '^lib/'
+      * > shipped
         """
         CHANGELOG.md
         README.md
@@ -48,8 +48,8 @@ Feature: Gem
 
   Rule: each file of the gem requires what it uses
 
-    Scenario: each file of the gem loads alone
-      * > gem contents elint | grep 'lib/.*rb$' | xargs -n1 ruby -e 'require ARGV[0]'
-
-    Scenario: each name that a file uses resolves when it loads alone
-      * > gem contents elint | grep 'lib/.*rb$' | xargs -n1 names
+    Scenario: each file of the gem loads alone and each name it uses resolves
+      * > names
+        """
+        each file loads alone, all names resolve
+        """

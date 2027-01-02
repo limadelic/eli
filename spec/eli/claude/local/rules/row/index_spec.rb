@@ -11,7 +11,9 @@ module Eli
             let(:found) do
               index.offenses(rows).map(&:to_a)
             end
-            let(:path) { 'must be the full path of an .md file' }
+            let(:path) do
+              'must be a full .md path, from / and not ~'
+            end
             let(:form) { 'row must be "- <fork name>: <abs path>"' }
 
             def row(text, line, owner: nil)

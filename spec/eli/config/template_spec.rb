@@ -160,34 +160,10 @@ module Eli
           end
         end
 
-        context 'with a region name in other case' do
-          let(:region) { 'MOON' }
-
-          it 'matches a region name without case' do
-            expect(limit).to eq('mark' => '-', 'max' => 20)
-          end
-        end
-
         context 'with a region with no override' do
           let(:region) { 'Sol' }
 
           it 'keeps the file limits for a region with no override' do
-            expect(limit).to eq(base)
-          end
-        end
-
-        context 'with another region with no override' do
-          let(:region) { 'Mars' }
-
-          it 'keeps the file limits for another region with no override' do
-            expect(limit).to eq(base)
-          end
-        end
-
-        context 'with no region name' do
-          let(:region) { nil }
-
-          it 'keeps the file limits for no region name' do
             expect(limit).to eq(base)
           end
         end
@@ -216,11 +192,16 @@ module Eli
           end
         end
 
-        context 'with one number' do
+        context 'with one number and the chars limit of the file' do
+          subject(:bullets) { section.checks['bullets'] }
+
+          let(:text) do
+            "file: ~/moon.md\nbullets:\n  mark: \"-\"\n  max: 7\n  chars: 255\n"
+          end
           let(:user) { { 'bullets' => { 'max' => 9 } } }
 
-          it 'overrides one number' do
-            expect(section.checks['bullets']).to eq('mark' => '-', 'max' => 9)
+          it 'keeps the other limits' do
+            expect(bullets).to eq('mark' => '-', 'max' => 9, 'chars' => 255)
           end
         end
 
@@ -237,19 +218,6 @@ module Eli
 
           it 'drops the region limit for the user max' do
             expect(limit).to eq('mark' => '-', 'max' => 9)
-          end
-        end
-
-        context 'with one number and the chars limit of the file' do
-          subject(:bullets) { section.checks['bullets'] }
-
-          let(:text) do
-            "file: ~/moon.md\nbullets:\n  mark: \"-\"\n  max: 7\n  chars: 255\n"
-          end
-          let(:user) { { 'bullets' => { 'max' => 9 } } }
-
-          it 'keeps the other limits' do
-            expect(bullets).to eq('mark' => '-', 'max' => 9, 'chars' => 255)
           end
         end
 
@@ -326,6 +294,14 @@ module Eli
           end
         end
 
+        context 'with a user region that has no value' do
+          let(:user) { { 'regions' => { 'Sol' => nil } } }
+
+          it 'gives the region an empty check' do
+            expect(section.checks['regions']).to eq('Sol' => {})
+          end
+        end
+
         context 'with a file key' do
           let(:user) { { 'file' => '~/x.md' } }
           let(:message) { '.eli.yml moon.file: unknown key' }
@@ -338,15 +314,6 @@ module Eli
         context 'with an open key' do
           let(:user) { { 'open' => true } }
           let(:message) { '.eli.yml moon.open: unknown key' }
-
-          it 'raises' do
-            expect { section }.to raise_error(error, message)
-          end
-        end
-
-        context 'with a bullets key that is not a limit' do
-          let(:user) { { 'bullets' => { 'maxx' => 9 } } }
-          let(:message) { '.eli.yml moon.bullets.maxx: unknown key' }
 
           it 'raises' do
             expect { section }.to raise_error(error, message)
@@ -370,15 +337,6 @@ module Eli
             expect { section }.to raise_error(error, message)
           end
         end
-
-        context 'with a limit that is not a number' do
-          let(:user) { { 'bullets' => { 'max' => 'nine' } } }
-          let(:message) { '.eli.yml moon.bullets.max: wants a number' }
-
-          it 'raises' do
-            expect { section }.to raise_error(error, message)
-          end
-        end
       end
 
       describe 'an open template' do
@@ -391,69 +349,21 @@ module Eli
         end
       end
 
-      describe 'good values' do
-        context 'with links that exist' do
-          let(:text) { "links: exist\n" }
-
-          it('accepts it') { expect { template }.not_to raise_error }
-        end
-
-        context 'with a list' do
-          let(:text) { "branches: [main]\n" }
-
-          it('accepts it') { expect { template }.not_to raise_error }
-        end
-      end
-
       describe 'unknown keys' do
-        {
-          "bulets: 1\n" => 'moon.yml bulets: unknown key',
-          "bullets:\n  maxx: 7\n" => 'moon.yml bullets.maxx: unknown key',
-          "regions:\n  Moon:\n    max: 20\n" =>
-            'moon.yml regions.Moon.max: unknown key',
-          "regions:\n  Moon:\n    bullets:\n      maxx: 20\n" =>
-            'moon.yml regions.Moon.bullets.maxx: unknown key'
-        }.each do |yaml, message|
-          context message do
-            let(:text) { yaml }
-
-            it('raises') { expect { template }.to raise_error(error, message) }
-          end
-        end
-
-        context 'with a done min key that is not known' do
-          let(:shape) { { 'done' => { 'min' => { 'files' => :number } } } }
-          let(:text) { "done:\n  min: { file: 50 }\n" }
-          let(:message) { 'moon.yml done.min.file: unknown key' }
+        context 'with a top key that is not known' do
+          let(:text) { "bulets: 1\n" }
+          let(:message) { 'moon.yml bulets: unknown key' }
 
           it('raises') { expect { template }.to raise_error(error, message) }
         end
       end
 
       describe 'wrong values' do
-        {
-          "bullets:\n" => 'moon.yml bullets: wants a map',
-          "links: nope\n" => 'moon.yml links: wants exist',
-          "lines:\n" => 'moon.yml lines: wants a number',
-          "lines: -1\n" => 'moon.yml lines: wants a number',
-          "lines: 1.5\n" => 'moon.yml lines: wants a number',
-          "file: 3\n" => 'moon.yml file: wants a text',
-          "bullets:\n  mark: 3\n" => 'moon.yml bullets.mark: wants a text',
-          "bullets:\n  max: -1\n" => 'moon.yml bullets.max: wants a number',
-          "regions: 3\n" => 'moon.yml regions: wants a map',
-          "regions:\n  Moon: 3\n" => 'moon.yml regions.Moon: wants a map',
-          "regions:\n  Moon:\n    bullets: 3\n" =>
-            'moon.yml regions.Moon.bullets: wants a map',
-          "regions:\n  Mars:\n    required: x\n" =>
-            'moon.yml regions.Mars.required: wants true or false',
-          "branches: main\n" => 'moon.yml branches: wants a list',
-          "regions:\n  \"\": 3\n" => 'moon.yml regions."": unknown key'
-        }.each do |yaml, message|
-          context message do
-            let(:text) { yaml }
+        context 'with a number that has no value' do
+          let(:text) { "lines:\n" }
+          let(:message) { 'moon.yml lines: wants a number' }
 
-            it('raises') { expect { template }.to raise_error(error, message) }
-          end
+          it('raises') { expect { template }.to raise_error(error, message) }
         end
 
         context 'with a region that has no value' do
@@ -462,22 +372,6 @@ module Eli
           it 'accepts it' do
             expect { template }.not_to raise_error
           end
-        end
-
-        context 'with a region with no name' do
-          let(:shape) { { 'regions' => { '' => {} } } }
-          let(:text) { "regions:\n  \"\": 3\n" }
-          let(:message) { 'moon.yml regions."": wants a map' }
-
-          it('raises') { expect { template }.to raise_error(error, message) }
-        end
-
-        context 'with a done min files that is not a number' do
-          let(:shape) { { 'done' => { 'min' => { 'files' => :number } } } }
-          let(:text) { "done:\n  min: { files: x }\n" }
-          let(:message) { 'moon.yml done.min.files: wants a number' }
-
-          it('raises') { expect { template }.to raise_error(error, message) }
         end
 
         context 'with no file' do

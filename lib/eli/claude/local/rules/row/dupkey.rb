@@ -7,14 +7,14 @@ module Eli
           class Dupkey < Check
             ID = 'local/dupkey'.freeze
             RULE = '- A key is used one time in its section. ' \
-                   'A new ruling with the same key replaces the old line.'
+                   'A new ruling with that key replaces the old one.'
 
             def offenses(rows)
               keyed = rows.filter_map { |row| entry(row) }
               keyed.each_with_index.filter_map do |(row, key), at|
                 next unless seen?(keyed.first(at), row, key)
 
-                offense(row, "repeats key #{key}, keep one")
+                offense(row, "repeats key #{key}, cut the old one")
               end
             end
 
@@ -27,7 +27,7 @@ module Eli
 
             def seen?(before, row, key)
               before.any? do |other, name|
-                other.owner == row.owner && name == key
+                other.owner == row.owner && name.casecmp?(key)
               end
             end
           end
