@@ -15,6 +15,10 @@ Feature: PR
 
     @repo:bigwip
     Scenario: a wip over the limit with no done is reported
+      * > git diff --shortstat main
+        """
+         101 files changed, 5050 insertions(+)
+        """
       * > eli pr
         """
         pr/size wip has 101 files and no done
@@ -35,6 +39,10 @@ Feature: PR
 
     @repo:bigdone
     Scenario: a done over the limit is reported
+      * > git diff --shortstat main done
+        """
+         101 files changed, 5050 insertions(+)
+        """
       * > eli pr
         """
         pr/size done has 101 files, max is 100
@@ -45,6 +53,10 @@ Feature: PR
 
     @repo:smalldone
     Scenario: a done under the min is reported
+      * > git diff --shortstat main done
+        """
+         3 files changed, 3 insertions(+)
+        """
       * > eli pr
         """
         pr/size done has 3 files and 3 lines, min is over 50 files or over 2000 lines
@@ -54,6 +66,12 @@ Feature: PR
 
     @repo:ci
     Scenario: a done only on origin is sized
+      * > git branch -r
+        """
+          origin/done
+          origin/main
+        """
+
       * > eli pr
         """
         pr/size done has 18 files and 225 lines, min is over 50 files or over 2000 lines
@@ -167,6 +185,10 @@ Feature: PR
 
     @repo:stalemain
     Scenario: a wip is sized against origin main, not the stale local main
+      * > git diff --shortstat origin/main
+        """
+         101 files changed, 5000 insertions(+)
+        """
       * > eli pr
         """
         pr/size wip has 101 files and no done
@@ -176,6 +198,12 @@ Feature: PR
 
     @repo:onmoon
     Scenario: a branch that is checked out and is not wip is reported
+      * > git branch
+        """
+          main
+        * moon
+          wip
+        """
       * > eli pr
         """
         pr/branch is moon, use wip
@@ -184,6 +212,13 @@ Feature: PR
 
     @repo:moon
     Scenario: a branch that is not main, wip or done is reported
+      * > git branch
+        """
+          done
+          main
+          moon
+        * wip
+        """
       * > eli pr
         """
         pr/branches moon is not main, wip or done
@@ -193,12 +228,21 @@ Feature: PR
 
     @repo:nomain
     Scenario: a repo with only wip is reported
+      * > git branch
+        """
+        * wip
+        """
       * > eli pr
         """
         pr/main is missing, fetch main first
         """
 
     Scenario: a folder that is not a git repo is reported
+      * > ls -a
+        """
+        .
+        ..
+        """
       * > eli pr
         """
         pr/repo is not a git repo, run eli in a git repo
@@ -206,6 +250,11 @@ Feature: PR
 
     @repo:detached
     Scenario: a detached HEAD is reported
+      * > git rev-parse --abbrev-ref HEAD
+        """
+        HEAD
+        """
+
       * > eli pr
         """
         pr/branch is detached, use wip
