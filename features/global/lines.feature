@@ -5,7 +5,7 @@ Feature: Lines
   Rule: the global CLAUDE.md has 200 lines at most
 
     @bigglobal
-    Scenario: a global CLAUDE.md of 201 lines fails
+    Scenario: a global CLAUDE.md over the limit of lines fails
       * > eli global
         """
         ~/.claude/CLAUDE.md:201 lines 201 > 200
@@ -18,16 +18,10 @@ Feature: Lines
         nothing to check in ~/.claude/CLAUDE.md
         """
 
-    Scenario: no global CLAUDE.md is an error
-      * > eli global
-        """
-        no global yet, write your rules in ~/.claude/CLAUDE.md
-        """
-
   Rule: the global CLAUDE.md has the lines of the .eli.yml
 
     @global:linesmax
-    Scenario: a global CLAUDE.md at the max of the .eli.yml gives nothing
+    Scenario: a global CLAUDE.md at the limit of the .eli.yml is silent
       * > cat ../.eli.yml
         """
         global:
@@ -42,7 +36,7 @@ Feature: Lines
       * > eli global
 
     @global:linesover
-    Scenario: a global CLAUDE.md one line over the max of the .eli.yml fails
+    Scenario: a global CLAUDE.md one line over the limit of the .eli.yml fails
       * > cat ../.eli.yml
         """
         global:
@@ -58,4 +52,12 @@ Feature: Lines
       * > eli global
         """
         ~/.claude/CLAUDE.md:4 lines 4 > 3
+        """
+
+  Rule: no global CLAUDE.md is an error
+
+    Scenario: no global CLAUDE.md is an error
+      * > eli global
+        """
+        no global yet, write your rules in ~/.claude/CLAUDE.md
         """

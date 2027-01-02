@@ -75,7 +75,7 @@ Feature: Regions
       * > eli global
 
     @global:regionnames
-    Scenario: headings named 1 and true are no region finding
+    Scenario: headings named like YAML values are no region finding
       * > cat ../.eli.yml
         """
         global:

@@ -13,7 +13,7 @@ Feature: Bullets
       * > eli global
 
     @global:over
-    Scenario: Shortcuts with 21 bullets is reported
+    Scenario: Shortcuts one bullet over the limit is reported
       * > grep -c '^- ' ../CLAUDE.md
         """
         21
@@ -52,7 +52,7 @@ Feature: Bullets
   Rule: the global CLAUDE.md bullets count per region and per chars
 
     @global:bulletmax
-    Scenario: bullets at the max, per region and nested under one top give no finding
+    Scenario: bullets at the limit, per region and nested under one top are silent
       * > grep -n "#" ../CLAUDE.md
         """
         1:# Mars
@@ -88,14 +88,14 @@ Feature: Bullets
         """
 
     @global:many
-    Scenario: a section with 8 bullets fails
+    Scenario: a section over the limit of bullets fails
       * > eli global
         """
         ~/.claude/CLAUDE.md:9 Core rules bullets 8 > 7
         """
 
     @global:long
-    Scenario: a bullet of 256 characters fails
+    Scenario: a bullet over the limit of characters fails
       * > eli global
         """
         ~/.claude/CLAUDE.md:2 Core rules chars 256 > 255
@@ -110,10 +110,10 @@ Feature: Bullets
         ~/.claude/CLAUDE.md:3 Shortcuts is a list, this line is not an item
         """
 
-  Rule: a region in the .eli.yml can set its own bullet max
+  Rule: a region in the .eli.yml can set its own bullet limit
 
     @global:regionmax
-    Scenario: a region over its own max is reported
+    Scenario: a region over its own limit is reported
       * > cat ../.eli.yml
         """
         global:

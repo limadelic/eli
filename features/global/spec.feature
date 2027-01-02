@@ -2,7 +2,7 @@ Feature: Spec
 
   Spec prints the template of the global CLAUDE.md, mixed with the .eli.yml when there is one; a wrong .eli.yml or a third word gives an error.
 
-  Rule: eli global spec prints the template of the global, mixed with the .eli.yml
+  Rule: eli global spec prints the template of the global
 
     @global:cleanhome
     Scenario: no .eli.yml prints the shipped template

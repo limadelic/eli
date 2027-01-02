@@ -5,7 +5,7 @@ Feature: Links
   Rule: a relative link in the global CLAUDE.md is a file that exists
 
     @global:linkfiles
-    Scenario: links to real files, folders, paths and fenced code give no finding
+    Scenario: links to real files, folders, paths and fenced code are silent
       * > cat ../CLAUDE.md
         """
         ---
