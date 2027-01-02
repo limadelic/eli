@@ -31,6 +31,11 @@ Feature: Link files
 
     @local:named
     Scenario: a named root link to a missing file is reported
+      * > grep -n pluto link/SKILL.md
+        """
+        7:See [missing](${CLAUDE_SKILL_DIR}/pluto.md).
+        9:See [missing](${CLAUDE_PLUGIN_ROOT}/pluto.md).
+        """
       * > eli link
         """
         link/SKILL.md:7 link ${CLAUDE_SKILL_DIR}/pluto.md does not exist
