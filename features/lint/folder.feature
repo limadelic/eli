@@ -37,6 +37,10 @@ Feature: Folder
 
     @local:moonlink
     Scenario: a folder that links back up is walked once
+      * > ls moon
+        """
+        CLAUDE.md
+        """
       * > ln -s .. moon/up
       * > eli .
         """
@@ -47,6 +51,12 @@ Feature: Folder
 
     @local:moonlink
     Scenario: a CLAUDE.md that links to a file is checked
+      * > cat moon/CLAUDE.md
+        """
+        # Moon
+        
+        * moon
+        """
       * > ln -s moon/CLAUDE.md CLAUDE.md
       * > eli CLAUDE.md
         """
@@ -65,6 +75,10 @@ Feature: Folder
 
     @local:moonlink
     Scenario: the folders that tools write are not walked
+      * > ls moon
+        """
+        CLAUDE.md
+        """
       * > cp -R moon .git
       * > cp -R moon .trash
       * > cp -R moon node_modules
@@ -86,6 +100,13 @@ Feature: Folder
 
     @local:mars @mode:.claude:000 @mode:locked:000 @mode:nox:644
     Scenario: a locked folder is reported one time
+      * > ls -a moon
+        """
+        .
+        ..
+        .claude
+        CLAUDE.md
+        """
       * > eli solo moon
         """
         moon/.claude cannot be read, check its permissions
