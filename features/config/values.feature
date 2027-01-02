@@ -2,6 +2,18 @@ Feature: Values
 
   Values checks the values of a config: a good value keeps a local silent, and a bad value is named, halts the CLAUDE.md and stops solo.
 
+  Rule: good values keep a local silent
+
+    @local:quietsteps
+    Scenario: a local is silent under good steps, step and bullet
+      * > cat .eli.yml
+        """
+        steps: 1
+        step: 10
+        bullet: "*"
+        """
+      * > eli CLAUDE.local.md
+
   Rule: with no config, a skill has 7 sections, 7 steps and a dash
 
     @local:defaults
@@ -97,18 +109,6 @@ Feature: Values
         branches: [mars, moon]
         """
       * > eli CLAUDE.md
-
-  Rule: good values keep a local silent
-
-    @local:quietsteps
-    Scenario: a local is silent under good steps, step and bullet
-      * > cat .eli.yml
-        """
-        steps: 1
-        step: 10
-        bullet: "*"
-        """
-      * > eli CLAUDE.local.md
 
   Rule: a bad value is reported
 
