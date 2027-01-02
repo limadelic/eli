@@ -1,4 +1,21 @@
-Feature: Pattern config
+Feature: Patterns
+
+  Patterns checks the patterns of a config: the nearest pattern of a name wins, and a bad patterns block names each fault.
+
+  Rule: the patterns of a config are read by a pattern command
+
+    @local:claudeapply
+    Scenario: a pattern from the config names its path, and the CLAUDE.md keeps its own finding
+      * > mkdir -p moon
+      * > eli duo moon
+        """
+        moon duo/claude has no file CLAUDE.md
+        moon duo/skill has no file .claude/skills/moon/SKILL.md
+        """
+      * > eli CLAUDE.md
+        """
+        CLAUDE.md:3 bullet * must be -
+        """
 
   Rule: patterns merge per name, the nearest config wins
 

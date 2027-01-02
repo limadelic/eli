@@ -1,4 +1,50 @@
-Feature: Odd
+Feature: Broken
+
+  Broken checks a .eli.yml that eli cannot use: one that does not parse, links to nothing or to itself, or cannot be read, and a folder named like it.
+
+  Rule: a config that does not parse is reported
+
+    @local:badyml
+    Scenario: a config that does not parse is reported
+      * > cat .eli.yml
+        """
+        a: [unclosed
+        """
+      * > cat short/SKILL.md
+        """
+        ---
+        name: short
+        description: Fixture.
+        ---
+        """
+      * > eli short
+        """
+        .eli.yml:1 does not parse, repair the yaml
+        """
+
+    @local:badsol
+    Scenario: a word that is a pattern in a config that does not parse names the line
+      * > cat .eli.yml
+        """
+        patterns:
+          sol:
+            local: {name}/CLAUDE.local.{name}.md
+        """
+      * > eli sol moon
+        """
+        .eli.yml:3 does not parse, repair the yaml
+        """
+
+    @local:brokenyml
+    Scenario: a config that does not parse stops local and solo
+      * > eli CLAUDE.local.md
+        """
+        .eli.yml:1 does not parse, repair the yaml
+        """
+      * > eli solo moon
+        """
+        .eli.yml:1 does not parse, repair the yaml
+        """
 
   Rule: a .eli.yml that links to nothing or to itself is named
 
@@ -16,15 +62,6 @@ Feature: Odd
       * > eli CLAUDE.local.md
         """
         .eli.yml cannot be read, its link is dead
-        """
-
-  Rule: a .eli.yml that cannot be read is named
-
-    @local:noread @mode:.eli.yml:000
-    Scenario: a .eli.yml with no read right is named
-      * > eli CLAUDE.local.md
-        """
-        .eli.yml cannot be read, check its permissions
         """
 
   Rule: a folder named like the .eli.yml is named
@@ -56,4 +93,13 @@ Feature: Odd
         """
         .eli.yml cannot be read, it is a folder
         mix/SKILL.md:7 bullet - must be +
+        """
+
+  Rule: a .eli.yml that cannot be read is named
+
+    @local:noread @mode:.eli.yml:000
+    Scenario: a .eli.yml with no read right is named
+      * > eli CLAUDE.local.md
+        """
+        .eli.yml cannot be read, check its permissions
         """

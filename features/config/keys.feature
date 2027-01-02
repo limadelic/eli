@@ -1,4 +1,45 @@
-Feature: Unknown
+Feature: Keys
+
+  Keys checks the keys of a config: a known key is silent, and an unknown key is named on its line while the rest is still linted.
+
+  Rule: a known key in .eli.yml is not named
+
+    @local:readme
+    Scenario: branches in .eli.yml is a known key
+      * > eli CLAUDE.md
+        """
+        CLAUDE.md:1 bullet * must be -
+        """
+
+  Rule: the known keys branches and global are not named
+
+    @local:claudeknown
+    Scenario: branches and global in a config are known and the bullet is shown
+      * > cat .eli.yml
+        """
+        branches: [mars]
+        global:
+          bullets:
+            max: 9
+        """
+      * > eli CLAUDE.md
+        """
+        CLAUDE.md:1 bullet * must be -
+        """
+
+  Rule: an unknown key is named and the CLAUDE.md is still linted
+
+    @local:claudeunknown
+    Scenario: an unknown key is named and the bullet is shown
+      * > cat .eli.yml
+        """
+        foo: 1
+        """
+      * > eli CLAUDE.md
+        """
+        .eli.yml unknown key foo
+        CLAUDE.md:1 bullet * must be -
+        """
 
   Rule: an unknown key is named once and the rest is still linted
 
