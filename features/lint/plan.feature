@@ -189,6 +189,26 @@ Feature: Fork plan
         plans/mars/mark.md:10 plan/bullets bullet * must be -
         """
 
+    @local:plan
+    Scenario: a star step with a checkbox is reported
+      * > cat plans/mars/starstep.md
+        """
+        # Cut
+
+        ## Why
+        - flags are noise
+
+        ## Steps
+        * [ ] cut it
+
+        ## Done
+        - flags are gone
+        """
+      * > eli plans/mars/starstep.md
+        """
+        plans/mars/starstep.md:7 plan/bullets bullet * must be -
+        """
+
   Rule: a step is a checkbox, `- [ ] ` or `- [x] ` and then text
 
     @local:plan
@@ -209,26 +229,6 @@ Feature: Fork plan
       * > eli plans/mars/box.md
         """
         plans/mars/box.md:7 plan/steps a step is a checkbox, use "- [ ] "
-        """
-
-    @local:plan
-    Scenario: a star step with a checkbox is reported
-      * > cat plans/mars/starstep.md
-        """
-        # Cut
-
-        ## Why
-        - flags are noise
-
-        ## Steps
-        * [ ] cut it
-
-        ## Done
-        - flags are gone
-        """
-      * > eli plans/mars/starstep.md
-        """
-        plans/mars/starstep.md:7 plan/bullets bullet * must be -
         """
 
   Rule: a plan has 100 lines or fewer
