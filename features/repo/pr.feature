@@ -1,21 +1,15 @@
 Feature: PR
 
-  Rule: eli pr runs on wip, with main, wip and done only
+  Rule: a clean repo with main and a small wip is silent
 
-    @repo:onmoon
-    Scenario: a branch that is checked out and is not wip is reported
+    @repo:clean
+    Scenario: a repo with main and a small wip prints nothing
+      * > git branch
+        """
+          main
+        * wip
+        """
       * > eli pr
-        """
-        pr/branch is moon, use wip
-        pr/branches moon is not main, wip or done
-        """
-
-    @repo:moon
-    Scenario: a branch that is not main, wip or done is reported
-      * > eli pr
-        """
-        pr/branches moon is not main, wip or done
-        """
 
   Rule: a branch has at most 100 files and 5000 lines against main
 
@@ -58,6 +52,13 @@ Feature: PR
 
   Rule: eli pr sizes origin done when it exists
 
+    @repo:ci
+    Scenario: a done only on origin is sized
+      * > eli pr
+        """
+        pr/size done has 18 files and 225 lines, min is over 50 files or over 2000 lines
+        """
+
     @repo:staledone
     Scenario: a stale local done at main is not the size of origin done
       * > git diff --stat done origin/done
@@ -70,55 +71,6 @@ Feature: PR
       * > eli pr
         """
         pr/size done has 3 files and 3 lines, min is over 50 files or over 2000 lines
-        """
-
-    @repo:ci
-    Scenario: a done only on origin is sized
-      * > eli pr
-        """
-        pr/size done has 18 files and 225 lines, min is over 50 files or over 2000 lines
-        """
-
-  Rule: eli pr sizes wip against origin main when it exists
-
-    @repo:stalemain
-    Scenario: a wip is sized against origin main, not the stale local main
-      * > eli pr
-        """
-        pr/size wip has 101 files and no done
-        """
-
-  Rule: a clean repo with main and a small wip is silent
-
-    @repo:clean
-    Scenario: a repo with main and a small wip prints nothing
-      * > git branch
-        """
-          main
-        * wip
-        """
-      * > eli pr
-
-  Rule: eli pr needs a git repo, a main and a named branch
-
-    @repo:nomain
-    Scenario: a repo with only wip is reported
-      * > eli pr
-        """
-        pr/main is missing, fetch main first
-        """
-
-    Scenario: a folder that is not a git repo is reported
-      * > eli pr
-        """
-        pr/repo is not a git repo, run eli in a git repo
-        """
-
-    @repo:detached
-    Scenario: a detached HEAD is reported
-      * > eli pr
-        """
-        pr/branch is detached, use wip
         """
 
   Rule: a project names its other branches in .eli.yml
@@ -210,3 +162,51 @@ Feature: PR
          2 files changed, 20 insertions(+), 12 deletions(-)
         """
       * > eli pr
+
+  Rule: eli pr sizes wip against origin main when it exists
+
+    @repo:stalemain
+    Scenario: a wip is sized against origin main, not the stale local main
+      * > eli pr
+        """
+        pr/size wip has 101 files and no done
+        """
+
+  Rule: eli pr runs on wip, with main, wip and done only
+
+    @repo:onmoon
+    Scenario: a branch that is checked out and is not wip is reported
+      * > eli pr
+        """
+        pr/branch is moon, use wip
+        pr/branches moon is not main, wip or done
+        """
+
+    @repo:moon
+    Scenario: a branch that is not main, wip or done is reported
+      * > eli pr
+        """
+        pr/branches moon is not main, wip or done
+        """
+
+  Rule: eli pr needs a git repo, a main and a named branch
+
+    @repo:nomain
+    Scenario: a repo with only wip is reported
+      * > eli pr
+        """
+        pr/main is missing, fetch main first
+        """
+
+    Scenario: a folder that is not a git repo is reported
+      * > eli pr
+        """
+        pr/repo is not a git repo, run eli in a git repo
+        """
+
+    @repo:detached
+    Scenario: a detached HEAD is reported
+      * > eli pr
+        """
+        pr/branch is detached, use wip
+        """
