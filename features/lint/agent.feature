@@ -1,4 +1,6 @@
-Feature: Front matter findings at their lines
+Feature: Agent
+
+  Agent checks an agent file: each value and key is read at its line, a merge key gives its fields, and the body follows the rules of a skill. An agent in its own folder checks its skills. An agent with no name, a name with a colon or a missing skill is named.
 
   Rule: the shipped front matter limits of an agent hold
 
@@ -8,6 +10,70 @@ Feature: Front matter findings at their lines
         """
         agents/descover.md:3 description 1025 > 1024
         agents/nameover.md:2 name 257 > 256
+        """
+
+  Rule: an agent obeys the body rules of a skill
+
+    @local:agentbody
+    Scenario: an agent obeys the body rules of a skill
+      * > cat .eli.yml
+        """
+        sections: 1
+        """
+      * > cat agents/mars.md
+        """
+        ---
+        name: mars
+        description: Fixture.
+        ---
+        ## a
+
+        * one
+
+        ## b
+        """
+      * > eli agents
+        """
+        agents/mars.md:7 bullet * must be -
+        agents/mars.md:9 sections 2 > 1, cut or merge 1
+        """
+
+  Rule: an agent is checked from its own folder
+
+    @local:agentfolder
+    Scenario: the agents folder is the target
+      * > cd agents
+      * > eli .
+        """
+        mars.md:1 name missing
+        """
+
+  Rule: an agent is run from its own folder and checks its skills
+
+    @local:needy/agent
+    Scenario: an agent given by its name from its own folder checks its skills
+      * > cd moon/.claude/agents
+      * > cat mars.md
+        """
+        ---
+        name: mars
+        description: x
+        skills:
+          - pluto
+        ---
+        """
+      * > eli mars.md
+        """
+        mars.md:5 skills pluto does not exist
+        """
+
+  Rule: eli . checks an agent md file and skips the other md files
+
+    @local:skipnotes
+    Scenario: eli . checks an agent md file beside a notes md file that is skipped
+      * > eli .
+        """
+        agents/x.md:1 name missing
         """
 
   Rule: a value that is not a string, or too long, is reported at its line
@@ -63,4 +129,68 @@ Feature: Front matter findings at their lines
         agents/tagnoname.md:2 frontmatter has a tag !!float, eli takes no tags
         agents/tagorder.md:2 frontmatter has a tag !!str, eli takes no tags
         agents/tagorder.md:3 frontmatter has a tag !!float, eli takes no tags
+        """
+
+  Rule: an agent name has no colon
+
+    @local:agentcolon
+    Scenario: an agent name with a colon is reported
+      * > cat agents/pluto.md
+        """
+        ---
+        name: "mars:sol"
+        description: Fixture.
+        ---
+        """
+      * > eli agents
+        """
+        agents/pluto.md:2 name mars:sol has a colon
+        """
+
+  Rule: the skills of an agent exist
+
+    @local:agentskills
+    Scenario: a skill that does not exist is reported
+      * > cat mars/.claude/agents/mars.md
+        """
+        ---
+        name: mars
+        description: Fixture.
+        skills:
+          - pluto
+          - sol
+        ---
+        """
+      * > cat mars/.claude/skills/sol/SKILL.md
+        """
+        ---
+        name: sol
+        description: Fixture.
+        ---
+        """
+      * > eli mars
+        """
+        mars/.claude/agents/mars.md:5 skills pluto does not exist
+        """
+
+  Rule: an agent file given by its path is checked by the agent name rule
+
+    @local:agentcolon
+    Scenario: an agent file given by its path with a colon in its name is reported
+      * > eli agents/pluto.md
+        """
+        agents/pluto.md:2 name mars:sol has a colon
+        """
+
+  Rule: an agent with no name is named
+
+    @local:agentfolder
+    Scenario: an agent with no name is named
+      * > eli ./agents
+        """
+        ./agents/mars.md:1 name missing
+        """
+      * > eli agents/
+        """
+        agents/mars.md:1 name missing
         """

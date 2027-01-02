@@ -42,15 +42,6 @@ Feature: Run
         mars/SKILL.md:2 name moon is not its folder mars
         """
 
-  Rule: an agent file given by its path is checked by the agent name rule
-
-    @local:agentcolon
-    Scenario: an agent file given by its path with a colon in its name is reported
-      * > eli agents/pluto.md
-        """
-        agents/pluto.md:2 name mars:sol has a colon
-        """
-
   Rule: a folder of three clean files is silent
 
     @local:cleanfiles
@@ -63,15 +54,6 @@ Feature: Run
         """
       * > eli mars
 
-  Rule: eli . checks an agent md file and skips the other md files
-
-    @local:skipnotes
-    Scenario: eli . checks an agent md file beside a notes md file that is skipped
-      * > eli .
-        """
-        agents/x.md:1 name missing
-        """
-
   Rule: a folder of three faulty files halts on a bad .eli.yml
 
     @local:allfiles
@@ -80,23 +62,4 @@ Feature: Run
       * > eli mars
         """
         .eli.yml:1 does not parse, repair the yaml
-        """
-
-  Rule: an agent is run from its own folder and checks its skills
-
-    @local:needy/agent
-    Scenario: an agent given by its name from its own folder checks its skills
-      * > cd moon/.claude/agents
-      * > cat mars.md
-        """
-        ---
-        name: mars
-        description: x
-        skills:
-          - pluto
-        ---
-        """
-      * > eli mars.md
-        """
-        mars.md:5 skills pluto does not exist
         """

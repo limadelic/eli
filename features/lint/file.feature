@@ -64,19 +64,6 @@ Feature: Files
         """
       * > eli ./solo
 
-  Rule: an agent with no name is named
-
-    @local:agentfolder
-    Scenario: an agent with no name is named
-      * > eli ./agents
-        """
-        ./agents/mars.md:1 name missing
-        """
-      * > eli agents/
-        """
-        agents/mars.md:1 name missing
-        """
-
   Rule: a SKILL.md in an agents folder is checked as a skill
 
     @local:agentskill
