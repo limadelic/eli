@@ -1,6 +1,6 @@
 Feature: Agent
 
-  Agent checks an agent file: each value and key is read at its line, a merge key gives its fields, and the body follows the rules of a skill. An agent in its own folder checks its skills. An agent with no name, a name with a colon or a missing skill is named.
+  Agent checks an agent file: its front matter, its body by the rules of a skill, and the skills that it names.
 
   Rule: the shipped front matter limits of an agent hold
 
