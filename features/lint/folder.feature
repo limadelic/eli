@@ -6,6 +6,12 @@ Feature: Folder
 
     @local:moonlink
     Scenario: a CLAUDE.md in the current folder is checked by its bare name
+      * > cat moon/CLAUDE.md
+        """
+        # Moon
+        
+        * moon
+        """
       * > cd moon
       * > eli CLAUDE.md
         """

@@ -6,6 +6,13 @@ Feature: Agent
 
     @local:agentlimit
     Scenario: an agent name or description one over its limit is reported, and one at it is not
+      * > ls agents
+        """
+        descat.md
+        descover.md
+        nameat.md
+        nameover.md
+        """
       * > eli agents
         """
         agents/descover.md:3 description 1025 > 1024

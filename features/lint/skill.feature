@@ -6,6 +6,13 @@ Feature: Skill
 
     @local:skilllimit
     Scenario: a skill name or description one over its limit is reported, and one at it is not
+      * > ls
+        """
+        aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        descat
+        descover
+        """
       * > eli *
         """
         aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/SKILL.md:2 name 65 > 64

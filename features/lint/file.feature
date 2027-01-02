@@ -6,6 +6,12 @@ Feature: File
 
     @local:allfiles
     Scenario: a skill, a CLAUDE.md and a local in one folder
+      * > ls -R mars
+        """
+        CLAUDE.local.md
+        CLAUDE.md
+        SKILL.md
+        """
       * > eli mars
         """
         mars/CLAUDE.local.md:5 local/keyed must be "- <key>: <words>"
