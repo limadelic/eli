@@ -6,6 +6,10 @@ Feature: Keys
 
     @local:readme
     Scenario: branches in .eli.yml is a known key
+      * > cat .eli.yml
+        """
+        branches: [mars, moon]
+        """
       * > eli CLAUDE.md
         """
         CLAUDE.md:1 bullet * must be -

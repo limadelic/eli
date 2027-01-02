@@ -6,6 +6,16 @@ Feature: Patterns
 
     @local:claudeapply
     Scenario: a pattern from the config names its path, and the CLAUDE.md keeps its own finding
+      * > cat .eli.yml
+        """
+        sections: 1
+        steps: 1
+        bullet: "*"
+        patterns:
+          duo:
+            claude: CLAUDE.md
+            skill: .claude/skills/{name}/SKILL.md
+        """
       * > mkdir -p moon
       * > eli duo moon
         """
