@@ -61,15 +61,6 @@ Feature: Path
         ./fork/CLAUDE.local.mars.md:7 local/nohuman names the human, cut the name
         """
 
-  Rule: a folder given with a slash has one slash in its paths
-
-    @local:lanes
-    Scenario: the findings of moon/ show one slash in the path
-      * > eli local moon/
-        """
-        moon/CLAUDE.local.mars.md:7 local/nohuman names the human, cut the name
-        """
-
   Rule: a file with .bak after the local name is not read
 
     @local:shelf
@@ -96,4 +87,13 @@ Feature: Path
         """
         CLAUDE.local.café.md:1 local/shape a fork has no "## Riley"
         CLAUDE.local.café.md:5 local/shape "## Locals" is not for a fork, see eli rules local
+        """
+
+  Rule: a folder given with a slash has one slash in its paths
+
+    @local:lanes
+    Scenario: the findings of moon/ show one slash in the path
+      * > eli local moon/
+        """
+        moon/CLAUDE.local.mars.md:7 local/nohuman names the human, cut the name
         """

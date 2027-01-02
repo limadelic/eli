@@ -18,6 +18,21 @@ Feature: Role
         CLAUDE.local.md:3 local/keyed must be "- <key>: <words>"
         """
 
+  Rule: the gig check needs a gig line
+
+    @local:nogig
+    Scenario: a local with no gig line is reported
+      * > cat CLAUDE.local.md
+        """
+        ## Rules
+
+        - moon: main lane
+        """
+      * > eli local gig CLAUDE.local.md
+        """
+        CLAUDE.local.md:1 local/gig needs a gig line, add "- gig: <words>" to "## Rules"
+        """
+
   Rule: a role line needs the role check
 
     @local:role
@@ -45,21 +60,6 @@ Feature: Role
         """
         CLAUDE.local.md:3 bullet * must be -
         CLAUDE.local.md:3 local/role only an idol or core has a role line, check it with eli local role
-        """
-
-  Rule: the gig check needs a gig line
-
-    @local:nogig
-    Scenario: a local with no gig line is reported
-      * > cat CLAUDE.local.md
-        """
-        ## Rules
-
-        - moon: main lane
-        """
-      * > eli local gig CLAUDE.local.md
-        """
-        CLAUDE.local.md:1 local/gig needs a gig line, add "- gig: <words>" to "## Rules"
         """
 
   Rule: a local with only its heading passes the gig check
