@@ -46,10 +46,10 @@ Feature: Broken
         .eli.yml:1 does not parse, repair the yaml
         """
 
-  Rule: a .eli.yml that links to nothing or to itself is named
+  Rule: a .eli.yml that links to nothing or to itself is reported
 
     @local:starred
-    Scenario: a .eli.yml that links to nothing is named
+    Scenario: a .eli.yml that links to nothing is reported
       * > ln -s moon/nope.yml .eli.yml
       * > eli CLAUDE.local.md
         """
@@ -57,17 +57,17 @@ Feature: Broken
         """
 
     @local:starred
-    Scenario: a .eli.yml that links to itself is named
+    Scenario: a .eli.yml that links to itself is reported
       * > ln -s .eli.yml .eli.yml
       * > eli CLAUDE.local.md
         """
         .eli.yml cannot be read, its link is dead
         """
 
-  Rule: a folder named like the .eli.yml is named
+  Rule: a folder named like the .eli.yml is reported
 
     @local:starred
-    Scenario: a folder named .eli.yml is named
+    Scenario: a folder named .eli.yml is reported
       * > mkdir .eli.yml
       * > eli CLAUDE.local.md
         """
@@ -95,10 +95,10 @@ Feature: Broken
         mix/SKILL.md:7 bullet - must be +
         """
 
-  Rule: a .eli.yml that cannot be read is named
+  Rule: a .eli.yml that cannot be read is reported
 
     @local:noread @mode:.eli.yml:000
-    Scenario: a .eli.yml with no read right is named
+    Scenario: a .eli.yml with no read right is reported
       * > eli CLAUDE.local.md
         """
         .eli.yml cannot be read, check its permissions

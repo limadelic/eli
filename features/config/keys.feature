@@ -2,7 +2,7 @@ Feature: Keys
 
   Keys checks the keys of a config: a known key is silent, and an unknown key is named on its line while the rest is still linted.
 
-  Rule: a known key in .eli.yml is not named
+  Rule: a known key in .eli.yml is not reported
 
     @local:readme
     Scenario: branches in .eli.yml is a known key
@@ -11,7 +11,7 @@ Feature: Keys
         CLAUDE.md:1 bullet * must be -
         """
 
-  Rule: the known keys branches and global are not named
+  Rule: the known keys branches and global are not reported
 
     @local:claudeknown
     Scenario: branches and global in a config are known and the bullet is shown
@@ -27,10 +27,10 @@ Feature: Keys
         CLAUDE.md:1 bullet * must be -
         """
 
-  Rule: an unknown key is named and the CLAUDE.md is still linted
+  Rule: an unknown key is reported and the CLAUDE.md is still checked
 
     @local:claudeunknown
-    Scenario: an unknown key is named and the bullet is shown
+    Scenario: an unknown key is reported and the bullet is shown
       * > cat .eli.yml
         """
         foo: 1
@@ -41,10 +41,10 @@ Feature: Keys
         CLAUDE.md:1 bullet * must be -
         """
 
-  Rule: an unknown key is named once and the rest is still linted
+  Rule: an unknown key is reported once and the rest is still checked
 
     @local:unknownrule
-    Scenario: an unknown key is named once and the rest is linted
+    Scenario: an unknown key is reported once and the rest is checked
       * > cat .eli.yml
         """
         colour: red
@@ -73,7 +73,7 @@ Feature: Keys
         """
 
     @local:unknownsection
-    Scenario: an unknown local section is named and the rest is linted
+    Scenario: an unknown local section is reported and the rest is checked
       * > cat .eli.yml
         """
         local:

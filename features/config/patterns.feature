@@ -44,10 +44,10 @@ Feature: Patterns
         moon duo/claude has no file NOTES.md
         """
 
-  Rule: a bad patterns block names every fault in one real command
+  Rule: a bad patterns block names every finding in one real command
 
     @local:patternbad
-    Scenario: a config with bad patterns names each fault
+    Scenario: a config with bad patterns names each finding
       * > cat .eli.yml
         """
         patterns:

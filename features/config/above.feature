@@ -2,7 +2,7 @@ Feature: Above
 
   Above checks the config above the folder: its keys merge with the nearest config, and a fault in it names its file.
 
-  Rule: the config of the folder where eli runs merges with the config above it, and its keys win
+  Rule: the config here merges with the config above, and its keys win
 
     @local:merge
     Scenario: the nearest steps and the bullet from above both count
@@ -34,10 +34,10 @@ Feature: Above
         mix/SKILL.md:8 steps 2 > 1, cut 1 or split the section
         """
 
-  Rule: a fault of a config above the folder names its file
+  Rule: a finding of a config above the folder names its file
 
     @global:globalyml
-    Scenario: a global config that does not parse is named by its path
+    Scenario: a global config that does not parse is reported by its path
       * > cat ../.eli.yml
         """
         global: [
@@ -48,7 +48,7 @@ Feature: Above
         """
 
     @global:taggedhome
-    Scenario: a tag in a global config is named by its path
+    Scenario: a tag in a global config is reported by its path
       * > cat ../.eli.yml
         """
         x: !foo 1
@@ -61,14 +61,14 @@ Feature: Above
         """
 
     @global:badkey
-    Scenario: a bad key in the global section is named by its path
+    Scenario: a bad key in the global section is reported by its path
       * > eli global
         """
         ~/.claude/.eli.yml global.bogus: unknown key
         """
 
     @global:badtop
-    Scenario: an unknown key at the top of the global config is named by its path
+    Scenario: an unknown key at the top of the global config is reported by its path
       * > eli global
         """
         ~/.claude/.eli.yml unknown key globl

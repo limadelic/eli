@@ -136,10 +136,10 @@ Feature: Values
         .eli.yml bullet: invalid value 5
         """
 
-  Rule: a bad value halts, and the CLAUDE.md is not linted
+  Rule: a bad value stops, and the CLAUDE.md is not checked
 
     @local:claudebad
-    Scenario: a bad value is named and no bullet is shown
+    Scenario: a bad value is reported and no bullet is shown
       * > cat .eli.yml
         """
         bullet: x
