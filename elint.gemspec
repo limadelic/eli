@@ -1,6 +1,6 @@
 Gem::Specification.new do |spec|
   spec.name = 'elint'
-  spec.version = '0.1.4'
+  spec.version = '0.1.5'
   spec.summary = 'Lints CLAUDE files, skills, agents, patterns and PR branches'
   spec.authors = ['limadelic']
   spec.homepage = 'https://github.com/limadelic/eli'
