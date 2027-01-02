@@ -30,7 +30,7 @@ module Eli
           .map { |line, text| Finding.new(line.line, nil, text) }
       end
 
-      def blank?(line) = line.text.strip.empty?
+      def blank?(line) = line.text.empty?
     end
   end
 end
