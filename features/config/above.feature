@@ -1,6 +1,6 @@
 Feature: Above
 
-  Above checks the config above the folder: its keys merge with the nearest config, and a fault in it names its file.
+  Above checks the config above the folder: its keys merge with the nearest config, and a finding in it is reported with its file.
 
   Rule: a config merges with the config above; its keys win
 

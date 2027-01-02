@@ -1,6 +1,6 @@
 Feature: Patterns
 
-  Patterns checks the patterns of a config: the nearest pattern of a name wins, and a bad patterns block names each fault.
+  Patterns checks the patterns of a config: the nearest pattern of a name wins, and a bad patterns block reports each finding.
 
   Rule: the patterns of a config are read by a pattern command
 

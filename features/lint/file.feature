@@ -1,6 +1,6 @@
 Feature: File
 
-  File checks one file or a folder of files: each file is read by its own rules, and a file that eli cannot run, read or parse is named.
+  File checks one file or a folder of files: each file is read by its own rules, and a file that eli cannot run, read or parse is reported.
 
   Rule: each file of a folder is checked by its own rules
 

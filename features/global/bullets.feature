@@ -1,6 +1,6 @@
 Feature: Bullets
 
-  Bullets checks the bullets of the global CLAUDE.md: one mark, a limit per region and per characters, a list under a region, and the Shortcuts section.
+  Bullets checks the bullets of the global CLAUDE.md: one mark, a limit on the count of bullets and on their length, a list under a region, and the Shortcuts section.
 
   Rule: the Shortcuts section has at most 20 bullets
 

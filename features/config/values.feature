@@ -1,6 +1,6 @@
 Feature: Values
 
-  Values checks the values of a config: a good value keeps a local silent, and a bad value is named, halts the CLAUDE.md and stops solo.
+  Values checks the values of a config: a good value keeps a local silent, and a bad value is reported, and the CLAUDE.md is not checked, and it stops solo.
 
   Rule: good values keep a local silent
 

@@ -1,6 +1,6 @@
 Feature: Help
 
-  Help prints the usage line. A word that eli does not run is named.
+  Help prints the usage line. A word that eli does not run is reported.
 
   Rule: help names the words eli runs
 
