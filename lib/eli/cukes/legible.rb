@@ -11,7 +11,7 @@ module Eli
   module Cukes
     class Legible
       include Config
-      PATH = File.expand_path('cukes.yml', __dir__)
+      PATH = File.expand_path('model/cukes.yml', __dir__)
 
       def initialize(scenarios, max = Template.new(PATH, Shape).value('long'))
         @scenarios = scenarios
