@@ -1,4 +1,4 @@
-Feature: Link
+Feature: Links
 
   Link checks each link of an md file: it goes to a file that is there. A link target with a null byte is shown with \0.
 
