@@ -12,7 +12,7 @@ Feature: Help
 
   Rule: eli names a word that it does not run
 
-    Scenario: a word that eli does not run is named
+    Scenario: a word that eli does not run is reported
       * > eli skill
         """
         eli does not run "skill"

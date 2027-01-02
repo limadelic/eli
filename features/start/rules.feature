@@ -67,7 +67,7 @@ Feature: Rules
         give a rules list, core, fork or local
         """
 
-    Scenario: an unknown list is named
+    Scenario: an unknown list is reported
       * > eli rules moon
         """
         unknown rules list moon, use core, fork or local
