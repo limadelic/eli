@@ -22,6 +22,10 @@ Feature: Idol
 
     @local:idolagent
     Scenario: an idol with only its agent is missing its CLAUDE.md
+      * > ls mars/.claude/agents
+        """
+        mars.md
+        """
       * > eli idol mars
         """
         mars idol/claude has no file CLAUDE.md
@@ -29,6 +33,10 @@ Feature: Idol
 
     @local:idolclaude
     Scenario: an idol with only its CLAUDE.md is missing its agent
+      * > ls mars
+        """
+        CLAUDE.md
+        """
       * > eli idol mars
         """
         mars idol/agent has no file .claude/agents/mars.md
@@ -54,6 +62,12 @@ Feature: Idol
 
     @local:homeagent @global:homeglobal
     Scenario: a home agent with no description shows its home path
+      * > ls -a $HOME/.claude/agents
+        """
+        .
+        ..
+        kent.md
+        """
       * > eli idol kent
         """
         ~/.claude/agents/kent.md:1 description missing

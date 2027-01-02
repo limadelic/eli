@@ -235,6 +235,10 @@ Feature: Fork plan
 
     @local:plan
     Scenario: a plan over 100 lines is reported
+      * > grep -c '' plans/mars/long.md
+        """
+        101
+        """
       * > eli plans/mars/long.md
         """
         plans/mars/long.md:101 plan/size lines 101 > 100
