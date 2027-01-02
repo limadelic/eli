@@ -90,6 +90,13 @@ Feature: Idol
 
     @local:idolpath
     Scenario: a missing agent at a config path is shown with that path
+      * > cat .eli.yml
+        """
+        patterns:
+          idol:
+            claude: CLAUDE.md
+            agent: ~/agents/{name}.md
+        """
       * > eli idol kent
         """
         kent idol/agent has no file ~/agents/kent.md
@@ -113,6 +120,10 @@ Feature: Idol
 
     @local:homegap
     Scenario: an empty home has no agent file
+      * > ls
+        """
+        kent
+        """
       * > eli idol kent
         """
         kent idol/agent has no file ~/.kent/kent.md
