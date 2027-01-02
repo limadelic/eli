@@ -173,7 +173,7 @@ Feature: Rulings
         """
 
     @local:datedkey
-    Scenario: only a name in a dated key is not reported
+    Scenario: a name in a dated key is reported at its line
       * > cat CLAUDE.local.md
         """
         ## Rules

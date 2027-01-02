@@ -111,7 +111,7 @@ Feature: Local keys
         """
 
     @local:keylens
-    Scenario: a long key with no date is reported at its line, a dated or split key is not
+    Scenario: a dated key and a key of over 3 words are reported
       * > cat CLAUDE.local.md
         """
         ## Rules
