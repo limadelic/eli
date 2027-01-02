@@ -1,4 +1,4 @@
-Feature: Folder
+Feature: Lint folder
 
   Folder checks each md file in the folders that eli is given; links and skipped folders are as before.
 

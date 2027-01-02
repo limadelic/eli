@@ -1,4 +1,4 @@
-Feature: Links
+Feature: Global links
 
   Links checks that each relative link in the global CLAUDE.md is a file or a folder that exists.
 

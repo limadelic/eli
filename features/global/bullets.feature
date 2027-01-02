@@ -1,4 +1,4 @@
-Feature: Bullets
+Feature: Global bullets
 
   Bullets checks the bullets of the global CLAUDE.md: one mark, a limit on the count of bullets and on their length, a list under a region, and the Shortcuts section.
 

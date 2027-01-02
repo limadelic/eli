@@ -1,4 +1,4 @@
-Feature: Limits
+Feature: Local limits
 
   Limits checks the size of a local: its todos, plans, cards and rules, and the length of its rows. A link counts by its label only, and a nested row is not measured.
 

@@ -1,4 +1,4 @@
-Feature: Spec
+Feature: Global spec
 
   Spec prints the template of the global CLAUDE.md, mixed with the .eli.yml when there is one; a wrong .eli.yml or a third word gives an error.
 

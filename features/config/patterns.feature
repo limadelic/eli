@@ -1,6 +1,6 @@
-Feature: Patterns
+Feature: Config patterns
 
-  Patterns checks the patterns of a config: the nearest pattern of a name wins, and a bad patterns block reports each finding.
+  A pattern is a word of your own that checks a set of files, such as eli duo moon. The nearest config wins, and a bad patterns block reports each finding.
 
   Rule: the patterns of a config are read by a pattern command
 

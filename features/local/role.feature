@@ -1,4 +1,4 @@
-Feature: Role
+Feature: Local role
 
   Role checks the role line of a local.
 

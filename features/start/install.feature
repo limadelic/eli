@@ -1,4 +1,4 @@
-Feature: Gem
+Feature: Install
 
   The installed gem has its top files, its command and its checks.
 

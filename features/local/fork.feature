@@ -1,4 +1,4 @@
-Feature: Fork
+Feature: Local fork
 
   Fork checks the local of a fork: it starts with Riley, has no Locals, and each plan has a mark and a file. A plan path is read from the folder of the local.
 

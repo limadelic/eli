@@ -1,4 +1,4 @@
-Feature: Fork plan
+Feature: Plan
 
   Plan checks the sections, the bullets and the length of a plan file. It keeps a plan short enough to read.
 

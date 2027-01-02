@@ -1,6 +1,6 @@
-Feature: Rulings
+Feature: Local words
 
-  Rulings checks the words of a ruling: it has no swear word, no date, and it does not name the human.
+  A rule in a local is one line that the dude must keep. Words reports a swear word, a date or the name of the human in it.
 
   Rule: a ruling has no swear word
 

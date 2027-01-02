@@ -1,4 +1,4 @@
-Feature: Lines
+Feature: Global lines
 
   Lines checks the length of the global CLAUDE.md: 200 lines at most, or the limit that the .eli.yml sets.
 

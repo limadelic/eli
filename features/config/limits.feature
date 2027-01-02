@@ -1,6 +1,6 @@
-Feature: Values
+Feature: Config limits
 
-  Values checks the values of a config: a good value keeps a local silent. A bad value is reported, stops eli solo, and the CLAUDE.md is not checked.
+  Limits checks the values of a config: a good value keeps a local silent. A bad value is reported, stops eli solo, and the CLAUDE.md is not checked.
 
   Rule: good values keep a local silent
 

@@ -1,6 +1,6 @@
-Feature: Paths
+Feature: Lint files
 
-  Paths checks more than one path in one command.
+  Files checks more than one path in one command.
 
   Rule: the paths are read in order, ignoring case
 

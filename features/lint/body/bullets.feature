@@ -1,4 +1,4 @@
-Feature: Skill bullets
+Feature: Bullets
 
   Bullet checks the mark of each item. An item that starts with 1 ends a paragraph.
 

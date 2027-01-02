@@ -1,6 +1,6 @@
-Feature: Locals
+Feature: Local index
 
-  Locals checks the rows that list the forks of a local, each with a name and a path. Too many rows or a long row is reported.
+  The index is the list of forks under ## Locals, each with its name and its path. A bad row, or too many of them, is reported.
 
   Rule: a Locals row is a fork name and a path
 

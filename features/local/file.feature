@@ -1,6 +1,6 @@
-Feature: Path
+Feature: Local file
 
-  Path checks the local that a path names, or the local of this folder. Each finding shows the path as it was given.
+  File checks the local that a path names, or the local of this folder. Each finding shows the path as it was given.
 
   Rule: eli local checks the file it is given
 

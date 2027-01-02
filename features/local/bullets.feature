@@ -1,6 +1,6 @@
-Feature: Rows
+Feature: Local bullets
 
-  Rows checks the rows of a local: a section with bullets is a list, and each block under Todo, Rules and Plans is a row. A local obeys the md rules, and a ruling has a key and words.
+  A bullet is one line of a list: in a local each todo, rule and plan is one. Bullets reports a line that is none, and a rule with no key.
 
   Rule: a section with bullets is a list, each line is an item
 
