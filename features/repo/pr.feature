@@ -87,13 +87,13 @@ Feature: PR
         """
 
     @local:badbranches
-    Scenario: a branches that is not a list is an error
+    Scenario: a `branches` key that is not a list is reported
       * > eli pr
         """
         .eli.yml branches: invalid value "moon"
         """
 
-  Rule: an unpaired move is reported, the move and the edit go in different PRs
+  Rule: the move and the edit go in different PRs
 
     @repo:moved
     Scenario: a file moved to a deeper folder and wrapped in a module is reported
