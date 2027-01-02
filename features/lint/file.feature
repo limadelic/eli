@@ -45,6 +45,11 @@ Feature: File
 
     @local:caseorder
     Scenario: the paths are read in order, ignoring case
+      * > ls Moon
+        """
+        CLAUDE.md
+        """
+
       * > eli Moon/CLAUDE.md mars/CLAUDE.md
         """
         mars/CLAUDE.md:1 bullet * must be -
@@ -54,6 +59,7 @@ Feature: File
   Rule: a file given two times is checked two times
 
     Scenario: a file given two times is checked two times
+      * > ls
       * > printf -- '* a [x](mars.md)\n' > CLAUDE.md
       * > eli CLAUDE.md CLAUDE.md
         """
@@ -67,6 +73,11 @@ Feature: File
 
     @local:pairfiles
     Scenario: a SKILL.md and a CLAUDE.md given as two words are both checked
+      * > ls mars
+        """
+        CLAUDE.md
+        SKILL.md
+        """
       * > eli mars/SKILL.md mars/CLAUDE.md
         """
         mars/CLAUDE.md:1 bullet * must be -
@@ -77,6 +88,10 @@ Feature: File
 
     @local:moon
     Scenario: solo names the files that an empty folder lacks
+      * > ls moon
+        """
+        notes.txt
+        """
       * > eli solo moon
         """
         moon solo/claude has no file CLAUDE.md
@@ -107,6 +122,13 @@ Feature: File
 
     @local:agentskill
     Scenario: a SKILL.md in an agents folder takes the skill name rule
+      * > cat agents/SKILL.md
+        """
+        ---
+        name: pluto
+        description: Fixture.
+        ---
+        """
       * > cd agents
       * > eli SKILL.md
         """
@@ -174,6 +196,17 @@ Feature: File
 
     @local:moon
     Scenario: a file that eli does not run is reported
+      * > ls
+        """
+        agents
+        CLAUDE.md
+        mars
+        moon
+        notes.md
+        other.md
+        SKILL.md
+        solo
+        """
       * > eli notes.md
         """
         eli does not run "notes.md"
