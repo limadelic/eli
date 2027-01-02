@@ -1,6 +1,6 @@
 Feature: Rules
 
-  Rules prints the rules for a CLAUDE.local.md: the local of an agent, its core part, or that of a fork. You see them before you write the file.
+  Rules prints the rules for a CLAUDE.local.md: `core` for the first one of an agent, `fork` for one of its forks, `local` for either kind. You see them before you write the file.
 
   Rule: eli rules prints one list of rules
 
