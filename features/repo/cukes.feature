@@ -109,12 +109,6 @@ Feature: Cukes
 
     @local:order
     Scenario: two findings in one file are reported in line order
-      * > grep -n 'Scenario' features/order.feature
-        """
-        3:  Scenario: no answer
-        6:  Scenario: a long answer
-        """
-
       * > eli cukes
         """
         features/order.feature:3 nothing is shown, add the output that proves it

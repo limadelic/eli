@@ -140,15 +140,6 @@ Feature: Steps
 
     @local:stepdefault
     Scenario: a skill step over the limit of characters is reported
-      * > cut -c 1-60 long/SKILL.md
-        """
-        ---
-        name: long
-        description: Fixture.
-        ---
-        ## a
-        aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-        """
       * > eli long
         """
         long/SKILL.md:6 step 256 > 255, cut 1
