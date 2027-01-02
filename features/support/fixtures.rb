@@ -35,12 +35,17 @@ module Fixtures
     stem = File.expand_path(file).delete_prefix(FEATURES).chomp('.feature')
     names = local ? [name, "#{name}.md"] : [name]
     hit = near(stem, names).find { |path| File.exist?(path) }
-    hit || scan(File.join(DIR, File.dirname(stem)), names)
+    hit || scan(File.join(DIR, File.dirname(stem).split('/').first), names)
   end
 
   def self.near(stem, names)
-    dirs = [stem, File.dirname(stem)].map { |dir| File.join(DIR, dir) }
+    dirs = folders(stem).map { |dir| File.join(DIR, dir) }
     dirs.product(names).map { |dir, n| File.join(dir, n) }
+  end
+
+  def self.folders(stem)
+    parts = stem.split('/')
+    parts.size.downto(1).map { |size| parts.first(size).join('/') }
   end
 
   def self.scan(dir, names)

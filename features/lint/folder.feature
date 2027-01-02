@@ -1,6 +1,6 @@
 Feature: Folder
 
-  Folder walks the folders that eli is given: a link is followed once, the folders that tools write are skipped, and a file that cannot be read is reported.
+  Folder checks each md file in the folders that eli is given; links and skipped folders are as before.
 
   Rule: a CLAUDE.md in the current folder is checked with no path
 
