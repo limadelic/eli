@@ -83,7 +83,7 @@ Feature: Limits
         $HOME/.claude/skills/CLAUDE.local.md:31 local/cap over 10 cards
         """
 
-  Rule: a bare dash row is a todo, and a rule over the limit is reported
+  Rule: a bare dash row is a todo; a rule over the limit is reported
 
     @local:overrules
     Scenario: a bare dash todo and the rule over the limit are reported
@@ -265,7 +265,7 @@ Feature: Limits
         $HOME/.claude/skills/CLAUDE.local.md:52 local/keyed must be "- <key>: <words>"
         """
 
-  Rule: a local has at most 10 todos, and a fence or a star row is no todo
+  Rule: at most 10 todos; a fence or a star row is no todo
 
     @local:tentodos
     Scenario: 10 todos with a fence and a star row are not over the limit
