@@ -57,11 +57,19 @@ module Eli
         end
       end
 
-      context 'when the output is only blanks' do
+      context 'when the output is one empty line' do
         let(:scenarios) { [scenario(out(5, ''))] }
 
-        it 'gives both edges on the line of the blank' do
-          expect(found).to eq([[5, start], [5, finish]])
+        it 'gives the start only' do
+          expect(found).to eq([[5, start]])
+        end
+      end
+
+      context 'when the output is two empty lines' do
+        let(:scenarios) { [scenario(out(5, ''), out(6, ''))] }
+
+        it 'gives the start on the first and the end on the last' do
+          expect(found).to eq([[5, start], [6, finish]])
         end
       end
     end

@@ -24,8 +24,9 @@ module Eli
       def edges(output)
         return [] if output.empty?
 
-        [[output.first, START], [output.last, FINISH]]
-          .select { |line, _| blank?(line) }
+        marks = [[output.first, START]]
+        marks << [output.last, FINISH] if output.size > 1
+        marks.select { |line, _| blank?(line) }
           .map { |line, text| Finding.new(line.line, nil, text) }
       end
 
