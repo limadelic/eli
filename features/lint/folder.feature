@@ -144,3 +144,86 @@ Feature: Folder
         moon/.claude/skills/sun/SKILL.md:1 description missing
         moon/.claude/skills/sun/SKILL.md:1 name missing
         """
+
+  Rule: each file of a folder is checked by its own rules
+
+    @local:allfiles
+    Scenario: a skill, a CLAUDE.md and a local in one folder
+      * > ls mars
+        """
+        CLAUDE.local.md
+        CLAUDE.md
+        SKILL.md
+        """
+      * > eli mars
+        """
+        mars/CLAUDE.local.md:5 local/keyed must be "- <key>: <words>"
+        mars/CLAUDE.md:3 bullet * must be -
+        mars/SKILL.md:2 name pluto is not its folder mars
+        """
+
+  Rule: a folder of clean files is silent
+
+    @local:cleanfiles
+    Scenario: a folder of clean files is silent
+      * > ls mars
+        """
+        CLAUDE.local.md
+        CLAUDE.md
+        SKILL.md
+        """
+      * > eli mars
+
+  Rule: a folder named like an md file is skipped
+
+    @local:agentdir
+    Scenario: a folder named like an md file in an agents folder is skipped
+      * > ls agents/pluto.md
+        """
+        notes.txt
+        """
+      * > eli agents
+
+  Rule: a folder with no md file is checked
+
+    @local:moon
+    Scenario: solo names the files that an empty folder lacks
+      * > ls moon
+        """
+        notes.txt
+        """
+      * > eli solo moon
+        """
+        moon solo/claude has no file CLAUDE.md
+        moon solo/skill has no file .claude/skills/moon/SKILL.md
+        moon solo/agent has no file .claude/agents/moon.md
+        """
+
+    @local:moon
+    Scenario: a folder with no md file names nothing to check
+      * > ls agents
+        """
+        notes.txt
+        """
+      * > eli agents
+        """
+        nothing to check in agents
+        """
+
+    @local:moon
+    Scenario: a clean folder is silent
+      * > cat solo/CLAUDE.md
+        """
+        # Solo
+        """
+      * > eli ./solo
+
+  Rule: a folder of faulty files stops on a bad .eli.yml
+
+    @local:allfiles
+    Scenario: a folder of faulty files stops on a bad .eli.yml
+      * > printf -- 'a: [unclosed\n' > .eli.yml
+      * > eli mars
+        """
+        .eli.yml:1 does not parse, repair the yaml
+        """
