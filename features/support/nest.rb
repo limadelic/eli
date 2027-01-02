@@ -6,7 +6,7 @@ require 'fileutils'
 module Nest
   ROOT = File.expand_path('../..', __dir__)
   TMP = File.join(ROOT, 'tmp')
-  GEMS = File.join(TMP, 'elint')
+  GEMS = File.join(TMP, 'elint', Gem::Specification.load(File.join(ROOT, 'elint.gemspec')).version.to_s)
   GEM_BIN = File.join(GEMS, 'bin')
   COVER = File.join(__dir__, 'cover.rb')
   RUN_ENV = {
@@ -80,7 +80,6 @@ module Nest
   end
 
   def self.install(gem)
-    FileUtils.rm_rf(Dir.glob(File.join(GEMS, 'gems', 'elint-*')))
     dirs = ['--install-dir', GEMS, '--bindir', GEM_BIN]
     ok = system(env, 'gem', 'install', '--local', '--no-document', *dirs, gem)
     stop('gem install failed') unless ok
