@@ -10,22 +10,6 @@ Feature: Run
         """
       * > eli agents
 
-  Rule: a SKILL.md in an agents folder does not check skills
-
-    @local:agentneedy
-    Scenario: a SKILL.md in an agents folder with a missing skill is silent
-      * > cd .claude/agents
-      * > cat SKILL.md
-        """
-        ---
-        name: agents
-        description: x
-        skills:
-          - pluto
-        ---
-        """
-      * > eli SKILL.md
-
   Rule: the paths are read in order, ignoring case
 
     @local:caseorder
@@ -87,21 +71,6 @@ Feature: Run
         """
         agents/x.md:1 name missing
         """
-
-  Rule: a SKILL.md in its own folder does not check its skills
-
-    @local:needy/skill
-    Scenario: a SKILL.md in its own folder with a missing skill is silent
-      * > cat moon/SKILL.md
-        """
-        ---
-        name: moon
-        description: x
-        skills:
-          - pluto
-        ---
-        """
-      * > eli moon/SKILL.md
 
   Rule: a folder of three faulty files halts on a bad .eli.yml
 

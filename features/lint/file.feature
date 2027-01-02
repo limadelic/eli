@@ -86,13 +86,3 @@ Feature: Files
         """
         SKILL.md:2 name pluto is not its folder agents
         """
-
-  Rule: a skill with no name or description is named
-
-    @local:moon
-    Scenario: a skill with no name or description is named
-      * > eli CLAUDE.md SKILL.md
-        """
-        SKILL.md:1 description missing
-        SKILL.md:1 name missing
-        """

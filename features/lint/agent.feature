@@ -1,5 +1,15 @@
 Feature: Front matter findings at their lines
 
+  Rule: the shipped front matter limits of an agent hold
+
+    @local:agentlimit
+    Scenario: an agent name or description one over its limit is reported, and one at it is not
+      * > eli agents
+        """
+        agents/descover.md:3 description 1025 > 1024
+        agents/nameover.md:2 name 257 > 256
+        """
+
   Rule: a value that is not a string, or too long, is reported at its line
 
     @local:agentvalues
