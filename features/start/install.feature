@@ -1,6 +1,6 @@
 Feature: Gem
 
-  The installed gem has its top, bin and checks.
+  The installed gem has its top files, its command and its checks.
 
   Rule: the installed gem ships its files outside lib
 
