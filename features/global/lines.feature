@@ -4,18 +4,18 @@ Feature: Lines
 
   Rule: the global CLAUDE.md has 200 lines at most
 
-    Scenario: an empty global CLAUDE.md has nothing to check
-      * > touch ../CLAUDE.md
-      * > eli global
-        """
-        nothing to check in ~/.claude/CLAUDE.md
-        """
-
     @bigglobal
     Scenario: a global CLAUDE.md of 201 lines fails
       * > eli global
         """
         ~/.claude/CLAUDE.md:201 lines 201 > 200
+        """
+
+    Scenario: an empty global CLAUDE.md has nothing to check
+      * > touch ../CLAUDE.md
+      * > eli global
+        """
+        nothing to check in ~/.claude/CLAUDE.md
         """
 
     Scenario: no global CLAUDE.md is an error

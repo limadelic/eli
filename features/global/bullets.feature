@@ -25,6 +25,13 @@ Feature: Bullets
 
   Rule: a region with its own bullets is a list, each block is an item
 
+    @global:marsprose
+    Scenario: a paragraph under a region with its own bullets is reported
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:3 Mars is a list, this line is not an item
+        """
+
     @global:marsreq
     Scenario: a paragraph under a region with no bullets is silent
       * > cat ../.eli.yml
@@ -41,13 +48,6 @@ Feature: Bullets
         A paragraph here.
         """
       * > eli global
-
-    @global:marsprose
-    Scenario: a paragraph under a region with its own bullets is reported
-      * > eli global
-        """
-        ~/.claude/CLAUDE.md:3 Mars is a list, this line is not an item
-        """
 
   Rule: the global CLAUDE.md bullets count per region and per chars
 
@@ -101,6 +101,15 @@ Feature: Bullets
         ~/.claude/CLAUDE.md:2 Core rules chars 256 > 255
         """
 
+  Rule: the Shortcuts section is a list, each block is an item
+
+    @global:shortprose
+    Scenario: a paragraph under Shortcuts is reported
+      * > eli global
+        """
+        ~/.claude/CLAUDE.md:3 Shortcuts is a list, this line is not an item
+        """
+
   Rule: a region in the .eli.yml can set its own bullet max
 
     @global:regionmax
@@ -123,13 +132,4 @@ Feature: Bullets
       * > eli global
         """
         ~/.claude/CLAUDE.md:4 Moon bullets 3 > 2
-        """
-
-  Rule: the Shortcuts section is a list, each block is an item
-
-    @global:shortprose
-    Scenario: a paragraph under Shortcuts is reported
-      * > eli global
-        """
-        ~/.claude/CLAUDE.md:3 Shortcuts is a list, this line is not an item
         """

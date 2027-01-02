@@ -2,36 +2,6 @@ Feature: Regions
 
   Regions checks the headings of the global CLAUDE.md against the regions of the .eli.yml: an unlisted heading is silent, and a missing or unknown region is reported.
 
-  Rule: a heading that the shipped template does not list is silent
-
-    @global:keys
-    Scenario: a global key other than regions keeps the Shortcuts region
-      * > cat ../.eli.yml
-        """
-        global:
-          lines: 150
-        """
-      * > eli global
-
-    @global:open
-    Scenario: an unlisted heading with few bullets is silent
-      * > cat ../CLAUDE.md
-        """
-        # Mars
-        - a
-        """
-      * > eli global
-
-    @global:unlisted
-    Scenario: an unlisted heading with a paragraph is silent
-      * > cat ../CLAUDE.md
-        """
-        # Pluto
-
-        A paragraph here.
-        """
-      * > eli global
-
   Rule: the global CLAUDE.md has the regions of the .eli.yml
 
     @global:regioncase
@@ -46,38 +16,6 @@ Feature: Regions
       * > cat ../CLAUDE.md
         """
         # MARS
-        """
-      * > eli global
-
-    @global:regiontext
-    Scenario: bullets before the first heading are no region finding
-      * > cat ../.eli.yml
-        """
-        global:
-          regions:
-            Mars:
-        """
-      * > cat ../CLAUDE.md
-        """
-        - a
-        # Mars
-        - b
-        """
-      * > eli global
-
-    @global:regionnames
-    Scenario: headings named 1 and true are no region finding
-      * > cat ../.eli.yml
-        """
-        global:
-          regions:
-            1:
-            true:
-        """
-      * > cat ../CLAUDE.md
-        """
-        # 1
-        # true
         """
       * > eli global
 
@@ -119,3 +57,65 @@ Feature: Regions
         """
         ~/.claude/CLAUDE.md:1 Mars is missing
         """
+
+    @global:regiontext
+    Scenario: bullets before the first heading are no region finding
+      * > cat ../.eli.yml
+        """
+        global:
+          regions:
+            Mars:
+        """
+      * > cat ../CLAUDE.md
+        """
+        - a
+        # Mars
+        - b
+        """
+      * > eli global
+
+    @global:regionnames
+    Scenario: headings named 1 and true are no region finding
+      * > cat ../.eli.yml
+        """
+        global:
+          regions:
+            1:
+            true:
+        """
+      * > cat ../CLAUDE.md
+        """
+        # 1
+        # true
+        """
+      * > eli global
+
+  Rule: a heading that the shipped template does not list is silent
+
+    @global:keys
+    Scenario: a global key other than regions keeps the Shortcuts region
+      * > cat ../.eli.yml
+        """
+        global:
+          lines: 150
+        """
+      * > eli global
+
+    @global:open
+    Scenario: an unlisted heading with few bullets is silent
+      * > cat ../CLAUDE.md
+        """
+        # Mars
+        - a
+        """
+      * > eli global
+
+    @global:unlisted
+    Scenario: an unlisted heading with a paragraph is silent
+      * > cat ../CLAUDE.md
+        """
+        # Pluto
+
+        A paragraph here.
+        """
+      * > eli global
