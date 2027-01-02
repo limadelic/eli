@@ -29,6 +29,19 @@ Feature: Spec
 
     @global:specmix
     Scenario: a .eli.yml with regions and limits prints the mixed template
+      * > cat ../.eli.yml
+        """
+        global:
+          lines: 150
+          bullets:
+            max: 5
+          regions:
+            Mars:
+              required: true
+            Moon:
+              bullets:
+                max: 2
+        """
       * > eli global spec
         """
         file: "~/.claude/CLAUDE.md"
@@ -48,6 +61,11 @@ Feature: Spec
 
     @global:speclines
     Scenario: no CLAUDE.md yet prints the template with the .eli.yml lines
+      * > cat ../.eli.yml
+        """
+        global:
+          lines: 3
+        """
       * > eli global spec
         """
         file: "~/.claude/CLAUDE.md"
@@ -66,6 +84,11 @@ Feature: Spec
 
     @global:badkey
     Scenario: a wrong .eli.yml gives its error line
+      * > cat ../.eli.yml
+        """
+        global:
+          bogus: 1
+        """
       * > eli global spec
         """
         ~/.claude/.eli.yml global.bogus: unknown key

@@ -47,6 +47,13 @@ Feature: Links
 
     @global:linkmissing
     Scenario: links to missing files and folders give a finding on their line
+      * > grep -c '' ../CLAUDE.md
+        """
+        14
+        """
+
+
+
       * > eli global
         """
         ~/.claude/CLAUDE.md:3 Pro link notes.md/ is not there

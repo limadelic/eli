@@ -27,6 +27,12 @@ Feature: Bullets
 
     @global:marsprose
     Scenario: a paragraph under a region with its own bullets is reported
+      * > cat ../CLAUDE.md
+        """
+        # Mars
+        
+        A paragraph here.
+        """
       * > eli global
         """
         ~/.claude/CLAUDE.md:3 Mars is a list, this line is not an item
@@ -67,6 +73,21 @@ Feature: Bullets
 
     @global:bulletnohead
     Scenario: bullets with no heading give a finding with no region name
+      * > cut -c 1-60 ../CLAUDE.md
+        """
+        - a
+        - a
+        - a
+        - a
+        - a
+        - a
+        - a
+        - a
+        # Venus
+        - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        """
+
+
       * > eli global
         """
         ~/.claude/CLAUDE.md:8 bullets 8 > 7
@@ -105,6 +126,12 @@ Feature: Bullets
 
     @global:shortprose
     Scenario: a paragraph under Shortcuts is reported
+      * > cat ../CLAUDE.md
+        """
+        # Shortcuts
+        
+        A paragraph here.
+        """
       * > eli global
         """
         ~/.claude/CLAUDE.md:3 Shortcuts is a list, this line is not an item

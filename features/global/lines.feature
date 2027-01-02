@@ -61,6 +61,12 @@ Feature: Lines
   Rule: no global CLAUDE.md is an error
 
     Scenario: no global CLAUDE.md is an error
+      * > ls -a ..
+        """
+        .
+        ..
+        skills
+        """
       * > eli global
         """
         no global yet, write your rules in ~/.claude/CLAUDE.md
