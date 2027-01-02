@@ -28,6 +28,7 @@ local/words
 local/fork
 local/index
 local/role
+local/gig
 global/regions
 global/lines
 global/bullets
@@ -35,4 +36,5 @@ global/links
 global/spec
 repo/langs
 repo/cukes
+repo/dsl
 repo/pr

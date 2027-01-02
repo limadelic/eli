@@ -1,6 +1,6 @@
 Feature: Cukes
 
-  Cukes reports the lines of a feature that a person cannot read. It also reports each new step, and eli dsl adds it only in a terminal.
+  Cukes reports the lines of a feature that a person cannot read. It also reports each new step.
 
   Rule: eli cukes names the cuke lines that a person cannot read
 
@@ -191,12 +191,4 @@ Feature: Cukes
       * > eli cukes a b
         """
         usage: eli cukes [PATH]
-        """
-
-  Rule: eli dsl adds a step only in a terminal
-
-    Scenario: no terminal refuses and adds nothing
-      * > eli dsl
-        """
-        eli dsl: only the human adds a step, in a terminal
         """
