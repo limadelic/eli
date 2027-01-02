@@ -2,7 +2,7 @@ Feature: Links
 
   Links checks that each relative link in the global CLAUDE.md is a file or a folder that exists.
 
-  Rule: a relative link in the global CLAUDE.md is a file that exists
+  Rule: a relative link in the global CLAUDE.md must exist
 
     @global:linkfiles
     Scenario: links to real files, folders, paths and fenced code are silent

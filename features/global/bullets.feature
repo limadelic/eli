@@ -23,7 +23,7 @@ Feature: Bullets
         ~/.claude/CLAUDE.md:22 Shortcuts bullets 21 > 20
         """
 
-  Rule: a region with its own bullets is a list, each block is an item
+  Rule: a region's bullets form a list; each block is an item
 
     @global:marsprose
     Scenario: a paragraph under a region with its own bullets is reported
