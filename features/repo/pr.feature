@@ -41,7 +41,7 @@ Feature: PR
         pr/size done has 5050 lines, max is 5000
         """
 
-  Rule: a done is sized against main: 50 files or 2000 lines
+  Rule: a done not over 50 files or 2000 lines is reported
 
     @repo:smalldone
     Scenario: a done under the min is reported

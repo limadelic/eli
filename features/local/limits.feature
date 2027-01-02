@@ -335,7 +335,7 @@ Feature: Limits
   Rule: a nested row is not measured
 
     @local:nestlimit
-    Scenario: a nested row over the limit is not reported
+    Scenario: a nested row over the limit gets no length line
       * > cat .eli.yml
         """
         local:

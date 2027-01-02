@@ -1,6 +1,6 @@
 Feature: Solo
 
-  Solo checks the files of a solo folder, each by its rules, and reports each folder it cannot use. A solo with silent files gives no lines.
+  Solo checks the files of a solo folder, each by its rules, and reports each folder it cannot use. A solo with silent files is silent.
 
   Rule: a solo with its files is silent
 
@@ -74,7 +74,7 @@ Feature: Solo
         usage: notes.md is not a folder
         """
 
-    Scenario: the root folder is named as not named
+    Scenario: a solo in the root folder with no name is reported
       * > eli solo /
         """
         usage: solo needs a named folder
