@@ -1,4 +1,21 @@
-Feature: Walks
+Feature: Local
+
+  Local checks the file it is given, or the locals in a folder. Each finding shows the path as it was given.
+
+  Rule: eli local checks the file it is given
+
+    @local:notes
+    Scenario: a named file is checked as a local
+      * > cat notes.md
+        """
+        ## Rules
+
+        - main lane here
+        """
+      * > eli local notes.md
+        """
+        notes.md:3 local/keyed must be "- <key>: <words>"
+        """
 
   Rule: a folder given with ./ keeps ./ before its paths
 

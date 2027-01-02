@@ -1,6 +1,16 @@
 Feature: Cukes
 
+  Cukes names the lines that a person cannot read, and a clean feature prints nothing. Dsl adds a step only in a terminal.
+
   Rule: eli cukes names the cuke lines that a person cannot read
+
+    @local:clean
+    Scenario: a clean feature prints nothing
+      * > ls features
+        """
+        clean.feature
+        """
+      * > eli cukes
 
     @local:json/json
     Scenario: a step with raw JSON is named
@@ -77,14 +87,6 @@ Feature: Cukes
         features/order.feature:9 line 101 > 100, write a shorter one
         """
 
-    @local:clean
-    Scenario: a clean feature prints nothing
-      * > ls features
-        """
-        clean.feature
-        """
-      * > eli cukes
-
     @local:shellred
     Scenario: a step that is no shell line is named
       * > eli cukes
@@ -136,4 +138,12 @@ Feature: Cukes
       * > eli cukes a b
         """
         usage: eli cukes [PATH]
+        """
+
+  Rule: eli dsl adds a step only in a terminal
+
+    Scenario: no terminal refuses and adds nothing
+      * > eli dsl
+        """
+        eli dsl: only the human adds a step, in a terminal
         """

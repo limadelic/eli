@@ -1,4 +1,14 @@
-Feature: Unknown
+Feature: Help
+
+  Help prints the usage line. A word that eli does not run is named.
+
+  Rule: help names the words eli runs
+
+    Scenario: the usage line
+      * > eli help
+        """
+        usage: eli global [spec] | pr | local | rules | cukes | dsl | langs | solo | idol | fork | PATH...
+        """
 
   Rule: eli names a word that it does not run
 
