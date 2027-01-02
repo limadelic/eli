@@ -1,6 +1,6 @@
 Feature: Local limits
 
-  Limits checks the size of a local: its todos, plans, cards and rules, and the length of its rows. A link counts by its label only, and a nested row is not measured.
+  Limits checks how many tasks, plans, cards and rules a local has, and how long each row is. A link counts only by its label.
 
   Rule: a local has at most 10 todos
 

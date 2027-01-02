@@ -1,6 +1,6 @@
 Feature: Skill
 
-  Skill checks a SKILL.md: its name is its folder name, and its name and description are present and within their limits. A SKILL.md in an agents folder or in its own folder is silent when its skill is missing.
+  Skill checks a SKILL.md: its name is the name of its folder, and it has a description. Both have a limit on their length.
 
   Rule: the shipped front matter limits of a skill hold
 

@@ -1,6 +1,6 @@
 Feature: Local index
 
-  The index is the list of forks under ## Locals, each with its name and its path. A bad row, or too many of them, is reported.
+  The index is the list of forks under ## Locals, each with its name and its full path. A bad row, or too many of them, is reported.
 
   Rule: a Locals row is a fork name and a path
 

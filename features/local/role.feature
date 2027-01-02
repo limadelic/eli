@@ -1,6 +1,6 @@
 Feature: Local role
 
-  Role checks the role line of a local.
+  The role line is a rule that says what kind of agent the local is for: - role: words. Role reports a local where it is missing.
 
   Rule: the role check needs a role line
 

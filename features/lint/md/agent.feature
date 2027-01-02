@@ -1,6 +1,6 @@
 Feature: Agent
 
-  Agent checks an agent file: its front matter, its body by the rules of a skill, and the skills that it names.
+  Agent checks an agent file: its name and description at the top, and its text by the rules of a skill. Each skill that it names must exist.
 
   Rule: the shipped front matter limits of an agent hold
 

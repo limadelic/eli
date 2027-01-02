@@ -1,6 +1,6 @@
 Feature: Cukes
 
-  Cukes reports the lines of a feature that a person cannot read. It also reports each new step.
+  Cukes checks .feature files, and reports each line that a person cannot read, such as raw JSON or code. It also reports each new step.
 
   Rule: eli cukes names the cuke lines that a person cannot read
 

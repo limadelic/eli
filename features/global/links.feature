@@ -1,6 +1,6 @@
 Feature: Global links
 
-  Links checks that each relative link in the global CLAUDE.md is a file or a folder that exists.
+  Links checks that each link in the global CLAUDE.md goes to a file or a folder that exists.
 
   Rule: a relative link in the global CLAUDE.md must exist
 

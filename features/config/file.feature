@@ -1,6 +1,6 @@
 Feature: Config file
 
-  File is the .eli.yml that eli reads: it merges with the one above it, and its own keys win. A file that eli cannot read is reported.
+  File is the .eli.yml, the config of eli: it merges with the one in the folder above, and its own keys win. A config that eli cannot read is reported.
 
   Rule: a config merges with the config above; its keys win
 

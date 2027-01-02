@@ -1,6 +1,6 @@
 Feature: Local fork
 
-  Fork checks the local of a fork: it starts with Riley, has no Locals, and each plan has a mark and a file. A plan path is read from the folder of the local.
+  A fork has its own local, CLAUDE.local.NAME.md. Fork checks that it starts with Riley, has no Locals section, and has a file for each plan.
 
   Rule: eli local fork checks the local of the fork
 

@@ -1,6 +1,6 @@
 Feature: Local bullets
 
-  A bullet is one line of a list: in a local each todo, rule and plan is one. Bullets reports a line that is none, and a rule with no key.
+  Bullets checks that each task, plan and rule of a local is an item of a list. A rule has a key and words: - key: words.
 
   Rule: a section with bullets is a list, each line is an item
 

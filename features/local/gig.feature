@@ -1,6 +1,6 @@
 Feature: Local gig
 
-  Gig checks that a local has a gig line, the one job of its dude.
+  The gig line is a rule that says the one job of the agent: - gig: words. Gig reports a local where it is missing, and a fork that has one.
 
   Rule: the gig check needs a gig line
 

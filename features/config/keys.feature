@@ -1,6 +1,6 @@
 Feature: Config keys
 
-  Keys checks the keys of a config: a known key is silent, and an unknown key is reported on its line while the rest is still checked.
+  Keys checks the names of the settings in the .eli.yml. A name that eli does not know is reported, and the files are still checked.
 
   Rule: a known key in .eli.yml is not reported
 

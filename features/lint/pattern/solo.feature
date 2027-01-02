@@ -1,6 +1,6 @@
 Feature: Solo
 
-  Solo checks the files of a solo folder, each by its rules, and reports each folder it cannot use. A solo with silent files is silent.
+  A solo is an agent with a CLAUDE.md, a skill and an agent file of the same name. Solo reports each file that is missing, and checks the others by their rules.
 
   Rule: a solo with its files is silent
 

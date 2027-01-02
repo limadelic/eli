@@ -15,10 +15,10 @@ lint/body/links
 lint/pattern/solo
 lint/pattern/idol
 lint/pattern/fork
-config/limits
+config/file
 config/keys
 config/patterns
-config/file
+config/limits
 local/file
 local/sections
 local/bullets

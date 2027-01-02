@@ -1,6 +1,6 @@
 Feature: Steps
 
-  Steps checks the steps of a section: how many, and how many characters each has. A table counts its cells joined by one space.
+  A step is one bullet, paragraph, table or code block in a section. Steps checks how many a section has, and how long each one is.
 
   Rule: the config sets the most steps in a section
 

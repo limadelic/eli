@@ -1,6 +1,6 @@
 Feature: Fork
 
-  Fork checks the locals of a fork: each fork in the index has a local and each local has a row. A local in the fork slot is a fork whatever its name.
+  A fork is a second local of an agent, CLAUDE.local.NAME.md, with a row in the list of the first. Fork reports a row with no file, and a file with no row.
 
   Rule: each fork in the locals index has its own local
 

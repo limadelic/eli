@@ -1,6 +1,6 @@
 Feature: Claude
 
-  Claude checks a CLAUDE.md: it is read as an md, it has 200 lines at most, and a clean one is silent. A CLAUDE.md with one finding and no config gives only that line.
+  Claude checks the bullets, the links and the length of a CLAUDE.md: 200 lines at most. A clean file prints nothing.
 
   Rule: a clean CLAUDE.md alone is silent
 

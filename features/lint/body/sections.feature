@@ -1,6 +1,6 @@
 Feature: Sections
 
-  Sections counts the ## headings of a file against the limit in .eli.yml. Headings of other depths do not count.
+  Sections counts the ## headings of a file against the limit in the .eli.yml, the config of eli. Other headings, such as ###, do not count.
 
   Rule: the config sets the most sections
 

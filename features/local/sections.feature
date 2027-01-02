@@ -1,6 +1,6 @@
 Feature: Local sections
 
-  Sections checks the order and the names of the sections of a local. Each section is used one time, and Locals is the first section of a core local.
+  Sections checks the ## headings of a local, such as Riley, Todo and Rules. Each one is used one time, and in order.
 
   Rule: a local has Riley, Todo and Rules, in that order
 

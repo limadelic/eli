@@ -1,6 +1,6 @@
 Feature: Local keys
 
-  Keys checks that a key is used one time in a section, and that a key is short.
+  The key is the word before the colon in a rule. Keys checks that it is short, and used one time in a section.
 
   Rule: a key is used one time in a section
 

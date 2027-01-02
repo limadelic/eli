@@ -1,6 +1,6 @@
 Feature: Install
 
-  The installed gem has its top files, its command and its checks.
+  The installed gem has its README, its changelog, its eli command and its checks.
 
   Rule: the installed gem ships its files outside lib
 

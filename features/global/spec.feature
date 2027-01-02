@@ -1,6 +1,6 @@
 Feature: Global spec
 
-  Spec prints the template of the global CLAUDE.md, mixed with the .eli.yml when there is one; a wrong .eli.yml or a third word gives an error.
+  Spec prints the limits and regions that eli uses for the global CLAUDE.md. Those of your .eli.yml are in it.
 
   Rule: eli global spec prints the template of the global
 

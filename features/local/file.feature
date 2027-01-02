@@ -1,6 +1,6 @@
 Feature: Local file
 
-  File checks the local that a path names, or the local of this folder. Each finding shows the path as it was given.
+  A local is a CLAUDE.local.md, the file with the tasks and the rules of one agent. File checks the one that you name, or the one in this folder.
 
   Rule: eli local checks the file it is given
 

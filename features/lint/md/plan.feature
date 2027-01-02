@@ -1,6 +1,6 @@
 Feature: Plan
 
-  Plan checks the sections, the bullets and the length of a plan file. It keeps a plan short enough to read.
+  Plan checks a plan file: its sections Why, Steps and Done in that order, its bullets, and its length of 100 lines at most.
 
   Rule: a plan file is checked by the plan rules
 

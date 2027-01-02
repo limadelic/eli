@@ -1,6 +1,6 @@
 Feature: Config patterns
 
-  A pattern is a word of your own that checks a set of files, such as eli duo moon. The nearest config wins, and a bad patterns block reports each finding.
+  A pattern is a word of your own that checks a set of files, such as duo in eli duo moon. When two configs have the same word, the nearest one wins.
 
   Rule: the patterns of a config are read by a pattern command
 

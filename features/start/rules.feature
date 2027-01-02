@@ -1,6 +1,6 @@
 Feature: Rules
 
-  Rules prints the rules of a core, a fork or a local. You see them before you write the file.
+  Rules prints the rules that a CLAUDE.local.md must follow, also for its two kinds, core and fork. You see them before you write the file.
 
   Rule: eli rules prints one list of rules
 

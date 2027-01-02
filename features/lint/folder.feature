@@ -1,6 +1,6 @@
 Feature: Lint folder
 
-  Folder checks each md file in the folders that eli is given; links and skipped folders are as before.
+  Folder checks each md file in a folder and in the folders inside it. It follows links, and skips .git, .trash and node_modules.
 
   Rule: a CLAUDE.md in the current folder is checked with no path
 

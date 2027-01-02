@@ -1,6 +1,6 @@
 Feature: Bullets
 
-  Bullet checks the mark of each item. An item that starts with 1 ends a paragraph.
+  Bullets checks that each item of a list starts with the mark that the .eli.yml sets: -, * or +. A numbered item is reported too.
 
   Rule: a bullet of a skill has the mark of the config
 

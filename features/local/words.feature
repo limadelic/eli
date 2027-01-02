@@ -1,6 +1,6 @@
 Feature: Local words
 
-  A rule in a local is one line that the dude must keep. Words reports a swear word, a date or the name of the human in it.
+  Words reports a rule with a swear word, a date or the name of the human in it.
 
   Rule: a ruling has no swear word
 

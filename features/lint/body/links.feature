@@ -1,6 +1,6 @@
 Feature: Links
 
-  Link checks each link of an md file: it goes to a file that is there. A link target with a null byte is shown with \0.
+  Links checks that each link in a file goes to a file that exists.
 
   Rule: a link goes to a file that is there
 

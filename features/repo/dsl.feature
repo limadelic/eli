@@ -1,6 +1,6 @@
 Feature: DSL
 
-  Dsl is the list of steps that your cukes may use. Only a person adds a step, in a terminal.
+  The DSL is the list of steps that your .feature files may use. Only a person adds a step, in a terminal.
 
   Rule: eli dsl adds a step only in a terminal
 

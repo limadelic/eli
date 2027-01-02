@@ -1,6 +1,6 @@
 Feature: Lint file
 
-  File checks a file by the rules of its kind. A file that eli cannot run or read is reported.
+  File checks a file by the rules of its kind, such as SKILL.md or CLAUDE.md. A file that eli cannot read is reported, and so is one that eli has no rules for, unless another file has rules.
 
   Rule: a SKILL.md in an agents folder is checked as a skill
 

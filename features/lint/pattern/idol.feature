@@ -1,6 +1,6 @@
 Feature: Idol
 
-  Idol checks an idol: its CLAUDE.md, its agent file and the home path of an agent in a home folder. A missing agent is shown at its config path.
+  An idol is an agent with a CLAUDE.md and an agent file of the same name. Idol reports each file that is missing, and checks the others by their rules.
 
   Rule: an idol with its files is silent
 
