@@ -3,21 +3,21 @@ Feature: Langs
   Rule: eli langs names a tracked line that runs perl or python
 
     @repo:perlstring
-    Scenario: a script that runs perl is named
+    Scenario: a script that runs perl is reported
       * > eli langs
         """
         run.sh:1 perl, write it in ruby
         """
 
     @repo:heredoc
-    Scenario: a heredoc that runs python is named
+    Scenario: a heredoc that runs python is reported
       * > eli langs
         """
         run.sh:1 python, write it in ruby
         """
 
     @repo:twolines
-    Scenario: two lines of one script are named
+    Scenario: two lines of one script are reported
       * > eli langs
         """
         run.sh:1 perl, write it in ruby
@@ -37,7 +37,7 @@ Feature: Langs
 
   Rule: eli langs needs a git repo
 
-    Scenario: a folder that is no git repo is named
+    Scenario: a folder that is no git repo is reported
       * > eli langs
         """
         not a git repo: ., run eli in a git repo

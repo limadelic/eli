@@ -3,7 +3,7 @@ Feature: PR
   Rule: a clean repo with main and a small wip is silent
 
     @repo:clean
-    Scenario: a repo with main and a small wip prints nothing
+    Scenario: a repo with main and a small wip is silent
       * > git branch
         """
           main
@@ -14,7 +14,7 @@ Feature: PR
   Rule: a branch has at most 100 files and 5000 lines against main
 
     @repo:bigwip
-    Scenario: a wip over the max with no done is reported
+    Scenario: a wip over the limit with no done is reported
       * > eli pr
         """
         pr/size wip has 101 files and no done
@@ -34,14 +34,14 @@ Feature: PR
         """
 
     @repo:bigdone
-    Scenario: a done over the max is reported
+    Scenario: a done over the limit is reported
       * > eli pr
         """
         pr/size done has 101 files, max is 100
         pr/size done has 5050 lines, max is 5000
         """
 
-  Rule: a done has more than 50 files or more than 2000 lines against main, unless it has no difference
+  Rule: a done over 50 files or 2000 lines against main is sized, unless no difference
 
     @repo:smalldone
     Scenario: a done under the min is reported
@@ -93,10 +93,10 @@ Feature: PR
         .eli.yml branches: invalid value "moon"
         """
 
-  Rule: a file that git does not pair as a move is named, the move and the edit go in different PRs
+  Rule: an unpaired move is reported, the move and the edit go in different PRs
 
     @repo:moved
-    Scenario: a file moved to a deeper folder and wrapped in a module is named
+    Scenario: a file moved to a deeper folder and wrapped in a module is reported
       * > git log --format=%s main..
         """
         move
@@ -107,7 +107,7 @@ Feature: PR
         """
 
     @repo:twosteps
-    Scenario: a git mv committed alone, then the edit, is named
+    Scenario: a git mv committed alone, then the edit, is reported
       * > git log --format=%s main..
         """
         edit
@@ -119,7 +119,7 @@ Feature: PR
         """
 
     @repo:twoprs
-    Scenario: a move already on main, then only the edit on wip, is not named
+    Scenario: a move already on main, then only the edit on wip, is not reported
       * > git show --stat --format=%s main
         """
         move
@@ -135,7 +135,7 @@ Feature: PR
       * > eli pr
 
     @repo:gitmv
-    Scenario: a plain git mv is not named
+    Scenario: a plain git mv is not reported
       * > git diff --stat main
         """
          old.rb => b/new.rb | 0
@@ -144,7 +144,7 @@ Feature: PR
       * > eli pr
 
     @repo:split
-    Scenario: a part taken out of a file that stays into a new file is not named
+    Scenario: a part taken out of a file that stays into a new file is not reported
       * > git diff --stat main
         """
          big.rb  | 10 ----------
@@ -154,7 +154,7 @@ Feature: PR
       * > eli pr
 
     @repo:newfile
-    Scenario: a new file is not named
+    Scenario: a new file is not reported
       * > git diff --stat main
         """
          gone.rb | 12 ------------

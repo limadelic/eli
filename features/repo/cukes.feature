@@ -5,7 +5,7 @@ Feature: Cukes
   Rule: eli cukes names the cuke lines that a person cannot read
 
     @local:clean
-    Scenario: a clean feature prints nothing
+    Scenario: a clean feature is silent
       * > ls features
         """
         clean.feature
@@ -13,49 +13,49 @@ Feature: Cukes
       * > eli cukes
 
     @local:json/json
-    Scenario: a step with raw JSON is named
+    Scenario: a step with raw JSON is reported
       * > eli cukes
         """
         features/json.feature:6 raw JSON, write the words that the user reads
         """
 
     @local:json/jsoncode
-    Scenario: raw JSON that holds code is named as raw JSON
+    Scenario: raw JSON that holds code is reported as raw JSON
       * > eli cukes
         """
         features/jsoncode.feature:6 raw JSON, write the words that the user reads
         """
 
     @local:json/jsonlines
-    Scenario: raw JSON over more lines is named
+    Scenario: raw JSON over more lines is reported
       * > eli cukes
         """
         features/jsonlines.feature:6 raw JSON, write the words that the user reads
         """
 
     @local:program
-    Scenario: a step with program code is named
+    Scenario: a step with program code is reported
       * > eli cukes
         """
         features/program.feature:4 program code, write a command with a plain name
         """
 
     @local:silent
-    Scenario: a scenario with no output is named
+    Scenario: a scenario with no output is reported
       * > eli cukes
         """
         features/silent.feature:3 nothing is shown, add the output that proves it
         """
 
     @local:twins
-    Scenario: two scenarios with the same steps and output are named
+    Scenario: two scenarios with the same steps and output are reported
       * > eli cukes
         """
         features/twins.feature:9 same steps and output as line 3, show what is different
         """
 
     @local:blank
-    Scenario: an empty line at the start or the end of an output is named
+    Scenario: an empty line at the start or the end of an output is reported
       * > eli cukes
         """
         features/blank.feature:6 empty line at the start of the output, cut it
@@ -63,14 +63,14 @@ Feature: Cukes
         """
 
     @local:long
-    Scenario: a line over 100 characters is named
+    Scenario: a line over 100 characters is reported
       * > eli cukes
         """
         features/long.feature:6 line 101 > 100, write a shorter one
         """
 
     @local:order
-    Scenario: two findings in one file are named in line order
+    Scenario: two findings in one file are reported in line order
       * > eli cukes
         """
         features/order.feature:3 nothing is shown, add the output that proves it
@@ -78,7 +78,7 @@ Feature: Cukes
         """
 
     @local:order
-    Scenario: a feature that is a dead link is named and the rest is checked
+    Scenario: a feature that is a dead link is reported and the rest is checked
       * > ln -s nope.feature features/dead.feature
       * > eli cukes
         """
@@ -88,21 +88,21 @@ Feature: Cukes
         """
 
     @local:shellred
-    Scenario: a step that is no shell line is named
+    Scenario: a step that is no shell line is reported
       * > eli cukes
         """
         features/call.feature:4 Agent(...) is not a command, > runs a command
         """
 
     @local:newstep
-    Scenario: a step that is not in the DSL is named
+    Scenario: a step that is not in the DSL is reported
       * > eli cukes
         """
         features/steps.rb:3 ^the output is (.+)$ is a new step, type: eli dsl
         """
 
     @local:dsltxt
-    Scenario: a step that dsl.txt has is not named
+    Scenario: a step that dsl.txt has is not reported
       * > ls features
         """
         clean.feature
@@ -122,13 +122,13 @@ Feature: Cukes
 
   Rule: eli cukes needs a features folder or a path that exists, and one path
 
-    Scenario: a folder with no features is named
+    Scenario: a folder with no features is reported
       * > eli cukes
         """
         no file features, give the folder of your .feature files
         """
 
-    Scenario: a missing path is named
+    Scenario: a missing path is reported
       * > eli cukes nope
         """
         no file nope, check the path
