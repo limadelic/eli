@@ -18,8 +18,7 @@ lint/pattern/fork
 config/limits
 config/keys
 config/patterns
-config/above
-config/broken
+config/file
 local/file
 local/sections
 local/bullets
