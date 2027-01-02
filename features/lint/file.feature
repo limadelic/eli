@@ -13,10 +13,10 @@ Feature: File
         mars/SKILL.md:2 name pluto is not its folder mars
         """
 
-  Rule: a folder of three clean files is silent
+  Rule: a folder of clean files is silent
 
     @local:cleanfiles
-    Scenario: a folder of three clean files is silent
+    Scenario: a folder of clean files is silent
       * > ls mars
         """
         CLAUDE.local.md
@@ -164,10 +164,10 @@ Feature: File
         moon/SKILL.md:1 name missing
         """
 
-  Rule: a file that eli does not run is named
+  Rule: a file that eli does not run is reported
 
     @local:moon
-    Scenario: a file that eli does not run is named
+    Scenario: a file that eli does not run is reported
       * > eli notes.md
         """
         eli does not run "notes.md"
@@ -187,7 +187,7 @@ Feature: File
       * > eli CLAUDE.md notes.md
 
     @local:moon
-    Scenario: a missing file is named
+    Scenario: a missing file is reported
       * > eli notes.md nope.md
         """
         no file nope.md, check the path
@@ -198,17 +198,17 @@ Feature: File
         no file nothere.md, check the path
         """
 
-  Rule: a folder of three faulty files halts on a bad .eli.yml
+  Rule: a folder of faulty files stops on a bad .eli.yml
 
     @local:allfiles
-    Scenario: a folder of three faulty files halts on a bad .eli.yml
+    Scenario: a folder of faulty files stops on a bad .eli.yml
       * > printf -- 'a: [unclosed\n' > .eli.yml
       * > eli mars
         """
         .eli.yml:1 does not parse, repair the yaml
         """
 
-  Rule: a file that cannot be read is named
+  Rule: a file that is not UTF-8 is reported
 
     @local:mars
     Scenario: a file that is not UTF-8 is named
@@ -224,7 +224,7 @@ Feature: File
         """
 
     @local:marks
-    Scenario: a file that is UTF-16 BE is named
+    Scenario: a file that is UTF-16 BE is reported
       * > eli moon/.claude/skills/moon/SKILL.md
         """
         moon/.claude/skills/moon/SKILL.md is not UTF-8, save it as UTF-8

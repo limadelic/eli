@@ -2,10 +2,10 @@ Feature: Solo
 
   Solo checks the files of a solo folder, each by its rules, and names each folder it cannot use. A solo with clean files gives no lines.
 
-  Rule: a solo with its files gives no lines
+  Rule: a solo with its files is silent
 
     @local:solofull
-    Scenario: a solo with clean files gives no lines
+    Scenario: a solo with clean files is silent
       * > ls moon
         """
         CLAUDE.md
@@ -24,7 +24,7 @@ Feature: Solo
         """
       * > eli solo moon
 
-  Rule: a present file of a solo is linted by its rules
+  Rule: a present file of a solo is checked by its rules
 
     @local:solohit
     Scenario: a finding comes after the missing files
@@ -67,7 +67,7 @@ Feature: Solo
         """
 
     @local:moon
-    Scenario: a missing folder and a file are named and a real folder is not
+    Scenario: a missing folder and a file are reported and a real folder is not
       * > eli solo nope moon notes.md
         """
         usage: nope is not a folder

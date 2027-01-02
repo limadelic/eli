@@ -49,10 +49,10 @@ Feature: Skill
         mars/SKILL.md:2 name pluto is not its folder mars
         """
 
-  Rule: a skill with no name or description is named
+  Rule: a skill with no name or description is reported
 
     @local:moon
-    Scenario: a skill with no name or description is named
+    Scenario: a skill with no name or description is reported
       * > eli CLAUDE.md SKILL.md
         """
         SKILL.md:1 description missing

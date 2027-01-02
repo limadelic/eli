@@ -23,7 +23,7 @@ Feature: Sections
         many/SKILL.md:7 sections 3 > 2, cut or merge 1
         """
 
-  Rule: a section count at the limit is no finding
+  Rule: a section count at the limit is silent
 
     @local:limitsections
     Scenario: exactly the limit of sections gives no sections line
@@ -42,10 +42,10 @@ Feature: Sections
         """
       * > eli two
 
-  Rule: only the headings of depth 2 are sections
+  Rule: only the ## headings are sections
 
     @local:depthsections
-    Scenario: headings of depth 3 and 4 are not counted
+    Scenario: the ### and #### headings are not counted
       * > cat .eli.yml
         """
         sections: 1

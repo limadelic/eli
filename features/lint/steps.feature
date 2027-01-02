@@ -139,7 +139,7 @@ Feature: Steps
   Rule: a step has 255 characters by default
 
     @local:stepdefault
-    Scenario: a skill step of 256 characters is reported
+    Scenario: a skill step over the limit of characters is reported
       * > eli long
         """
         long/SKILL.md:6 step 256 > 255, cut 1

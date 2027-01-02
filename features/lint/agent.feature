@@ -122,10 +122,10 @@ Feature: Agent
         mars/.claude/agents/mars.md:5 skills pluto does not exist
         """
 
-  Rule: an agent with no name is named
+  Rule: an agent with no name is reported
 
     @local:agentfolder
-    Scenario: an agent with no name is named
+    Scenario: an agent with no name is reported
       * > eli ./agents
         """
         ./agents/mars.md:1 name missing

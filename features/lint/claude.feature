@@ -48,7 +48,7 @@ Feature: Claude
       * > eli CLAUDE.md
 
     @local:frontpair
-    Scenario: a front pair counts in the size of a CLAUDE.md of 201 lines
+    Scenario: a front pair counts in the size of a CLAUDE.md over the limit
       * > head -n 3 CLAUDE.md
         """
         ---
@@ -77,7 +77,7 @@ Feature: Claude
   Rule: a CLAUDE.md has 200 lines at most
 
     @bigclaude
-    Scenario: a CLAUDE.md of 201 lines fails
+    Scenario: a CLAUDE.md over the limit of lines fails
       * > eli mars
         """
         mars/CLAUDE.md:201 size 201 > 200, cut 1

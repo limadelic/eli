@@ -1,9 +1,9 @@
 Feature: Fork plan
 
-  Rule: a plan file is linted by the plan rules
+  Rule: a plan file is checked by the plan rules
 
     @local:plan
-    Scenario: a clean plan prints nothing
+    Scenario: a clean plan is silent
       * > cat plans/mars/clean.md
         """
         # Cut
@@ -126,7 +126,7 @@ Feature: Fork plan
   Rule: a plan has at most the bullets of plan.yml, each 200 characters or fewer
 
     @local:plan
-    Scenario: a fourth bullet in why is reported
+    Scenario: a why with a bullet over its limit is reported
       * > cat plans/mars/bullets.md
         """
         # Cut
@@ -149,7 +149,7 @@ Feature: Fork plan
         """
 
     @local:plan
-    Scenario: a why row of 201 characters is reported
+    Scenario: a why row over 200 characters is reported
       * > cut -c 1-60 plans/mars/chars.md
         """
         # Cut
@@ -211,10 +211,30 @@ Feature: Fork plan
         plans/mars/box.md:7 plan/steps a step is a checkbox, use "- [ ] "
         """
 
+    @local:plan
+    Scenario: a star step with a checkbox is reported
+      * > cat plans/mars/starstep.md
+        """
+        # Cut
+
+        ## Why
+        - flags are noise
+
+        ## Steps
+        * [ ] cut it
+
+        ## Done
+        - flags are gone
+        """
+      * > eli plans/mars/starstep.md
+        """
+        plans/mars/starstep.md:7 plan/bullets bullet * must be -
+        """
+
   Rule: a plan has 100 lines or fewer
 
     @local:plan
-    Scenario: a plan of 101 lines is reported
+    Scenario: a plan over 100 lines is reported
       * > eli plans/mars/long.md
         """
         plans/mars/long.md:101 plan/size lines 101 > 100
@@ -240,22 +260,3 @@ Feature: Fork plan
         CLAUDE.local.mars.md:4 local/plans plans/mars/old.md has no Plans row
         """
 
-    @local:plan
-    Scenario: a star step with a checkbox is reported
-      * > cat plans/mars/starstep.md
-        """
-        # Cut
-
-        ## Why
-        - flags are noise
-
-        ## Steps
-        * [ ] cut it
-
-        ## Done
-        - flags are gone
-        """
-      * > eli plans/mars/starstep.md
-        """
-        plans/mars/starstep.md:7 plan/bullets bullet * must be -
-        """

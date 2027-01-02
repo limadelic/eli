@@ -1,4 +1,4 @@
-Feature: Fork
+Feature: Fork index
 
   Fork checks the locals of a fork: each fork in the index has a local and each local has a row. A local in the fork slot is a fork whatever its name.
 

@@ -2,10 +2,10 @@ Feature: Idol
 
   Idol checks an idol: its CLAUDE.md, its agent file and the home path of an agent in a home folder. A missing agent is shown at its config path.
 
-  Rule: an idol with its files gives no lines
+  Rule: an idol with its files is silent
 
     @local:idolfull
-    Scenario: an idol with its CLAUDE.md and agent gives no lines
+    Scenario: an idol with its CLAUDE.md and agent is silent
       * > ls mars
         """
         CLAUDE.md
@@ -34,10 +34,10 @@ Feature: Idol
         mars idol/agent has no file .claude/agents/mars.md
         """
 
-  Rule: a pattern file is linted by the rules of its slot
+  Rule: a pattern file is checked by the rules of its slot
 
     @local:idolsol
-    Scenario: an agent at another path is linted as an agent
+    Scenario: an agent at another path is checked as an agent
       * > cat mars/sol/mars.md
         """
         ---
