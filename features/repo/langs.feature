@@ -4,6 +4,11 @@ Feature: Langs
 
     @repo:perlstring
     Scenario: a script that runs perl is reported
+      * > ls
+        """
+        README.md
+        run.sh
+        """
       * > eli langs
         """
         run.sh:1 perl, write it in ruby
