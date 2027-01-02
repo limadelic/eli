@@ -6,7 +6,9 @@ require 'fileutils'
 module Nest
   ROOT = File.expand_path('../..', __dir__)
   TMP = File.join(ROOT, 'tmp')
-  GEMS = File.join(TMP, 'elint', Gem::Specification.load(File.join(ROOT, 'elint.gemspec')).version.to_s)
+  SPEC = File.join(ROOT, 'elint.gemspec')
+  VERSION = Gem::Specification.load(SPEC).version.to_s
+  GEMS = File.join(TMP, 'elint', VERSION)
   GEM_BIN = File.join(GEMS, 'bin')
   COVER = File.join(__dir__, 'cover.rb')
   RUN_ENV = {
