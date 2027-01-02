@@ -43,6 +43,10 @@ Feature: Path
 
     @local:lanes
     Scenario: the findings of ./fork show the path with ./fork/ before it
+      * > ls fork
+        """
+        CLAUDE.local.mars.md
+        """
       * > eli local ./fork
         """
         ./fork/CLAUDE.local.mars.md:7 local/nohuman names the human, cut the name
@@ -52,6 +56,11 @@ Feature: Path
 
     @local:shelf
     Scenario: a .bak local is not read and a local beside it is
+      * > ls
+        """
+        CLAUDE.local.mars.md.bak
+        CLAUDE.local.md
+        """
       * > eli local .
         """
         CLAUDE.local.md:7 local/nohuman names the human, cut the name
@@ -61,6 +70,10 @@ Feature: Path
 
     @local:pocket
     Scenario: a folder with only a fork local gives its findings
+      * > ls
+        """
+        CLAUDE.local.mars.md
+        """
       * > eli local .
         """
         CLAUDE.local.mars.md:7 local/nohuman names the human, cut the name
@@ -80,6 +93,10 @@ Feature: Path
 
     @local:lanes
     Scenario: the findings of moon/ show one slash in the path
+      * > ls moon
+        """
+        CLAUDE.local.mars.md
+        """
       * > eli local moon/
         """
         moon/CLAUDE.local.mars.md:7 local/nohuman names the human, cut the name
@@ -88,6 +105,7 @@ Feature: Path
   Rule: a folder with no local is reported
 
     Scenario: a folder with no local is reported
+      * > ls
       * > eli local
         """
         no file $HOME/.claude/skills/CLAUDE.local.md, check the path

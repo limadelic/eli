@@ -356,6 +356,12 @@ Feature: Limits
 
     @local:starlong
     Scenario: a star row over the limit is reported
+      * > cut -c 1-60 CLAUDE.local.md
+        """
+        ## Rules
+
+        * kld: word word word word word word word word word word wor
+        """
       * > eli CLAUDE.local.md
         """
         CLAUDE.local.md:3 bullet * must be -
