@@ -37,6 +37,10 @@ Feature: Broken
 
     @local:brokenyml
     Scenario: a config that does not parse stops local and solo
+      * > cat .eli.yml
+        """
+        width: [
+        """
       * > eli CLAUDE.local.md
         """
         .eli.yml:1 does not parse, repair the yaml

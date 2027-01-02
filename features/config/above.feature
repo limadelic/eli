@@ -62,6 +62,11 @@ Feature: Above
 
     @global:badkey
     Scenario: a bad key in the global section is reported by its path
+      * > cat ../.eli.yml
+        """
+        global:
+          bogus: 1
+        """
       * > eli global
         """
         ~/.claude/.eli.yml global.bogus: unknown key
@@ -69,6 +74,10 @@ Feature: Above
 
     @global:badtop
     Scenario: an unknown key at the top of the global config is reported by its path
+      * > cat ../.eli.yml
+        """
+        globl: 1
+        """
       * > eli global
         """
         ~/.claude/.eli.yml unknown key globl
