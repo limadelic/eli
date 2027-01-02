@@ -8,6 +8,8 @@
 - `eli cukes` names each new step in a `.rb` file of the features folder, `file:line PATTERN is a new step, type: eli dsl`, when a cuke has a `> ` step line; a pattern in `dsl.txt` is known
 - `eli dsl [PATH]` asks y/n in a terminal for each new step, and only `y` adds its pattern to `dsl.txt`; with no terminal it refuses, exit 1
 - `eli cukes` names an empty line at the start or at the end of a cuke output
+- `eli cukes` exits 2 with one line for a `.rb` step file or a `dsl.txt` that is not UTF-8, `is not UTF-8, save it as UTF-8`, or cannot be read, `cannot be read, <cause>`
+- a step in a cuke can have a tab or more than one space after its `*`
 
 ## 0.1.4
 
