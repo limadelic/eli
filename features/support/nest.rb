@@ -80,6 +80,7 @@ module Nest
   end
 
   def self.install(gem)
+    FileUtils.rm_rf(Dir.glob(File.join(GEMS, 'gems', 'elint-*')))
     dirs = ['--install-dir', GEMS, '--bindir', GEM_BIN]
     ok = system(env, 'gem', 'install', '--local', '--no-document', *dirs, gem)
     stop('gem install failed') unless ok
