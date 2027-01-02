@@ -2,7 +2,7 @@ Feature: Above
 
   Above checks the config above the folder: its keys merge with the nearest config, and a fault in it names its file.
 
-  Rule: the config here merges with the config above, and its keys win
+  Rule: a config merges with the config above; its keys win
 
     @local:merge
     Scenario: the nearest steps and the bullet from above both count

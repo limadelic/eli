@@ -27,7 +27,7 @@ Feature: Keys
         CLAUDE.md:1 bullet * must be -
         """
 
-  Rule: an unknown key is reported and the CLAUDE.md is still checked
+  Rule: an unknown key is reported and the CLAUDE.md is checked
 
     @local:claudeunknown
     Scenario: an unknown key is reported and the bullet is shown
@@ -41,7 +41,7 @@ Feature: Keys
         CLAUDE.md:1 bullet * must be -
         """
 
-  Rule: an unknown key is reported once and the rest is still checked
+  Rule: an unknown key is reported once and the rest is checked
 
     @local:unknownrule
     Scenario: an unknown key is reported once and the rest is checked
