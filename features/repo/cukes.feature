@@ -23,6 +23,12 @@ Feature: Cukes
 
     @local:json/json
     Scenario: a step with raw JSON is reported
+      * > grep -c '{' features/json.feature
+
+        """
+        1
+        """
+
       * > eli cukes
         """
         features/json.feature:6 raw JSON, write the words that the user reads
@@ -30,6 +36,12 @@ Feature: Cukes
 
     @local:json/jsoncode
     Scenario: raw JSON that holds code is reported as raw JSON
+      * > grep -c '{' features/jsoncode.feature
+
+        """
+        1
+        """
+
       * > eli cukes
         """
         features/jsoncode.feature:6 raw JSON, write the words that the user reads
@@ -37,6 +49,12 @@ Feature: Cukes
 
     @local:json/jsonlines
     Scenario: raw JSON over more lines is reported
+      * > grep -c '{' features/jsonlines.feature
+
+        """
+        1
+        """
+
       * > eli cukes
         """
         features/jsonlines.feature:6 raw JSON, write the words that the user reads
@@ -44,6 +62,11 @@ Feature: Cukes
 
     @local:program
     Scenario: a step with program code is reported
+      * > grep -n '|' features/program.feature
+        """
+        4:    * > moon | sort
+        """
+
       * > eli cukes
         """
         features/program.feature:4 program code, write a command with a plain name
@@ -51,6 +74,13 @@ Feature: Cukes
 
     @local:silent
     Scenario: a scenario with no output is reported
+      * > cat features/silent.feature
+        """
+        Feature: Silent
+
+          Scenario: no answer
+            * > moon
+        """
       * > eli cukes
         """
         features/silent.feature:3 nothing is shown, add the output that proves it
@@ -58,6 +88,17 @@ Feature: Cukes
 
     @local:twins
     Scenario: two scenarios with the same steps and output are reported
+      * > grep -n 'Scenario\|up' features/twins.feature
+        """
+        3:  Scenario: a first way
+        6:      up
+        9:  Scenario: a second way
+        12:      up
+        """
+
+
+
+
       * > eli cukes
         """
         features/twins.feature:9 same steps and output as line 3, show what is different
@@ -65,6 +106,16 @@ Feature: Cukes
 
     @local:blank
     Scenario: an empty line at the start or the end of an output is reported
+      * > grep -n '^$' features/blank.feature
+        """
+        2:
+        6:
+        9:
+        16:
+        21:
+        """
+
+
       * > eli cukes
         """
         features/blank.feature:6 empty line at the start of the output, cut it
@@ -73,6 +124,10 @@ Feature: Cukes
 
     @local:long
     Scenario: a line over 100 characters is reported
+      * > grep -n -o '^.\{30\}' features/long.feature
+        """
+        6:      pr/size wip has 101 file
+        """
       * > eli cukes
         """
         features/long.feature:6 line 101 > 100, write a shorter one
@@ -80,6 +135,14 @@ Feature: Cukes
 
     @local:order
     Scenario: two findings in one file are reported in line order
+      * > grep -n 'Scenario' features/order.feature
+
+        """
+        3:  Scenario: no answer
+        6:  Scenario: a long answer
+        """
+
+
       * > eli cukes
         """
         features/order.feature:3 nothing is shown, add the output that proves it
@@ -98,6 +161,14 @@ Feature: Cukes
 
     @local:shellred
     Scenario: a step that is no shell line is reported
+      * > grep -n '^ *\* >' features/call.feature
+        """
+        4:    * > Agent(x, model haiku)
+        8:    * > diff a b
+        12:    * > cp a b
+        16:    * > a word nobody knows
+        """
+
       * > eli cukes
         """
         features/call.feature:4 Agent(...) is not a command, > runs a command
@@ -105,6 +176,13 @@ Feature: Cukes
 
     @local:newstep
     Scenario: a step that is not in the DSL is reported
+      * > cat features/steps.rb
+        """
+        When(/^> (.+)$/) do
+        end
+        Then(/^the output is (.+)$/) do
+        end
+        """
       * > eli cukes
         """
         features/steps.rb:3 ^the output is (.+)$ is a new step, type: eli dsl
