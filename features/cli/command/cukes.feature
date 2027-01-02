@@ -44,6 +44,14 @@ Feature: Cukes
         features/twins.feature:9 same steps and output as line 3, show what is different
         """
 
+    @local:blank
+    Scenario: an empty line at the start or the end of an output is named
+      * > eli cukes
+        """
+        features/blank.feature:6 empty line at the start of the output, cut it
+        features/blank.feature:14 empty line at the end of the output, cut it
+        """
+
     @local:long
     Scenario: a line over 100 characters is named
       * > eli cukes

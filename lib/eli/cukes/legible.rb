@@ -1,5 +1,6 @@
 require_relative '../config/template'
 require_relative 'row'
+require_relative 'blank'
 require_relative 'code'
 require_relative 'json'
 require_relative 'long'
@@ -34,7 +35,8 @@ module Eli
       end
 
       def others
-        Silent.new(@scenarios).findings + Twin.new(@scenarios).findings
+        Silent.new(@scenarios).findings + Twin.new(@scenarios).findings +
+          Blank.new(@scenarios).findings
       end
     end
   end
