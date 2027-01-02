@@ -49,6 +49,14 @@ Feature: Agent
 
     @local:agentvalues
     Scenario: values of an agent front matter are reported at their lines
+      * > cat agents/descmap.md
+        """
+        ---
+        name: mars
+        description:
+          sol: moon
+        ---
+        """
       * > eli agents
         """
         agents/aliasbombdesc.md:6 description is not a string
@@ -66,6 +74,10 @@ Feature: Agent
 
     @local:agentkeys
     Scenario: keys of an agent front matter are read at their lines
+      * > grep -n '^\*' agents/aliaskey.md
+        """
+        3:*mars: 1
+        """
       * > eli agents
         """
         agents/aliaskey.md:4 name 257 > 256
@@ -133,6 +145,13 @@ Feature: Agent
 
     @local:agentfolder
     Scenario: an agent with no name is reported
+      * > cat agents/mars.md
+        """
+        ---
+        description: Fixture.
+        ---
+        # Mars
+        """
       * > eli ./agents
         """
         ./agents/mars.md:1 name missing
@@ -146,6 +165,13 @@ Feature: Agent
 
     @local:agentfolder
     Scenario: the agents folder is the target
+      * > cat agents/mars.md
+        """
+        ---
+        description: Fixture.
+        ---
+        # Mars
+        """
       * > cd agents
       * > eli .
         """
@@ -156,6 +182,15 @@ Feature: Agent
 
     @local:needy/agent
     Scenario: an agent given by its name from its own folder checks its skills
+      * > cat moon/.claude/agents/mars.md
+        """
+        ---
+        name: mars
+        description: x
+        skills:
+          - pluto
+        ---
+        """
       * > cd moon/.claude/agents
       * > cat mars.md
         """
@@ -175,6 +210,11 @@ Feature: Agent
 
     @local:skipnotes
     Scenario: eli . checks an agent md file beside a notes md file that is skipped
+      * > ls
+        """
+        agents
+        notes
+        """
       * > eli .
         """
         agents/x.md:1 name missing
@@ -184,6 +224,13 @@ Feature: Agent
 
     @local:agentlines
     Scenario: line ends, a byte order mark and tags are read at their lines
+      * > cat agents/tagorder.md
+        """
+        ---
+        name: !!str mars
+        description: !!float abc
+        ---
+        """
       * > eli agents
         """
         agents/bomdash.md:2 name -mars starts with a dash
@@ -197,6 +244,13 @@ Feature: Agent
 
     @local:agentcolon
     Scenario: an agent file given by its path with a colon in its name is reported
+      * > cat agents/pluto.md
+        """
+        ---
+        name: "mars:sol"
+        description: Fixture.
+        ---
+        """
       * > eli agents/pluto.md
         """
         agents/pluto.md:2 name mars:sol has a colon
