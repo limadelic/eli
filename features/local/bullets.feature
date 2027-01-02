@@ -1,6 +1,6 @@
 Feature: Local bullets
 
-  Bullets checks that each task, plan and rule of a local is an item of a list. A rule has a key and words: - key: words.
+  Bullets checks that each todo, plan and rule of a local is an item of a list. A rule has a key and words: - key: words.
 
   Rule: a section with bullets is a list, each line is an item
 

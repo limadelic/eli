@@ -1,6 +1,6 @@
 Feature: PR
 
-  PR checks the size and the name of a branch before you open a pull request. It also reports a file that is moved and edited in the same one.
+  PR checks the size and the name of a branch, such as wip or done, before you open a pull request to main. It also reports a file that is moved and edited in the same one.
 
   Rule: a clean repo with main and a small wip is silent
 

@@ -1,6 +1,6 @@
 Feature: Links
 
-  Links checks that each link in a file goes to a file that exists.
+  Links checks that each link in a file goes to a file or a folder that exists.
 
   Rule: a link goes to a file that is there
 

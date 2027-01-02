@@ -1,6 +1,6 @@
 Feature: Local role
 
-  The role line is a rule that says what kind of agent the local is for: - role: words. Role reports a local where it is missing.
+  The role line is a rule that says what kind of agent the local is for: - role: words. `eli local role` reports a local where it is missing.
 
   Rule: the role check needs a role line
 

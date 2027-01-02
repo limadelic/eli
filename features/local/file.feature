@@ -1,6 +1,6 @@
 Feature: Local file
 
-  A local is a CLAUDE.local.md, the file with the tasks and the rules of one agent. File checks the one that you name, or the one in this folder.
+  A local is a CLAUDE.local.md, the file with the goal (Riley), the tasks (Todo) and the rules of one agent. File checks the one that you name, or the one in this folder.
 
   Rule: eli local checks the file it is given
 

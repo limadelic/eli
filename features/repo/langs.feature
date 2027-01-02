@@ -1,6 +1,6 @@
 Feature: Langs
 
-  Langs reports each line in the files of a git repo that runs perl or python. You see the file and the line to write again in ruby.
+  Langs reports each line in the files of a git repo that runs perl or python, to write again in ruby. You see the file, the line number and the language.
 
   Rule: eli langs names a tracked line that runs perl or python
 

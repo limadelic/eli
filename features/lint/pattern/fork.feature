@@ -1,6 +1,6 @@
 Feature: Fork
 
-  A fork is a second local of an agent, CLAUDE.local.NAME.md, with a row in the list of the first. Fork reports a row with no file, and a file with no row.
+  A fork is a second local of an agent, such as CLAUDE.local.nova.md, with a row in the ## Locals of the first. Fork reports a row with no file, and a file with no row.
 
   Rule: each fork in the locals index has its own local
 

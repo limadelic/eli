@@ -1,6 +1,6 @@
 Feature: Solo
 
-  A solo is an agent with a CLAUDE.md, a skill and an agent file of the same name. Solo reports each file that is missing, and checks the others by their rules.
+  A solo is a folder with a CLAUDE.md, and a skill and an agent file named after the folder. Solo reports each one that is missing, and checks the others by their rules.
 
   Rule: a solo with its files is silent
 

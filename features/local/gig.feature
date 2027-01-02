@@ -1,6 +1,6 @@
 Feature: Local gig
 
-  The gig line is a rule that says the one job of the agent: - gig: words. Gig reports a local where it is missing, and a fork that has one.
+  The gig line is a rule that says the one job of the agent: - gig: words. `eli local gig` reports a local where it is missing, and a fork that has one.
 
   Rule: the gig check needs a gig line
 

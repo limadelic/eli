@@ -1,6 +1,6 @@
 Feature: Idol
 
-  An idol is an agent with a CLAUDE.md and an agent file of the same name. Idol reports each file that is missing, and checks the others by their rules.
+  An idol is a folder with a CLAUDE.md, and an agent file named after the folder. Idol reports each one that is missing, and checks the others by their rules.
 
   Rule: an idol with its files is silent
 

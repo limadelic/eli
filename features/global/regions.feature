@@ -1,6 +1,6 @@
 Feature: Global regions
 
-  The global is ~/.claude/CLAUDE.md, and a region is a part of it under its own heading. Regions reports one that is missing, and one that the .eli.yml does not list.
+  The global is ~/.claude/CLAUDE.md, and a region is a part of it under its own heading. Regions reports a required one that is missing, and a heading that is not in the regions of the .eli.yml.
 
   Rule: the global CLAUDE.md has the regions of the .eli.yml
 
